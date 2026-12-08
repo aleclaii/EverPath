@@ -37,15 +37,19 @@ Ports are fixed in `vite.config.ts`. A command fails instead of switching ports 
 - Read the journal to revisit choices. It runs from birth at the top to the latest year at the bottom, and opens scrolled to the newest entry. Tap a stat or character portrait to inspect all seven attributes.
 - Earn money in ways that fit your age, from a baby food audition to washing cars, DJing parties or driving for a ride-share app. Find them under Assets → Earn money.
 - Shop in the marketplace (Assets → Visit the marketplace): 18 stores, from a candy shop and toy store to a mall, bike shop, car and boat dealers, an aircraft dealer and a real estate agency. Each store has its own stock and age limits. Vehicle dealers need the matching license, earned under Activities → Licenses. Kept purchases join your assets and can be sold later; everyday items resell for 75% of the price.
-- Apply for a career, earn qualifications and promotions, build a business, buy a home, or move to another country. All economic values are fictional.
+- Apply for a career, earn qualifications, build a business, buy a home, or move to another country. All economic values are fictional.
+- Every job has a current project, named the way that career would: a dish in a kitchen, a case at a law firm, a lesson plan at a school, a job for the Underworld. Each has an emoji, 2 to 5 milestones and a deadline of 1 to 3 years, and sometimes a bonus objective. Projects are generated, so no two are quite alike, and they grow with your rank.
+- Move the project along from Career with "Work on the …", your career's own action (such as "Taste-test with the team" or "Prepare a witness"), and by collaborating with coworkers. Finishing earns promotion points and a cash bonus. Your boss's and your team's opinion of you raise the points, and a bonus objective adds half again.
+- Fill the points bar to be promoted at your next birthday. Miss a deadline and you keep only some points, and your boss thinks less of you. Keep missing with an unhappy boss and you get a final warning, then may be let go, unless a coworker who really likes you covers for you.
+- Your team (Career → Your team) is a boss and 4 to 6 coworkers. Help them, collaborate, grab a coffee or take credit for their work; give the boss updates or pitch ideas. Coworkers get promoted, leave, and sometimes turn into rivals. When you leave a job, coworkers you were close to stay on as friends.
 - After death, read the life summary and continue as a surviving child. The original life stays available with its journal and achievements.
 
 ## Architecture
 
 | Path | Responsibility |
 | --- | --- |
-| `src/data/` | Game content: `events.json` (196 stories), `clubs.ts` (200 clubs in 10 categories), `school.ts` (stages, subjects, the week, colleges), activities, part-time jobs, pets, childhood firsts, countries, careers, `stores.ts` (18 stores), `hustles.ts` (ways to earn), achievements, names |
-| `src/sim/` | Rules, independent of React: `life.ts` (new lives, inheritance), `year.ts` (aging up), `school.ts` (grades, class, clubs), `schedule.ts` (the weekly hours budget), `growingUp.ts` (firsts, family changes, pets, popularity), `stories.ts`, `queries.ts`, `effects.ts`, `validation.ts`, `migrate.ts` (upgrading old saves) |
+| `src/data/` | Game content: `events.json` (196 stories), `clubs.ts` (200 clubs in 10 categories), `school.ts` (stages, subjects, the week, colleges), activities, part-time jobs, pets, childhood firsts, countries, careers, `stores.ts` (18 stores), `hustles.ts` (ways to earn), `workProjects.ts` (project kits for 12 careers), achievements, names |
+| `src/sim/` | Rules, independent of React: `life.ts` (new lives, inheritance), `year.ts` (aging up), `school.ts` (grades, class, clubs), `schedule.ts` (the weekly hours budget), `growingUp.ts` (firsts, family changes, pets, popularity), `work.ts` (projects, points, deadlines, the team), `stories.ts`, `queries.ts`, `effects.ts`, `validation.ts`, `migrate.ts` (upgrading old saves) |
 | `src/sim/actions/` | Everything the player can do, one file per area, combined in `index.ts` |
 | `src/app/` | `App.tsx`, the `useGame()` context, page and dialog types, and save storage |
 | `src/ui/` | Header, dock, journal, shared components, `pages/` and `dialogs/` |
@@ -64,7 +68,8 @@ Simulation functions change a `Life` object directly. The UI never changes React
 - **Way to earn money:** add an entry to `src/data/hustles.ts` with an age range, a pay range and any requirements.
 - **Part-time job, pet species or childhood first:** add an entry to `src/data/jobs.ts`, `src/data/pets.ts` or `src/data/milestones.ts`.
 - **Other action:** write an `ActionSource` in `src/sim/actions/` (copy a nearby one) and list it under its section in `src/sim/actions/index.ts`. An action takes effect three times a year by default. Set `limit` to change that, or `limit: unlimited` for choices such as buying, quitting or moving. Actions that share a `key` share one yearly limit.
-- **Country, career or school:** add an entry to the matching file in `src/data/`. Careers can require a qualification, a minimum of smarts, or a clean record, and can carry a yearly legal risk.
+- **Country, career or school:** add an entry to the matching file in `src/data/`. Careers can require a qualification, a minimum of smarts, or a clean record, and can carry a yearly legal risk. A new career also needs a project kit (below); a test checks every career has one.
+- **Work projects:** each career has a kit in `src/data/workProjects.ts`: what it calls a project (`noun`), emoji, name templates, employer templates, word pools, milestone sets and a special work action. Templates fill each `{slot}` from the kit's `words` or from `sharedWords` (`{surname}`, `{season}`, `{bright}`), so `'{style} {dish} for {occasion}'` needs `style`, `dish` and `occasion` lists. To add variety, add a template or more words; no code changes. Milestone sets list at least 5 steps in order; each project keeps the first and last and picks some between. Sizes, points and deadlines are worked out in `newProject()` in `src/sim/work.ts`.
 - **Achievement:** add `{id, name, description, unlocked}` to `src/data/achievements.ts`.
 - **Icon:** register it in `src/ui/Icon.tsx`. Unknown icon names render as a leaf.
 - **Save shape:** when `Life` or `Save` gains fields, bump `version`, add an upgrade step to `src/sim/migrate.ts`, and extend `src/sim/validation.ts`.
@@ -120,6 +125,7 @@ Device saves include the active character, pending decision, family members, tra
 11. Moved class and club rosters, relationship groups, and people and pets onto their own pages with Back history. Actions now end on the journal. Generated people no longer share the player's full name.
 12. Added 33 activities across four childhood stages (0–3, 4–8, 9–13, 14–17). 17 of them end with their stage and 16 stay available for life, and every activity now has an emoji.
 13. Added 48 stories (12 for ages 0–3, 10 each for 4–8, 9–13 and 14–17, and 6 about money and possessions), 22 ways to earn money across every stage, an 18-store marketplace, and motorcycle, boating and pilot licenses.
+14. Made work project-based. Every job has a generated project with milestones, a deadline and sometimes a bonus objective, a boss and 4 to 6 coworkers with work interactions, a points bar for promotion, project bonuses, warnings and firing, and yearly office changes. Project kits for all 12 careers live in `src/data/workProjects.ts`. Saves moved to version 5.
 
 ## Artwork
 
