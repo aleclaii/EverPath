@@ -5,7 +5,7 @@ Everpath is an original life simulator: React 19, TypeScript and Vite, built as 
 ## Ground rules
 
 - Static site only: no server code, Workers or backend. Games save in the browser's local storage. The old backend is archived in `backups/` and stays there.
-- Version control is git, on the `main` branch, with no remote yet. Commit only when the owner asks. Before committing, check `git status` so no build output, test results, local settings or secrets go in: `dist/`, `test-results/`, `backups/`, `.env*` and `.claude/settings.local.json` are ignored.
+- Version control is git, on the `main` branch, pushed to `origin` on GitHub (aleclaii/EverPath). Commit and push only when the owner asks; do feature work on a branch and merge it into `main` once approved. Before committing, check `git status` so no build output, test results, local settings or secrets go in: `dist/`, `test-results/`, `backups/`, `.env*` and `.claude/settings.local.json` are ignored.
 - Use Node.js 24 or newer.
 - Everything in the game is original. When given a screenshot of another game as a reference, borrow the layout idea only. Use Everpath's own colors, names, wording and art (see DESIGN.md), never the other game's look, names or text.
 
