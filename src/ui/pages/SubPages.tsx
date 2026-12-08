@@ -5,11 +5,12 @@ import {findSpecies} from '../../data/pets.ts'
 import {findStore, stores} from '../../data/stores.ts'
 import {available, interactions, petInteractions, storeItems} from '../../sim/actions/index.ts'
 import {storeBlocker} from '../../sim/actions/market.ts'
-import {formatMoney} from '../../sim/queries.ts'
+import {education, formatMoney} from '../../sim/queries.ts'
 import {inGroup} from '../../sim/people.ts'
 import {schoolStage} from '../../sim/school.ts'
 import {boss, teamMood} from '../../sim/work.ts'
-import {findKit} from '../../data/workProjects.ts'
+import {fieldPools, findKit} from '../../data/workProjects.ts'
+import type {Action} from '../../sim/actions/index.ts'
 import {ActionList, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
 import {PeopleList, PersonRow, PetRow} from '../people.tsx'
 import {relationshipGroups} from '../relationships.ts'
@@ -22,6 +23,7 @@ export function SubPageView({page}: {page: SubPage}) {
     case 'person': return <PersonPage personId={page.personId} />
     case 'pet': return <PetPage petId={page.petId} />
     case 'market': return <MarketPage />
+    case 'jobs': return <JobBoard />
     case 'store': return <StorePage storeId={page.storeId} />
   }
 }
@@ -126,6 +128,30 @@ function PetPage({petId}: {petId: string}) {
       </div>
       <Metrics items={[['Bond', pet.bond + '%'], ['Status', pet.alive ? 'Happy at home' : 'Remembered']]} />
       {pet.alive && <section className="action-section"><h2>Interactions</h2><ActionList items={petInteractions(l, pet)} choose={a => open({kind: 'interaction', personId: pet.id, actionId: a.id})} /></section>}
+    </PageFrame>
+  )
+}
+
+/** Every career, grouped by its main field; jobs the player can take come first in each group. */
+function JobBoard() {
+  const {life: l, open} = useGame()
+  const jobs = available(l, 'Career').filter(a => a.id.startsWith('job-'))
+  if (!jobs.length) return <Gone title="Job board" />
+  const fieldOf = (a: Action) => findKit(a.id.slice('job-'.length))?.fields[0]
+  return (
+    <PageFrame title="Job board">
+      <Metrics items={[['Education', education(l)], ['Smarts', l.stats.smarts + '%'], ['Open to you', jobs.filter(a => !a.reason).length + ' of ' + jobs.length]]} />
+      {fieldPools.map(f => {
+        const items = jobs.filter(a => fieldOf(a) === f.id)
+          .sort((a, b) => Number(!!a.reason) - Number(!!b.reason))
+          .map(a => a.reason ? {...a, description: `${a.reason} ${a.description}`} : a)
+        return items.length ? (
+          <section className="action-section" key={f.id}>
+            <h2><span aria-hidden="true">{f.emoji}</span> {f.label}</h2>
+            <ActionList items={items} choose={a => open({kind: 'action', actionId: a.id})} />
+          </section>
+        ) : null
+      })}
     </PageFrame>
   )
 }

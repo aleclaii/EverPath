@@ -13,7 +13,7 @@ import {capitalize} from '../theme.ts'
 import {namePreview} from '../people.tsx'
 import {familyRoles, relationshipGroups} from '../relationships.ts'
 import {ReportCard, schoolGroups, WeeklySchedule} from '../school.tsx'
-import {PromotionPanel, ProjectCard, teamItems} from '../work.tsx'
+import {jobBoardItems, PromotionPanel, ProjectCard, teamItems} from '../work.tsx'
 import {AchievementsPage} from './AchievementsPage.tsx'
 
 /** A page that lists a section's actions under a section-specific summary. */
@@ -31,7 +31,8 @@ function ActionsPage({section}: {section: Section}) {
   const {life: l, open, go} = useGame()
   const [filter, setFilter] = useState('All')
   // Leaving a club is offered on that club's page.
-  const actions = available(l, section).filter(a => !a.id.startsWith('leave-'))
+  // Jobs are listed on the job board page.
+  const actions = available(l, section).filter(a => !a.id.startsWith('leave-') && !a.id.startsWith('job-'))
   const groups = [...new Set(actions.map(a => a.group))]
   const shown = filter === 'All' ? groups : groups.filter(g => g === filter)
   const choose = (a: Action) => a.opens === 'market' ? go({kind: 'market'}) : open(a.opens ? {kind: a.opens} : {kind: 'action', actionId: a.id})
@@ -58,6 +59,7 @@ function ActionsPage({section}: {section: Section}) {
         ))}
       {section === 'Career' && l.age < 5 && <p className="notice">Elementary school starts at age 5.</p>}
       {section === 'Career' && <NavSection title="Your workplace" items={teamItems(l)} />}
+      {section === 'Career' && <NavSection title="Find a job" items={jobBoardItems(l)} />}
       {section === 'Career' && <NavSection title="Class and clubs" items={schoolGroups(l)} />}
       {section === 'Career' && l.job && <WeeklySchedule l={l} />}
       {section === 'Assets' && <Ledger />}

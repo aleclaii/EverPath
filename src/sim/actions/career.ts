@@ -62,7 +62,7 @@ export const careerActions: ActionSource = l => {
       : track.license && !hasLicense(l, track.license) ? `Requires a ${track.license} license.`
       : ''
     return work({
-      id: 'job-' + track.name, name: track.ranks[0], icon: 'briefcase', locked, limit: unlimited,
+      id: 'job-' + track.name, name: track.ranks[0], icon: 'briefcase', emoji: findKit(track.name)?.emoji[0], locked, limit: unlimited,
       description: `${track.name} · ${formatMoney(l, track.salary * countries[l.country].wages)}/yr`,
       run: () => {
         startJob(l, track.name)

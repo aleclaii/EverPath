@@ -140,6 +140,7 @@ test('work on a project, see it progress, and meet the team', async ({page}) => 
     // One unit of work per press: not Ambitious and not highly disciplined.
     l.trait = 'Curious'
     l.stats.discipline = 40
+    l.stats.smarts = 60
     startJob(l, 'Hospitality')
     Object.assign(l.job!.project, {steps: ['Plan the menu', 'Cook service', 'Plate it beautifully'], perStep: 2, step: 0, work: 0})
     localStorage.setItem('everpath.lives.v1', JSON.stringify({version: 5, active: l.id, lives: [l], earned: ['birth']}))
@@ -173,5 +174,22 @@ test('work on a project, see it progress, and meet the team', async ({page}) => 
   await button('Continue', dialog).click()
   await button('Back').click()
   await expect(button(/^Pitch an idea/)).toBeVisible()
+
+  // After resigning, the job board lists every career by field; locked ones say what they need.
+  await button('Career').click()
+  await button(/^Resign from your job/).click()
+  await button('Resign from your job', dialog).click()
+  await button('Continue', dialog).click()
+  await button('Back').click()
+  await button(/^Job board/).click()
+  await expect(page.getByRole('heading', {name: 'Job board'})).toBeVisible()
+  await expect(page.getByRole('heading', {name: 'Health and care'})).toBeVisible()
+  await expect(button(/^Nursing assistant Requires a university degree/)).toBeVisible()
+  await button(/^Farmhand/).click()
+  await button('Farmhand', dialog).click()
+  await button('Continue', dialog).click()
+  await button('Back').click()
+  await button('Career').click()
+  await expect(page.locator('.project-card')).toContainText('Current harvest')
   expect(errors).toEqual([])
 })

@@ -1,4 +1,5 @@
 import {findKit} from '../data/workProjects.ts'
+import {available} from '../sim/actions/index.ts'
 import {currentTrack} from '../sim/queries.ts'
 import type {Life} from '../sim/types.ts'
 import {bonusMet, boss, pointsNeeded, progress, projectPoints, team, teamMood} from '../sim/work.ts'
@@ -72,4 +73,11 @@ export function teamItems(l: Life): NavItem[] {
   if (!l.job) return []
   const people = [boss(l), ...team(l)].filter(p => !!p)
   return [{emoji: '👥', title: 'Your team', page: {kind: 'group', group: 'work'}, detail: `${capitalize(l.job.company)} · ${namePreview(people.map(p => p.name))}`}]
+}
+
+/** The button to the job board, while the player can look for a job. */
+export function jobBoardItems(l: Life): NavItem[] {
+  const jobs = available(l, 'Career').filter(a => a.id.startsWith('job-'))
+  if (!jobs.length) return []
+  return [{emoji: '📋', title: 'Job board', page: {kind: 'jobs'}, detail: `${jobs.filter(a => !a.reason).length} of ${jobs.length} careers open to you`}]
 }
