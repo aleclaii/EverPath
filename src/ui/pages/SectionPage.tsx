@@ -1,0 +1,154 @@
+import {useState} from 'react'
+import {useGame} from '../../app/GameContext.tsx'
+import type {Section} from '../../app/navigation.ts'
+import {available} from '../../sim/actions/index.ts'
+import {education, formatMoney, jobTitle, netWorth, salary} from '../../sim/queries.ts'
+import {letterGrade} from '../../data/school.ts'
+import type {Action} from '../../sim/actions/index.ts'
+import {freeHours} from '../../sim/schedule.ts'
+import {schoolStage} from '../../sim/school.ts'
+import {ActionList, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
+import {Icon} from '../Icon.tsx'
+import {namePreview} from '../people.tsx'
+import {familyRoles, relationshipGroups} from '../relationships.ts'
+import {ReportCard, schoolGroups, WeeklySchedule} from '../school.tsx'
+import {AchievementsPage} from './AchievementsPage.tsx'
+
+/** A page that lists a section's actions under a section-specific summary. */
+export function SectionPage({page}: {page: Section}) {
+  const {life} = useGame()
+  const title = page === 'Career' && (life.age < 18 || life.enrolled) ? 'School' : page
+  return (
+    <PageFrame title={title}>
+      {page === 'Achievements' ? <AchievementsPage /> : <ActionsPage section={page} />}
+    </PageFrame>
+  )
+}
+
+function ActionsPage({section}: {section: Section}) {
+  const {life: l, open, go} = useGame()
+  const [filter, setFilter] = useState('All')
+  // Leaving a club is offered on that club's page.
+  const actions = available(l, section).filter(a => !a.id.startsWith('leave-'))
+  const groups = [...new Set(actions.map(a => a.group))]
+  const shown = filter === 'All' ? groups : groups.filter(g => g === filter)
+  const choose = (a: Action) => a.opens === 'market' ? go({kind: 'market'}) : open(a.opens ? {kind: a.opens} : {kind: 'action', actionId: a.id})
+  return (
+    <>
+      {section === 'Relationships' && <RelationshipsSummary />}
+      {section === 'Career' && <CareerSummary />}
+      {section === 'Assets' && <AssetsSummary />}
+      {section === 'Activities' && (
+        <>
+          <Metrics items={[['Free time', l.age >= 5 ? freeHours(l) + ' h/week' : 'All of it'], ['Current health', l.illness || 'Feeling well'], ['Personality', l.trait]]} />
+          <div className="chips">
+            {['All', ...groups].map(g => <button className={filter === g ? 'selected' : ''} key={g} onClick={() => setFilter(g)}>{g}</button>)}
+          </div>
+        </>
+      )}
+      {!l.alive
+        ? <p className="notice">This life is complete. Open the life summary to read your legacy.</p>
+        : shown.map(group => (
+          <section className="action-section" key={group}>
+            <h2>{group}</h2>
+            <ActionList items={actions.filter(a => a.group === group)} choose={choose} />
+          </section>
+        ))}
+      {section === 'Career' && l.age < 5 && <p className="notice">Elementary school starts at age 5.</p>}
+      {section === 'Career' && <NavSection title="Class and clubs" items={schoolGroups(l)} />}
+      {section === 'Assets' && <Ledger />}
+    </>
+  )
+}
+
+function RelationshipsSummary() {
+  const {life: l, open} = useGame()
+  const living = l.family.filter(p => p.alive)
+  const pets = l.pets.filter(p => p.alive)
+  const remembered = l.family.filter(p => !p.alive)
+  const groups: NavItem[] = relationshipGroups.flatMap(g => {
+    const people = living.filter(p => g.roles.includes(p.role))
+    return people.length ? [{emoji: g.emoji, title: g.title, detail: namePreview(people.map(p => p.name)), page: {kind: 'people', title: g.title}}] : []
+  })
+  if (pets.length) groups.push({emoji: '🐾', title: 'Pets', detail: namePreview(pets.map(p => p.name)), page: {kind: 'people', title: 'Pets'}})
+  if (remembered.length) groups.push({emoji: '🕊️', title: 'Remembered', detail: namePreview(remembered.map(p => p.name)), page: {kind: 'people', title: 'Remembered'}})
+  return (
+    <>
+      <Metrics items={[
+        ['Family', living.filter(p => familyRoles.includes(p.role)).length],
+        ['Friends', living.filter(p => p.role === 'Friend').length],
+        ['Pets', pets.length],
+        ['Generation', l.generation],
+      ]} />
+      <div className="section-heading">
+        <h2>{l.name.split(' ')[0]}’s relationships</h2>
+        <button className="text-link" onClick={() => open({kind: 'tree'})}><Icon name="branch" size={16} /> Family tree</button>
+      </div>
+      <NavSection title="People" items={groups} />
+      <p className="notice">Meet new people, date and grow your family from Activities.</p>
+    </>
+  )
+}
+
+function CareerSummary() {
+  const {life: l} = useGame()
+  const stage = schoolStage(l)
+  if (stage) return (
+    <>
+      <Metrics items={[
+        ['School', stage.name],
+        ['Average', `${letterGrade(l.grade)} · ${l.grade}%`],
+        ['Popularity', l.popularity + '%'],
+      ]} />
+      <ReportCard l={l} />
+      <WeeklySchedule l={l} />
+    </>
+  )
+  return (
+    <>
+      <Metrics items={[
+        ['Occupation', jobTitle(l)],
+        ['Education', education(l)],
+        [l.job ? 'Performance' : 'Academic performance', (l.job?.performance ?? l.grade) + '%'],
+      ]} />
+      {l.enrolled && <p className="notice">{l.major} · {l.yearsLeft} years until graduation</p>}
+      {l.scholarship && !l.degree && <p className="notice">You earned a university tuition scholarship.</p>}
+      {!l.job && l.age < 18 && <p className="notice"><Icon name="briefcase" /> Full-time careers open at age 18.</p>}
+      {l.job && <p className="notice">Annual salary {formatMoney(l, salary(l))} · {l.job.years} years in this position</p>}
+      {l.college && !l.degree && !l.enrolled && <p className="notice">Accepted to {l.college.toLowerCase()}.</p>}
+      {l.age >= 5 && <WeeklySchedule l={l} />}
+    </>
+  )
+}
+
+function AssetsSummary() {
+  const {life: l} = useGame()
+  return (
+    <>
+      <Metrics items={[['Bank balance', formatMoney(l, l.money)], ['Net worth', formatMoney(l, netWorth(l))], ['Outstanding debt', formatMoney(l, l.debt)]]} />
+      <div className="panel details-panel">
+        <h2>Annual finances</h2>
+        <dl>
+          <dt>After-tax income</dt><dd>{formatMoney(l, l.lastIncome)}</dd>
+          <dt>Expenses and repayments</dt><dd>{formatMoney(l, l.lastExpense)}</dd>
+          <dt>Retirement savings</dt><dd>{formatMoney(l, l.retirement)}</dd>
+          {l.business && <><dt>{l.business.name}</dt><dd>{l.business.staff} employees</dd></>}
+        </dl>
+        {l.age < 18 && <p>Allowance arrives each year from age 6. Banking and investments open at 18.</p>}
+      </div>
+    </>
+  )
+}
+
+function Ledger() {
+  const {life: l} = useGame()
+  if (!l.ledger.length) return null
+  return (
+    <section className="panel details-panel">
+      <h2>Transactions</h2>
+      <div className="ledger">
+        {l.ledger.slice(0, 30).map((t, i) => <div key={i}><span>Age {t.age} · {t.label}</span><b>{formatMoney(l, t.amount)}</b></div>)}
+      </div>
+    </section>
+  )
+}

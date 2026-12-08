@@ -1,0 +1,158 @@
+export const statNames = ['happiness', 'health', 'smarts', 'looks', 'discipline', 'karma', 'stress'] as const
+export type Stat = (typeof statNames)[number]
+export type Stats = Record<Stat, number>
+
+export const skillNames = ['athletics', 'performance', 'art', 'music', 'science', 'technology', 'languages', 'writing', 'leadership', 'crafts'] as const
+export type Skill = (typeof skillNames)[number]
+
+/** Changes made by story choices and activities. Stats, fame, popularity and performance are clamped to 0–100. */
+export type Effects = Partial<Record<Stat | 'money' | 'bond' | 'performance' | 'fame' | 'popularity', number>>
+
+export type Role =
+  | 'Mother' | 'Father' | 'Parent' | 'Grandparent' | 'Great-grandparent' | 'Aunt' | 'Cousin'
+  | 'Sibling' | 'Niece or nephew' | 'Partner' | 'Spouse' | 'Former partner'
+  | 'Child' | 'Grandchild' | 'Friend' | 'Colleague'
+  | 'Stepparent' | 'Stepsibling' | 'Half-sibling' | 'Uncle' | 'Classmate' | 'Clubmate' | 'Teacher'
+
+export interface Choice {
+  text: string
+  outcome: string
+  effects: Effects
+  /** Id of a follow-up story (which must require "followup") queued for a later year. */
+  next?: string
+}
+
+export interface Story {
+  id: string
+  title: string
+  description: string
+  category: string
+  minAge: number
+  maxAge?: number
+  weight?: number
+  /** Conditions that must all hold; see storyConditions in stories.ts. */
+  requires?: string[]
+  /** Who a "bond" effect applies to, in order of preference. Inferred when omitted. */
+  bondWith?: Role[]
+  choices: Choice[]
+}
+
+export interface Entry {id: string; age: number; category: string; title: string; text: string}
+
+export interface Person {
+  id: string
+  name: string
+  role: Role
+  /** 'Female' or 'Male'; used for the person's avatar. */
+  gender?: string
+  age: number
+  bond: number
+  health: number
+  trait: string
+  occupation: string
+  alive: boolean
+  contact: boolean
+  /** For grandchildren: the id of the child who is their parent. */
+  parentId?: string
+  /** Player age at the wedding, for spouses. */
+  marriedAt?: number
+  /** Groups shared with the player: 'class' or 'club:<club id>'. */
+  groups?: string[]
+}
+
+export interface ClubMembership {id: string; since: number; captain: boolean}
+export interface Pet {id: string; name: string; species: string; age: number; bond: number; alive: boolean}
+
+export interface Job {track: string; level: number; years: number; performance: number}
+export interface Holding {id: string; name: string; kind: string; value: number; upkeep: number}
+export interface Business {name: string; staff: number; price: number; capital: number}
+export interface LedgerEntry {age: number; label: string; amount: number}
+
+export interface Life {
+  // Identity
+  id: string
+  name: string
+  gender: string
+  trait: string
+  wealth: string
+  country: string
+  city: string
+  birthCountry: string
+  birthday: string
+  birthYear: number
+  age: number
+  generation: number
+  parentLife?: string
+  alive: boolean
+  ending: string
+  inherited: boolean
+  stats: Stats
+
+  // Money (all amounts in game dollars)
+  money: number
+  debt: number
+  retirement: number
+  pension: number
+  lastIncome: number
+  lastExpense: number
+  assets: Holding[]
+  business: Business | null
+  ledger: LedgerEntry[]
+
+  // People
+  family: Person[]
+
+  // Work and school
+  job: Job | null
+  careers: string[]
+  retired: boolean
+  degree: string
+  major: string
+  enrolled: string
+  yearsLeft: number
+  grade: number
+  scholarship: boolean
+  dropped: boolean
+
+  // School life
+  /** Grade per subject while in school; `grade` is their average. */
+  subjects: Record<string, number>
+  clubs: ClubMembership[]
+  popularity: number
+  detentions: number
+  /** Best college acceptance ('' until the player applies). */
+  college: string
+
+  // Growing up
+  skills: Partial<Record<Skill, number>>
+  /** Childhood firsts reached (ids from data/milestones.ts). */
+  firsts: string[]
+  pets: Pet[]
+  partTime: {id: string; since: number} | null
+  /** Yearly pocket money from parents while under 18. */
+  allowance: number
+  /** Licenses earned: driving ('car'), 'motorcycle', 'boat' and 'pilot'. */
+  licenses: License[]
+  drivingLessons: number
+  parentsTogether: boolean
+  /** Keys of limited actions (and other yearly counters) used this year, once per use. */
+  thisYear: string[]
+
+  // Health, fame and legal
+  illness: string
+  fame: number
+  record: number
+  sentence: number
+  trial: boolean
+
+  // Turn state and history
+  entries: Entry[]
+  pending: string | null
+  followups: string[]
+  seen: string[]
+  achievements: string[]
+}
+
+export type License = 'car' | 'motorcycle' | 'boat' | 'pilot'
+
+export interface Save {version: 4; active: string; lives: Life[]; earned: string[]}

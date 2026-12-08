@@ -1,0 +1,36 @@
+import type {Life} from '../sim/types.ts'
+import {currentTrack, netWorth} from '../sim/queries.ts'
+
+export interface Achievement {
+  id: string
+  name: string
+  description: string
+  unlocked: (l: Life) => boolean
+}
+
+export const achievements: Achievement[] = [
+  {id: 'birth', name: 'First page', description: 'Begin a life.', unlocked: () => true},
+  {id: 'friend', name: 'Kindred spirits', description: 'Build a friendship with a bond of 90.', unlocked: l => l.family.some(p => p.role === 'Friend' && p.bond >= 90)},
+  {id: 'graduate', name: 'Cap and gown', description: 'Earn a university degree.', unlocked: l => !!l.degree},
+  {id: 'senior', name: 'Moving up', description: 'Earn a promotion.', unlocked: l => !!l.job && l.job.level > 0},
+  {id: 'nest', name: 'A place of your own', description: 'Buy your first home.', unlocked: l => l.assets.some(a => a.kind === 'Home')},
+  {id: 'parent', name: 'Family roots', description: 'Welcome a child.', unlocked: l => l.family.some(p => p.role === 'Child')},
+  {id: 'married', name: 'Silver anniversary', description: 'Celebrate 25 years of marriage.', unlocked: l => l.family.some(p => p.alive && p.role === 'Spouse' && l.age - (p.marriedAt ?? l.age) >= 25)},
+  {id: 'million', name: 'Seven figures', description: 'Reach a net worth of one million.', unlocked: l => netWorth(l) >= 1e6},
+  {id: 'billion', name: 'Ten figures', description: 'Reach a net worth of one billion.', unlocked: l => netWorth(l) >= 1e9},
+  {id: 'ten', name: 'A full house', description: 'Raise ten children.', unlocked: l => l.family.filter(p => p.role === 'Child').length >= 10},
+  {id: 'famous', name: 'In the spotlight', description: 'Reach 75 fame.', unlocked: l => l.fame >= 75},
+  {id: 'founder', name: 'Open for business', description: 'Own a business.', unlocked: l => !!l.business},
+  {id: 'centenary', name: 'A century of stories', description: 'Celebrate your 100th birthday.', unlocked: l => l.age >= 100},
+  {id: 'legacy', name: 'The next chapter', description: 'Continue a family legacy.', unlocked: l => l.generation > 1},
+  {id: 'captain', name: 'Team captain', description: 'Be named captain of a club.', unlocked: l => l.clubs.some(c => c.captain)},
+  {id: 'joiner', name: 'Joiner', description: 'Belong to three clubs at once.', unlocked: l => l.clubs.length >= 3},
+  {id: 'honor', name: 'Honor roll', description: 'Reach a 90% average in school.', unlocked: l => Object.keys(l.subjects).length > 0 && l.grade >= 90},
+  {id: 'polymath', name: 'Renaissance kid', description: 'Reach 50 in three different skills.', unlocked: l => Object.values(l.skills).filter(v => (v ?? 0) >= 50).length >= 3},
+  {id: 'paycheck', name: 'First paycheck', description: 'Get a part-time job.', unlocked: l => !!l.partTime},
+  {id: 'pet', name: 'Furry family', description: 'Welcome a pet.', unlocked: l => l.pets.length > 0},
+  {id: 'licensed', name: 'Behind the wheel', description: 'Earn your driving license.', unlocked: l => l.licenses.includes('car')},
+  {id: 'leader', name: 'Top of the ladder', description: 'Reach the highest rank in a career.', unlocked: l => !!l.job && l.job.level === currentTrack(l)!.ranks.length - 1},
+]
+
+export const achievementName = (id: string) => achievements.find(a => a.id === id)?.name

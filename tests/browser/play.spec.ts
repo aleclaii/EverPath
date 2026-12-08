@@ -1,0 +1,126 @@
+import {expect, test} from '@playwright/test'
+
+test('play, navigate, restore a pending decision, and keep distinct lives', async ({page}, info) => {
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
+  const dialog = page.getByRole('dialog')
+  const button = (name: string | RegExp, scope = page) => scope.getByRole('button', {name, exact: typeof name === 'string'})
+  // Every action, decision and age up ends with a result card.
+  const continueFromResult = async () => {
+    await expect(page.locator('dialog.event-card')).toBeVisible()
+    await button('Continue', dialog).click()
+  }
+
+  await page.goto('/')
+  await expect(page.getByRole('heading', {name: 'Life journal'})).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  await page.screenshot({path: info.outputPath('first-screen.png')})
+  const width = await page.evaluate(() => ({doc: document.documentElement.scrollWidth, screen: innerWidth}))
+  expect(width.doc).toBeLessThanOrEqual(width.screen)
+
+  // A pending decision survives a reload.
+  await button('Age up').click()
+  await expect(dialog).toBeVisible()
+  await page.reload()
+  await button('Decide').click()
+  await expect(dialog.getByText('What will you do?')).toBeVisible()
+  await dialog.locator('.event-choices button').first().click()
+  await continueFromResult()
+  await expect(page.getByText('🎂 Age 17', {exact: true})).toBeVisible()
+
+  // The journal reads oldest first, and the newest entry is scrolled into view.
+  await expect(page.locator('.timeline-entry').first()).toContainText('A new beginning')
+  await expect(page.locator('.timeline-entry').last()).toContainText('Age 17')
+  await expect(page.locator('.timeline-entry').last()).toBeInViewport()
+
+  // Study and spend time with someone; repeated actions only count three times a year.
+  await button('School').click()
+  await button(/Study harder Improve/).click()
+  await button('Study harder', dialog).click()
+  await expect(dialog.getByLabel('What changed')).toContainText('Grades')
+  await continueFromResult()
+  await button('Back').click()
+  await button(/Study harder Improve/).click()
+  await expect(dialog.getByText('2 more times')).toBeVisible()
+  await button('Close dialog').click()
+
+  // Relationships are grouped behind buttons; each person has their own page.
+  await button('Relationships').click()
+  await expect(button(/^Parents/)).toBeVisible()
+  await button(/^Friends/).click()
+  await expect(page.getByRole('heading', {name: 'Friends', exact: true})).toBeVisible()
+  await page.locator('.person-row').first().click()
+  await expect(page.getByRole('heading', {name: 'Interactions'})).toBeVisible()
+  const friend = await page.locator('.system-title h1').textContent()
+  await button(/Spend time together Share/).click()
+  await button('Spend time together', dialog).click()
+
+  // An action ends on the journal; Back returns to the page it came from.
+  await continueFromResult()
+  await expect(page.getByRole('heading', {name: 'Life journal'})).toBeVisible()
+  await button('Back').click()
+  await expect(page.locator('.system-title h1')).toHaveText(friend!)
+
+  // Join a club from this year's offer; it appears in the weekly schedule.
+  await button('School').click()
+  await expect(page.getByRole('heading', {name: 'Your week'})).toBeVisible()
+  await button(/Join a club/).click()
+  await expect(dialog.locator('.action-tile')).toHaveCount(20)
+  await dialog.locator('.action-tile:not(:has(.lucide-lock-keyhole))').first().click()
+  const club = (await dialog.locator('.action-detail').locator('..').locator('h2').textContent())!
+  await dialog.locator('.action-detail .btn.primary').click()
+  await continueFromResult()
+  await button('Back').click()
+
+  // The class and each club open their own roster pages.
+  await expect(button(/^Your class/)).toBeVisible()
+  await page.locator('.action-tile', {hasText: club}).filter({hasText: 'h/week'}).click()
+  await expect(page.getByRole('heading', {name: new RegExp(club)})).toBeVisible()
+  await expect(page.locator('.person-row').first()).toBeVisible()
+  await button('Back').click()
+  await expect(button(/^Your class/)).toBeVisible()
+
+  // The marketplace lists stores; some need a license. Buying ends on the journal, and Back returns to the store.
+  await button('Assets').click()
+  await button(/^Visit the marketplace/).click()
+  await expect(page.getByRole('heading', {name: 'Marketplace'})).toBeVisible()
+  await expect(button(/^Car dealership Requires a driving license/)).toBeVisible()
+  await button(/^Shopping mall/).click()
+  await button(/^Graphic T-shirt/).click()
+  await button('Graphic T-shirt', dialog).click()
+  await continueFromResult()
+  await button('Back').click()
+  await expect(page.getByRole('heading', {name: /Shopping mall/})).toBeVisible()
+
+  for (const name of ['Assets', 'Activities']) {
+    await button(name).click()
+    await expect(page.getByRole('heading', {name, exact: true})).toBeVisible()
+  }
+
+  // A new life gets its own slot; the first one is still there.
+  await button('New life').click()
+  await dialog.getByLabel('Character name').fill('Test Player')
+  await button(/Begin life/, dialog).click()
+  await continueFromResult()
+  await expect(page.getByText('🎂 Age 0', {exact: true})).toBeVisible()
+  await button('Open game menu').click()
+  await button('Saved lives', dialog).click()
+  await button(/Alex Morgan/, dialog).click()
+  await expect(page.getByText('🎂 Age 17', {exact: true})).toBeVisible()
+  await button(/View Alex Morgan/).click()
+  await expect(dialog.locator('.stat-card')).toHaveCount(7)
+
+  expect(errors).toEqual([])
+})
+
+test('an unreadable save starts a new game that keeps saving', async ({page}) => {
+  await page.goto('/')
+  await page.evaluate(() => localStorage.setItem('everpath.lives.v1', '{broken'))
+  await page.reload()
+  await expect(page.getByRole('alert')).toContainText('could not be read')
+  await page.getByRole('button', {name: 'Age up', exact: true}).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('button', {name: 'Decide', exact: true})).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('everpath.lives.v1.unreadable'))).toBe('{broken')
+})

@@ -1,0 +1,145 @@
+import {useGame} from '../../app/GameContext.tsx'
+import type {SubPage} from '../../app/navigation.ts'
+import {findClub} from '../../data/clubs.ts'
+import {findSpecies} from '../../data/pets.ts'
+import {findStore, stores} from '../../data/stores.ts'
+import {available, interactions, petInteractions, storeItems} from '../../sim/actions/index.ts'
+import {storeBlocker} from '../../sim/actions/market.ts'
+import {formatMoney} from '../../sim/queries.ts'
+import {inGroup} from '../../sim/people.ts'
+import {schoolStage} from '../../sim/school.ts'
+import {ActionList, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
+import {PeopleList, PersonRow, PetRow} from '../people.tsx'
+import {relationshipGroups} from '../relationships.ts'
+import {personEmoji} from '../theme.ts'
+
+export function SubPageView({page}: {page: SubPage}) {
+  switch (page.kind) {
+    case 'group': return <GroupPage group={page.group} />
+    case 'people': return <PeoplePage title={page.title} />
+    case 'person': return <PersonPage personId={page.personId} />
+    case 'pet': return <PetPage petId={page.petId} />
+    case 'market': return <MarketPage />
+    case 'store': return <StorePage storeId={page.storeId} />
+  }
+}
+
+const Gone = ({title}: {title: string}) => <PageFrame title={title}><p className="notice">This page is no longer available.</p></PageFrame>
+
+/** The player's class, or one of their clubs, with its members. */
+function GroupPage({group}: {group: string}) {
+  const {life: l, open} = useGame()
+  const members = inGroup(l, group)
+  if (group === 'class') {
+    const stage = schoolStage(l)
+    if (!stage) return <Gone title="Your class" />
+    const teachers = members.filter(p => p.role === 'Teacher')
+    return (
+      <PageFrame title="Your class">
+        <Metrics items={[['School', stage.name], ['Classmates', members.length - teachers.length], ['Teacher', teachers[0]?.name.split(' ')[0] ?? '—']]} />
+        <PeopleList title="Teachers and classmates">
+          {[...teachers, ...members.filter(p => p.role !== 'Teacher')].map(p => <PersonRow key={p.id} p={p} />)}
+        </PeopleList>
+      </PageFrame>
+    )
+  }
+  const club = findClub(group.slice('club:'.length))
+  const membership = l.clubs.find(m => m.id === club?.id)
+  if (!club || !membership) return <Gone title="Club" />
+  const years = l.age - membership.since
+  return (
+    <PageFrame title={`${club.emoji} ${club.name}`}>
+      <Metrics items={[['Time', club.hours + ' h/week'], ['Joined', years ? `${years} ${years === 1 ? 'year' : 'years'} ago` : 'This year'], ['Role', membership.captain ? 'Captain' : 'Member']]} />
+      <PeopleList title={`Members · ${members.length}`}>{members.map(p => <PersonRow key={p.id} p={p} />)}</PeopleList>
+      <section className="action-section">
+        <h2>Membership</h2>
+        <ActionList items={available(l, 'Career').filter(a => a.id === 'leave-' + club.id)} choose={a => open({kind: 'action', actionId: a.id})} />
+      </section>
+    </PageFrame>
+  )
+}
+
+/** Everyone in one relationship group, the pets, or those remembered. */
+function PeoplePage({title}: {title: string}) {
+  const {life: l} = useGame()
+  if (title === 'Pets') return (
+    <PageFrame title="Pets">
+      <PeopleList title="At home">{l.pets.filter(p => p.alive).map(pet => <PetRow key={pet.id} pet={pet} />)}</PeopleList>
+    </PageFrame>
+  )
+  const roles = relationshipGroups.find(g => g.title === title)?.roles
+  const people = title === 'Remembered' ? l.family.filter(p => !p.alive) : l.family.filter(p => p.alive && roles?.includes(p.role))
+  if (!people.length) return <Gone title={title} />
+  return (
+    <PageFrame title={title}>
+      <PeopleList title={`${people.length} ${people.length === 1 ? 'person' : 'people'}`}>{people.map(p => <PersonRow key={p.id} p={p} />)}</PeopleList>
+    </PageFrame>
+  )
+}
+
+/** "In your class · Soccer" for people who share groups with the player. */
+const sharedGroups = (groups: string[] = []) =>
+  groups.map(g => g === 'class' ? 'In your class' : findClub(g.slice(5))?.name).filter(Boolean).join(' · ')
+
+function PersonPage({personId}: {personId: string}) {
+  const {life: l, open} = useGame()
+  const p = l.family.find(p => p.id === personId)
+  if (!p) return <Gone title="Relationship" />
+  const shared = sharedGroups(p.groups)
+  return (
+    <PageFrame title={p.name}>
+      <div className="person-hero"><span className="avatar emoji large" aria-hidden="true">{personEmoji(p)}</span>
+        <p className="profile-details">{p.role} · Age {p.age} · {p.trait} · {p.occupation}{shared && <><br />{shared}</>}</p>
+      </div>
+      <Metrics items={[['Relationship', p.bond + '%'], ['Health', p.health + '%']]} />
+      {p.alive
+        ? <section className="action-section"><h2>Interactions</h2><ActionList items={interactions(l, p)} choose={a => open({kind: 'interaction', personId, actionId: a.id})} /></section>
+        : <p className="notice">Remembered in your family journal.</p>}
+    </PageFrame>
+  )
+}
+
+function PetPage({petId}: {petId: string}) {
+  const {life: l, open} = useGame()
+  const pet = l.pets.find(p => p.id === petId)
+  if (!pet) return <Gone title="Pet" />
+  const kind = findSpecies(pet.species)
+  return (
+    <PageFrame title={pet.name}>
+      <div className="person-hero"><span className="avatar emoji large" aria-hidden="true">{pet.alive ? kind.emoji : '🕊️'}</span>
+        <p className="profile-details">{pet.species} · Age {pet.age} · Usually lives about {kind.lifespan} years</p>
+      </div>
+      <Metrics items={[['Bond', pet.bond + '%'], ['Status', pet.alive ? 'Happy at home' : 'Remembered']]} />
+      {pet.alive && <section className="action-section"><h2>Interactions</h2><ActionList items={petInteractions(l, pet)} choose={a => open({kind: 'interaction', personId: pet.id, actionId: a.id})} /></section>}
+    </PageFrame>
+  )
+}
+
+/** Every store, open ones first; locked stores say what they need. */
+function MarketPage() {
+  const {life: l} = useGame()
+  const items: NavItem[] = stores.map(s => ({emoji: s.emoji, title: s.name, detail: `${s.description} ${s.items.length} items.`, page: {kind: 'store', storeId: s.id}, locked: storeBlocker(l, s)}))
+  return (
+    <PageFrame title="Marketplace">
+      <Metrics items={[['Bank balance', formatMoney(l, l.money)], ['Stores open to you', items.filter(i => !i.locked).length + ' of ' + items.length]]} />
+      <NavSection title="Open to you" items={items.filter(i => !i.locked)} />
+      <NavSection title="Not yet" items={items.filter(i => i.locked)} />
+    </PageFrame>
+  )
+}
+
+function StorePage({storeId}: {storeId: string}) {
+  const {life: l, open} = useGame()
+  const store = findStore(storeId)
+  if (!store) return <Gone title="Store" />
+  const locked = storeBlocker(l, store)
+  return (
+    <PageFrame title={`${store.emoji} ${store.name}`}>
+      <p className={locked ? 'notice' : 'profile-details'}>{locked || store.description} You have {formatMoney(l, l.money)}.</p>
+      <section className="action-section">
+        <h2>For sale</h2>
+        <ActionList items={storeItems(l, store.id)} choose={a => open({kind: 'action', actionId: a.id})} />
+      </section>
+    </PageFrame>
+  )
+}

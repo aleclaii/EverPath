@@ -1,0 +1,76 @@
+# Everpath: notes for Claude
+
+Everpath is an original life simulator: React 19, TypeScript and Vite, built as a static site. README.md explains how to play, the architecture, and "Adding content" (where each kind of content goes). Read the matching README section before adding content.
+
+## Ground rules
+
+- Static site only: no server code, Workers or backend. Games save in the browser's local storage. The old backend is archived in `backups/` and stays there.
+- Version control is git, on the `main` branch, with no remote yet. Commit only when the owner asks. Before committing, check `git status` so no build output, test results, local settings or secrets go in: `dist/`, `test-results/`, `backups/`, `.env*` and `.claude/settings.local.json` are ignored.
+- Use Node.js 24 or newer.
+- Everything in the game is original. When given a screenshot of another game as a reference, borrow the layout idea only. Use Everpath's own colors, names, wording and art (see DESIGN.md), never the other game's look, names or text.
+
+## Commands
+
+| Command | Use |
+| --- | --- |
+| `npm run dev` | Dev server at http://127.0.0.1:5173. The port is fixed: if it's busy, a dev server is probably already running, so reuse it. |
+| `npm start` | Build, then serve the production build at http://127.0.0.1:4173 |
+| `npm test` | Unit tests (`tests/*.test.ts`, run by Node's own TypeScript support) |
+| `npm run build` | Type-check with `tsc`, then build to `dist/` |
+| `npm run test:browser` | Playwright tests in installed Google Chrome, at desktop (1440×900) and phone (390×844) sizes. Starts or reuses the dev server. |
+
+Before calling a change done, run all three checks: `npm test`, `npm run build`, `npm run test:browser`.
+
+## Code layout and rules
+
+- `src/data/` holds content and `src/sim/` holds rules. Keep React out of both. Simulation functions change a `Life` in place. UI code changes state only through `update()` from `useGame()`, which works on a copy of the save.
+- Import local files with their extension (`./life.ts`, `./App.tsx`). Node runs the unit tests by stripping types, so use only erasable TypeScript: no `enum`, `namespace` or constructor parameter properties. The `lib` setting is ES2022, so methods like `toReversed()` and `findLast()` don't type-check. Use `[...a].reverse()`.
+- `tsconfig.json` has `noUnusedLocals` and `noUnusedParameters`, so remove leftover imports.
+
+### Actions (`src/sim/actions/`)
+
+- Each area exports an `ActionSource`, listed under its section in `index.ts`. `findAction()` searches every source by `id`, so ids must be unique across all of them. A test checks every age from 0 to 18.
+- An action takes effect 3 times a year by default. Pressing it again does nothing and costs nothing until the player ages up. Use `limit: 1` for once-a-year events. Use `limit: unlimited` for purchases and one-off choices, such as buying, quitting, joining, moving or tests. Actions that share a `key` share one limit.
+- Record money with `transfer(l, amount, label)`, which writes the ledger. `applyEffects` with `money` labels the entry "Story decision", so use it only in stories.
+- Create people with `newcomer(l, role, age)`. Plain `person()` can repeat the player's full name.
+- `log()` stores journal entries newest first, so `l.entries[0]` is the latest. The journal displays them oldest first.
+
+### Saves
+
+When `Life` or `Save` changes shape, do all of these together:
+1. Bump `version` in `Save` (`src/sim/types.ts`) and in `starter()` (`src/sim/life.ts`).
+2. Add an upgrade step in `src/sim/migrate.ts` that converts old data, not just adds defaults.
+3. Update `src/sim/validation.ts`.
+4. Add a unit test that upgrades an old save.
+5. Update the version number in README's "Saving" section.
+
+### Stories (`src/data/events.json`)
+
+- Each story `id` must be unique, and each `requires` condition must exist in `storyConditions()` in `src/sim/stories.ts`. Tests check both.
+- Check for an existing story on the same theme before adding one.
+- When editing the file with a script, keep its format: 1-space indentation and real Unicode characters (Python: `json.dump(..., indent=1, ensure_ascii=False)`).
+
+## Interface rules
+
+- The interface is phone-only. Every screen uses the phone layout, centered in a column `--phone` wide (`src/styles/base.css`). Don't add desktop layouts or wide-screen breakpoints. The only width rule, `max-width: 360px`, shrinks details on very small phones.
+- Styles live in three files: `base.css` (elements and shared parts), `game.css` (layout), `panels.css` (avatars, school panels, event cards, Back button). On pages, action lists and headings run edge to edge (`.system-content .action-section`).
+- Keep pages short. Put lists of people, rosters and interactions on their own page behind a button (`NavSection` → a `SubPage` in `src/app/navigation.ts` and `src/ui/pages/SubPages.tsx`), not inline and not in a dialog.
+- Every action ends with a result card: `show(outcome, true)` with `changes(before, after)` from `src/ui/outcome.ts`. Closing it goes to the journal, and the floating Back button returns to the previous page. Yearly stories use the same `EventCard`.
+- Content uses emoji (activities, stores, earning, people); interface controls use lucide icons registered in `src/ui/Icon.tsx`. Write interface text in sentence case and plain words.
+
+## Checking changes in a browser
+
+- The in-app browser shares local storage with the dev server, which holds the owner's saved lives. Don't play through, age up or clear those lives to test something.
+- To look at a screen, use a fresh browser profile instead. Write a temporary Playwright spec in `tests/browser/` that saves screenshots outside the project, run it with `npx playwright test <file> --project=mobile`, then delete it.
+- If you change a flow the browser test covers (`tests/browser/play.spec.ts`), update the test in the same change. The emojis in buttons are `aria-hidden`, so they aren't part of a button's accessible name.
+
+## Docs to keep current
+
+After each feature batch, update README.md:
+- **Play:** describe what changed for the player.
+- **Adding content:** any new kind of content or field.
+- **Architecture:** counts such as the number of stories and stores.
+- **Saving:** the save version.
+- **Development log:** add one numbered entry.
+
+DESIGN.md and PRODUCT.md describe the look and the product. Update them when the layout or core loop changes.

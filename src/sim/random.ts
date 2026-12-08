@@ -1,0 +1,27 @@
+export const clamp = (value: number, min = 0, max = 100) => Math.max(min, Math.min(max, Math.round(value)))
+/** Random integer from lo to hi, inclusive. */
+export const roll = (lo: number, hi: number) => Math.floor(Math.random() * (hi - lo + 1)) + lo
+export const chance = (probability: number) => Math.random() < probability
+export const pick = <T,>(items: readonly T[]): T => items[roll(0, items.length - 1)]
+export const uid = () => crypto.randomUUID()
+
+/** A repeatable random number generator for a seed string (so a choice stays the same until the seed changes). */
+export function seeded(seed: string) {
+  let h = 1779033703 ^ seed.length
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 3432918353), h = (h << 13) | (h >>> 19)
+  return () => {
+    h = Math.imul(h ^ (h >>> 16), 2246822507)
+    h = Math.imul(h ^ (h >>> 13), 3266489909)
+    return ((h ^= h >>> 16) >>> 0) / 4294967296
+  }
+}
+
+/** Up to `count` distinct items, in random order. */
+export function sample<T>(items: readonly T[], count: number, random = Math.random): T[] {
+  const pool = [...items]
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[pool[i], pool[j]] = [pool[j], pool[i]]
+  }
+  return pool.slice(0, count)
+}

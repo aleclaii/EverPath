@@ -1,0 +1,5510 @@
+[
+ {
+  "id": "rain_on_the_roof",
+  "title": "Rain on the roof",
+  "description": "Rain patters against the window during your nap. A pair of familiar arms lifts you up to listen.",
+  "category": "Family",
+  "minAge": 0,
+  "maxAge": 2,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Reach for the glass",
+    "outcome": "You leave five tiny fingerprints on a very big window.",
+    "effects": {
+     "smarts": 2,
+     "bond": 1
+    }
+   },
+   {
+    "text": "Tuck your head in",
+    "outcome": "You drift back to sleep against a warm shoulder.",
+    "effects": {
+     "health": 2,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "spoon_orchestra",
+  "title": "The spoon orchestra",
+  "description": "Someone sets a wooden spoon and an upside-down saucepan within reach.",
+  "category": "Lifestyle",
+  "minAge": 0,
+  "maxAge": 3,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Try a drum solo",
+    "outcome": "You discover the kitchen has excellent acoustics. The neighbors discover this too.",
+    "effects": {
+     "happiness": 4,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Listen to the echo",
+    "outcome": "You tap once, listen, then tap a little harder.",
+    "effects": {
+     "smarts": 3,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "peekaboo",
+  "title": "The disappearing face",
+  "description": "A grown-up hides behind a napkin. Two shoes are still in plain sight.",
+  "category": "Family",
+  "minAge": 0,
+  "maxAge": 2,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Pull down the napkin",
+    "outcome": "The face you hoped for was behind it all along.",
+    "effects": {
+     "happiness": 3,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Hide behind your hands",
+    "outcome": "You get a turn at being the one who disappears.",
+    "effects": {
+     "smarts": 2,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "windup_bird",
+  "title": "A bird on wheels",
+  "description": "A toy bird skitters across the floor and stops under a chair.",
+  "category": "Lifestyle",
+  "minAge": 0,
+  "maxAge": 3,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Crawl after it",
+    "outcome": "The trip takes longer than the bird's, but you make it.",
+    "effects": {
+     "health": 3,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Call for a repeat",
+    "outcome": "Someone winds the bird again and cheers with you.",
+    "effects": {
+     "bond": 3,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "wool_hat",
+  "title": "The enormous hat",
+  "description": "A visitor's knitted hat slips down over your eyes.",
+  "category": "Family",
+  "minAge": 0,
+  "maxAge": 3,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Lift the brim",
+    "outcome": "You spot the visitor trying very hard to keep a straight face.",
+    "effects": {
+     "bond": 3,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Feel the stitches",
+    "outcome": "Your fingers find a loose green thread and a very soft pom-pom.",
+    "effects": {
+     "smarts": 2,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "first_berry",
+  "title": "Purple fingers",
+  "description": "A bowl of soft berries lands on your high-chair tray. They squish wonderfully.",
+  "category": "Lifestyle",
+  "minAge": 1,
+  "maxAge": 3,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Taste one",
+    "outcome": "You discover that purple has a flavor.",
+    "effects": {
+     "health": 2,
+     "smarts": 1
+    }
+   },
+   {
+    "text": "Make a picture",
+    "outcome": "Your first still life covers the tray and most of one sleeve.",
+    "effects": {
+     "happiness": 4,
+     "bond": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "tiny_steps",
+  "title": "One more step",
+  "description": "The sofa ends a hand's breadth before the armchair. For once, nobody rushes to close the gap.",
+  "category": "Milestone",
+  "minAge": 1,
+  "maxAge": 2,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Take the step",
+    "outcome": "You wobble into the chair and turn around to find your audience applauding.",
+    "effects": {
+     "health": 3,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Ask for a hand",
+    "outcome": "One steady finger is all you need to finish the journey.",
+    "effects": {
+     "bond": 3,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "cardboard_rocket",
+  "title": "A box big enough",
+  "description": "A delivery leaves an empty box just your size. The flaps still open and shut.",
+  "category": "Lifestyle",
+  "minAge": 2,
+  "maxAge": 6,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Build a rocket",
+    "outcome": "Three countdowns later, your rocket has visited the moon and the kitchen.",
+    "effects": {
+     "smarts": 3,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Make a reading nook",
+    "outcome": "You tuck a blanket inside and find a quiet place all your own.",
+    "effects": {
+     "stress": -3,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "button_coat",
+  "title": "The stubborn button",
+  "description": "Your coat's bottom button refuses to go where the others went. Everyone is ready to leave.",
+  "category": "Family",
+  "minAge": 2,
+  "maxAge": 5,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Try it yourself",
+    "outcome": "You arrive a little late with every button in a different hole and a very proud grin.",
+    "effects": {
+     "discipline": 4,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Ask for a demonstration",
+    "outcome": "A patient pair of hands shows you the sideways trick.",
+    "effects": {
+     "smarts": 2,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "puddle_fleet",
+  "title": "Puddle regatta",
+  "description": "After the rain, a gutter carries a stream of water past your shoes.",
+  "category": "Lifestyle",
+  "minAge": 3,
+  "maxAge": 8,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Race a leaf",
+    "outcome": "Your leaf overtakes a twig at the drain. You declare it champion.",
+    "effects": {
+     "happiness": 3,
+     "health": 1
+    }
+   },
+   {
+    "text": "Build a tiny harbor",
+    "outcome": "Pebbles make a surprisingly good breakwater.",
+    "effects": {
+     "smarts": 3,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "library_card",
+  "title": "Your very own card",
+  "description": "The library offers you a card with room for your name in enormous handwriting.",
+  "category": "Education",
+  "minAge": 4,
+  "maxAge": 10,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Borrow the dinosaur book",
+    "outcome": "You memorize a name longer than the width of the card.",
+    "effects": {
+     "smarts": 4,
+     "happiness": 1
+    }
+   },
+   {
+    "text": "Ask for a story hour",
+    "outcome": "The librarian saves you a place on the round rug.",
+    "effects": {
+     "bond": 2,
+     "happiness": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "lost_mitten",
+  "title": "One red mitten",
+  "description": "A single small mitten sits on the playground fence. Somebody's going to have one cold hand.",
+  "category": "Community",
+  "minAge": 4,
+  "maxAge": 10,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Take it to lost property",
+    "outcome": "A child wearing its twin comes to claim it before lunch.",
+    "effects": {
+     "karma": 4,
+     "discipline": 1
+    }
+   },
+   {
+    "text": "Stand it up like a puppet",
+    "outcome": "Your impromptu puppet show attracts a delighted audience, including the owner.",
+    "effects": {
+     "happiness": 3,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "seed_packet",
+  "title": "A packet of seeds",
+  "description": "A neighbor has more sunflower seeds than room in their garden. Their smallest pot is yours if you want it.",
+  "category": "Community",
+  "minAge": 4,
+  "maxAge": 14,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Plant a seed",
+    "outcome": "You press a seed into the soil and put your pot by the brightest window.",
+    "effects": {
+     "discipline": 3,
+     "karma": 1
+    },
+    "next": "sunflower_head"
+   },
+   {
+    "text": "Make a bird feeder",
+    "outcome": "The birds arrive before breakfast and leave only husks.",
+    "effects": {
+     "happiness": 3,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "sunflower_head",
+  "title": "Tall as the window",
+  "description": "The sunflower you planted has grown tall enough to look back in at you. Its head hangs heavy with seeds.",
+  "category": "Milestone",
+  "minAge": 4,
+  "weight": 1,
+  "requires": [
+   "followup"
+  ],
+  "choices": [
+   {
+    "text": "Save seeds for spring",
+    "outcome": "You give the next gardener a little envelope with planting instructions.",
+    "effects": {
+     "karma": 4,
+     "smarts": 2
+    }
+   },
+   {
+    "text": "Draw it before it fades",
+    "outcome": "You keep a bright yellow page to look at when the window goes bare.",
+    "effects": {
+     "happiness": 4,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "chalk_town",
+  "title": "A town of chalk",
+  "description": "You chalk a winding street on the pavement. Other children arrive carrying different colors.",
+  "category": "Relationships",
+  "minAge": 4,
+  "maxAge": 11,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Invite new neighbors",
+    "outcome": "By teatime your street has a bakery, a zoo and a very ambitious airport.",
+    "effects": {
+     "bond": 4,
+     "karma": 2
+    }
+   },
+   {
+    "text": "Draw the map",
+    "outcome": "You connect everybody's buildings with bridges and one extremely long slide.",
+    "effects": {
+     "smarts": 4,
+     "happiness": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "bedtime_story",
+  "title": "One unfinished story",
+  "description": "Your favorite bedtime story has lost its last page.",
+  "category": "Family",
+  "minAge": 3,
+  "maxAge": 8,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Invent an ending",
+    "outcome": "Your ending features a talking shoe. The family requests an encore.",
+    "effects": {
+     "happiness": 4,
+     "bond": 1
+    }
+   },
+   {
+    "text": "Look for the missing page",
+    "outcome": "You find it behind the bed along with a pencil you thought had vanished forever.",
+    "effects": {
+     "discipline": 3,
+     "smarts": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "first_recital",
+  "title": "The empty triangle part",
+  "description": "The class rhythm band needs someone to strike a triangle exactly once.",
+  "category": "Education",
+  "minAge": 5,
+  "maxAge": 11,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Count every beat",
+    "outcome": "Your single bright note arrives precisely on time.",
+    "effects": {
+     "discipline": 4,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Volunteer to introduce the band",
+    "outcome": "You remember everybody's name, including the triangle player.",
+    "effects": {
+     "bond": 3,
+     "smarts": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "paper_bridge",
+  "title": "The paper bridge",
+  "description": "Your class gets three sheets of paper and a challenge to span two desks.",
+  "category": "Education",
+  "minAge": 6,
+  "maxAge": 14,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Fold an accordion",
+    "outcome": "Your folded bridge holds the class pencil case.",
+    "effects": {
+     "smarts": 4,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Recruit a test team",
+    "outcome": "Your team tests four shapes and shares the credit for the strongest.",
+    "effects": {
+     "bond": 3,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "stray_lunchbox",
+  "title": "The empty lunchbox",
+  "description": "A classmate opens their lunchbox and finds that someone packed it with napkins and nothing else.",
+  "category": "Education",
+  "minAge": 6,
+  "maxAge": 17,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Share your lunch",
+    "outcome": "Half a sandwich buys you a lunchtime conversation you'll remember.",
+    "effects": {
+     "karma": 4,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Find the lunch supervisor",
+    "outcome": "A spare meal appears, and nobody has to make a fuss about it.",
+    "effects": {
+     "smarts": 2,
+     "karma": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "spelling_bee",
+  "title": "A tricky last word",
+  "description": "You have reached the last round of the school spelling bee. The word sounds entirely unlike its spelling.",
+  "category": "Education",
+  "minAge": 7,
+  "maxAge": 14,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Ask for its origin",
+    "outcome": "A clue in the word's history gets you three letters further.",
+    "effects": {
+     "smarts": 4,
+     "discipline": 1
+    }
+   },
+   {
+    "text": "Say it out loud first",
+    "outcome": "You hear the syllables fall into place and finish to warm applause.",
+    "effects": {
+     "happiness": 3,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "relay_baton",
+  "title": "The dropped baton",
+  "description": "A runner drops the baton during your school's relay practice. The coach asks how to use the remaining time.",
+  "category": "Education",
+  "minAge": 7,
+  "maxAge": 17,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Practice handoffs together",
+    "outcome": "By the final run, every runner reaches back at just the right moment.",
+    "effects": {
+     "bond": 3,
+     "health": 3
+    }
+   },
+   {
+    "text": "Time the practice laps",
+    "outcome": "Your notes help the team spot the turn that slows everyone down.",
+    "effects": {
+     "smarts": 3,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "class_pet",
+  "title": "Weekend with the class pet",
+  "description": "A small, rather opinionated guinea pig needs a home for the weekend.",
+  "category": "Education",
+  "minAge": 6,
+  "maxAge": 12,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Volunteer to care for it",
+    "outcome": "You learn that lettuce can make more noise than you ever imagined.",
+    "effects": {
+     "discipline": 4,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Draw a care schedule",
+    "outcome": "The volunteer takes home a colorful chart and a list of approved snacks.",
+    "effects": {
+     "karma": 3,
+     "smarts": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "science_corner",
+  "title": "Something under the lens",
+  "description": "The school microscope is free during lunch. A drop of pond water waits on the slide.",
+  "category": "Education",
+  "minAge": 8,
+  "maxAge": 17,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Sketch what you see",
+    "outcome": "A wriggling speck becomes a whole page of careful observations.",
+    "effects": {
+     "smarts": 5,
+     "discipline": 1
+    }
+   },
+   {
+    "text": "Call someone over",
+    "outcome": "You trade places at the eyepiece and invent names for the tiny swimmers.",
+    "effects": {
+     "bond": 3,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "stage_curtain",
+  "title": "Behind the curtain",
+  "description": "There is one place left in the school play, and a whole backstage crew still to assemble.",
+  "category": "Education",
+  "minAge": 8,
+  "maxAge": 17,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Audition for the part",
+    "outcome": "You learn to project your voice to the very last row.",
+    "effects": {
+     "happiness": 3,
+     "stress": 2,
+     "fame": 2
+    }
+   },
+   {
+    "text": "Join the stage crew",
+    "outcome": "Your cardboard moon rises without a sound on opening night.",
+    "effects": {
+     "discipline": 3,
+     "bond": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "library_whispers",
+  "title": "The margin mystery",
+  "description": "A school library book contains a penciled question beside the final chapter.",
+  "category": "Education",
+  "minAge": 9,
+  "maxAge": 17,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Start a discussion",
+    "outcome": "Your teacher turns the question into the liveliest lesson of the week.",
+    "effects": {
+     "smarts": 3,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Write a private response",
+    "outcome": "You fill a notebook page with an answer that changes halfway through.",
+    "effects": {
+     "smarts": 4,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "club_banner",
+  "title": "A banner for the club",
+  "description": "Your club's meeting place is hard to find. Someone suggests making a sign for the door.",
+  "category": "Community",
+  "minAge": 8,
+  "weight": 4,
+  "requires": [
+   "club"
+  ],
+  "choices": [
+   {
+    "text": "Paint the lettering",
+    "outcome": "The bright sign draws a curious new member on its first afternoon.",
+    "effects": {
+     "happiness": 3,
+     "bond": 3
+    }
+   },
+   {
+    "text": "Add a welcome note",
+    "outcome": "A newcomer tells you the note made it easier to walk in.",
+    "effects": {
+     "karma": 4,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "seat_change",
+  "title": "A different seat",
+  "description": "Your usual desk is taken. The empty seat by the window is next to someone who has barely spoken all term.",
+  "category": "Education",
+  "minAge": 6,
+  "maxAge": 17,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Introduce yourself",
+    "outcome": "You discover the quietest person in class knows the funniest riddles.",
+    "effects": {
+     "bond": 4,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Bring them into a group game",
+    "outcome": "You clear a space in the game and a new voice joins the room.",
+    "effects": {
+     "karma": 3,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "paper_route",
+  "title": "The crooked stack",
+  "description": "A neighbor wants help sorting a stack of local newspapers before the delivery round.",
+  "category": "Finances",
+  "minAge": 10,
+  "maxAge": 17,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Help with the sorting",
+    "outcome": "Your hands turn gray with ink and you earn a few bills of your own.",
+    "effects": {
+     "money": 20,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Read the local news",
+    "outcome": "You find a story about a street you walk down every day.",
+    "effects": {
+     "smarts": 3,
+     "happiness": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "class_vote",
+  "title": "An empty seat on council",
+  "description": "Class council nominations close today. A friend thinks the school could do more about waste.",
+  "category": "Education",
+  "minAge": 11,
+  "maxAge": 17,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Put your name forward",
+    "outcome": "Your campaign starts with six handwritten posters and a very lively lunch.",
+    "effects": {
+     "fame": 2,
+     "discipline": 3,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Help write the proposal",
+    "outcome": "A clear proposal gets the idea onto the first meeting's agenda.",
+    "effects": {
+     "smarts": 3,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "wrongly_blamed",
+  "title": "A broken model",
+  "description": "A model in the art room breaks. A student who was outside at the time is getting the blame.",
+  "category": "Education",
+  "minAge": 9,
+  "maxAge": 17,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Speak up in class",
+    "outcome": "You describe what you saw and the teacher corrects the record.",
+    "effects": {
+     "karma": 5,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Write to the teacher",
+    "outcome": "Your note clears the student's name before the next lesson.",
+    "effects": {
+     "discipline": 2,
+     "karma": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "family_recipe",
+  "title": "The smudged recipe",
+  "description": "A family recipe card says to add 'enough' of three ingredients. Nobody agrees on how much that means.",
+  "category": "Family",
+  "minAge": 7,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Cook by taste",
+    "outcome": "Your version tastes different, and somebody asks for seconds.",
+    "effects": {
+     "happiness": 3,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Measure the ingredients",
+    "outcome": "You make a fresh card so the next cook can follow along.",
+    "effects": {
+     "discipline": 3,
+     "smarts": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "bus_window",
+  "title": "One stop too far",
+  "description": "You miss your bus stop while watching a flock of birds wheel over the rooftops.",
+  "category": "Travel",
+  "minAge": 13,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Walk the extra distance",
+    "outcome": "You get home later and discover a pocket park on the way.",
+    "effects": {
+     "health": 3,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Study the route map",
+    "outcome": "You find a quicker connection for next time.",
+    "effects": {
+     "smarts": 3,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "open_mic",
+  "title": "Four minutes on stage",
+  "description": "An open mic has a four-minute gap. The host is asking the room for one last volunteer.",
+  "category": "Lifestyle",
+  "minAge": 13,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Try an original piece",
+    "outcome": "Your hands shake at first. Then someone in the front row starts tapping along.",
+    "effects": {
+     "fame": 3,
+     "happiness": 2,
+     "stress": 1
+    },
+    "next": "mic_invitation"
+   },
+   {
+    "text": "Stay and encourage the acts",
+    "outcome": "A nervous performer tells you your applause helped them finish.",
+    "effects": {
+     "karma": 3,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "mic_invitation",
+  "title": "A return invitation",
+  "description": "The open-mic host remembers your first performance and offers you an entire set.",
+  "category": "Milestone",
+  "minAge": 13,
+  "weight": 1,
+  "requires": [
+   "followup"
+  ],
+  "choices": [
+   {
+    "text": "Prepare a new set",
+    "outcome": "You practice until the last line feels as natural as saying your name.",
+    "effects": {
+     "discipline": 3,
+     "fame": 4,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Share the slot",
+    "outcome": "Two first-time performers get a turn beside you.",
+    "effects": {
+     "karma": 4,
+     "bond": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "film_contest",
+  "title": "A film in sixty seconds",
+  "description": "A local festival invites one-minute films shot on a phone. You have a free afternoon.",
+  "category": "Lifestyle",
+  "minAge": 13,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Film your neighborhood",
+    "outcome": "The corner shop owner watches your film three times and shows it to a customer.",
+    "effects": {
+     "fame": 2,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Edit a sound experiment",
+    "outcome": "The hum of streetlights and a squeaky gate make a strange little score.",
+    "effects": {
+     "smarts": 3,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "school_walkout",
+  "title": "The missing rehearsal",
+  "description": "A timetable change cancels your class's rehearsal space. The decision still has time to be reconsidered.",
+  "category": "Education",
+  "minAge": 12,
+  "maxAge": 17,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Collect signatures",
+    "outcome": "You present a full page of names and secure one rehearsal a week.",
+    "effects": {
+     "bond": 3,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Find another venue",
+    "outcome": "The library offers a room if everyone helps stack chairs afterward.",
+    "effects": {
+     "smarts": 3,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "exam_week",
+  "title": "Two exams, one afternoon",
+  "description": "Two exams land on the same afternoon. You know one subject far better than the other.",
+  "category": "Education",
+  "minAge": 13,
+  "maxAge": 26,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Practice the harder subject",
+    "outcome": "A tricky question feels familiar when you turn the paper over.",
+    "effects": {
+     "smarts": 4,
+     "discipline": 2,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Make time for sleep",
+    "outcome": "You arrive rested and can think clearly through both papers.",
+    "effects": {
+     "health": 3,
+     "stress": -4
+    }
+   }
+  ]
+ },
+ {
+  "id": "borrowed_jacket",
+  "title": "A borrowed jacket",
+  "description": "You return a borrowed jacket and notice a small tear at the cuff.",
+  "category": "Relationships",
+  "minAge": 12,
+  "weight": 4,
+  "requires": [
+   "friend"
+  ],
+  "choices": [
+   {
+    "text": "Offer to mend it",
+    "outcome": "The repair is visible, but so is the care you put into it.",
+    "effects": {
+     "discipline": 2,
+     "bond": 4
+    }
+   },
+   {
+    "text": "Explain what happened",
+    "outcome": "Your friend appreciates hearing the story straight from you.",
+    "effects": {
+     "karma": 3,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "yearbook_margin",
+  "title": "A blank yearbook page",
+  "description": "Someone hands you a yearbook with one completely blank page at the back.",
+  "category": "Education",
+  "minAge": 13,
+  "maxAge": 17,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Write a proper letter",
+    "outcome": "You put down one memory you hope will still make sense in twenty years.",
+    "effects": {
+     "bond": 4,
+     "happiness": 1
+    }
+   },
+   {
+    "text": "Draw a class cartoon",
+    "outcome": "The page makes the rounds until everyone has signed their own caricature.",
+    "effects": {
+     "happiness": 3,
+     "fame": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "market_stall",
+  "title": "One morning at the market",
+  "description": "A stallholder offers you a few hours of paid work arranging produce before the market opens.",
+  "category": "Finances",
+  "minAge": 14,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Take the early shift",
+    "outcome": "You leave with sore arms, fresh fruit and your pay in a paper envelope.",
+    "effects": {
+     "money": 65,
+     "discipline": 3,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Trade an hour for a lesson",
+    "outcome": "You learn how to spot a ripe plum without bruising it.",
+    "effects": {
+     "smarts": 3,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "friend_secret",
+  "title": "A message sent too widely",
+  "description": "A friend's private message has landed in a group chat by mistake. Their typing indicator appears, then vanishes.",
+  "category": "Relationships",
+  "minAge": 13,
+  "weight": 4,
+  "requires": [
+   "friend"
+  ],
+  "choices": [
+   {
+    "text": "Change the subject",
+    "outcome": "The conversation moves on. Your friend thanks you later.",
+    "effects": {
+     "bond": 4,
+     "karma": 2
+    }
+   },
+   {
+    "text": "Check in privately",
+    "outcome": "You spend the afternoon talking it through with them.",
+    "effects": {
+     "bond": 5,
+     "stress": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "trail_marker",
+  "title": "A fork in the trail",
+  "description": "At a familiar walking trail, a new sign points to a restored wetland viewing platform.",
+  "category": "Health",
+  "minAge": 8,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Take the long loop",
+    "outcome": "You walk home tired enough for a good night's sleep.",
+    "effects": {
+     "health": 4,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Watch from the platform",
+    "outcome": "A patient ten minutes rewards you with a flash of blue wings.",
+    "effects": {
+     "happiness": 3,
+     "smarts": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "after_school_shift",
+  "title": "A Saturday shift",
+  "description": "The local café needs someone to cover a Saturday morning. You have schoolwork waiting at home.",
+  "category": "Finances",
+  "minAge": 15,
+  "maxAge": 17,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Cover the shift",
+    "outcome": "You earn your pay and finish your homework later than planned.",
+    "effects": {
+     "money": 85,
+     "discipline": 2,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Keep the morning free",
+    "outcome": "A quiet morning lets you finish the assignment with time to spare.",
+    "effects": {
+     "smarts": 3,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "school_bursary",
+  "title": "A small bursary",
+  "description": "A community bursary asks applicants to describe one problem they would like to solve.",
+  "category": "Education",
+  "minAge": 15,
+  "maxAge": 25,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Submit an application",
+    "outcome": "Your thoughtful answer earns a modest award for learning supplies.",
+    "effects": {
+     "money": 250,
+     "smarts": 2,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Help a classmate apply",
+    "outcome": "Your classmate turns a muddled idea into a clear first draft.",
+    "effects": {
+     "karma": 4,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "postcard_project",
+  "title": "A postcard with no picture",
+  "description": "A community art table hands out blank postcards and asks for pictures of places worth keeping.",
+  "category": "Community",
+  "minAge": 7,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Draw your street",
+    "outcome": "Your drawing goes into a public display beside the town map.",
+    "effects": {
+     "fame": 1,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Write about a quiet place",
+    "outcome": "A stranger leaves a note saying they went looking for it.",
+    "effects": {
+     "karma": 2,
+     "smarts": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "permit_photo",
+  "title": "Picture day",
+  "description": "The booth for your new ID takes a photo precisely as you start to sneeze.",
+  "category": "Lifestyle",
+  "minAge": 16,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Pay for a second strip",
+    "outcome": "You leave with a respectable photo and a ridiculous souvenir.",
+    "effects": {
+     "money": -6,
+     "looks": 2,
+     "happiness": 1
+    }
+   },
+   {
+    "text": "Keep the original",
+    "outcome": "The expression makes you laugh every time you reach for your wallet.",
+    "effects": {
+     "happiness": 3,
+     "stress": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "commute_swap",
+  "title": "A different commute",
+  "description": "The road to work is under repair. A colleague knows a quieter route past a row of gardens.",
+  "category": "Career",
+  "minAge": 16,
+  "weight": 4,
+  "requires": [
+   "job"
+  ],
+  "choices": [
+   {
+    "text": "Travel together",
+    "outcome": "The journey becomes a welcome part of the working day.",
+    "effects": {
+     "bond": 3,
+     "stress": -3
+    }
+   },
+   {
+    "text": "Try cycling the detour",
+    "outcome": "You build a morning routine that leaves you a little stronger.",
+    "effects": {
+     "health": 4,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "customer_note",
+  "title": "An unsigned compliment",
+  "description": "A note thanking the team arrives at work. The writer mentions a small favor only you remember doing.",
+  "category": "Career",
+  "minAge": 16,
+  "weight": 4,
+  "requires": [
+   "job"
+  ],
+  "choices": [
+   {
+    "text": "Share it with the team",
+    "outcome": "The note goes on the wall where everyone can see it.",
+    "effects": {
+     "bond": 3,
+     "performance": 3
+    }
+   },
+   {
+    "text": "Keep a copy for your review",
+    "outcome": "Your manager gets a clear example of your work at its best.",
+    "effects": {
+     "performance": 5,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "messy_handover",
+  "title": "The missing handover",
+  "description": "A colleague leaves for vacation and a shared project has no handover notes.",
+  "category": "Career",
+  "minAge": 16,
+  "weight": 4,
+  "requires": [
+   "job"
+  ],
+  "choices": [
+   {
+    "text": "Rebuild the checklist",
+    "outcome": "You trace the open tasks and save the next shift a headache.",
+    "effects": {
+     "performance": 5,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Pair up with a colleague",
+    "outcome": "Two memories prove more reliable than one.",
+    "effects": {
+     "bond": 3,
+     "performance": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "mentor_tea",
+  "title": "An invitation to tea",
+  "description": "An experienced coworker offers an hour to talk about the parts of the job nobody teaches.",
+  "category": "Career",
+  "minAge": 16,
+  "weight": 4,
+  "requires": [
+   "job"
+  ],
+  "choices": [
+   {
+    "text": "Bring your hardest question",
+    "outcome": "You leave with a practical answer and an invitation to try it out.",
+    "effects": {
+     "performance": 4,
+     "smarts": 2
+    },
+    "next": "mentor_return"
+   },
+   {
+    "text": "Ask about their first year",
+    "outcome": "A story about an early mistake makes your own feel less enormous.",
+    "effects": {
+     "bond": 3,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "mentor_return",
+  "title": "Passing it along",
+  "description": "A newcomer asks for advice. You remember the advice someone once took the time to give you.",
+  "category": "Community",
+  "minAge": 16,
+  "weight": 1,
+  "requires": [
+   "followup"
+  ],
+  "choices": [
+   {
+    "text": "Make time to help",
+    "outcome": "You pass on the lesson and discover how much you have learned.",
+    "effects": {
+     "karma": 4,
+     "smarts": 2
+    }
+   },
+   {
+    "text": "Write a short guide",
+    "outcome": "Your guide outlasts the conversation and finds another reader.",
+    "effects": {
+     "discipline": 3,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "work_credit",
+  "title": "Credit on the last page",
+  "description": "A successful project report lists your name and quietly leaves out a teammate.",
+  "category": "Career",
+  "minAge": 16,
+  "weight": 4,
+  "requires": [
+   "job"
+  ],
+  "choices": [
+   {
+    "text": "Request a correction",
+    "outcome": "The revised report names everyone who did the work.",
+    "effects": {
+     "karma": 4,
+     "bond": 3
+    }
+   },
+   {
+    "text": "Thank them at the meeting",
+    "outcome": "Your teammate gets a round of applause and a word with the manager.",
+    "effects": {
+     "bond": 4,
+     "performance": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "awkward_rota",
+  "title": "The uneven rota",
+  "description": "You notice that one coworker has been assigned every closing shift this month.",
+  "category": "Career",
+  "minAge": 16,
+  "weight": 4,
+  "requires": [
+   "job"
+  ],
+  "choices": [
+   {
+    "text": "Swap one of your shifts",
+    "outcome": "You get home late, and your teammate gets an evening with family.",
+    "effects": {
+     "karma": 3,
+     "bond": 3,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Suggest a rotating schedule",
+    "outcome": "Your spreadsheet spreads the unpopular shifts across the team.",
+    "effects": {
+     "smarts": 2,
+     "performance": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "busy_season",
+  "title": "One more deadline",
+  "description": "Your manager asks who can take an extra assignment during the busiest week of the year.",
+  "category": "Career",
+  "minAge": 16,
+  "weight": 4,
+  "requires": [
+   "job"
+  ],
+  "choices": [
+   {
+    "text": "Take the extra assignment",
+    "outcome": "You deliver under pressure, although the long evenings take their toll.",
+    "effects": {
+     "performance": 6,
+     "stress": 5,
+     "health": -1
+    }
+   },
+   {
+    "text": "Renegotiate the schedule",
+    "outcome": "The team agrees to a later deadline and produces more careful work.",
+    "effects": {
+     "discipline": 2,
+     "performance": 2,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "training_seat",
+  "title": "The spare training seat",
+  "description": "A last-minute cancellation leaves a place on an afternoon training course.",
+  "category": "Career",
+  "minAge": 16,
+  "weight": 4,
+  "requires": [
+   "job"
+  ],
+  "choices": [
+   {
+    "text": "Take the course",
+    "outcome": "A new technique solves a problem you had been working around for months.",
+    "effects": {
+     "smarts": 3,
+     "performance": 4
+    }
+   },
+   {
+    "text": "Offer it to a junior coworker",
+    "outcome": "Your coworker shares their notes and remembers the favor.",
+    "effects": {
+     "karma": 3,
+     "bond": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "quiet_raise",
+  "title": "A review with room",
+  "description": "Your annual review ends with a question about what would make your work more sustainable.",
+  "category": "Career",
+  "minAge": 16,
+  "weight": 4,
+  "requires": [
+   "job"
+  ],
+  "choices": [
+   {
+    "text": "Ask for a one-time bonus",
+    "outcome": "You document the extra work and receive a modest recognition payment.",
+    "effects": {
+     "money": 350,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Ask for protected focus time",
+    "outcome": "A quieter afternoon each week makes the job feel manageable again.",
+    "effects": {
+     "stress": -5,
+     "performance": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "research_poster",
+  "title": "The poster session",
+  "description": "You have a chance to present a small project to visitors at school.",
+  "category": "Education",
+  "minAge": 12,
+  "maxAge": 30,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Explain the failed attempts",
+    "outcome": "The best question comes from someone who spotted the same dead end.",
+    "effects": {
+     "smarts": 4,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Make it hands-on",
+    "outcome": "A crowd gathers to try your demonstration for themselves.",
+    "effects": {
+     "fame": 2,
+     "bond": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "wallet_on_bench",
+  "title": "The wallet on the bench",
+  "description": "A wallet rests on a park bench. Inside are a bus pass, a photograph and a little cash.",
+  "category": "Community",
+  "minAge": 7,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Take it to the park office",
+    "outcome": "The owner gets everything back, including the photograph.",
+    "effects": {
+     "karma": 5,
+     "discipline": 1
+    }
+   },
+   {
+    "text": "Wait nearby for the owner",
+    "outcome": "A breathless stranger returns and treats you to a drink in thanks.",
+    "effects": {
+     "karma": 3,
+     "happiness": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "flat_tire",
+  "title": "A puncture in the rain",
+  "description": "On your way home, you come across a cyclist standing beside a flat tire in the rain.",
+  "category": "Community",
+  "minAge": 13,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Help wheel the bike",
+    "outcome": "The two of you get soaked, but the long walk goes quickly.",
+    "effects": {
+     "karma": 4,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Find a nearby repair shop",
+    "outcome": "Your directions get the cyclist indoors just before the heaviest rain.",
+    "effects": {
+     "smarts": 2,
+     "karma": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "flat_inspection",
+  "title": "The dripping tap",
+  "description": "A tap at home has developed an irregular drip that sounds especially loud at night.",
+  "category": "Finances",
+  "minAge": 18,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Arrange a repair",
+    "outcome": "The bill stings a little, but the kitchen is finally quiet.",
+    "effects": {
+     "money": -75,
+     "stress": -4
+    }
+   },
+   {
+    "text": "Learn from a neighbor",
+    "outcome": "A neighbor shows you how the washer fits and lends you a wrench.",
+    "effects": {
+     "smarts": 3,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "museum_ticket",
+  "title": "An extra museum ticket",
+  "description": "A free ticket to the local museum appears on the community noticeboard. Two exhibits are about to close.",
+  "category": "Lifestyle",
+  "minAge": 8,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Study the old tools",
+    "outcome": "A plain-looking iron hook turns out to explain an entire vanished trade.",
+    "effects": {
+     "smarts": 4,
+     "happiness": 1
+    }
+   },
+   {
+    "text": "Visit the portrait rooms",
+    "outcome": "One painted expression stays with you for the rest of the afternoon.",
+    "effects": {
+     "happiness": 4,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "odd_receipt",
+  "title": "The extra item",
+  "description": "Your grocery receipt includes an item you never put in your basket.",
+  "category": "Finances",
+  "minAge": 16,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Ask for the correction",
+    "outcome": "The cashier finds the error and refunds your overpayment.",
+    "effects": {
+     "money": 12,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Flag the shelf label too",
+    "outcome": "The staff correct a confusing label before someone else pays too much.",
+    "effects": {
+     "karma": 3,
+     "smarts": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "first_aid_class",
+  "title": "Saturday at the hall",
+  "description": "A community center offers a hands-on safety workshop and an extra place on the setup crew.",
+  "category": "Community",
+  "minAge": 14,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Attend the workshop",
+    "outcome": "You leave calmer about handling a stressful situation.",
+    "effects": {
+     "smarts": 3,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Set up the room",
+    "outcome": "Your stack of neatly labeled supplies keeps the afternoon running smoothly.",
+    "effects": {
+     "karma": 4,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "rainy_train",
+  "title": "A stalled train",
+  "description": "Your train stops between stations. The person opposite you has a deck of cards and an empty seat.",
+  "category": "Travel",
+  "minAge": 12,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Join the card game",
+    "outcome": "By the time the train moves, you know three names and one new game.",
+    "effects": {
+     "happiness": 4,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Use the unexpected quiet",
+    "outcome": "You read an entire chapter without checking the time.",
+    "effects": {
+     "smarts": 2,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "renters_meeting",
+  "title": "The courtyard meeting",
+  "description": "Neighbors gather to decide what to do with a neglected patch of shared courtyard.",
+  "category": "Community",
+  "minAge": 18,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Suggest a vegetable bed",
+    "outcome": "You arrive the next weekend with a trowel and leave with muddy shoes.",
+    "effects": {
+     "health": 2,
+     "karma": 3
+    }
+   },
+   {
+    "text": "Plan an accessible bench",
+    "outcome": "A new spot to rest brings more neighbors into the courtyard.",
+    "effects": {
+     "karma": 4,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "small_claim",
+  "title": "A disputed bill",
+  "description": "A repair shop sends a second invoice for a job you already paid for. You still have the first receipt.",
+  "category": "Legal",
+  "minAge": 18,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Send the payment record",
+    "outcome": "A clear copy of the receipt closes the dispute with one email.",
+    "effects": {
+     "discipline": 3,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Request a meeting",
+    "outcome": "The shop explains its mix-up and offers a credit for your trouble.",
+    "effects": {
+     "money": 35,
+     "bond": 1,
+     "stress": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "jury_letter",
+  "title": "A community hearing",
+  "description": "A local hearing asks residents to comment on a late-night venue's license. You know the street well.",
+  "category": "Legal",
+  "minAge": 18,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Attend and speak",
+    "outcome": "Your account of life on the street becomes part of the public record.",
+    "effects": {
+     "karma": 3,
+     "stress": 2,
+     "fame": 1
+    }
+   },
+   {
+    "text": "Send written observations",
+    "outcome": "A carefully dated account helps the panel understand the neighborhood.",
+    "effects": {
+     "smarts": 2,
+     "discipline": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "unfamiliar_recipe",
+  "title": "Dinner with a map",
+  "description": "Your partner brings home a handwritten recipe from a place neither of you has visited.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 4,
+  "requires": [
+   "partner"
+  ],
+  "choices": [
+   {
+    "text": "Cook together",
+    "outcome": "You misread one ingredient and invent a dish worth making again.",
+    "effects": {
+     "bond": 5,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Plan a themed evening",
+    "outcome": "Music, maps and a tablecloth turn an ordinary meal into a small trip.",
+    "effects": {
+     "happiness": 4,
+     "bond": 2,
+     "money": -15
+    }
+   }
+  ]
+ },
+ {
+  "id": "anniversary_bus",
+  "title": "The anniversary detour",
+  "description": "The place you planned to visit with your partner is closed for repairs. The rest of the evening is free.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 4,
+  "requires": [
+   "partner"
+  ],
+  "choices": [
+   {
+    "text": "Revisit your first walk",
+    "outcome": "You remember a detail from that first walk your partner thought you'd forgotten.",
+    "effects": {
+     "bond": 5,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Pick a place by coin toss",
+    "outcome": "The unexpected evening becomes a favorite story.",
+    "effects": {
+     "happiness": 4,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "shared_calendar",
+  "title": "The double booking",
+  "description": "You and your partner have both promised to be in different places on the same evening.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 4,
+  "requires": [
+   "partner"
+  ],
+  "choices": [
+   {
+    "text": "Compare what matters",
+    "outcome": "You find a compromise and put next month's dates on one calendar.",
+    "effects": {
+     "bond": 4,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Handle the arrangements",
+    "outcome": "A few awkward calls let your partner keep an important promise.",
+    "effects": {
+     "karma": 3,
+     "bond": 3,
+     "stress": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "shoebox_theater",
+  "title": "Shoebox theater",
+  "description": "Your child has turned a shoebox into a theater. The first show needs an audience and a sound crew.",
+  "category": "Family",
+  "minAge": 18,
+  "weight": 4,
+  "requires": [
+   "child"
+  ],
+  "choices": [
+   {
+    "text": "Sit in the front row",
+    "outcome": "You applaud so warmly that the curtain rises for an encore.",
+    "effects": {
+     "bond": 5,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Make the sound effects",
+    "outcome": "A sheet of paper becomes a storm and two spoons become horse hooves.",
+    "effects": {
+     "bond": 3,
+     "smarts": 2,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "family_portrait",
+  "title": "Outside the photograph",
+  "description": "A box of family photos turns up. Your child wants to know who was behind the camera.",
+  "category": "Family",
+  "minAge": 18,
+  "weight": 4,
+  "requires": [
+   "child"
+  ],
+  "choices": [
+   {
+    "text": "Tell the untold stories",
+    "outcome": "The afternoon turns into an oral history of people usually outside the frame.",
+    "effects": {
+     "bond": 4,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Label the photographs",
+    "outcome": "Names, dates and places find their way onto the backs of the prints.",
+    "effects": {
+     "discipline": 3,
+     "bond": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "child_question",
+  "title": "A very big question",
+  "description": "Your child asks why people sometimes change their minds after making a promise.",
+  "category": "Family",
+  "minAge": 18,
+  "weight": 4,
+  "requires": [
+   "child"
+  ],
+  "choices": [
+   {
+    "text": "Talk about a time you did",
+    "outcome": "An honest story opens a conversation both of you will remember.",
+    "effects": {
+     "bond": 4,
+     "karma": 2
+    }
+   },
+   {
+    "text": "Ask what prompted it",
+    "outcome": "A playground disagreement turns out to be at the heart of the question.",
+    "effects": {
+     "bond": 5,
+     "smarts": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "family_budget",
+  "title": "The family wish list",
+  "description": "Your child makes a wish list that would cost more than a year's groceries.",
+  "category": "Family",
+  "minAge": 18,
+  "weight": 4,
+  "requires": [
+   "child"
+  ],
+  "choices": [
+   {
+    "text": "Make a savings chart",
+    "outcome": "You turn one small wish into a goal with a date and a row of boxes.",
+    "effects": {
+     "discipline": 4,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Plan a homemade version",
+    "outcome": "The handmade result costs very little and gets used immediately.",
+    "effects": {
+     "happiness": 3,
+     "bond": 3,
+     "money": -8
+    }
+   }
+  ]
+ },
+ {
+  "id": "friend_move",
+  "title": "The moving-day lift",
+  "description": "A friend is moving. Their lift is broken, and the boxes are already packed.",
+  "category": "Relationships",
+  "minAge": 16,
+  "weight": 4,
+  "requires": [
+   "friend"
+  ],
+  "choices": [
+   {
+    "text": "Carry the light boxes",
+    "outcome": "By the last trip, the stairwell feels a great deal taller.",
+    "effects": {
+     "health": 3,
+     "bond": 4,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Bring lunch for the crew",
+    "outcome": "Your sandwiches arrive exactly when everyone runs out of energy.",
+    "effects": {
+     "money": -25,
+     "bond": 4,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "book_return",
+  "title": "A long-overdue book",
+  "description": "A friend returns a book you lent them with little slips marking every passage they loved.",
+  "category": "Relationships",
+  "minAge": 8,
+  "weight": 4,
+  "requires": [
+   "friend"
+  ],
+  "choices": [
+   {
+    "text": "Compare favorite pages",
+    "outcome": "One conversation turns the book into two completely different stories.",
+    "effects": {
+     "smarts": 3,
+     "bond": 3
+    }
+   },
+   {
+    "text": "Lend them another",
+    "outcome": "Your friend's reading pile grows, and so does the list of things to discuss.",
+    "effects": {
+     "karma": 2,
+     "bond": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "shared_hobby",
+  "title": "A half-finished puzzle",
+  "description": "A friend spreads a half-finished jigsaw across your table. One corner looks suspiciously impossible.",
+  "category": "Relationships",
+  "minAge": 7,
+  "weight": 4,
+  "requires": [
+   "friend"
+  ],
+  "choices": [
+   {
+    "text": "Sort the edge pieces",
+    "outcome": "The missing corner was hiding in the middle of the box.",
+    "effects": {
+     "discipline": 3,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Work on it over tea",
+    "outcome": "The puzzle hardly changes. You learn a lot about your friend's week.",
+    "effects": {
+     "bond": 4,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "unexpected_invite",
+  "title": "One spare place",
+  "description": "A friend has a spare place on a weekend outing. The catch is an extremely early start.",
+  "category": "Travel",
+  "minAge": 16,
+  "weight": 4,
+  "requires": [
+   "friend"
+  ],
+  "choices": [
+   {
+    "text": "Set the alarm",
+    "outcome": "You arrive sleepy and return with a pocketful of strange little souvenirs.",
+    "effects": {
+     "happiness": 5,
+     "bond": 3,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Arrange a local walk instead",
+    "outcome": "A slower afternoon leaves you rested and caught up.",
+    "effects": {
+     "bond": 3,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "rolling_pin",
+  "title": "Sunday bread",
+  "description": "A neighbor sets freshly baked bread on the windowsill and invites you to help with the next loaf.",
+  "category": "Lifestyle",
+  "minAge": 8,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Learn to knead",
+    "outcome": "You recognize the right texture long before you learn the recipe by heart.",
+    "effects": {
+     "discipline": 3,
+     "smarts": 2
+    }
+   },
+   {
+    "text": "Bring something to share",
+    "outcome": "The bread disappears over a long conversation at the kitchen table.",
+    "effects": {
+     "bond": 3,
+     "happiness": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "annual_checkup",
+  "title": "An appointment opens up",
+  "description": "A canceled routine appointment fits neatly into your schedule.",
+  "category": "Health",
+  "minAge": 18,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Book the checkup",
+    "outcome": "You leave with a better understanding of your health and a practical plan.",
+    "effects": {
+     "health": 4,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Use the time to rest",
+    "outcome": "You protect the free hour and finally catch up on sleep.",
+    "effects": {
+     "health": 2,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "waiting_room",
+  "title": "The waiting-room notebook",
+  "description": "While managing an illness, you notice that your questions always come to mind after an appointment.",
+  "category": "Health",
+  "minAge": 8,
+  "weight": 4,
+  "requires": [
+   "sick"
+  ],
+  "choices": [
+   {
+    "text": "Keep a questions list",
+    "outcome": "At the next visit you remember everything you wanted to discuss.",
+    "effects": {
+     "health": 3,
+     "discipline": 3
+    }
+   },
+   {
+    "text": "Talk to someone you trust",
+    "outcome": "Saying your worries aloud makes the next appointment feel less daunting.",
+    "effects": {
+     "stress": -5,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "daily_stretch",
+  "title": "The stiff morning",
+  "description": "You wake up stiff after a long stretch of sitting. Your morning is unusually free.",
+  "category": "Health",
+  "minAge": 16,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Go for a gentle walk",
+    "outcome": "The fresh air clears your head and loosens your shoulders.",
+    "effects": {
+     "health": 3,
+     "stress": -3
+    }
+   },
+   {
+    "text": "Rearrange your workspace",
+    "outcome": "A better chair position makes the next long day more comfortable.",
+    "effects": {
+     "health": 2,
+     "discipline": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "unplugged_sunday",
+  "title": "A phone-free table",
+  "description": "A café puts a basket on each table for anyone who wants a screen-free hour.",
+  "category": "Health",
+  "minAge": 13,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Leave your phone in the basket",
+    "outcome": "Your coffee stays warm through an entire uninterrupted conversation.",
+    "effects": {
+     "stress": -4,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Read the newspaper",
+    "outcome": "A print story sends you down a much slower, happier rabbit hole.",
+    "effects": {
+     "smarts": 2,
+     "happiness": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "sleep_debt",
+  "title": "Midnight momentum",
+  "description": "It is late and your best idea of the week has just arrived.",
+  "category": "Health",
+  "minAge": 13,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Write it down and sleep",
+    "outcome": "The idea is still there in the morning and so is your energy.",
+    "effects": {
+     "health": 3,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Follow the idea tonight",
+    "outcome": "You make an exciting breakthrough and spend tomorrow yawning.",
+    "effects": {
+     "smarts": 4,
+     "happiness": 2,
+     "health": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "community_fund",
+  "title": "Choosing a grant",
+  "description": "With your finances secure, a neighborhood group invites you to fund a small local project.",
+  "category": "Finances",
+  "minAge": 18,
+  "weight": 4,
+  "requires": [
+   "wealthy"
+  ],
+  "choices": [
+   {
+    "text": "Sponsor the equipment",
+    "outcome": "A once-empty workshop fills with useful tools bearing your donation sticker.",
+    "effects": {
+     "money": -1000,
+     "karma": 6,
+     "fame": 2
+    }
+   },
+   {
+    "text": "Volunteer to review proposals",
+    "outcome": "Your careful questions help the group choose a project it can sustain.",
+    "effects": {
+     "discipline": 3,
+     "karma": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "dusty_collection",
+  "title": "The forgotten collectible",
+  "description": "A box of old belongings contains a small collectible that a local dealer recognizes.",
+  "category": "Finances",
+  "minAge": 18,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Sell it to the dealer",
+    "outcome": "An object you had forgotten pays for a comfortable week of groceries.",
+    "effects": {
+     "money": 180,
+     "happiness": 1
+    }
+   },
+   {
+    "text": "Learn its history",
+    "outcome": "A maker's mark leads you to a fascinating local archive.",
+    "effects": {
+     "smarts": 4,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "market_survey",
+  "title": "An honest customer",
+  "description": "A regular customer tells you exactly why the shop next door sometimes wins their business.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 4,
+  "requires": [
+   "business"
+  ],
+  "choices": [
+   {
+    "text": "Test their suggestion",
+    "outcome": "A small change to your offering brings several customers back.",
+    "effects": {
+     "money": 220,
+     "performance": 3
+    }
+   },
+   {
+    "text": "Ask for more feedback",
+    "outcome": "You collect specific ideas from people who know your business best.",
+    "effects": {
+     "smarts": 3,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "stockroom",
+  "title": "A stockroom surprise",
+  "description": "Your business has a shelf full of supplies you ordered twice by mistake.",
+  "category": "Finances",
+  "minAge": 18,
+  "weight": 4,
+  "requires": [
+   "business"
+  ],
+  "choices": [
+   {
+    "text": "Sell the surplus",
+    "outcome": "A nearby business takes the extras off your hands at a fair price.",
+    "effects": {
+     "money": 275,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Donate the supplies",
+    "outcome": "A community group puts your mistake to good use.",
+    "effects": {
+     "karma": 5,
+     "fame": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "business_market",
+  "title": "A stall at the festival",
+  "description": "The organizers of a neighborhood festival invite your business to take a stall.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 4,
+  "requires": [
+   "business"
+  ],
+  "choices": [
+   {
+    "text": "Run a demonstration",
+    "outcome": "People remember the process almost as well as they remember your name.",
+    "effects": {
+     "fame": 3,
+     "money": 130,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Sponsor a community table",
+    "outcome": "Your support gives a small local group a place at the festival.",
+    "effects": {
+     "money": -180,
+     "karma": 4,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "maple_weekend",
+  "title": "Maple weekend",
+  "description": "A Canadian sugar shack opens its doors for a spring weekend. The sight of steam rising above the roof draws you in.",
+  "category": "Travel",
+  "minAge": 6,
+  "weight": 4,
+  "requires": [
+   "canada"
+  ],
+  "choices": [
+   {
+    "text": "Follow the sap buckets",
+    "outcome": "You learn why a whole pan of sap only fills a small bottle.",
+    "effects": {
+     "smarts": 3,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Help at the tasting table",
+    "outcome": "You greet a steady stream of visitors with warm samples.",
+    "effects": {
+     "bond": 3,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "county_fair",
+  "title": "The county fair",
+  "description": "A county fair in the United States needs one more entry for its improvised craft table.",
+  "category": "Community",
+  "minAge": 6,
+  "weight": 4,
+  "requires": [
+   "usa"
+  ],
+  "choices": [
+   {
+    "text": "Enter a handmade piece",
+    "outcome": "Your piece finds a place between a wooden duck and an enormous quilt.",
+    "effects": {
+     "happiness": 3,
+     "fame": 1
+    }
+   },
+   {
+    "text": "Help someone set up",
+    "outcome": "A grateful exhibitor tells you the story behind every stitch.",
+    "effects": {
+     "karma": 3,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "village_fete",
+  "title": "On the village green",
+  "description": "A summer fête in the UK has a stubborn coconut shy and a cake stall doing brisk trade.",
+  "category": "Community",
+  "minAge": 6,
+  "weight": 4,
+  "requires": [
+   "uk"
+  ],
+  "choices": [
+   {
+    "text": "Have a go at the shy",
+    "outcome": "The coconut stays put but the cheering makes the whole attempt worthwhile.",
+    "effects": {
+     "happiness": 4,
+     "stress": -1
+    }
+   },
+   {
+    "text": "Work the cake stall",
+    "outcome": "You serve the last slice and know half the village by closing time.",
+    "effects": {
+     "bond": 3,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "lantern_evening",
+  "title": "Lantern evening",
+  "description": "Rows of paper lanterns light a summer festival street in Japan. A small procession is about to begin.",
+  "category": "Community",
+  "minAge": 6,
+  "weight": 4,
+  "requires": [
+   "japan"
+  ],
+  "choices": [
+   {
+    "text": "Watch the musicians",
+    "outcome": "One drum pattern follows you all the way home.",
+    "effects": {
+     "happiness": 4,
+     "smarts": 1
+    }
+   },
+   {
+    "text": "Join the cleanup team",
+    "outcome": "You finish the evening among new acquaintances as the lanterns go dark.",
+    "effects": {
+     "karma": 4,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "river_cleanup",
+  "title": "Something in the reeds",
+  "description": "A volunteer cleanup crew finds an old metal sign wedged in the reeds beside the river.",
+  "category": "Community",
+  "minAge": 10,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Help carry it out",
+    "outcome": "The crew clears the bank, and the old sign goes to the local museum.",
+    "effects": {
+     "health": 2,
+     "karma": 4
+    }
+   },
+   {
+    "text": "Research the name on it",
+    "outcome": "An old directory tells you what the riverside used to look like.",
+    "effects": {
+     "smarts": 4,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "ticket_mixup",
+  "title": "The wrong concert",
+  "description": "Your ticket is valid, the seat is correct, and the band is nothing like the one you meant to see.",
+  "category": "Lifestyle",
+  "minAge": 16,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Stay for the opening song",
+    "outcome": "A strange first chord turns into the best surprise of the week.",
+    "effects": {
+     "happiness": 4,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Ask about an exchange",
+    "outcome": "A patient ticket clerk helps you find the show you intended.",
+    "effects": {
+     "discipline": 3,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "sky_calendar",
+  "title": "Night of the meteor shower",
+  "description": "A clear sky arrives on the night of a meteor shower. The brightest part of town hides the stars.",
+  "category": "Lifestyle",
+  "minAge": 8,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Find a darker patch of sky",
+    "outcome": "You count seven bright streaks before you lose track of time.",
+    "effects": {
+     "happiness": 4,
+     "stress": -3
+    }
+   },
+   {
+    "text": "Learn the constellations",
+    "outcome": "By the end of the night you can find your way around three pieces of sky.",
+    "effects": {
+     "smarts": 4,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "language_swap",
+  "title": "The conversation table",
+  "description": "A language-exchange group sets aside its last chair for beginners.",
+  "category": "Education",
+  "minAge": 14,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Practice speaking",
+    "outcome": "You make three mistakes and one very understandable joke.",
+    "effects": {
+     "smarts": 4,
+     "bond": 1
+    }
+   },
+   {
+    "text": "Help translate a menu",
+    "outcome": "Pointing at pictures turns into a surprisingly rich conversation.",
+    "effects": {
+     "karma": 3,
+     "bond": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "missing_parcel",
+  "title": "The wrong doorstep",
+  "description": "A parcel addressed to somebody else turns up at your door. The street name is almost identical.",
+  "category": "Community",
+  "minAge": 16,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Deliver it yourself",
+    "outcome": "The recipient has been waiting all week and remembers your kindness.",
+    "effects": {
+     "karma": 4,
+     "health": 1
+    }
+   },
+   {
+    "text": "Contact the courier",
+    "outcome": "A driver corrects the address and the parcel makes its way home.",
+    "effects": {
+     "discipline": 2,
+     "karma": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "old_record",
+  "title": "The scratched record",
+  "description": "A market stall is playing a scratched recording of a song you half remember.",
+  "category": "Lifestyle",
+  "minAge": 20,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Buy the record",
+    "outcome": "The crackle becomes part of the song each time you play it.",
+    "effects": {
+     "money": -12,
+     "happiness": 4
+    }
+   },
+   {
+    "text": "Ask the seller about it",
+    "outcome": "The seller introduces you to an entire shelf of related music.",
+    "effects": {
+     "smarts": 3,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "orchard_key",
+  "title": "The orchard gate",
+  "description": "A community orchard needs someone to open the gate each weekend. You live close enough to help.",
+  "category": "Community",
+  "minAge": 18,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Volunteer as keyholder",
+    "outcome": "The first Saturday, a family with an empty basket is waiting when you arrive.",
+    "effects": {
+     "discipline": 3,
+     "karma": 3
+    },
+    "next": "orchard_harvest"
+   },
+   {
+    "text": "Join for picking day",
+    "outcome": "You leave with muddy knees, a bag of apples and a recipe for crumble.",
+    "effects": {
+     "health": 2,
+     "happiness": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "orchard_harvest",
+  "title": "More apples than baskets",
+  "description": "The orchard you helped open has produced its best crop in years. The shelves in the little shed are bending.",
+  "category": "Community",
+  "minAge": 18,
+  "weight": 1,
+  "requires": [
+   "followup"
+  ],
+  "choices": [
+   {
+    "text": "Organize a donation",
+    "outcome": "Boxes of fresh apples find their way onto dinner tables across the neighborhood.",
+    "effects": {
+     "karma": 5,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Host a pressing day",
+    "outcome": "Everyone goes home holding a bottle of juice they helped to make.",
+    "effects": {
+     "happiness": 4,
+     "fame": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "dawn_photography",
+  "title": "The dawn photography walk",
+  "description": "A photography group meets before sunrise to catch the river in its quietest hour.",
+  "category": "Lifestyle",
+  "minAge": 12,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Go with a camera",
+    "outcome": "Your favorite photograph turns out to be a single bird on a railing.",
+    "effects": {
+     "discipline": 2,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Bring a sketchbook",
+    "outcome": "You take home a page of small drawings and remarkably cold fingers.",
+    "effects": {
+     "smarts": 3,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "retirement_monday",
+  "title": "An unclaimed Monday",
+  "description": "Since retiring, your Monday mornings have been entirely your own. An old planner lies open on the table.",
+  "category": "Milestone",
+  "minAge": 18,
+  "weight": 4,
+  "requires": [
+   "retired"
+  ],
+  "choices": [
+   {
+    "text": "Start a weekly ritual",
+    "outcome": "A walk and a fresh notebook give Mondays a rhythm you look forward to.",
+    "effects": {
+     "health": 3,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Leave the page blank",
+    "outcome": "You spend the morning following your curiosity with no need to watch a clock.",
+    "effects": {
+     "happiness": 4,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "trade_stories",
+  "title": "Stories from the trade",
+  "description": "A local archivist wants to record what ordinary working days were like before your retirement.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 4,
+  "requires": [
+   "retired"
+  ],
+  "choices": [
+   {
+    "text": "Record an interview",
+    "outcome": "Small details you thought unremarkable become the heart of the recording.",
+    "effects": {
+     "fame": 2,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Collect other voices",
+    "outcome": "Your introductions help the archive represent more than one working life.",
+    "effects": {
+     "karma": 4,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "unused_tools",
+  "title": "Tools with time left",
+  "description": "Retirement has left several well-used tools sitting idle in a cupboard.",
+  "category": "Lifestyle",
+  "minAge": 18,
+  "weight": 4,
+  "requires": [
+   "retired"
+  ],
+  "choices": [
+   {
+    "text": "Teach someone to use them",
+    "outcome": "Your hands remember the motions, and a learner gets a careful first lesson.",
+    "effects": {
+     "karma": 4,
+     "smarts": 2
+    }
+   },
+   {
+    "text": "Start a personal project",
+    "outcome": "For the first time, you get to decide exactly when the work is finished.",
+    "effects": {
+     "happiness": 4,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "old_map",
+  "title": "A road erased",
+  "description": "An old street map shows a lane that disappeared years ago. You still remember walking it.",
+  "category": "Community",
+  "minAge": 55,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Trace the old route",
+    "outcome": "The route ends at a wall, but the journey brings back a vivid afternoon.",
+    "effects": {
+     "health": 2,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Annotate the map",
+    "outcome": "Your penciled landmarks add a personal layer to the town archive.",
+    "effects": {
+     "smarts": 2,
+     "karma": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "recorded_voice",
+  "title": "The voice on the tape",
+  "description": "While sorting a drawer you find a recording you made decades ago. The label has faded.",
+  "category": "Family",
+  "minAge": 45,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Listen all the way through",
+    "outcome": "Your younger voice sounds strange at first and then completely familiar.",
+    "effects": {
+     "happiness": 4,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Preserve the recording",
+    "outcome": "You save a clear copy and write down everything you remember about the day.",
+    "effects": {
+     "discipline": 3,
+     "smarts": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "dance_again",
+  "title": "The old dance step",
+  "description": "At a social dance, the musicians start a tune you remember from years ago.",
+  "category": "Lifestyle",
+  "minAge": 55,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Try the old steps",
+    "outcome": "The first turn is rusty. By the chorus you hardly have to think.",
+    "effects": {
+     "health": 3,
+     "happiness": 4
+    }
+   },
+   {
+    "text": "Teach the chorus rhythm",
+    "outcome": "Several people join in from their chairs and the room gets louder.",
+    "effects": {
+     "bond": 3,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "memoir_page",
+  "title": "One ordinary Tuesday",
+  "description": "A writing circle asks for a memory of an ordinary day rather than a grand occasion.",
+  "category": "Lifestyle",
+  "minAge": 45,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Write about a kitchen",
+    "outcome": "A smell you put into words brings an entire room back to life.",
+    "effects": {
+     "happiness": 3,
+     "smarts": 2
+    },
+    "next": "memoir_reading"
+   },
+   {
+    "text": "Write about a bus ride",
+    "outcome": "A nearly forgotten passenger takes center stage in your story.",
+    "effects": {
+     "smarts": 3,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "memoir_reading",
+  "title": "A page read aloud",
+  "description": "The writing circle asks permission to read your kitchen memory at its end-of-season gathering.",
+  "category": "Milestone",
+  "minAge": 45,
+  "weight": 1,
+  "requires": [
+   "followup"
+  ],
+  "choices": [
+   {
+    "text": "Read it yourself",
+    "outcome": "A stranger comes up afterward to describe a kitchen much like yours.",
+    "effects": {
+     "fame": 2,
+     "bond": 3
+    }
+   },
+   {
+    "text": "Give them a printed copy",
+    "outcome": "The page finds a quiet home in the circle's collection.",
+    "effects": {
+     "happiness": 3,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "long_friendship",
+  "title": "The old address book",
+  "description": "An address book opens to the name of someone you knew when you were much younger.",
+  "category": "Relationships",
+  "minAge": 50,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Try writing a letter",
+    "outcome": "Putting the old stories on paper makes the distance feel smaller.",
+    "effects": {
+     "happiness": 3,
+     "karma": 2
+    }
+   },
+   {
+    "text": "Make a memory album",
+    "outcome": "A few names and dates become a small history of the people you once knew.",
+    "effects": {
+     "discipline": 3,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "sewing_tin",
+  "title": "Buttons from other lives",
+  "description": "Your old sewing tin holds a button from a school coat and another from a jacket you wore for years.",
+  "category": "Lifestyle",
+  "minAge": 50,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Sew them into a sampler",
+    "outcome": "The sampler turns a drawer's worth of small things into something worth displaying.",
+    "effects": {
+     "discipline": 3,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Tell their stories",
+    "outcome": "Each button brings back a memory you had never thought to put into words.",
+    "effects": {
+     "bond": 3,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "walking_group",
+  "title": "A slower route",
+  "description": "Your local walking group asks for someone to lead a gentler route with regular places to rest.",
+  "category": "Health",
+  "minAge": 55,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Design the gentle route",
+    "outcome": "Several walkers return to the group because their pace finally fits.",
+    "effects": {
+     "karma": 4,
+     "health": 2
+    }
+   },
+   {
+    "text": "Join the route trial",
+    "outcome": "You help locate a shaded bench at just the right point.",
+    "effects": {
+     "health": 3,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "bird_count",
+  "title": "The winter bird count",
+  "description": "The annual bird count needs someone patient enough to watch one patch of garden for an hour.",
+  "category": "Community",
+  "minAge": 55,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Keep the count",
+    "outcome": "You submit a neat list and learn to tell two very similar birds apart.",
+    "effects": {
+     "smarts": 3,
+     "discipline": 3
+    }
+   },
+   {
+    "text": "Invite a younger observer",
+    "outcome": "Four eyes spot a bird you would have missed on your own.",
+    "effects": {
+     "bond": 3,
+     "karma": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "festival_judge",
+  "title": "A place on the panel",
+  "description": "A community festival wants a judge for its homemade-jam contest. The qualifications seem to be patience and a spoon.",
+  "category": "Community",
+  "minAge": 60,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Judge the entries",
+    "outcome": "You discover a surprisingly strong opinion about the perfect set of marmalade.",
+    "effects": {
+     "happiness": 4,
+     "fame": 1
+    }
+   },
+   {
+    "text": "Write notes for the makers",
+    "outcome": "Every jar goes home with a kind observation specific to its maker.",
+    "effects": {
+     "karma": 4,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "quiet_birthday",
+  "title": "The birthday request",
+  "description": "For your next birthday, people keep asking what sort of celebration you would enjoy.",
+  "category": "Milestone",
+  "minAge": 65,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Ask for stories",
+    "outcome": "The table fills with memories, some of which you hear for the first time.",
+    "effects": {
+     "bond": 4,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Choose a quiet outing",
+    "outcome": "One gentle excursion gives the day a shape that feels exactly right.",
+    "effects": {
+     "health": 2,
+     "stress": -4
+    }
+   }
+  ]
+ },
+ {
+  "id": "late_learning",
+  "title": "The beginner's bench",
+  "description": "A workshop welcomes absolute beginners of any age. The oldest bench in the room happens to be free.",
+  "category": "Education",
+  "minAge": 60,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Take the beginner's lesson",
+    "outcome": "The unfamiliar tool feels less awkward by the end of the morning.",
+    "effects": {
+     "smarts": 4,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Watch and trade stories",
+    "outcome": "The instructor listens as carefully to your experience as you do to theirs.",
+    "effects": {
+     "bond": 3,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "soap_bubbles",
+  "title": "Bubbles on the breeze",
+  "description": "A ring dipped in soapy water makes three floating bubbles. The biggest hovers just out of reach.",
+  "category": "Lifestyle",
+  "minAge": 1,
+  "maxAge": 5,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Chase the biggest",
+    "outcome": "You follow it with both hands open until it disappears against a leaf.",
+    "effects": {
+     "health": 2,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Watch the colors",
+    "outcome": "Green, purple and gold slide across the bubble before it pops.",
+    "effects": {
+     "smarts": 2,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "shadow_wall",
+  "title": "Shadow animals",
+  "description": "A lamp throws an enormous hand-shaped shadow onto the wall.",
+  "category": "Family",
+  "minAge": 2,
+  "maxAge": 6,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Make a shadow rabbit",
+    "outcome": "Your rabbit grows ears nearly as tall as you are.",
+    "effects": {
+     "smarts": 3,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Catch the shadow",
+    "outcome": "Every time you move, the strange animal on the wall moves too.",
+    "effects": {
+     "health": 2,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "tideline",
+  "title": "The line in the sand",
+  "description": "A shallow tray of damp sand and a jug of water make a miniature beach within arm's reach.",
+  "category": "Lifestyle",
+  "minAge": 2,
+  "maxAge": 6,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Dig a channel",
+    "outcome": "A tiny river runs exactly where your fingers told it to go.",
+    "effects": {
+     "smarts": 3,
+     "discipline": 1
+    }
+   },
+   {
+    "text": "Build an island",
+    "outcome": "Your crooked island stays dry long enough for one small stone to live on it.",
+    "effects": {
+     "happiness": 3,
+     "smarts": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "night_light",
+  "title": "The hallway light",
+  "description": "A stripe of light shines under your door while someone hums in the hallway.",
+  "category": "Family",
+  "minAge": 0,
+  "maxAge": 4,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Listen to the tune",
+    "outcome": "The melody grows familiar even as your eyelids grow heavy.",
+    "effects": {
+     "happiness": 2,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Hum a sound back",
+    "outcome": "The voice outside pauses, then answers your note.",
+    "effects": {
+     "bond": 3,
+     "smarts": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "playground_rules",
+  "title": "The changing rules",
+  "description": "The rules of a playground game seem to change every time a smaller player starts winning.",
+  "category": "Relationships",
+  "minAge": 6,
+  "maxAge": 13,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Agree on rules together",
+    "outcome": "The next round lasts twice as long and ends with everyone still playing.",
+    "effects": {
+     "karma": 4,
+     "bond": 3
+    }
+   },
+   {
+    "text": "Invent a cooperative round",
+    "outcome": "The whole group tries to beat yesterday's score instead.",
+    "effects": {
+     "happiness": 3,
+     "smarts": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "nesting_boxes",
+  "title": "Smaller and smaller",
+  "description": "A tower of painted boxes comes apart into seven boxes, each smaller than the one before.",
+  "category": "Lifestyle",
+  "minAge": 0,
+  "maxAge": 4,
+  "weight": 3,
+  "choices": [
+   {
+    "text": "Nest them together",
+    "outcome": "The last little box fits with a satisfying wooden click.",
+    "effects": {
+     "smarts": 3,
+     "discipline": 1
+    }
+   },
+   {
+    "text": "Knock down the tower",
+    "outcome": "The crash is so good that someone helps you build the tower again.",
+    "effects": {
+     "happiness": 3,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "school_radio",
+  "title": "Ten minutes of airtime",
+  "description": "The school radio station has ten minutes of silence to fill between the news and lunch.",
+  "category": "Education",
+  "minAge": 12,
+  "maxAge": 17,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Interview the caretaker",
+    "outcome": "Listeners learn who keeps the building running before anyone else arrives.",
+    "effects": {
+     "karma": 3,
+     "fame": 2
+    }
+   },
+   {
+    "text": "Play a sound quiz",
+    "outcome": "The mystery noise turns out to be a classroom window opening.",
+    "effects": {
+     "smarts": 3,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "college_library",
+  "title": "A shelf out of place",
+  "description": "In the college library, a book from another subject has landed among the books for your course.",
+  "category": "Education",
+  "minAge": 18,
+  "maxAge": 45,
+  "weight": 4,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Follow the unexpected subject",
+    "outcome": "Two ideas from different shelves connect in a way your notes never suggested.",
+    "effects": {
+     "smarts": 4,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Return it to the desk",
+    "outcome": "The librarian finds the person who had been looking for it all morning.",
+    "effects": {
+     "karma": 3,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "heritage_day",
+  "title": "The open workshop",
+  "description": "On heritage day, a usually closed workshop opens its doors. A former apprentice is demonstrating a forgotten craft.",
+  "category": "Lifestyle",
+  "minAge": 7,
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Try the sample piece",
+    "outcome": "A few minutes at the bench give you a new respect for a simple object.",
+    "effects": {
+     "smarts": 3,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Listen to the apprentice's stories",
+    "outcome": "You hear about the people whose names never made it onto the front door.",
+    "effects": {
+     "bond": 2,
+     "happiness": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "tryouts",
+  "title": "Tryout day",
+  "description": "The coach posts a list of starting spots on the gym door. One spot is still open, and the final drill is today.",
+  "category": "Education",
+  "minAge": 8,
+  "maxAge": 17,
+  "requires": [
+   "sports"
+  ],
+  "choices": [
+   {
+    "text": "Give the drill everything",
+    "outcome": "You finished the drill red-faced and out of breath. Your name went up on the list that evening.",
+    "effects": {
+     "health": 2,
+     "popularity": 4,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Help a nervous teammate warm up",
+    "outcome": "Your teammate made the cut. You didn't, but the coach noticed who kept the team together.",
+    "effects": {
+     "karma": 4,
+     "bond": 6,
+     "happiness": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "club_fundraiser",
+  "title": "The club fundraiser",
+  "description": "Your club needs money for a trip. Someone suggests a bake sale. Someone else suggests a car wash in October.",
+  "category": "Community",
+  "minAge": 8,
+  "maxAge": 17,
+  "requires": [
+   "club"
+  ],
+  "choices": [
+   {
+    "text": "Organize the bake sale",
+    "outcome": "You baked until midnight. The trip was paid for by noon.",
+    "effects": {
+     "discipline": 3,
+     "popularity": 3,
+     "bond": 5
+    }
+   },
+   {
+    "text": "Brave the cold car wash",
+    "outcome": "Everyone got soaked and nobody stopped laughing. You raised half the money and all of the memories.",
+    "effects": {
+     "happiness": 4,
+     "health": -1,
+     "bond": 6
+    }
+   }
+  ]
+ },
+ {
+  "id": "pet_escape",
+  "title": "The great escape",
+  "description": "The back gate was left open. Your pet is nowhere to be seen.",
+  "category": "Family",
+  "minAge": 5,
+  "maxAge": 17,
+  "requires": [
+   "pet"
+  ],
+  "choices": [
+   {
+    "text": "Search the neighborhood with a flashlight",
+    "outcome": "You found your pet under a neighbor's porch, very pleased with itself.",
+    "effects": {
+     "stress": 4,
+     "happiness": 3,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Make posters and wait by the door",
+    "outcome": "A neighbor called within the hour. Your pet had been eating their cat's dinner.",
+    "effects": {
+     "smarts": 2,
+     "stress": 2,
+     "karma": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "pet_report",
+  "title": "Show and tell",
+  "description": "Your class is doing presentations about something you love. Your pet seems like the obvious choice.",
+  "category": "Education",
+  "minAge": 5,
+  "maxAge": 11,
+  "requires": [
+   "pet",
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Bring photos and fun facts",
+    "outcome": "You knew more about your pet's species than the teacher did.",
+    "effects": {
+     "smarts": 3,
+     "popularity": 2
+    }
+   },
+   {
+    "text": "Ask if your pet can visit",
+    "outcome": "Your pet visited for ten minutes. It was the best ten minutes of the school year.",
+    "effects": {
+     "happiness": 4,
+     "popularity": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "step_dinner",
+  "title": "The first family dinner",
+  "description": "Your stepparent has cooked a dish nobody at the table has heard of. Everyone is waiting for you to try it first.",
+  "category": "Family",
+  "minAge": 5,
+  "maxAge": 17,
+  "requires": [
+   "stepfamily"
+  ],
+  "choices": [
+   {
+    "text": "Take a big bite and say thank you",
+    "outcome": "It was strange and surprisingly good. The table relaxed a little.",
+    "effects": {
+     "karma": 3,
+     "bond": 8
+    }
+   },
+   {
+    "text": "Push it around your plate",
+    "outcome": "Nobody said anything, but the silence was loud.",
+    "effects": {
+     "happiness": -2,
+     "bond": -5
+    }
+   }
+  ]
+ },
+ {
+  "id": "two_birthdays",
+  "title": "Two birthday cakes",
+  "description": "Since your parents separated, you get a birthday at each home. This year they've been scheduled for the same evening.",
+  "category": "Family",
+  "minAge": 6,
+  "maxAge": 17,
+  "requires": [
+   "divorced"
+  ],
+  "choices": [
+   {
+    "text": "Ask to move one to the weekend",
+    "outcome": "Both parents agreed. You ended up with two whole celebrations instead of two rushed ones.",
+    "effects": {
+     "happiness": 4,
+     "stress": -2,
+     "bond": 3
+    }
+   },
+   {
+    "text": "Try to fit both in",
+    "outcome": "You ate cake twice in three hours and felt every slice. Both parents looked relieved.",
+    "effects": {
+     "happiness": 2,
+     "health": -1,
+     "stress": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "sibling_room",
+  "title": "Sharing a room",
+  "description": "A new family arrangement means you'll be sharing a bedroom with your sibling.",
+  "category": "Family",
+  "minAge": 5,
+  "maxAge": 17,
+  "requires": [
+   "sibling"
+  ],
+  "choices": [
+   {
+    "text": "Draw a line down the middle",
+    "outcome": "The line lasted a week. Then you started building a fort across it together.",
+    "effects": {
+     "happiness": 2,
+     "bond": 6
+    }
+   },
+   {
+    "text": "Claim the top bunk",
+    "outcome": "You got the top bunk and a month of grumbling from below.",
+    "effects": {
+     "happiness": 3,
+     "bond": -4
+    }
+   }
+  ]
+ },
+ {
+  "id": "first_paycheck",
+  "title": "Your first paycheck",
+  "description": "Your first real paycheck arrives. It's smaller than you expected after taxes, but it's all yours.",
+  "category": "Finances",
+  "minAge": 12,
+  "maxAge": 17,
+  "requires": [
+   "teenJob"
+  ],
+  "choices": [
+   {
+    "text": "Save every cent",
+    "outcome": "You opened a savings account. Watching the number grow felt surprisingly good.",
+    "effects": {
+     "money": 120,
+     "discipline": 3
+    }
+   },
+   {
+    "text": "Treat your family to dinner",
+    "outcome": "Your parents tried to pay. You didn't let them.",
+    "effects": {
+     "money": -40,
+     "karma": 5,
+     "happiness": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "rush_shift",
+  "title": "The rush hour shift",
+  "description": "Two coworkers called in sick and the line is out the door. Your manager asks if you can stay late.",
+  "category": "Career",
+  "minAge": 14,
+  "maxAge": 17,
+  "requires": [
+   "teenJob"
+  ],
+  "choices": [
+   {
+    "text": "Stay and help",
+    "outcome": "You worked a double shift and earned the respect of everyone behind the counter.",
+    "effects": {
+     "money": 80,
+     "stress": 5,
+     "discipline": 3
+    }
+   },
+   {
+    "text": "Explain that you have homework",
+    "outcome": "Your manager wasn't thrilled, but your report card was.",
+    "effects": {
+     "smarts": 2,
+     "stress": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "road_trip_plan",
+  "title": "The road trip",
+  "description": "Your friends want to drive to the coast for the day, and you're the only one with a license.",
+  "category": "Travel",
+  "minAge": 16,
+  "maxAge": 19,
+  "requires": [
+   "license"
+  ],
+  "choices": [
+   {
+    "text": "Plan the route and drive",
+    "outcome": "You drove four hours with the windows down and the music loud. It was perfect.",
+    "effects": {
+     "happiness": 6,
+     "popularity": 4,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Suggest taking the train instead",
+    "outcome": "Everyone grumbled, then slept the whole way there. You arrived rested.",
+    "effects": {
+     "happiness": 3,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "lunch_table",
+  "title": "The lunch table",
+  "description": "A new student is standing with a tray, looking for somewhere to sit. There's space at your table.",
+  "category": "Relationships",
+  "minAge": 6,
+  "maxAge": 17,
+  "requires": [
+   "student"
+  ],
+  "weight": 2,
+  "choices": [
+   {
+    "text": "Wave them over",
+    "outcome": "You learned they can do a perfect impression of every teacher. Lunch got a lot louder.",
+    "effects": {
+     "karma": 5,
+     "popularity": 2,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Keep talking with your friends",
+    "outcome": "They found a seat across the room. You thought about it later.",
+    "effects": {
+     "karma": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "group_project",
+  "title": "The group project",
+  "description": "Your group project is due Friday. One member hasn't done anything, and it's Wednesday.",
+  "category": "Education",
+  "minAge": 9,
+  "maxAge": 17,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Do their part yourself",
+    "outcome": "You stayed up late and the project got an A. You're still a little annoyed.",
+    "effects": {
+     "smarts": 2,
+     "stress": 5,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Talk to them directly",
+    "outcome": "They had been struggling at home. You split the work and finished together.",
+    "effects": {
+     "karma": 4,
+     "bond": 5,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Tell the teacher",
+    "outcome": "The teacher adjusted the grades. Things were awkward in class for a week.",
+    "effects": {
+     "stress": -1,
+     "popularity": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "popular_invite",
+  "title": "The party everyone's talking about",
+  "description": "You've been invited to the biggest party of the year. Your parents haven't said yes.",
+  "category": "Relationships",
+  "minAge": 14,
+  "maxAge": 17,
+  "requires": [
+   "popular"
+  ],
+  "choices": [
+   {
+    "text": "Ask permission properly",
+    "outcome": "After a long negotiation, you got to go until eleven. It was enough.",
+    "effects": {
+     "happiness": 4,
+     "popularity": 2,
+     "bond": 3
+    }
+   },
+   {
+    "text": "Go anyway",
+    "outcome": "You had a great night, followed by a very long conversation at breakfast.",
+    "effects": {
+     "happiness": 5,
+     "popularity": 4,
+     "bond": -6,
+     "stress": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "rumor_mill",
+  "title": "The rumor",
+  "description": "Someone has started a rumor about you. You can feel people whispering in the hallway.",
+  "category": "Relationships",
+  "minAge": 11,
+  "maxAge": 17,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Laugh it off in public",
+    "outcome": "By the next week, everyone had moved on to something else.",
+    "effects": {
+     "popularity": 3,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Talk to a trusted adult",
+    "outcome": "A counselor helped you work out what to say. The whispers faded.",
+    "effects": {
+     "stress": -3,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Start a rumor back",
+    "outcome": "It worked, but you didn't feel good about it.",
+    "effects": {
+     "popularity": 2,
+     "karma": -6
+    }
+   }
+  ]
+ },
+ {
+  "id": "lonely_lunch",
+  "title": "An empty seat",
+  "description": "School has felt lonely lately. A club poster mentions a new group for people who like the same things you do.",
+  "category": "Relationships",
+  "minAge": 9,
+  "maxAge": 17,
+  "requires": [
+   "unpopular"
+  ],
+  "choices": [
+   {
+    "text": "Go to the first meeting",
+    "outcome": "There were only four people there, and you liked all of them.",
+    "effects": {
+     "happiness": 5,
+     "popularity": 4,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Talk to your family about it",
+    "outcome": "Your family listened. Just saying it out loud helped.",
+    "effects": {
+     "stress": -4,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "science_fair",
+  "title": "The science fair",
+  "description": "The science fair is next month. You could build something ambitious or something you know will work.",
+  "category": "Education",
+  "minAge": 8,
+  "maxAge": 15,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Build a working volcano",
+    "outcome": "It erupted on cue. A judge got a little foam on their shoes.",
+    "effects": {
+     "smarts": 2,
+     "happiness": 3,
+     "popularity": 2
+    }
+   },
+   {
+    "text": "Test which plants grow best with music",
+    "outcome": "Your careful charts won second place.",
+    "effects": {
+     "smarts": 4,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "loose_tooth_deal",
+  "title": "The tooth fairy rate",
+  "description": "A friend says the tooth fairy pays more at their house. You have a very loose tooth.",
+  "category": "Family",
+  "minAge": 5,
+  "maxAge": 8,
+  "choices": [
+   {
+    "text": "Negotiate with your parents",
+    "outcome": "You left a carefully written note under your pillow. The reply was very formal and included a bonus coin.",
+    "effects": {
+     "smarts": 2,
+     "money": 2,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Wait and see",
+    "outcome": "The tooth fairy paid the standard rate. You suspect inflation.",
+    "effects": {
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "talent_show",
+  "title": "The talent show",
+  "description": "Sign-ups for the school talent show close today. You've been practicing something in secret.",
+  "category": "Education",
+  "minAge": 7,
+  "maxAge": 17,
+  "requires": [
+   "student"
+  ],
+  "choices": [
+   {
+    "text": "Sign up",
+    "outcome": "Your hands shook the whole time. The applause at the end was worth it.",
+    "effects": {
+     "popularity": 5,
+     "happiness": 4,
+     "stress": 3
+    },
+    "next": "talent_encore"
+   },
+   {
+    "text": "Help backstage instead",
+    "outcome": "You ran the lights and nobody missed a single cue.",
+    "effects": {
+     "discipline": 3,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "talent_encore",
+  "title": "Asked back",
+  "description": "After your talent show act, a teacher asks if you'd perform at the end-of-year assembly.",
+  "category": "Milestone",
+  "minAge": 7,
+  "maxAge": 18,
+  "requires": [
+   "followup"
+  ],
+  "choices": [
+   {
+    "text": "Say yes",
+    "outcome": "The whole school sang along at the end. You'll remember it forever.",
+    "effects": {
+     "popularity": 6,
+     "happiness": 5
+    }
+   },
+   {
+    "text": "Pass it to a friend",
+    "outcome": "Your friend was thrilled. You watched from the front row.",
+    "effects": {
+     "karma": 4,
+     "bond": 5
+    }
+   }
+  ]
+ },
+ {
+  "id": "captain_choice",
+  "title": "A hard call",
+  "description": "Your club has a big competition, and you have to choose who competes. Your best friend isn't ready.",
+  "category": "Education",
+  "minAge": 10,
+  "maxAge": 17,
+  "requires": [
+   "club"
+  ],
+  "choices": [
+   {
+    "text": "Pick the strongest team",
+    "outcome": "You placed well. Your friend was hurt, but understood after a few days.",
+    "effects": {
+     "discipline": 3,
+     "popularity": 2,
+     "bond": -3
+    }
+   },
+   {
+    "text": "Give your friend a chance",
+    "outcome": "Your friend rose to the occasion. You didn't win, but the team got closer.",
+    "effects": {
+     "karma": 4,
+     "bond": 6
+    }
+   }
+  ]
+ },
+ {
+  "id": "curfew_talk",
+  "title": "The curfew conversation",
+  "description": "Your friends' curfews are all later than yours. You'd like to bring it up at dinner.",
+  "category": "Family",
+  "minAge": 13,
+  "maxAge": 17,
+  "choices": [
+   {
+    "text": "Make a calm case",
+    "outcome": "You got an extra half hour on weekends and a reputation for being reasonable.",
+    "effects": {
+     "smarts": 2,
+     "happiness": 3,
+     "bond": 3
+    }
+   },
+   {
+    "text": "Complain loudly",
+    "outcome": "Your curfew stayed the same. So did the mood for the rest of the evening.",
+    "effects": {
+     "stress": 3,
+     "bond": -4
+    }
+   }
+  ]
+ },
+ {
+  "id": "summer_plans",
+  "title": "Summer stretches out",
+  "description": "School is out. Nine weeks of summer, and no plans yet.",
+  "category": "Lifestyle",
+  "minAge": 8,
+  "maxAge": 17,
+  "choices": [
+   {
+    "text": "Read everything at the library",
+    "outcome": "You read 23 books and won the library's summer challenge.",
+    "effects": {
+     "smarts": 4,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Spend every day outside",
+    "outcome": "You came back to school tanned, scraped and very happy.",
+    "effects": {
+     "health": 4,
+     "happiness": 4
+    }
+   },
+   {
+    "text": "Find a summer job",
+    "outcome": "You earned enough to buy something you had wanted for a long time.",
+    "effects": {
+     "money": 200,
+     "discipline": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "first_snow",
+  "title": "First snow",
+  "description": "Something cold and white is falling from the sky. Someone bundles you up and carries you outside.",
+  "category": "Milestone",
+  "minAge": 0,
+  "maxAge": 3,
+  "choices": [
+   {
+    "text": "Catch a flake on your tongue",
+    "outcome": "It melts instantly. You demand another.",
+    "effects": {
+     "happiness": 4,
+     "smarts": 1
+    }
+   },
+   {
+    "text": "Bury your face in your coat",
+    "outcome": "You watch the whole thing from inside a very warm hood.",
+    "effects": {
+     "health": 2,
+     "happiness": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "lost_sock",
+  "title": "The missing sock",
+  "description": "One of your socks has vanished. You have a strong suspicion about where it went.",
+  "category": "Family",
+  "minAge": 1,
+  "maxAge": 3,
+  "choices": [
+   {
+    "text": "Check the dog's bed",
+    "outcome": "Found it, plus two more socks and a remote control.",
+    "effects": {
+     "smarts": 2,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Pull off the other sock too",
+    "outcome": "Barefoot is better anyway. Your parents sigh.",
+    "effects": {
+     "happiness": 3,
+     "bond": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "bath_bubbles",
+  "title": "Bubble trouble",
+  "description": "Someone poured far too much bubble bath into the tub. The bubbles are taller than you.",
+  "category": "Family",
+  "minAge": 1,
+  "maxAge": 3,
+  "choices": [
+   {
+    "text": "Make a bubble beard",
+    "outcome": "You look very distinguished. Everyone takes photos.",
+    "effects": {
+     "happiness": 4,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Try to eat the bubbles",
+    "outcome": "They taste terrible. Lesson learned.",
+    "effects": {
+     "smarts": 2,
+     "happiness": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "toddler_music",
+  "title": "Kitchen concert",
+  "description": "You've found the pots, the pans and a wooden spoon.",
+  "category": "Lifestyle",
+  "minAge": 1,
+  "maxAge": 3,
+  "choices": [
+   {
+    "text": "Play a drum solo",
+    "outcome": "The whole house hears your first concert.",
+    "effects": {
+     "happiness": 4,
+     "stress": -2,
+     "bond": -1
+    }
+   },
+   {
+    "text": "Hand the spoon to a grown-up",
+    "outcome": "They play along, badly. You laugh until you hiccup.",
+    "effects": {
+     "happiness": 3,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "first_haircut",
+  "title": "First haircut",
+  "description": "You are sitting in a big chair with a cape on. Someone is holding scissors near your head.",
+  "category": "Milestone",
+  "minAge": 1,
+  "maxAge": 3,
+  "choices": [
+   {
+    "text": "Sit perfectly still",
+    "outcome": "A lollipop and a tidy haircut. A lock of hair goes in a baby book.",
+    "effects": {
+     "looks": 2,
+     "discipline": 1
+    }
+   },
+   {
+    "text": "Wriggle and wail",
+    "outcome": "The haircut is a little lopsided, but it grows back.",
+    "effects": {
+     "looks": -1,
+     "stress": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "duck_pond",
+  "title": "Ducks at the pond",
+  "description": "A bag of birdseed, a pond and a lot of very interested ducks.",
+  "category": "Family",
+  "minAge": 1,
+  "maxAge": 3,
+  "choices": [
+   {
+    "text": "Throw the seeds",
+    "outcome": "The ducks surround you. You are their new hero.",
+    "effects": {
+     "happiness": 4,
+     "bond": 1
+    }
+   },
+   {
+    "text": "Hide behind a leg",
+    "outcome": "One goose was very confident. You'll need some time.",
+    "effects": {
+     "stress": 3,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "new_word",
+  "title": "A new favorite word",
+  "description": "You've just learned a new word and you plan to use it for everything.",
+  "category": "Milestone",
+  "minAge": 1,
+  "maxAge": 3,
+  "choices": [
+   {
+    "text": "\"No!\"",
+    "outcome": "You say it forty times before lunch. It's very powerful.",
+    "effects": {
+     "discipline": -1,
+     "happiness": 2,
+     "smarts": 1
+    }
+   },
+   {
+    "text": "\"Why?\"",
+    "outcome": "You ask why the sky is blue, why dogs bark and why it's bedtime.",
+    "effects": {
+     "smarts": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "grocery_cart",
+  "title": "Riding in the cart",
+  "description": "You're riding in the front of the shopping cart. The cereal aisle is coming up.",
+  "category": "Family",
+  "minAge": 1,
+  "maxAge": 3,
+  "choices": [
+   {
+    "text": "Grab the colorful box",
+    "outcome": "It somehow ends up in the cart. Victory.",
+    "effects": {
+     "happiness": 3,
+     "bond": -1
+    }
+   },
+   {
+    "text": "Wave at everyone",
+    "outcome": "Three strangers wave back. You're the star of the store.",
+    "effects": {
+     "happiness": 3,
+     "popularity": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "nap_strike",
+  "title": "The great nap strike",
+  "description": "It's nap time, and you have decided you are not tired.",
+  "category": "Family",
+  "minAge": 2,
+  "maxAge": 3,
+  "choices": [
+   {
+    "text": "Protest loudly",
+    "outcome": "You fall asleep mid-protest on the floor.",
+    "effects": {
+     "health": -1,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Pretend to sleep",
+    "outcome": "You pretend so well that you actually fall asleep.",
+    "effects": {
+     "health": 2,
+     "happiness": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "playdate",
+  "title": "Your first playdate",
+  "description": "Another toddler is visiting. They have their eyes on your favorite toy.",
+  "category": "Relationships",
+  "minAge": 2,
+  "maxAge": 3,
+  "choices": [
+   {
+    "text": "Share the toy",
+    "outcome": "You play together for an hour. Your first friend!",
+    "effects": {
+     "karma": 3,
+     "happiness": 2,
+     "popularity": 1
+    }
+   },
+   {
+    "text": "Hold on tight",
+    "outcome": "There were tears on both sides. Maybe next time.",
+    "effects": {
+     "karma": -1,
+     "stress": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "puddle_jump",
+  "title": "Puddles everywhere",
+  "description": "It rained all night and the sidewalk is covered in puddles. You have new boots.",
+  "category": "Lifestyle",
+  "minAge": 2,
+  "maxAge": 3,
+  "choices": [
+   {
+    "text": "Jump in the biggest one",
+    "outcome": "Splash! Your socks are soaked and you're beaming.",
+    "effects": {
+     "happiness": 5,
+     "health": -1
+    }
+   },
+   {
+    "text": "Walk around them",
+    "outcome": "Your boots stay perfectly clean. Very sensible.",
+    "effects": {
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "one_more_story",
+  "title": "One more story",
+  "description": "Bedtime. The book is finished, but you'd like one more story.",
+  "category": "Family",
+  "minAge": 2,
+  "maxAge": 3,
+  "choices": [
+   {
+    "text": "Ask very nicely",
+    "outcome": "You get one more story and fall asleep before the end.",
+    "effects": {
+     "smarts": 2,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Tell your own story",
+    "outcome": "It's about a dragon who eats broccoli. Everyone is impressed.",
+    "effects": {
+     "smarts": 1,
+     "happiness": 2,
+     "bond": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "loose_tooth",
+  "title": "The wobbly tooth",
+  "description": "Your front tooth is hanging on by a thread. Everyone has an idea about how to get it out.",
+  "category": "Milestone",
+  "minAge": 5,
+  "maxAge": 8,
+  "choices": [
+   {
+    "text": "Tie it to a door handle",
+    "outcome": "One slam and it's out. You're very brave.",
+    "effects": {
+     "happiness": 3,
+     "money": 5,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Let it fall out on its own",
+    "outcome": "It comes out in an apple at lunch. The tooth fairy still pays.",
+    "effects": {
+     "happiness": 2,
+     "money": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "class_pet_weekend",
+  "title": "Class pet for the weekend",
+  "description": "It's your turn to take the class hamster home for the weekend.",
+  "category": "Education",
+  "minAge": 5,
+  "maxAge": 8,
+  "choices": [
+   {
+    "text": "Take great care of it",
+    "outcome": "The hamster returns fat and happy. Your teacher gives you a sticker.",
+    "effects": {
+     "discipline": 2,
+     "karma": 2,
+     "popularity": 1
+    }
+   },
+   {
+    "text": "Teach it tricks",
+    "outcome": "It learned nothing, but you had a wonderful time.",
+    "effects": {
+     "happiness": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "science_fair_volcano",
+  "title": "Your first science fair",
+  "description": "The school science fair is next week. You need a project.",
+  "category": "Education",
+  "minAge": 6,
+  "maxAge": 8,
+  "choices": [
+   {
+    "text": "Build a baking-soda volcano",
+    "outcome": "It erupts all over the judge's shoes. You still get a ribbon.",
+    "effects": {
+     "smarts": 3,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Grow beans in different light",
+    "outcome": "Careful notes and a neat chart. Your teacher is impressed.",
+    "effects": {
+     "smarts": 4,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "lost_in_store",
+  "title": "Lost in the store",
+  "description": "You turned around and your grown-up was gone. The store is suddenly enormous.",
+  "category": "Family",
+  "minAge": 4,
+  "maxAge": 7,
+  "choices": [
+   {
+    "text": "Find a store worker",
+    "outcome": "They call your parent over the speaker. You're reunited in minutes.",
+    "effects": {
+     "smarts": 2,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Search every aisle",
+    "outcome": "You find them in frozen foods, both of you looking worried.",
+    "effects": {
+     "stress": 4,
+     "bond": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "birthday_party_invite",
+  "title": "A birthday party",
+  "description": "A classmate invited the whole class to a party at the trampoline park.",
+  "category": "Relationships",
+  "minAge": 5,
+  "maxAge": 8,
+  "choices": [
+   {
+    "text": "Go and bounce all day",
+    "outcome": "You bounced until you could barely stand. Best party ever.",
+    "effects": {
+     "happiness": 5,
+     "health": 2,
+     "popularity": 2
+    }
+   },
+   {
+    "text": "Stay home",
+    "outcome": "You heard about it on Monday. It sounded fun.",
+    "effects": {
+     "popularity": -1,
+     "stress": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "spelling_bee_small",
+  "title": "Classroom spelling bee",
+  "description": "You're the last two standing in the class spelling bee. Your word is \"necessary.\"",
+  "category": "Education",
+  "minAge": 6,
+  "maxAge": 8,
+  "choices": [
+   {
+    "text": "Sound it out slowly",
+    "outcome": "N-E-C-E-S-S-A-R-Y. You win a pencil shaped like a rocket.",
+    "effects": {
+     "smarts": 4,
+     "happiness": 3,
+     "popularity": 1
+    }
+   },
+   {
+    "text": "Spell it fast",
+    "outcome": "One C, two S's. So close. Second place is still great.",
+    "effects": {
+     "smarts": 2,
+     "stress": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "treehouse_club",
+  "title": "A secret club",
+  "description": "Some kids on your street started a secret club with a password.",
+  "category": "Relationships",
+  "minAge": 6,
+  "maxAge": 8,
+  "choices": [
+   {
+    "text": "Ask to join",
+    "outcome": "You're in. The password is \"pickles.\"",
+    "effects": {
+     "happiness": 3,
+     "popularity": 2
+    }
+   },
+   {
+    "text": "Start your own club",
+    "outcome": "Your club has two members and much better snacks.",
+    "effects": {
+     "happiness": 2,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "broken_vase",
+  "title": "The broken vase",
+  "description": "You were playing ball inside. Now the vase is in pieces.",
+  "category": "Family",
+  "minAge": 5,
+  "maxAge": 8,
+  "choices": [
+   {
+    "text": "Tell the truth",
+    "outcome": "Your parents were disappointed, but proud you were honest.",
+    "effects": {
+     "karma": 4,
+     "bond": 2,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Blame the cat",
+    "outcome": "The cat looked guilty. You felt terrible all week.",
+    "effects": {
+     "karma": -4,
+     "stress": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "swimming_lessons",
+  "title": "Swimming lessons",
+  "description": "Your first swimming lesson. The deep end looks very deep.",
+  "category": "Health",
+  "minAge": 4,
+  "maxAge": 8,
+  "choices": [
+   {
+    "text": "Jump right in",
+    "outcome": "You swallowed half the pool, then swam with your face in.",
+    "effects": {
+     "health": 3,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Hold the side",
+    "outcome": "You kicked from the wall the whole lesson. Small steps.",
+    "effects": {
+     "health": 1,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "show_and_tell",
+  "title": "Show and tell",
+  "description": "It's your turn for show and tell tomorrow.",
+  "category": "Education",
+  "minAge": 4,
+  "maxAge": 7,
+  "choices": [
+   {
+    "text": "Bring the family pet",
+    "outcome": "The whole class loved meeting them. You're very popular today.",
+    "effects": {
+     "popularity": 3,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Bring a rock collection",
+    "outcome": "You explain every rock in detail. One kid is now your best friend.",
+    "effects": {
+     "smarts": 2,
+     "popularity": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "first_phone_request",
+  "title": "Asking for a phone",
+  "description": "Everyone in your class seems to have a phone except you.",
+  "category": "Family",
+  "minAge": 9,
+  "maxAge": 13,
+  "choices": [
+   {
+    "text": "Write a persuasive essay",
+    "outcome": "Three pages with charts. Your parents agree to think about it.",
+    "effects": {
+     "smarts": 3,
+     "bond": 1
+    }
+   },
+   {
+    "text": "Sulk until they cave",
+    "outcome": "They didn't cave. Your mood was not improved.",
+    "effects": {
+     "bond": -2,
+     "stress": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "group_project_slacker",
+  "title": "Group project trouble",
+  "description": "Your group project is due Friday. One member hasn't done anything.",
+  "category": "Education",
+  "minAge": 10,
+  "maxAge": 13,
+  "choices": [
+   {
+    "text": "Do their part yourself",
+    "outcome": "You got an A, and you're exhausted.",
+    "effects": {
+     "smarts": 2,
+     "stress": 4,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Talk to the teacher",
+    "outcome": "The teacher adjusted the grades. Fair is fair.",
+    "effects": {
+     "karma": 1,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Talk to them directly",
+    "outcome": "They had a rough week. They finished their part on Thursday night.",
+    "effects": {
+     "karma": 3,
+     "popularity": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "camping_trip",
+  "title": "A camping trip",
+  "description": "Your family is going camping for the weekend, with no screens allowed.",
+  "category": "Family",
+  "minAge": 9,
+  "maxAge": 13,
+  "choices": [
+   {
+    "text": "Help set up the tent",
+    "outcome": "The tent stayed up all night, mostly thanks to you.",
+    "effects": {
+     "discipline": 2,
+     "bond": 3,
+     "health": 2
+    }
+   },
+   {
+    "text": "Explore the woods",
+    "outcome": "You found a stream, a frog and the best walking stick ever.",
+    "effects": {
+     "happiness": 4,
+     "health": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "dare_at_recess",
+  "title": "A dare at recess",
+  "description": "Someone dares you to climb to the top of the fence.",
+  "category": "Relationships",
+  "minAge": 9,
+  "maxAge": 12,
+  "choices": [
+   {
+    "text": "Do it",
+    "outcome": "You made it up, then ripped your pants on the way down. Legendary.",
+    "effects": {
+     "popularity": 3,
+     "looks": -1,
+     "health": -1
+    }
+   },
+   {
+    "text": "Laugh it off",
+    "outcome": "You suggested a race instead. You won.",
+    "effects": {
+     "discipline": 2,
+     "popularity": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "class_play",
+  "title": "Class play auditions",
+  "description": "Your class is putting on a play, and auditions are after school.",
+  "category": "Education",
+  "minAge": 9,
+  "maxAge": 13,
+  "choices": [
+   {
+    "text": "Audition for the lead",
+    "outcome": "You got the part and remembered every line on opening night.",
+    "effects": {
+     "happiness": 4,
+     "popularity": 3,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Paint the scenery",
+    "outcome": "Your painted castle got its own round of applause.",
+    "effects": {
+     "happiness": 2,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "lost_wallet_found",
+  "title": "Found wallet",
+  "description": "You find a wallet on the sidewalk with $40 inside and an ID card.",
+  "category": "Community",
+  "minAge": 9,
+  "maxAge": 13,
+  "choices": [
+   {
+    "text": "Return it",
+    "outcome": "The owner was so grateful they gave you $10 as a thank-you.",
+    "effects": {
+     "karma": 6,
+     "money": 10
+    }
+   },
+   {
+    "text": "Keep the cash",
+    "outcome": "$40 richer, and you can't stop thinking about it.",
+    "effects": {
+     "karma": -6,
+     "money": 40,
+     "stress": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "science_olympiad",
+  "title": "Science Olympiad",
+  "description": "Your teacher thinks you'd be good on the Science Olympiad team.",
+  "category": "Education",
+  "minAge": 11,
+  "maxAge": 13,
+  "choices": [
+   {
+    "text": "Join the team",
+    "outcome": "You built a bridge out of balsa wood that held 15 kilograms.",
+    "effects": {
+     "smarts": 5,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Pass this year",
+    "outcome": "You had enough going on. Maybe next year.",
+    "effects": {
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "best_friend_moves",
+  "title": "Your best friend is moving",
+  "description": "Your best friend just told you their family is moving across the country.",
+  "category": "Relationships",
+  "minAge": 9,
+  "maxAge": 13,
+  "requires": [
+   "friend"
+  ],
+  "choices": [
+   {
+    "text": "Promise to video call",
+    "outcome": "You call every Sunday. Distance doesn't matter as much as you feared.",
+    "effects": {
+     "happiness": 1,
+     "karma": 2,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Throw a goodbye party",
+    "outcome": "You threw the best goodbye party ever. It was sad, but special.",
+    "effects": {
+     "happiness": 2,
+     "popularity": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "first_crush",
+  "title": "A crush",
+  "description": "You can't stop thinking about someone in your class.",
+  "category": "Relationships",
+  "minAge": 11,
+  "maxAge": 13,
+  "choices": [
+   {
+    "text": "Pass them a note",
+    "outcome": "They wrote back! It said \"OK.\" You're thrilled.",
+    "effects": {
+     "happiness": 5,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Keep it secret",
+    "outcome": "Nobody knows. You write their name in your diary in code.",
+    "effects": {
+     "stress": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "growth_spurt",
+  "title": "Growth spurt",
+  "description": "You grew five centimeters over the summer. None of your pants fit.",
+  "category": "Health",
+  "minAge": 11,
+  "maxAge": 13,
+  "choices": [
+   {
+    "text": "Embrace it",
+    "outcome": "You're taller than half the class now.",
+    "effects": {
+     "looks": 2,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Hunch over",
+    "outcome": "Your back hurts and you still look tall.",
+    "effects": {
+     "health": -1,
+     "stress": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "first_job_interview",
+  "title": "Your first job interview",
+  "description": "You have an interview at the local café tomorrow.",
+  "category": "Career",
+  "minAge": 14,
+  "maxAge": 17,
+  "choices": [
+   {
+    "text": "Practice answers in the mirror",
+    "outcome": "You were calm and prepared. They called you back.",
+    "effects": {
+     "discipline": 3,
+     "smarts": 1
+    }
+   },
+   {
+    "text": "Wing it",
+    "outcome": "You forgot their name twice. Lesson learned.",
+    "effects": {
+     "stress": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "prom_ask",
+  "title": "Asking someone to prom",
+  "description": "Prom is in three weeks and you haven't asked anyone yet.",
+  "category": "Relationships",
+  "minAge": 16,
+  "maxAge": 17,
+  "choices": [
+   {
+    "text": "Make a big gesture",
+    "outcome": "A sign, flowers and a crowd. They said yes!",
+    "effects": {
+     "happiness": 6,
+     "popularity": 4,
+     "money": -30
+    }
+   },
+   {
+    "text": "Go with your friends",
+    "outcome": "You danced all night with your best friends. No regrets.",
+    "effects": {
+     "happiness": 5,
+     "popularity": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "exam_cheating",
+  "title": "A copy of the answers",
+  "description": "Someone is sharing the answers to tomorrow's chemistry exam.",
+  "category": "Education",
+  "minAge": 14,
+  "maxAge": 17,
+  "choices": [
+   {
+    "text": "Study on your own",
+    "outcome": "It was hard, and you earned your B honestly.",
+    "effects": {
+     "karma": 4,
+     "smarts": 3,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Look at the answers",
+    "outcome": "You got an A. The guilt lasted longer.",
+    "effects": {
+     "karma": -6,
+     "stress": 4
+    }
+   },
+   {
+    "text": "Tell the teacher",
+    "outcome": "The exam was rewritten. Not everyone was happy with you.",
+    "effects": {
+     "karma": 5,
+     "popularity": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "road_trip_friends",
+  "title": "Summer road trip",
+  "description": "Your friends are planning a road trip to the coast for a weekend.",
+  "category": "Travel",
+  "minAge": 16,
+  "maxAge": 17,
+  "requires": [
+   "license"
+  ],
+  "choices": [
+   {
+    "text": "Go along",
+    "outcome": "Bad snacks, great music and a sunrise on the beach. Unforgettable.",
+    "effects": {
+     "happiness": 7,
+     "popularity": 3,
+     "money": -80
+    }
+   },
+   {
+    "text": "Stay and work",
+    "outcome": "You picked up extra shifts and saved up.",
+    "effects": {
+     "money": 120,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "viral_post",
+  "title": "You went viral",
+  "description": "A video you posted is suddenly everywhere. Strangers are commenting.",
+  "category": "Lifestyle",
+  "minAge": 14,
+  "maxAge": 17,
+  "choices": [
+   {
+    "text": "Post a follow-up",
+    "outcome": "Your follower count tripled overnight.",
+    "effects": {
+     "popularity": 5,
+     "fame": 4,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Make your account private",
+    "outcome": "The attention died down in a week.",
+    "effects": {
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "college_visit",
+  "title": "Visiting a campus",
+  "description": "Your family is touring a university you've been dreaming about.",
+  "category": "Education",
+  "minAge": 15,
+  "maxAge": 17,
+  "choices": [
+   {
+    "text": "Sit in on a lecture",
+    "outcome": "You understood about half of it and loved every minute.",
+    "effects": {
+     "smarts": 3,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Explore the campus",
+    "outcome": "You found the library, the quad and the best pizza place.",
+    "effects": {
+     "happiness": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "part_time_overtime",
+  "title": "Asked to stay late",
+  "description": "Your manager asks you to cover an extra shift on a school night.",
+  "category": "Career",
+  "minAge": 15,
+  "maxAge": 17,
+  "requires": [
+   "teenJob"
+  ],
+  "choices": [
+   {
+    "text": "Take the shift",
+    "outcome": "Extra money, less sleep.",
+    "effects": {
+     "money": 60,
+     "stress": 4,
+     "health": -1
+    }
+   },
+   {
+    "text": "Say you have homework",
+    "outcome": "Your manager understood. Your grades thanked you.",
+    "effects": {
+     "smarts": 2,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "sibling_borrow",
+  "title": "Borrowed without asking",
+  "description": "Your sibling borrowed your favorite hoodie and spilled something on it.",
+  "category": "Family",
+  "minAge": 14,
+  "maxAge": 17,
+  "requires": [
+   "sibling"
+  ],
+  "choices": [
+   {
+    "text": "Let it go",
+    "outcome": "They felt bad and did your chores for a week.",
+    "effects": {
+     "karma": 3,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Get revenge",
+    "outcome": "You hid their charger. The feud lasted a month.",
+    "effects": {
+     "karma": -2,
+     "bond": -3,
+     "happiness": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "volunteer_abroad",
+  "title": "Volunteer program",
+  "description": "A summer program offers volunteering abroad, building a school.",
+  "category": "Community",
+  "minAge": 16,
+  "maxAge": 17,
+  "choices": [
+   {
+    "text": "Apply and go",
+    "outcome": "Six weeks that changed how you see the world.",
+    "effects": {
+     "karma": 7,
+     "happiness": 5,
+     "money": -400
+    }
+   },
+   {
+    "text": "Volunteer locally",
+    "outcome": "You helped at the food bank every Saturday.",
+    "effects": {
+     "karma": 5,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "senior_skip_day",
+  "title": "Senior skip day",
+  "description": "The whole senior class is skipping school on Friday.",
+  "category": "Education",
+  "minAge": 17,
+  "maxAge": 17,
+  "choices": [
+   {
+    "text": "Join everyone at the lake",
+    "outcome": "A perfect day you'll talk about for years.",
+    "effects": {
+     "happiness": 6,
+     "popularity": 3,
+     "discipline": -2
+    }
+   },
+   {
+    "text": "Go to class",
+    "outcome": "You had the teacher to yourself and got ahead.",
+    "effects": {
+     "smarts": 2,
+     "popularity": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "first_paycheck_choice",
+  "title": "Your first real money",
+  "description": "You've earned more money than you've ever had at once.",
+  "category": "Finances",
+  "minAge": 10,
+  "maxAge": 17,
+  "requires": [
+   "earner"
+  ],
+  "choices": [
+   {
+    "text": "Save most of it",
+    "outcome": "Your savings account has a nice round number in it.",
+    "effects": {
+     "discipline": 3,
+     "money": 20
+    }
+   },
+   {
+    "text": "Treat yourself",
+    "outcome": "You bought something you'd wanted for ages. Worth it.",
+    "effects": {
+     "happiness": 5,
+     "money": -20
+    }
+   }
+  ]
+ },
+ {
+  "id": "roadside_flat",
+  "title": "Flat tire",
+  "description": "Your car's tire went flat on the highway.",
+  "category": "Lifestyle",
+  "minAge": 17,
+  "requires": [
+   "car"
+  ],
+  "choices": [
+   {
+    "text": "Change it yourself",
+    "outcome": "Greasy hands, a sense of pride and a spare on the wheel.",
+    "effects": {
+     "discipline": 2,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Call roadside help",
+    "outcome": "An hour's wait and a fee, but no grease.",
+    "effects": {
+     "money": -90,
+     "stress": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "boat_storm",
+  "title": "Weather on the water",
+  "description": "Clouds roll in while you're out on your boat.",
+  "category": "Travel",
+  "minAge": 16,
+  "requires": [
+   "boat"
+  ],
+  "choices": [
+   {
+    "text": "Head for the harbor",
+    "outcome": "You made it in just as the rain started.",
+    "effects": {
+     "discipline": 2,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Ride it out",
+    "outcome": "Soaked and shaken, but you have a story.",
+    "effects": {
+     "happiness": 2,
+     "health": -2,
+     "stress": 5
+    }
+   }
+  ]
+ },
+ {
+  "id": "scenic_flight",
+  "title": "A clear day for flying",
+  "description": "The sky is perfectly clear and your plane is fueled up.",
+  "category": "Travel",
+  "minAge": 17,
+  "requires": [
+   "aircraft"
+  ],
+  "choices": [
+   {
+    "text": "Fly along the coast",
+    "outcome": "The coastline from above took your breath away.",
+    "effects": {
+     "happiness": 7,
+     "stress": -5
+    }
+   },
+   {
+    "text": "Take a friend up",
+    "outcome": "They held on the whole time and called it the best day of their year.",
+    "effects": {
+     "happiness": 5,
+     "popularity": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "leaky_roof",
+  "title": "A leaky roof",
+  "description": "Water is dripping through the ceiling of your home.",
+  "category": "Finances",
+  "minAge": 18,
+  "requires": [
+   "homeowner"
+  ],
+  "choices": [
+   {
+    "text": "Hire a roofer",
+    "outcome": "Fixed properly, for a price.",
+    "effects": {
+     "money": -1800,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Patch it yourself",
+    "outcome": "It mostly worked. The bucket stays, just in case.",
+    "effects": {
+     "money": -150,
+     "stress": 3,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "garage_sale_find",
+  "title": "A bargain at a garage sale",
+  "description": "A neighbor's garage sale has an old painting priced at $5.",
+  "category": "Finances",
+  "minAge": 14,
+  "weight": 1,
+  "choices": [
+   {
+    "text": "Buy it",
+    "outcome": "An appraiser said it's worth $400. What a find.",
+    "effects": {
+     "money": 395,
+     "happiness": 4
+    }
+   },
+   {
+    "text": "Pass",
+    "outcome": "Later you heard it was a minor masterpiece. Oh well.",
+    "effects": {
+     "stress": 1
+    }
+   }
+  ]
+ }
+]

@@ -1,0 +1,117 @@
+import content from '../data/events.json' with {type: 'json'}
+import {countries} from '../data/countries.ts'
+import {hustles} from '../data/hustles.ts'
+import {discover} from './achievements.ts'
+import {applyEffects, log} from './effects.ts'
+import {findClub} from '../data/clubs.ts'
+import {activePeople, closestWithRole} from './people.ts'
+import {hasLicense, isAdult, isStudent} from './queries.ts'
+import type {Life, Role, Story} from './types.ts'
+
+export const stories = content as Story[]
+export const findStory = (id: string | null) => stories.find(s => s.id === id)
+
+/**
+ * Conditions a story can list in "requires". A country's tag (see data/countries.ts)
+ * is also a condition. Add new conditions here.
+ */
+export function storyConditions(l: Life, followup = false): Record<string, boolean> {
+  const people = activePeople(l)
+  const knows = (...roles: Role[]) => people.some(p => roles.includes(p.role))
+  return {
+    followup,
+    adult: isAdult(l),
+    student: isStudent(l),
+    club: l.clubs.length > 0,
+    sports: l.clubs.some(c => findClub(c.id)?.category === 'Sports'),
+    teenJob: !!l.partTime,
+    popular: l.popularity >= 70,
+    unpopular: l.popularity < 30,
+    license: hasLicense(l, 'car'),
+    pet: l.pets.some(p => p.alive),
+    divorced: !l.parentsTogether,
+    sibling: knows('Sibling', 'Half-sibling', 'Stepsibling'),
+    stepfamily: knows('Stepparent', 'Stepsibling'),
+    job: !!l.job,
+    retired: l.retired,
+    business: !!l.business,
+    wealthy: l.money >= 25000,
+    sick: !!l.illness,
+    partner: knows('Partner', 'Spouse'),
+    child: knows('Child'),
+    friend: knows('Friend'),
+    car: l.assets.some(a => a.kind === 'Car'),
+    boat: l.assets.some(a => a.kind === 'Boat'),
+    aircraft: l.assets.some(a => a.kind === 'Aircraft'),
+    homeowner: l.assets.some(a => a.kind === 'Home'),
+    earner: !!l.partTime || l.ledger.some(t => t.amount > 0 && hustles.some(h => h.name === t.label)),
+    [countries[l.country].tag]: true,
+  }
+}
+
+export function eligible(s: Story, l: Life, followup = false) {
+  if (l.sentence || l.age < s.minAge || l.age > (s.maxAge ?? 150)) return false
+  if (l.dropped && !l.enrolled && s.category === 'Education') return false
+  const conditions = storyConditions(l, followup)
+  return (s.requires ?? []).every(condition => conditions[condition])
+}
+
+/** Queued follow-ups come first; otherwise a weighted pick, preferring stories not yet seen. */
+export function selectStory(l: Life) {
+  while (l.followups.length) {
+    const next = findStory(l.followups.shift()!)
+    if (next && eligible(next, l, true)) return next
+  }
+  const all = stories.filter(s => eligible(s, l))
+  let pool = all.filter(s => !l.seen.includes(s.id))
+  if (!pool.length) pool = all.filter(s => !l.seen.slice(-3).includes(s.id))
+  if (!pool.length) pool = all
+
+  const weight = (s: Story) =>
+    (s.weight || 1) * (s.requires?.length ? 2 : 1) * (l.trait === 'Curious' && s.category === 'Education' ? 1.5 : 1)
+  let ticket = Math.random() * pool.reduce((sum, s) => sum + weight(s), 0)
+  return pool.find(s => (ticket -= weight(s)) <= 0) || pool[0]
+}
+
+/** Who a story's "bond" effect is about, in order of preference. */
+const bondRolesByCondition: Record<string, Role[]> = {
+  partner: ['Spouse', 'Partner'],
+  child: ['Child'],
+  friend: ['Friend'],
+  club: ['Clubmate', 'Friend'],
+  sports: ['Clubmate', 'Friend'],
+  sibling: ['Sibling', 'Half-sibling', 'Stepsibling'],
+  stepfamily: ['Stepparent', 'Stepsibling'],
+  divorced: ['Mother', 'Father', 'Parent'],
+  student: ['Classmate', 'Friend', 'Teacher'],
+  job: ['Colleague'],
+  business: ['Colleague'],
+}
+const bondRolesByCategory: Record<string, Role[]> = {
+  Family: ['Mother', 'Father', 'Parent', 'Grandparent', 'Sibling', 'Aunt', 'Spouse', 'Child'],
+  Relationships: ['Friend', 'Partner', 'Spouse', 'Sibling'],
+  Career: ['Colleague'],
+}
+const defaultBondRoles: Role[] = ['Friend', 'Sibling', 'Partner', 'Spouse', 'Mother', 'Father', 'Parent']
+
+export function bondTarget(s: Story, l: Life) {
+  const roles = s.bondWith
+    ?? s.requires?.map(condition => bondRolesByCondition[condition]).find(Boolean)
+    ?? bondRolesByCategory[s.category]
+    ?? defaultBondRoles
+  return closestWithRole(l, roles)
+}
+
+/** Resolve the pending story with the chosen option. */
+export function decide(l: Life, index: number) {
+  const story = findStory(l.pending)
+  const choice = story?.choices[index]
+  if (!story || !choice || !l.alive) return false
+  applyEffects(l, choice.effects, choice.effects.bond ? bondTarget(story, l) : undefined)
+  log(l, story.category, story.title, choice.outcome)
+  l.seen.push(story.id)
+  l.pending = null
+  if (choice.next) l.followups.push(choice.next)
+  discover(l)
+  return true
+}

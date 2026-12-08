@@ -1,0 +1,55 @@
+import {countries} from '../data/countries.ts'
+import {tracks} from '../data/careers.ts'
+import {statNames, type Life, type Save} from './types.ts'
+
+type Fields = Record<string, unknown>
+
+const isObject = (v: unknown): v is Fields => !!v && typeof v === 'object' && !Array.isArray(v)
+const isString = (v: unknown) => typeof v === 'string'
+const isNumber = (v: unknown) => typeof v === 'number' && Number.isFinite(v)
+const isBoolean = (v: unknown) => typeof v === 'boolean'
+const arrayOf = (v: unknown, check: (item: unknown) => boolean) => Array.isArray(v) && v.every(check)
+/** True when every listed field of `v` passes `check`. */
+const fields = (v: Fields, keys: string[], check: (value: unknown) => boolean) => keys.every(k => check(v[k]))
+
+const isEntry = (e: unknown) => isObject(e) && fields(e, ['id', 'title', 'text', 'category'], isString) && isNumber(e.age)
+const isPerson = (p: unknown) => isObject(p) && fields(p, ['id', 'name', 'role', 'trait', 'occupation'], isString) &&
+  fields(p, ['age', 'health', 'bond'], isNumber) && fields(p, ['alive', 'contact'], isBoolean)
+const isHolding = (a: unknown) => isObject(a) && fields(a, ['id', 'kind', 'name'], isString) && fields(a, ['value', 'upkeep'], isNumber)
+const isLedgerEntry = (e: unknown) => isObject(e) && fields(e, ['age', 'amount'], isNumber) && isString(e.label)
+const isJob = (j: unknown) => isObject(j) && tracks.some(t => t.name === j.track) && fields(j, ['level', 'performance', 'years'], isNumber)
+const isBusiness = (b: unknown) => isObject(b) && isString(b.name) && fields(b, ['staff', 'price', 'capital'], isNumber)
+const isStat = (v: unknown) => isNumber(v) && (v as number) >= 0 && (v as number) <= 100
+const isClub = (c: unknown) => isObject(c) && isString(c.id) && isNumber(c.since) && isBoolean(c.captain)
+const isPet = (p: unknown) => isObject(p) && fields(p, ['id', 'name', 'species'], isString) && fields(p, ['age', 'bond'], isNumber) && isBoolean(p.alive)
+const recordOf = (v: unknown, check: (value: unknown) => boolean) => isObject(v) && Object.values(v).every(check)
+
+function isLife(v: unknown): v is Life {
+  return isObject(v)
+    && fields(v, ['id', 'name', 'gender', 'city', 'birthCountry', 'birthday', 'ending', 'trait', 'wealth', 'degree', 'major', 'enrolled', 'illness'], isString)
+    && fields(v, ['age', 'birthYear', 'generation', 'money', 'debt', 'retirement', 'pension', 'lastIncome', 'lastExpense', 'yearsLeft', 'grade', 'fame', 'record', 'sentence', 'popularity', 'detentions', 'allowance', 'drivingLessons'], isNumber)
+    && fields(v, ['alive', 'retired', 'scholarship', 'dropped', 'trial', 'inherited', 'parentsTogether'], isBoolean)
+    && fields(v, ['careers', 'followups', 'seen', 'achievements', 'firsts', 'thisYear'], value => arrayOf(value, isString))
+    && isString(v.college) && recordOf(v.subjects, isStat) && recordOf(v.skills, isStat)
+    && arrayOf(v.clubs, isClub) && arrayOf(v.pets, isPet)
+    && (v.partTime === null || (isObject(v.partTime) && isString(v.partTime.id)))
+    && isString(v.country) && Object.hasOwn(countries, v.country as string)
+    && isObject(v.stats) && fields(v.stats, [...statNames], isStat)
+    && (v.pending === null || isString(v.pending))
+    && (v.job === null || isJob(v.job))
+    && (v.business === null || isBusiness(v.business))
+    && arrayOf(v.entries, isEntry)
+    && arrayOf(v.family, isPerson)
+    && arrayOf(v.assets, isHolding)
+    && arrayOf(v.licenses, isString)
+    && arrayOf(v.ledger, isLedgerEntry)
+}
+
+/** Check data loaded from storage before it replaces the game state. */
+export function validSave(value: unknown): value is Save {
+  if (!isObject(value) || value.version !== 4 || !arrayOf(value.earned, isString)) return false
+  const lives = value.lives
+  if (!Array.isArray(lives) || !lives.length || !lives.every(isLife)) return false
+  const ids = lives.map(l => l.id)
+  return ids.includes(value.active as string) && new Set(ids).size === ids.length
+}

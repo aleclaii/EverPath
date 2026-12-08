@@ -1,0 +1,196 @@
+import {appreciation} from '../data/stores.ts'
+import {countries} from '../data/countries.ts'
+import {findSpecies} from '../data/pets.ts'
+import {week} from '../data/school.ts'
+import {discover} from './achievements.ts'
+import {applyEffects, log, transfer} from './effects.ts'
+import {firstsYear, householdYear, partTimePay, petsYear, popularityYear} from './growingUp.ts'
+import {person, surname} from './people.ts'
+import {chance, clamp, pick, roll} from './random.ts'
+import {currentTrack, formatMoney, hasHome, isStudent, jobTitle, salary} from './queries.ts'
+import {freeHours} from './schedule.ts'
+import {clubYear, gradeYear, leaveSchoolLife, reportCard, schoolStage, startClass, startSubjects} from './school.ts'
+import {selectStory} from './stories.ts'
+import type {Life} from './types.ts'
+
+/** Income, taxes, living costs, debt and asset values for the year. */
+export function finances(l: Life) {
+  const country = countries[l.country]
+  const pay = salary(l)
+  const pocketMoney = l.age >= 6 && l.age < 18 ? l.allowance : 0
+  let profit = 0
+  if (l.business) {
+    const {staff, price} = l.business
+    profit = Math.round((5000 + staff * 3800) * (1 + (price - 2) * 0.1) * (roll(55, 145) / 100) - staff * 1800)
+  }
+  const income = Math.round((pay + partTimePay(l)) * (1 - country.tax)) + l.pension + pocketMoney + profit
+
+  if (l.debt > 0) l.debt = Math.round(l.debt * 1.04)
+
+  const housing = l.enrolled ? 2500 : hasHome(l) ? 4400 : 8300
+  let costs = l.age < 18 || l.sentence ? 0 : Math.round(country.cost * housing)
+  costs += l.assets.reduce((sum, a) => sum + a.upkeep, 0)
+  // Parents cover pets until the player is an adult.
+  if (l.age >= 18) costs += l.pets.filter(p => p.alive).reduce((sum, p) => sum + findSpecies(p.species).upkeep, 0)
+  costs += l.family.filter(p => p.role === 'Child' && p.alive && p.age < 18).length * 850
+  const unemployed = !pay && !l.business && !l.retired && !l.enrolled && l.age >= 18 && !l.sentence
+  if (unemployed) costs = Math.min(costs, 2000)
+
+  // Ten percent of what is left over goes toward debt.
+  const repayment = Math.min(l.debt, Math.max(0, Math.round((l.money + income - costs) * 0.1)))
+  l.debt -= repayment
+  costs += repayment
+
+  l.lastIncome = income
+  l.lastExpense = costs
+  if (income) transfer(l, income, 'Annual income after tax')
+  if (costs) transfer(l, -costs, 'Living expenses and repayments')
+  if (l.money < 0) {
+    l.debt -= l.money
+    transfer(l, -l.money, 'Living-cost loan')
+  }
+
+  l.retirement = Math.round(l.retirement * 1.035)
+  for (const a of l.assets) {
+    const rate = a.kind === 'Stocks' ? roll(84, 123) / 100 : appreciation[a.kind] ?? 1.012
+    a.value = Math.max(5, Math.round(a.value * rate))
+  }
+  if (l.business) l.business.capital = Math.round(l.business.capital * 1.035)
+}
+
+const schoolStarts: Record<number, string> = {5: 'First day of school', 11: 'On to middle school', 14: 'High school begins'}
+
+export function educationYear(l: Life) {
+  if (l.sentence) return
+  if (!l.dropped && schoolStarts[l.age]) {
+    log(l, 'Education', schoolStarts[l.age], `You packed your bag and started ${schoolStage(l)!.name.toLowerCase()}. You met your new class.`)
+    startSubjects(l)
+    startClass(l)
+  } else if (schoolStage(l)) {
+    gradeYear(l)
+    reportCard(l)
+  } else if (l.enrolled) {
+    gradeYear(l)
+  }
+  if (l.age === 18 && !l.dropped) {
+    log(l, 'Education', 'High school graduation', 'You earned your high school diploma. University and full-time careers are now open.')
+    if (l.grade >= 80) {
+      l.scholarship = true
+      log(l, 'Education', 'A scholarship letter', 'Your grades earned a tuition scholarship for university.')
+    }
+    leaveSchoolLife(l, 'You graduated and said goodbye to your school clubs and classmates.')
+  }
+  if (l.enrolled && --l.yearsLeft <= 0) {
+    l.degree = l.enrolled
+    l.enrolled = ''
+    log(l, 'Education', 'Graduation day', `You earned your ${l.degree.toLowerCase()} qualification in ${l.major}.`)
+    leaveSchoolLife(l, 'With your studies finished, your clubs came to an end.')
+  }
+}
+
+/** Clubs, popularity and the strain of a packed week. */
+export function schoolLifeYear(l: Life) {
+  if (l.clubs.length && !isStudent(l)) leaveSchoolLife(l, 'You are no longer in school, so your clubs came to an end.')
+  clubYear(l)
+  if (l.age >= 5 && l.age < 18) popularityYear(l)
+  if (l.age >= 5 && freeHours(l) < week.minimumFree + 8) {
+    applyEffects(l, {stress: 5, happiness: -2})
+    log(l, 'Health', 'A packed week', 'Between school and everything else, you barely had a moment to yourself this year.')
+  }
+}
+
+/** Performance drift, promotions after two good years, fame and legal risk. */
+export function careerYear(l: Life) {
+  const job = l.job
+  const track = currentTrack(l)
+  if (!job || !track) return
+  job.years++
+  job.performance = clamp(job.performance + roll(-4, 4) + (l.trait === 'Ambitious' ? 4 : 1) + (l.stats.discipline > 65 ? 3 : 0))
+  if (track.fame) l.fame = clamp(l.fame + 3 + job.level)
+  if (job.years >= 2 && job.performance >= 66 && job.level < track.ranks.length - 1) {
+    Object.assign(job, {level: job.level + 1, years: 0, performance: 48})
+    l.careers.push(jobTitle(l))
+    log(l, 'Career', 'A step up', `You were promoted to ${jobTitle(l)}. Your annual salary is now ${formatMoney(l, salary(l))}.`)
+  }
+  if (track.legalRisk && chance(track.legalRisk) && !l.trial) {
+    l.trial = true
+    log(l, 'Legal', 'A court summons', 'Your work brought legal scrutiny. Your hearing is ready in Activities.')
+  }
+}
+
+/** Relatives age, drift in health and bond, may pass away, and adult children may have babies. */
+export function familyYear(l: Life) {
+  let newbornParent: string | undefined
+  for (const p of l.family) {
+    if (!p.alive) continue
+    p.age++
+    if (p.age === 18) p.occupation = 'Exploring careers'
+    if (p.age === 66) p.occupation = 'Retired'
+    p.health = clamp(p.health + (p.age > 60 ? -roll(0, 3) : roll(-1, 1)))
+    p.bond = clamp(p.bond + roll(-2, 1))
+
+    if (p.age >= 105 || (p.age > 68 && chance((p.age - 68) * 0.0017))) {
+      p.alive = false
+      log(l, 'Family', 'Remembering ' + p.name, `${p.name} passed away at age ${p.age}.`)
+      if (['Mother', 'Father', 'Grandparent'].includes(p.role) && p.bond >= 50) {
+        const amount = roll(800, 5500)
+        transfer(l, amount, 'Family inheritance')
+        log(l, 'Finances', 'A family inheritance', `${p.name} left you ${formatMoney(l, amount)}.`)
+      }
+    } else if (p.role === 'Child' && p.age >= 25 && p.age <= 41 && chance(0.055)) {
+      newbornParent = p.id
+    }
+  }
+  if (newbornParent) {
+    const baby = person('Grandchild', 0, surname(l.name))
+    baby.parentId = newbornParent
+    l.family.push(baby)
+    log(l, 'Family', 'A new grandchild', `${baby.name} joined the family.`)
+  }
+}
+
+/** Yearly stat drift, new illnesses, and the chance that this life ends. */
+export function healthYear(l: Life) {
+  applyEffects(l, {
+    health: (l.age > 56 ? -roll(0, 2) : roll(-2, 2)) - (l.illness ? 2 : 0) - (l.stats.stress > 75 ? 1 : 0),
+    happiness: roll(-2, 2),
+    stress: roll(-2, 2),
+    looks: l.age > 65 ? -roll(0, 1) : 0,
+  })
+  if (!l.illness && l.age > 2 && chance(l.age > 60 ? 0.09 : 0.035)) {
+    l.illness = pick(l.age > 45 ? ['A recurring joint condition', 'An injury', 'A lingering illness'] : ['A lingering illness', 'An injury'])
+    log(l, 'Health', 'A health concern', `${l.illness} is affecting your health. You can visit a doctor in Activities.`)
+  }
+  const dies = l.age >= 110 || l.stats.health === 0 ||
+    (l.age > 66 && chance((l.age - 66) * 0.0025 + (100 - l.stats.health) * 0.00016))
+  if (dies) {
+    l.alive = false
+    l.ending = l.stats.health === 0 ? 'after a period of poor health' : 'at the close of a long life'
+    log(l, 'Milestone', 'A life remembered', `Your story came to a close at age ${l.age}, ${l.ending}.`)
+  }
+}
+
+/** Age up one year. Returns false when the player must first resolve a decision or hearing. */
+export function advance(l: Life) {
+  if (!l.alive || l.pending || l.trial) return false
+  l.age++
+  l.thisYear = []
+  finances(l)
+  educationYear(l)
+  schoolLifeYear(l)
+  careerYear(l)
+  familyYear(l)
+  householdYear(l)
+  petsYear(l)
+  firstsYear(l)
+  healthYear(l)
+  if (l.alive && l.sentence) {
+    l.sentence--
+    if (l.sentence) log(l, 'Legal', 'A year in custody', 'You completed another year of your sentence.')
+    else log(l, 'Legal', 'Release day', 'Your sentence ended. You can begin rebuilding your life.')
+  } else if (l.alive) {
+    l.pending = selectStory(l)?.id ?? null
+  }
+  discover(l)
+  return true
+}

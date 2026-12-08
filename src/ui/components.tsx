@@ -1,0 +1,86 @@
+import type {ReactNode} from 'react'
+import {useGame} from '../app/GameContext.tsx'
+import type {Page} from '../app/navigation.ts'
+import type {Action} from '../sim/actions/index.ts'
+import type {Stat} from '../sim/types.ts'
+import {Icon} from './Icon.tsx'
+import {capitalize, groupTone} from './theme.ts'
+
+export function Metrics({items}: {items: [label: string, value: ReactNode][]}) {
+  return (
+    <div className="metrics">
+      {items.map(([label, value]) => <div key={label}><small>{label}</small><strong>{value}</strong></div>)}
+    </div>
+  )
+}
+
+export function StatCard({name, value}: {name: Stat; value: number}) {
+  return (
+    <div className={'stat-card ' + name}>
+      <div className="stat-label"><span className="stat-icon"><Icon name={name} size={17} /></span>{capitalize(name)}</div>
+      <div className="stat-value">{value}<span>%</span></div>
+      <div className="track"><i style={{width: value + '%'}} /></div>
+    </div>
+  )
+}
+
+export function ActionList({items, choose}: {items: Action[]; choose: (action: Action) => void}) {
+  return (
+    <div className="actions-grid">
+      {items.map(a => (
+        <button className="action-tile" key={a.id} onClick={() => choose(a)}>
+          <span className={'square ' + groupTone(a.group)}>{a.emoji ? <span aria-hidden="true">{a.emoji}</span> : <Icon name={a.icon} />}</span>
+          <span className="tile-content"><b>{a.name}</b><small>{a.description}</small></span>
+          <Icon name={a.reason ? 'lock' : a.remaining ? 'right' : 'check'} size={15} />
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Panel heading with an emoji. */
+export function PanelHead({emoji, title, children}: {emoji: string; title: string; children?: ReactNode}) {
+  return (
+    <div className="panel-head">
+      <div className="heading-icon"><span className="section-emoji" aria-hidden="true">{emoji}</span><h2>{title}</h2></div>
+      {children}
+    </div>
+  )
+}
+
+/** A page's title bar, with Back to the previous page. */
+export function PageFrame({title, children}: {title: string; children: ReactNode}) {
+  const {back, canGoBack} = useGame()
+  return (
+    <div className="system-content">
+      <div className="system-title">
+        <button className="btn subtle" onClick={back}><Icon name="back" size={15} />{canGoBack ? 'Back' : 'Journal'}</button>
+        <h1>{title}</h1>
+      </div>
+      {children}
+    </div>
+  )
+}
+
+/** A button to another page; `locked` explains why its contents aren't available yet. */
+export interface NavItem {emoji: string; title: string; detail: string; page: Page; locked?: string}
+
+/** A titled list of buttons that open other pages; renders nothing when empty. */
+export function NavSection({title, items}: {title: string; items: NavItem[]}) {
+  const {go} = useGame()
+  if (!items.length) return null
+  return (
+    <section className="action-section">
+      <h2>{title}</h2>
+      <div className="actions-grid">
+        {items.map(item => (
+          <button className="action-tile" key={item.title} onClick={() => go(item.page)}>
+            <span className="square sand"><span aria-hidden="true">{item.emoji}</span></span>
+            <span className="tile-content"><b>{item.title}</b><small>{item.locked || item.detail}</small></span>
+            <Icon name={item.locked ? 'lock' : 'right'} size={15} />
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}

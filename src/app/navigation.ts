@@ -1,0 +1,34 @@
+import type {ActionSection} from '../sim/actions/index.ts'
+import type {Life} from '../sim/types.ts'
+import type {Outcome} from '../ui/outcome.ts'
+
+/** Top-level pages, reached from the dock and the game menu. */
+export type Section = 'Life overview' | 'Achievements' | ActionSection
+
+/** Pages below a section: a class or club roster, a group of relationships, one person or pet, or the marketplace and its stores. */
+export type SubPage =
+  | {kind: 'market'}
+  | {kind: 'store'; storeId: string}
+  | {kind: 'group'; group: string}
+  | {kind: 'people'; title: string}
+  | {kind: 'person'; personId: string}
+  | {kind: 'pet'; petId: string}
+
+export type Page = Section | SubPage
+
+export const pageKey = (p: Page) => typeof p === 'string' ? p : Object.values(p).join(':')
+
+/** The dock section a page belongs to. */
+export const sectionOf = (p: Page): Section =>
+  typeof p === 'string' ? p : p.kind === 'group' ? 'Career' : p.kind === 'market' || p.kind === 'store' ? 'Assets' : 'Relationships'
+
+export type Dialog =
+  /** `before` is the life before aging up, so the result can show the whole year's changes. */
+  | {kind: 'decision'; before?: Life}
+  | {kind: 'new' | 'profile' | 'journal' | 'lives' | 'tree' | 'summary' | 'menu' | 'help' | 'clubs'}
+  | {kind: 'action'; actionId: string}
+  | {kind: 'interaction'; personId: string; actionId: string}
+  /** `toJournal`: closing the card goes to the journal, where Back returns to this page. */
+  | {kind: 'result'; outcome: Outcome; toJournal?: boolean}
+
+export const dialogKey = (d: Dialog) => d.kind === 'decision' ? d.kind : Object.values(d).map(v => typeof v === 'object' ? JSON.stringify(v) : v).join(':')

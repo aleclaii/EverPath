@@ -1,0 +1,170 @@
+import {applyEffects, transfer} from '../effects.ts'
+import {partnerOf, partnerRoles, newcomer, surname} from '../people.ts'
+import {formatMoney, isAdult} from '../queries.ts'
+import {clamp, roll} from '../random.ts'
+import {shiftGrades, weakestSubject} from '../school.ts'
+import type {Life, Person} from '../types.ts'
+import {bind, inGroup, unlimited, type Action, type ActionSource, type ActionSpec} from './action.ts'
+
+const meetPeople = inGroup('Meet people', 'Relationships')
+
+export const relationshipActions: ActionSource = l => {
+  const out: ActionSpec[] = []
+  const partner = partnerOf(l)
+  if (l.age >= 3) out.push(meetPeople({
+    id: 'meet', name: 'Meet a new friend', description: 'Get to know someone nearby.', icon: 'people',
+    run: () => {
+      const friend = newcomer(l, 'Friend', Math.max(3, l.age + roll(-2, 2)))
+      friend.bond = l.trait === friend.trait ? 75 : 55
+      l.family.push(friend)
+      return `You met ${friend.name} and started a friendship.`
+    },
+  }))
+  if (l.age >= 16 && !partner) out.push(meetPeople({
+    id: 'date', name: 'Go on a date', description: 'Meet someone and see how you get along.', icon: 'heart',
+    run: () => {
+      const date = newcomer(l, 'Partner', l.age)
+      l.family.push(date)
+      applyEffects(l, {happiness: 4})
+      return `You and ${date.name} decided to keep seeing each other.`
+    },
+  }))
+  if (isAdult(l)) out.push(meetPeople({
+    id: 'adopt', name: 'Adopt a child', description: 'Welcome a child into your family.', icon: 'sprout', cost: 1200, limit: 1,
+    run: () => {
+      const child = newcomer(l, 'Child', roll(0, 4), surname(l.name))
+      l.family.push(child)
+      return `You welcomed ${child.name} into your family.`
+    },
+  }))
+  if (isAdult(l) && partner) out.push(meetPeople({
+    id: 'baby', name: 'Plan for a child', description: `Grow your family with ${partner.name}.`, icon: 'sprout', cost: 200, limit: 1,
+    run: () => {
+      const baby = newcomer(l, 'Child', 0, surname(l.name))
+      l.family.push(baby)
+      applyEffects(l, {happiness: 9, stress: 5})
+      return `You and ${partner.name} welcomed ${baby.name} into the family.`
+    },
+  }))
+  return out
+}
+
+interface Interaction {
+  id: string
+  name: string
+  description: string
+  /** Bond change; a shared personality trait adds 2 to positive changes. */
+  bond: number
+  cost?: number
+  limit?: number
+  /** Extra consequences; returns the journal text. Defaults to a bond summary. */
+  run?: () => string
+}
+
+function interactionList(l: Life, p: Person): Interaction[] {
+  if (!p.contact) return [{
+    id: 'reconnect', name: 'Reconnect', description: 'Try to restore contact.', bond: 8,
+    run: () => {
+      p.contact = true
+      return `You opened a conversation with ${p.name}.`
+    },
+  }]
+  const list: Interaction[] = [
+    {id: 'visit', name: 'Spend time together', description: 'Share a little of your day.', bond: 9},
+    {id: 'gift', name: 'Give a gift', description: 'Choose something thoughtful.', bond: 12, cost: 25},
+  ]
+  if (l.age >= 5) list.push(
+    {id: 'argue', name: 'Argue', description: 'Tell them what is bothering you.', bond: -12},
+    {id: 'apologize', name: 'Apologize', description: 'Acknowledge a past disagreement.', bond: 6},
+  )
+  if (['Classmate', 'Clubmate'].includes(p.role)) list.push({
+    id: 'befriend', name: 'Make friends', description: 'Sit together, talk, trade snacks.', bond: 7,
+    run: () => {
+      if (p.bond < 65) return `You and ${p.name} are getting along. Your bond is now ${p.bond}%.`
+      p.role = 'Friend'
+      return `You and ${p.name} became friends.`
+    },
+  })
+  if (Object.keys(l.subjects).length && ['Classmate', 'Clubmate', 'Friend'].includes(p.role) && Math.abs(p.age - l.age) <= 2) list.push({
+    id: 'study-together', name: 'Study together', description: 'Two heads are better than one.', bond: 5,
+    run: () => {
+      shiftGrades(l, 2)
+      return `You and ${p.name} studied together. Your grades ticked up to ${l.grade}%.`
+    },
+  })
+  if (p.role === 'Teacher' && Object.keys(l.subjects).length) list.push({
+    id: 'extra-help', name: 'Ask for extra help', description: 'Stay after class with your weakest subject.', bond: 5,
+    run: () => {
+      const subject = weakestSubject(l)
+      shiftGrades(l, 10, subject)
+      return `${p.name} helped you after class. Your ${subject.toLowerCase()} grade is now ${l.subjects[subject]}%.`
+    },
+  })
+  if (['Sibling', 'Half-sibling', 'Stepsibling'].includes(p.role) && l.age >= 3) list.push(
+    {id: 'play-sibling', name: 'Play together', description: 'Build a fort, invent a game.', bond: 8},
+    {
+      id: 'prank', name: 'Prank them', description: 'Harmless. Probably.', bond: -4,
+      run: () => {
+        applyEffects(l, {happiness: 4})
+        return `You hid a rubber spider in ${p.name}'s cereal. The scream was worth it.`
+      },
+    },
+  )
+  if (['Mother', 'Father', 'Grandparent', 'Stepparent'].includes(p.role) && l.age >= 5) list.push({
+    id: 'ask', name: 'Ask for money', description: 'A close relative may help.', bond: -3,
+    run: () => {
+      const gift = p.bond > 45 ? roll(10, 60) : 0
+      if (!gift) return `${p.name} declined this time.`
+      transfer(l, gift, 'Family gift')
+      return `${p.name} gave you ${formatMoney(l, gift)}.`
+    },
+  })
+  if (isAdult(l) && p.role === 'Partner') list.push({
+    id: 'marry', name: 'Propose marriage', description: 'Ask to build a life together.', bond: 3, cost: 100,
+    run: () => {
+      if (p.bond < 67) return `${p.name} wants more time.`
+      p.role = 'Spouse'
+      p.marriedAt = l.age
+      return `You and ${p.name} got married.`
+    },
+  })
+  if (partnerRoles.includes(p.role)) {
+    list.push({
+      id: 'split', name: p.role === 'Spouse' ? 'Divorce' : 'End the relationship', description: 'Go your separate ways.', bond: -23, limit: unlimited,
+      run: () => {
+        p.role = 'Former partner'
+        return `You and ${p.name} ended your relationship.`
+      },
+    })
+    if (isAdult(l)) list.push({
+      id: 'affair', name: 'Have an affair', description: 'Risk trust in your relationship.', bond: -35,
+      run: () => {
+        applyEffects(l, {karma: -8, stress: 7})
+        return `Your affair damaged trust with ${p.name}.`
+      },
+    })
+  }
+  if (l.age >= 13) list.push({
+    id: 'distance', name: 'Cut contact', description: 'Step back from this relationship.', bond: -10, limit: unlimited,
+    run: () => {
+      p.contact = false
+      return `You chose to cut contact with ${p.name}.`
+    },
+  })
+  return list
+}
+
+/** Things the player can do with one person. */
+export function interactions(l: Life, p: Person): Action[] {
+  if (!p.alive || l.sentence) return []
+  return interactionList(l, p).map(i => bind(l, {
+    id: i.id, name: i.name, description: i.description, icon: 'people', group: 'Relationships', cost: i.cost,
+    limit: i.limit, key: p.id + ':' + i.id,
+    run: () => {
+      const affinity = i.bond > 0 && p.trait === l.trait ? 2 : 0
+      p.bond = clamp(p.bond + i.bond + affinity)
+      applyEffects(l, {happiness: i.bond >= 0 ? 2 : -3})
+      return i.run ? i.run() : `${i.name} with ${p.name}. Your bond is now ${p.bond}%.`
+    },
+  }))
+}

@@ -1,0 +1,321 @@
+/* School and relationship panels: emoji avatars, people sections, weekly schedule, report card and skills. */
+
+.avatar.emoji {
+  background: #f3f6f1;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.avatar.large {
+  width: 56px;
+  height: 56px;
+  font-size: 32px;
+}
+
+.person-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.person-hero .profile-details {
+  margin: 0;
+}
+
+/* Weekly schedule */
+
+.schedule-bar {
+  display: flex;
+  height: 14px;
+  border-radius: 7px;
+  overflow: hidden;
+  gap: 2px;
+  background: #eef0eb;
+}
+
+.schedule-bar i,
+.schedule-row dt i {
+  display: block;
+  min-width: 3px;
+}
+
+.schedule dl {
+  grid-template-columns: 1fr;
+  row-gap: 6px;
+}
+
+.schedule-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.schedule-row dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.schedule-row dt i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.sleep {
+  background: #8aa4c8;
+}
+
+.routine {
+  background: #c9cfc4;
+}
+
+.school {
+  background: #5d9acb;
+}
+
+.work {
+  background: #e9b143;
+}
+
+.club {
+  background: #a088cb;
+}
+
+.free {
+  background: #8cc084;
+}
+
+/* Report card */
+
+.report-card {
+  display: grid;
+  gap: 10px;
+}
+
+.report-card > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.report-card span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.report-card .letter {
+  grid-row: span 2;
+  font-family: var(--display);
+  font-size: 24px;
+}
+
+.report-card small {
+  margin: 0;
+}
+
+.grade-A {
+  color: #3f8a4c;
+}
+
+.grade-B {
+  color: #5b7da6;
+}
+
+.grade-C {
+  color: #a27629;
+}
+
+.grade-D,
+.grade-F {
+  color: #b96e58;
+}
+
+/* Skills in the character profile */
+
+.profile-heading {
+  margin: 20px 0 10px;
+}
+
+.skill-list {
+  display: grid;
+  gap: 8px;
+}
+
+.skill-list > div {
+  display: grid;
+  grid-template-columns: 110px 1fr 32px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  --tone: #a088cb;
+}
+
+.skill-list b {
+  text-align: right;
+}
+
+.report-card {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Event card: yearly decisions and the results of actions, decisions and age ups. */
+
+.modal.event-card {
+  position: relative;
+  padding: 26px 20px 20px;
+  text-align: center;
+  background: #fffdf6;
+  border: 3px solid #3c6e4d;
+  border-radius: 22px;
+  box-shadow: 0 0 0 6px #e6c26a, 0 24px 60px #0b1d1a73;
+}
+
+.event-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: var(--muted);
+}
+
+.event-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #e6c26a;
+  color: #4a3510;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.event-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0 10px;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.event-body > p {
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 0 0 10px;
+}
+
+.event-prompt {
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.event-lines {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  text-align: left;
+  border-top: 1px solid var(--line);
+}
+
+.event-lines li {
+  display: flex;
+  gap: 10px;
+  padding: 10px 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.event-lines b,
+.event-lines small {
+  display: block;
+}
+
+.event-lines small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.event-changes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+}
+
+.event-changes li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+
+.event-changes .good {
+  background: #e3f0dc;
+  color: #2c6338;
+}
+
+.event-changes .bad {
+  background: #f9e2db;
+  color: #9c4430;
+}
+
+.event-choices {
+  display: grid;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.event-choices button {
+  width: 100%;
+  padding: 14px 18px;
+  border-radius: 999px;
+  background: linear-gradient(#468a5c, #336b47);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 4px 0 #224b31;
+  transition: transform .08s, box-shadow .08s, filter .15s;
+}
+
+.event-choices button:hover {
+  filter: brightness(1.08);
+}
+
+.event-choices button:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #224b31;
+}
+
+/* Back to the previous page, floating above the Activities button on the journal. */
+
+.back-float {
+  position: absolute;
+  right: 10px;
+  bottom: calc(100% + 12px);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #254633;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 6px 18px #0b1d1a40;
+}
+
+.back-float:hover {
+  background: #2f5a40;
+}
