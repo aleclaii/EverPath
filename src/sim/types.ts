@@ -5,13 +5,13 @@ export type Stats = Record<Stat, number>
 export const skillNames = ['athletics', 'performance', 'art', 'music', 'science', 'technology', 'languages', 'writing', 'leadership', 'crafts'] as const
 export type Skill = (typeof skillNames)[number]
 
-/** Changes made by story choices and activities. Stats, fame, popularity and performance are clamped to 0–100. */
+/** Changes made by story choices and activities. Stats, fame and popularity are clamped to 0–100; performance adds promotion points. */
 export type Effects = Partial<Record<Stat | 'money' | 'bond' | 'performance' | 'fame' | 'popularity', number>>
 
 export type Role =
   | 'Mother' | 'Father' | 'Parent' | 'Grandparent' | 'Great-grandparent' | 'Aunt' | 'Cousin'
   | 'Sibling' | 'Niece or nephew' | 'Partner' | 'Spouse' | 'Former partner'
-  | 'Child' | 'Grandchild' | 'Friend' | 'Colleague'
+  | 'Child' | 'Grandchild' | 'Friend' | 'Colleague' | 'Boss'
   | 'Stepparent' | 'Stepsibling' | 'Half-sibling' | 'Uncle' | 'Classmate' | 'Clubmate' | 'Teacher'
 
 export interface Choice {
@@ -95,7 +95,7 @@ export interface Job {
   company: string
   /** Promotion points earned toward the next rank. */
   points: number
-  project: Project | null
+  project: Project
   /** Deadlines missed in a row. */
   misses: number
   /** Whether the boss has given a final warning. */
@@ -194,4 +194,4 @@ export interface Life {
 
 export type License = 'car' | 'motorcycle' | 'boat' | 'pilot'
 
-export interface Save {version: 4; active: string; lives: Life[]; earned: string[]}
+export interface Save {version: 5; active: string; lives: Life[]; earned: string[]}

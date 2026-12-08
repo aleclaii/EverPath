@@ -101,7 +101,7 @@ The game itself never needed a server, so the site now builds as plain static fi
 
 ## Saving
 
-Saves are at version 4. Older saves are upgraded on load; version 3 saves keep their driving license in the new license list. Version 1 saves from before the early-game update also get subjects, a class, and the childhood firsts their age implies.
+Saves are at version 5. Older saves are upgraded on load; version 4 saves with a job get a company, a boss and coworkers, a first project, and promotion points carried over from their old performance; version 3 saves keep their driving license in the new license list. Version 1 saves from before the early-game update also get subjects, a class, and the childhood firsts their age implies.
 
 Device saves include the active character, pending decision, family members, transactions, achievement collection, and past lives. If a stored save can't be read, the game copies it to `everpath.lives.v1.unreadable` in local storage, starts a new game, and keeps saving. If the copy can't be made, the session stays temporary so the old data is never overwritten. Saves from other tabs sync automatically. Browser-local simulation is player-controlled. Competitive leaderboards are outside this release.
 

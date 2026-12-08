@@ -17,7 +17,10 @@ const isPerson = (p: unknown) => isObject(p) && fields(p, ['id', 'name', 'role',
   fields(p, ['age', 'health', 'bond'], isNumber) && fields(p, ['alive', 'contact'], isBoolean)
 const isHolding = (a: unknown) => isObject(a) && fields(a, ['id', 'kind', 'name'], isString) && fields(a, ['value', 'upkeep'], isNumber)
 const isLedgerEntry = (e: unknown) => isObject(e) && fields(e, ['age', 'amount'], isNumber) && isString(e.label)
-const isJob = (j: unknown) => isObject(j) && tracks.some(t => t.name === j.track) && fields(j, ['level', 'performance', 'years'], isNumber)
+const isProject = (p: unknown) => isObject(p) && fields(p, ['name', 'emoji'], isString) && arrayOf(p.steps, isString) && arrayOf(p.helpers, isString)
+  && fields(p, ['step', 'work', 'perStep', 'points', 'yearsLeft'], isNumber) && (p.bonus === null || ['team', 'early', 'boss'].includes(p.bonus as string))
+const isJob = (j: unknown) => isObject(j) && tracks.some(t => t.name === j.track) && isString(j.company) && isBoolean(j.warned)
+  && fields(j, ['level', 'years', 'points', 'misses', 'finished'], isNumber) && isProject(j.project)
 const isBusiness = (b: unknown) => isObject(b) && isString(b.name) && fields(b, ['staff', 'price', 'capital'], isNumber)
 const isStat = (v: unknown) => isNumber(v) && (v as number) >= 0 && (v as number) <= 100
 const isClub = (c: unknown) => isObject(c) && isString(c.id) && isNumber(c.since) && isBoolean(c.captain)
@@ -47,7 +50,7 @@ function isLife(v: unknown): v is Life {
 
 /** Check data loaded from storage before it replaces the game state. */
 export function validSave(value: unknown): value is Save {
-  if (!isObject(value) || value.version !== 4 || !arrayOf(value.earned, isString)) return false
+  if (!isObject(value) || value.version !== 5 || !arrayOf(value.earned, isString)) return false
   const lives = value.lives
   if (!Array.isArray(lives) || !lives.length || !lives.every(isLife)) return false
   const ids = lives.map(l => l.id)

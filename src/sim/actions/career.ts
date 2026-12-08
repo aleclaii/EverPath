@@ -1,7 +1,8 @@
 import {countries} from '../../data/countries.ts'
 import {schools, tracks} from '../../data/careers.ts'
 import {applyEffects} from '../effects.ts'
-import {newcomer} from '../people.ts'
+import {findKit} from '../../data/workProjects.ts'
+import {boss, startJob} from '../work.ts'
 import {degreeRank, formatMoney, isAdult, jobTitle, salary} from '../queries.ts'
 import {clamp} from '../random.ts'
 import {inGroup, unlimited, type ActionSource} from './action.ts'
@@ -53,13 +54,9 @@ export const careerActions: ActionSource = l => {
       id: 'job-' + track.name, name: track.ranks[0], icon: 'briefcase', locked, limit: unlimited,
       description: `${track.name} · ${formatMoney(l, track.salary * countries[l.country].wages)}/yr`,
       run: () => {
-        l.job = {track: track.name, level: 0, years: 0, performance: 52}
-        l.retired = false
-        l.partTime = null
+        startJob(l, track.name)
         l.careers.push(jobTitle(l))
-        const colleague = newcomer(l, 'Colleague', l.age)
-        l.family.push(colleague)
-        return `You started as ${jobTitle(l)} and met your colleague ${colleague.name}.`
+        return `You started as ${jobTitle(l)} at ${l.job!.company}. Your boss is ${boss(l)!.name}, and your first ${findKit(track.name)!.noun} is ${l.job!.project.emoji} ${l.job!.project.name}.`
       },
     })
   })

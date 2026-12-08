@@ -101,14 +101,15 @@ test('school, scholarships, degrees and promotion requirements interoperate', ()
   l.stats.smarts = 80
   act(l, 'Career', 'job-Technology')
   assert.ok(l.family.some(p => p.role === 'Colleague'))
+  assert.ok(l.family.some(p => p.role === 'Boss'))
   assert.throws(() => act(l, 'Career', 'job-Law'))
 
   act(l, 'Career', 'work')
   act(l, 'Career', 'work')
-  l.job!.performance = 95
-  careerYear(l)
+  l.job!.points = 100
   careerYear(l)
   assert.equal(l.job!.level, 1)
+  assert.equal(l.job!.points, 0)
 
   l.age = 60
   act(l, 'Career', 'retire')

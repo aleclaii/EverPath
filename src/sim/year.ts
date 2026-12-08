@@ -12,6 +12,7 @@ import {freeHours} from './schedule.ts'
 import {clubYear, gradeYear, leaveSchoolLife, reportCard, schoolStage, startClass, startSubjects} from './school.ts'
 import {selectStory} from './stories.ts'
 import type {Life} from './types.ts'
+import {pointsNeeded} from './work.ts'
 
 /** Income, taxes, living costs, debt and asset values for the year. */
 export function finances(l: Life) {
@@ -99,16 +100,16 @@ export function schoolLifeYear(l: Life) {
   }
 }
 
-/** Performance drift, promotions after two good years, fame and legal risk. */
+/** Promotion once the points bar is full, fame and legal risk. */
 export function careerYear(l: Life) {
   const job = l.job
   const track = currentTrack(l)
   if (!job || !track) return
   job.years++
-  job.performance = clamp(job.performance + roll(-4, 4) + (l.trait === 'Ambitious' ? 4 : 1) + (l.stats.discipline > 65 ? 3 : 0))
   if (track.fame) l.fame = clamp(l.fame + 3 + job.level)
-  if (job.years >= 2 && job.performance >= 66 && job.level < track.ranks.length - 1) {
-    Object.assign(job, {level: job.level + 1, years: 0, performance: 48})
+  if (job.points >= pointsNeeded(job.level) && job.level < track.ranks.length - 1) {
+    job.points -= pointsNeeded(job.level)
+    Object.assign(job, {level: job.level + 1, years: 0})
     l.careers.push(jobTitle(l))
     log(l, 'Career', 'A step up', `You were promoted to ${jobTitle(l)}. Your annual salary is now ${formatMoney(l, salary(l))}.`)
   }
