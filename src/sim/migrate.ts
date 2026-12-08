@@ -1,5 +1,6 @@
 import {allowanceByWealth, catchUp} from './growingUp.ts'
-import type {Life} from './types.ts'
+import type {Job, Life} from './types.ts'
+import {formTeam, genericObjectives, newCompany, newProject} from './work.ts'
 
 type Fields = Record<string, unknown>
 const isObject = (v: unknown): v is Fields => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -25,6 +26,23 @@ const steps: Record<number, (save: Fields) => Fields> = {
       return {...rest, thisYear: []}
     }) : save.lives,
   }),
+  // Version 5 made work project-based: jobs have a company, points, a project and a team.
+  4: save => ({
+    ...save,
+    version: 5,
+    lives: Array.isArray(save.lives) ? save.lives.map(upgradeJobToV5) : save.lives,
+  }),
+  // Version 6 made bonus objectives data: a bonus name ('team', 'early', 'boss') becomes an objective.
+  5: save => ({
+    ...save,
+    version: 6,
+    lives: Array.isArray(save.lives) ? save.lives.map(life => {
+      if (!isObject(life) || !isObject(life.job) || !isObject(life.job.project)) return life
+      const bonus = life.job.project.bonus
+      const objective = typeof bonus === 'string' ? genericObjectives[bonus as keyof typeof genericObjectives] ?? null : bonus
+      return {...life, job: {...life.job, project: {...life.job.project, bonus: objective}}}
+    }) : save.lives,
+  }),
   // Version 4 replaced the driving license flag with a list of licenses (car, motorcycle, boat, pilot).
   3: save => ({
     ...save,
@@ -35,6 +53,20 @@ const steps: Record<number, (save: Fields) => Fields> = {
       return {...rest, licenses: license ? ['car'] : []}
     }) : save.lives,
   }),
+}
+
+function upgradeJobToV5(value: unknown) {
+  if (!isObject(value) || !isObject(value.job)) return value
+  const {performance, ...old} = value.job
+  const life = {...value, family: Array.isArray(value.family) ? [...value.family] : value.family} as unknown as Life
+  try {
+    const job = {...old, company: newCompany(old.track as string), points: Math.max(0, Math.round((performance as number) - 40)), misses: 0, warned: false, finished: 0} as Omit<Job, 'project'>
+    life.job = {...job, project: newProject(job)}
+    formTeam(life)
+  } catch {
+    // Validation will reject the life if its job is too damaged to upgrade.
+  }
+  return life
 }
 
 function upgradeLifeToV2(value: unknown) {

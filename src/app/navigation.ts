@@ -5,9 +5,10 @@ import type {Outcome} from '../ui/outcome.ts'
 /** Top-level pages, reached from the dock and the game menu. */
 export type Section = 'Life overview' | 'Achievements' | ActionSection
 
-/** Pages below a section: a class or club roster, a group of relationships, one person or pet, or the marketplace and its stores. */
+/** Pages below a section: a class, club or work roster, the job board, a group of relationships, one person or pet, or the marketplace and its stores. */
 export type SubPage =
   | {kind: 'market'}
+  | {kind: 'jobs'}
   | {kind: 'store'; storeId: string}
   | {kind: 'group'; group: string}
   | {kind: 'people'; title: string}
@@ -20,7 +21,7 @@ export const pageKey = (p: Page) => typeof p === 'string' ? p : Object.values(p)
 
 /** The dock section a page belongs to. */
 export const sectionOf = (p: Page): Section =>
-  typeof p === 'string' ? p : p.kind === 'group' ? 'Career' : p.kind === 'market' || p.kind === 'store' ? 'Assets' : 'Relationships'
+  typeof p === 'string' ? p : p.kind === 'group' || p.kind === 'jobs' ? 'Career' : p.kind === 'market' || p.kind === 'store' ? 'Assets' : 'Relationships'
 
 export type Dialog =
   /** `before` is the life before aging up, so the result can show the whole year's changes. */

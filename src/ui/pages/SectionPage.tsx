@@ -9,9 +9,11 @@ import {freeHours} from '../../sim/schedule.ts'
 import {schoolStage} from '../../sim/school.ts'
 import {ActionList, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
 import {Icon} from '../Icon.tsx'
+import {capitalize} from '../theme.ts'
 import {namePreview} from '../people.tsx'
 import {familyRoles, relationshipGroups} from '../relationships.ts'
 import {ReportCard, schoolGroups, WeeklySchedule} from '../school.tsx'
+import {jobBoardItems, PromotionPanel, ProjectCard, teamItems} from '../work.tsx'
 import {AchievementsPage} from './AchievementsPage.tsx'
 
 /** A page that lists a section's actions under a section-specific summary. */
@@ -29,7 +31,8 @@ function ActionsPage({section}: {section: Section}) {
   const {life: l, open, go} = useGame()
   const [filter, setFilter] = useState('All')
   // Leaving a club is offered on that club's page.
-  const actions = available(l, section).filter(a => !a.id.startsWith('leave-'))
+  // Jobs are listed on the job board page.
+  const actions = available(l, section).filter(a => !a.id.startsWith('leave-') && !a.id.startsWith('job-'))
   const groups = [...new Set(actions.map(a => a.group))]
   const shown = filter === 'All' ? groups : groups.filter(g => g === filter)
   const choose = (a: Action) => a.opens === 'market' ? go({kind: 'market'}) : open(a.opens ? {kind: a.opens} : {kind: 'action', actionId: a.id})
@@ -55,7 +58,10 @@ function ActionsPage({section}: {section: Section}) {
           </section>
         ))}
       {section === 'Career' && l.age < 5 && <p className="notice">Elementary school starts at age 5.</p>}
+      {section === 'Career' && <NavSection title="Your workplace" items={teamItems(l)} />}
+      {section === 'Career' && <NavSection title="Find a job" items={jobBoardItems(l)} />}
       {section === 'Career' && <NavSection title="Class and clubs" items={schoolGroups(l)} />}
+      {section === 'Career' && l.job && <WeeklySchedule l={l} />}
       {section === 'Assets' && <Ledger />}
     </>
   )
@@ -106,17 +112,21 @@ function CareerSummary() {
   )
   return (
     <>
-      <Metrics items={[
+      <Metrics items={l.job ? [
+        ['Occupation', jobTitle(l)],
+        ['Employer', capitalize(l.job.company)],
+        ['Salary', formatMoney(l, salary(l))],
+      ] : [
         ['Occupation', jobTitle(l)],
         ['Education', education(l)],
-        [l.job ? 'Performance' : 'Academic performance', (l.job?.performance ?? l.grade) + '%'],
+        ['Academic performance', l.grade + '%'],
       ]} />
+      {l.job && <><PromotionPanel l={l} /><ProjectCard l={l} /></>}
       {l.enrolled && <p className="notice">{l.major} · {l.yearsLeft} years until graduation</p>}
       {l.scholarship && !l.degree && <p className="notice">You earned a university tuition scholarship.</p>}
       {!l.job && l.age < 18 && <p className="notice"><Icon name="briefcase" /> Full-time careers open at age 18.</p>}
-      {l.job && <p className="notice">Annual salary {formatMoney(l, salary(l))} · {l.job.years} years in this position</p>}
       {l.college && !l.degree && !l.enrolled && <p className="notice">Accepted to {l.college.toLowerCase()}.</p>}
-      {l.age >= 5 && <WeeklySchedule l={l} />}
+      {l.age >= 5 && !l.job && <WeeklySchedule l={l} />}
     </>
   )
 }

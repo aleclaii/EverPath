@@ -13,7 +13,7 @@ export const relationshipGroups: {title: string; emoji: string; roles: Role[]}[]
   {title: 'Friends', emoji: '🤝', roles: ['Friend']},
   {title: 'Classmates & teachers', emoji: '🏫', roles: ['Classmate', 'Teacher']},
   {title: 'Club members', emoji: '🏅', roles: ['Clubmate']},
-  {title: 'Colleagues', emoji: '💼', roles: ['Colleague']},
+  {title: 'Colleagues', emoji: '💼', roles: ['Boss', 'Colleague']},
   {title: 'Former partners', emoji: '💔', roles: ['Former partner']},
 ]
 

@@ -30,6 +30,7 @@ One file at a time: `node --experimental-strip-types --test tests/market.test.ts
 - `src/app/storage.ts`: saves in local storage under `everpath.lives.v1`.
 - `src/sim/year.ts` `advance()`: everything that happens when the player ages up.
 - `src/sim/actions/index.ts`: which action sources feed each section, plus `findAction()`.
+- `src/sim/work.ts`: jobs, projects, points, deadlines and the team (boss and coworkers are people in the `work` group). Career content is data: one kit per career in `src/data/work/kits/` (listed in `src/data/workProjects.ts`), plus shared field pools in `src/data/work/fields.ts`. A new career needs both a track in `careers.ts` and a kit; tests check every template slot.
 
 ## Code layout and rules
 

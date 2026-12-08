@@ -17,7 +17,7 @@ export function transfer(l: Life, amount: number, label: string) {
 export function applyEffects(l: Life, effects: Effects, bondWith?: Person) {
   for (const stat of statNames) l.stats[stat] = clamp(l.stats[stat] + (effects[stat] || 0))
   if (effects.money) transfer(l, effects.money, 'Story decision')
-  if (effects.performance && l.job) l.job.performance = clamp(l.job.performance + effects.performance)
+  if (effects.performance && l.job) l.job.points = Math.max(0, l.job.points + effects.performance)
   if (effects.fame) l.fame = clamp(l.fame + effects.fame)
   if (effects.popularity) l.popularity = clamp(l.popularity + effects.popularity)
   if (effects.bond && bondWith) bondWith.bond = clamp(bondWith.bond + effects.bond)

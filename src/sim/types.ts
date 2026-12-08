@@ -5,13 +5,13 @@ export type Stats = Record<Stat, number>
 export const skillNames = ['athletics', 'performance', 'art', 'music', 'science', 'technology', 'languages', 'writing', 'leadership', 'crafts'] as const
 export type Skill = (typeof skillNames)[number]
 
-/** Changes made by story choices and activities. Stats, fame, popularity and performance are clamped to 0–100. */
+/** Changes made by story choices and activities. Stats, fame and popularity are clamped to 0–100; performance adds promotion points. */
 export type Effects = Partial<Record<Stat | 'money' | 'bond' | 'performance' | 'fame' | 'popularity', number>>
 
 export type Role =
   | 'Mother' | 'Father' | 'Parent' | 'Grandparent' | 'Great-grandparent' | 'Aunt' | 'Cousin'
   | 'Sibling' | 'Niece or nephew' | 'Partner' | 'Spouse' | 'Former partner'
-  | 'Child' | 'Grandchild' | 'Friend' | 'Colleague'
+  | 'Child' | 'Grandchild' | 'Friend' | 'Colleague' | 'Boss'
   | 'Stepparent' | 'Stepsibling' | 'Half-sibling' | 'Uncle' | 'Classmate' | 'Clubmate' | 'Teacher'
 
 export interface Choice {
@@ -63,7 +63,59 @@ export interface Person {
 export interface ClubMembership {id: string; since: number; captain: boolean}
 export interface Pet {id: string; name: string; species: string; age: number; bond: number; alive: boolean}
 
-export interface Job {track: string; level: number; years: number; performance: number}
+/**
+ * A project's bonus objective, checked when it is finished: collaborate with `count` coworkers ('team'),
+ * work alone ('solo'), finish with 2+ years left ('early'), have the boss at `min`% or more ('boss'),
+ * or have a stat or skill at least `min` (or a stat at most `max`).
+ */
+export interface Objective {
+  kind: 'team' | 'solo' | 'early' | 'boss' | 'stat' | 'skill'
+  /** Shown on the project card, e.g. "Stay calm: stress 40% or less". */
+  text: string
+  count?: number
+  stat?: Stat
+  skill?: Skill
+  min?: number
+  max?: number
+}
+
+/** The player's current piece of work, generated from the career's project kit (data/workProjects.ts). */
+export interface Project {
+  name: string
+  emoji: string
+  /** Milestone names, in order. */
+  steps: string[]
+  /** Milestones finished so far. */
+  step: number
+  /** Units of work done on the current milestone. */
+  work: number
+  /** Units of work each milestone needs. */
+  perStep: number
+  /** Base points for finishing. */
+  points: number
+  /** Age-ups left before the deadline. */
+  yearsLeft: number
+  bonus: Objective | null
+  /** Ids of coworkers who collaborated on it. */
+  helpers: string[]
+}
+
+export interface Job {
+  track: string
+  level: number
+  years: number
+  /** Employer, generated from the project kit. */
+  company: string
+  /** Promotion points earned toward the next rank. */
+  points: number
+  project: Project
+  /** Deadlines missed in a row. */
+  misses: number
+  /** Whether the boss has given a final warning. */
+  warned: boolean
+  /** Projects finished at this job. */
+  finished: number
+}
 export interface Holding {id: string; name: string; kind: string; value: number; upkeep: number}
 export interface Business {name: string; staff: number; price: number; capital: number}
 export interface LedgerEntry {age: number; label: string; amount: number}
@@ -155,4 +207,4 @@ export interface Life {
 
 export type License = 'car' | 'motorcycle' | 'boat' | 'pilot'
 
-export interface Save {version: 4; active: string; lives: Life[]; earned: string[]}
+export interface Save {version: 6; active: string; lives: Life[]; earned: string[]}

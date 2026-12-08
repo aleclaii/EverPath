@@ -1,7 +1,9 @@
 import {applyEffects, transfer} from '../effects.ts'
 import {partnerOf, partnerRoles, newcomer, surname} from '../people.ts'
 import {formatMoney, isAdult} from '../queries.ts'
-import {clamp, roll} from '../random.ts'
+import {chance, clamp, roll} from '../random.ts'
+import {findKit} from '../../data/workProjects.ts'
+import {workOn} from '../work.ts'
 import {shiftGrades, weakestSubject} from '../school.ts'
 import type {Life, Person} from '../types.ts'
 import {bind, inGroup, unlimited, type Action, type ActionSource, type ActionSpec} from './action.ts'
@@ -57,6 +59,8 @@ interface Interaction {
   bond: number
   cost?: number
   limit?: number
+  /** What counts toward the limit; defaults to this interaction with this person. */
+  key?: string
   /** Extra consequences; returns the journal text. Defaults to a bond summary. */
   run?: () => string
 }
@@ -100,6 +104,41 @@ function interactionList(l: Life, p: Person): Interaction[] {
       return `${p.name} helped you after class. Your ${subject.toLowerCase()} grade is now ${l.subjects[subject]}%.`
     },
   })
+  const job = l.job
+  // Work interactions come first for people at the player's job.
+  if (job && p.groups?.includes('work') && p.role === 'Colleague') list.unshift(
+    {id: 'work-help', name: 'Help with their work', description: 'Lend a hand when they are swamped.', bond: 10,
+      run: () => {
+        applyEffects(l, {stress: 3, karma: 1})
+        return `You helped ${p.name} catch up. Your bond is now ${p.bond}%.`
+      }},
+    // Collaborating and taking credit are limited per year across the whole team, not per coworker.
+    {id: 'work-collab', name: 'Collaborate on the ' + findKit(job.track)!.noun, description: `Work on ${job.project.name} together.`, bond: 5, key: 'work-collab',
+      run: () => {
+        if (!job.project.helpers.includes(p.id)) job.project.helpers.push(p.id)
+        return `You and ${p.name} worked on it together. ${workOn(l, 1)}`
+      }},
+    {id: 'work-coffee', name: 'Grab a coffee', description: 'Ten minutes away from the desk.', bond: 7, cost: 5},
+    {id: 'work-credit', name: 'Take credit for their work', description: 'Good for you. Bad for them.', bond: -15, key: 'work-credit',
+      run: () => {
+        job.points += 8
+        applyEffects(l, {karma: -3})
+        return `You presented ${p.name}'s idea as your own and earned 8 points. They noticed.`
+      }},
+  )
+  if (job && p.groups?.includes('work') && p.role === 'Boss') list.unshift(
+    {id: 'boss-update', name: 'Give a progress update', description: 'Keep them in the loop.', bond: 6},
+    {id: 'boss-pitch', name: 'Pitch an idea', description: 'A smart idea impresses; a weak one does not.', bond: 0,
+      run: () => {
+        if (chance(0.2 + l.stats.smarts / 150)) {
+          p.bond = clamp(p.bond + 8)
+          job.points += 5
+          return `${p.name} loved your idea. You earned 5 points, and your bond is now ${p.bond}%.`
+        }
+        p.bond = clamp(p.bond - 4)
+        return `${p.name} wasn't convinced. Your bond is now ${p.bond}%.`
+      }},
+  )
   if (['Sibling', 'Half-sibling', 'Stepsibling'].includes(p.role) && l.age >= 3) list.push(
     {id: 'play-sibling', name: 'Play together', description: 'Build a fort, invent a game.', bond: 8},
     {
@@ -159,7 +198,7 @@ export function interactions(l: Life, p: Person): Action[] {
   if (!p.alive || l.sentence) return []
   return interactionList(l, p).map(i => bind(l, {
     id: i.id, name: i.name, description: i.description, icon: 'people', group: 'Relationships', cost: i.cost,
-    limit: i.limit, key: p.id + ':' + i.id,
+    limit: i.limit, key: i.key ?? p.id + ':' + i.id,
     run: () => {
       const affinity = i.bond > 0 && p.trait === l.trait ? 2 : 0
       p.bond = clamp(p.bond + i.bond + affinity)

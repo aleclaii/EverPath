@@ -2,6 +2,7 @@ import {applyEffects, transfer} from '../effects.ts'
 import {isAdult} from '../queries.ts'
 import {chance, roll} from '../random.ts'
 import {inGroup, unlimited, type ActionSource} from './action.ts'
+import {leaveJob} from '../work.ts'
 
 const legal = inGroup('Legal')
 
@@ -31,7 +32,10 @@ export const hearingActions: ActionSource = l => !l.trial ? [] : hearingOptions.
     l.trial = false
     l.record++
     l.sentence = roll(0, option.maxYears)
-    if (l.sentence) Object.assign(l, {job: null, enrolled: '', yearsLeft: 0})
+    if (l.sentence) {
+      leaveJob(l)
+      Object.assign(l, {enrolled: '', yearsLeft: 0})
+    }
     return l.sentence ? `The court imposed a ${l.sentence}-year sentence.` : 'The court accepted the resolution. You are free to go.'
   },
 }))

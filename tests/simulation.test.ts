@@ -9,6 +9,7 @@ import {netWorth} from '../src/sim/queries.ts'
 import {bondTarget, decide, eligible, findStory, selectStory, stories, storyConditions} from '../src/sim/stories.ts'
 import type {Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
+import {startJob} from '../src/sim/work.ts'
 import {advance, careerYear, educationYear, familyYear, finances} from '../src/sim/year.ts'
 
 function act(l: Life, section: string, id: string) {
@@ -101,14 +102,16 @@ test('school, scholarships, degrees and promotion requirements interoperate', ()
   l.stats.smarts = 80
   act(l, 'Career', 'job-Technology')
   assert.ok(l.family.some(p => p.role === 'Colleague'))
+  assert.ok(l.family.some(p => p.role === 'Boss'))
   assert.throws(() => act(l, 'Career', 'job-Law'))
 
   act(l, 'Career', 'work')
   act(l, 'Career', 'work')
-  l.job!.performance = 95
-  careerYear(l)
+  l.job!.points = 100
+  l.job!.project.yearsLeft = 3 // no deadline (and its partial points) this year
   careerYear(l)
   assert.equal(l.job!.level, 1)
+  assert.ok(l.job!.points < 100) // a work event may add a few points after promotion
 
   l.age = 60
   act(l, 'Career', 'retire')
@@ -131,7 +134,8 @@ test('graduate tuition and job degree requirements follow the school data', () =
 
 test('financial settlement accounts for annual taxes, expenses, debt and assets', () => {
   const l = createLife('A Person', 'Female', 'United States', 'Portland')
-  Object.assign(l, {age: 30, money: 27000, job: {track: 'Business', level: 0, years: 0, performance: 50}})
+  Object.assign(l, {age: 30, money: 27000})
+  startJob(l, 'Business')
   act(l, 'Assets', 'buy-realestate-studio')
   assert.equal(l.money, 12000)
   assert.equal(l.debt, 60000)

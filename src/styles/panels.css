@@ -319,3 +319,110 @@
 .back-float:hover {
   background: #2f5a40;
 }
+
+/* Work: promotion panel and current project */
+
+.work-panel,
+.project-card {
+  --tone: #6f9a7c;
+}
+
+.work-meter {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 13px;
+}
+
+.work-meter span {
+  color: #5c685e;
+}
+
+.work-mood {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.work-mood > div {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.work-mood small {
+  display: block;
+  margin: 0 0 2px;
+}
+
+.work-panel .notice {
+  margin: 14px 0 0;
+}
+
+.project-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.project-head h2 {
+  margin: 2px 0 0;
+}
+
+.project-head small {
+  margin: 0;
+}
+
+.project-emoji {
+  font-size: 30px;
+  line-height: 1;
+}
+
+.milestones {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.milestones li {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+  font-size: 14px;
+  color: #8a948c;
+}
+
+.milestones li.current {
+  font-weight: 600;
+  color: inherit;
+}
+
+.milestones li.done {
+  color: #3f8a4c;
+}
+
+.milestones li.done span {
+  text-decoration: line-through;
+}
+
+.milestones small {
+  margin: 0;
+}
+
+.project-card .project-bonus {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+
+.project-card .project-bonus.met {
+  color: #3f8a4c;
+}

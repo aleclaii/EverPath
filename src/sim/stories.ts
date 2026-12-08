@@ -1,6 +1,7 @@
 import content from '../data/events.json' with {type: 'json'}
 import {countries} from '../data/countries.ts'
 import {hustles} from '../data/hustles.ts'
+import {fieldPools, findKit} from '../data/workProjects.ts'
 import {discover} from './achievements.ts'
 import {applyEffects, log} from './effects.ts'
 import {findClub} from '../data/clubs.ts'
@@ -45,6 +46,8 @@ export function storyConditions(l: Life, followup = false): Record<string, boole
     aircraft: l.assets.some(a => a.kind === 'Aircraft'),
     homeowner: l.assets.some(a => a.kind === 'Home'),
     earner: !!l.partTime || l.ledger.some(t => t.amount > 0 && hustles.some(h => h.name === t.label)),
+    // field_office, field_care, …: the player's job is in that field (data/work/fields.ts).
+    ...Object.fromEntries(fieldPools.map(f => ['field_' + f.id, !!l.job && !!findKit(l.job.track)?.fields.includes(f.id)])),
     [countries[l.country].tag]: true,
   }
 }
@@ -84,7 +87,8 @@ const bondRolesByCondition: Record<string, Role[]> = {
   stepfamily: ['Stepparent', 'Stepsibling'],
   divorced: ['Mother', 'Father', 'Parent'],
   student: ['Classmate', 'Friend', 'Teacher'],
-  job: ['Colleague'],
+  job: ['Colleague', 'Boss'],
+  ...Object.fromEntries(fieldPools.map(f => ['field_' + f.id, ['Colleague', 'Boss'] as Role[]])),
   business: ['Colleague'],
 }
 const bondRolesByCategory: Record<string, Role[]> = {
