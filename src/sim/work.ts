@@ -3,7 +3,7 @@ import {findTrack, formatMoney, jobTitle, salary} from './queries.ts'
 import {findKit, sharedWords} from '../data/workProjects.ts'
 import {newcomer} from './people.ts'
 import {chance, clamp, pick, roll, sample} from './random.ts'
-import type {Job, Life, Project, ProjectBonus} from './types.ts'
+import type {Job, Life, Person, Project, ProjectBonus} from './types.ts'
 
 /** Fill each {slot} in a template from the kit's words or the shared words. */
 function fill(template: string, words: Record<string, string[]>) {
@@ -63,13 +63,19 @@ export function hireCoworker(l: Life) {
   return coworker
 }
 
-/** A boss and 4 to 6 coworkers for the player's job. */
-export function formTeam(l: Life) {
+/** A new boss at the player's job, one rank above them. */
+function hireBoss(l: Life) {
   const job = l.job!
   const ranks = findTrack(job.track).ranks
   const manager = newcomer(l, 'Boss', clamp(l.age + roll(6, 20), 28, 70))
   Object.assign(manager, {bond: roll(45, 60), occupation: ranks[Math.min(job.level + 1, ranks.length - 1)], groups: ['work']})
   l.family.push(manager)
+  return manager
+}
+
+/** A boss and 4 to 6 coworkers for the player's job. */
+export function formTeam(l: Life) {
+  hireBoss(l)
   for (let i = roll(4, 6); i > 0; i--) hireCoworker(l)
 }
 
@@ -191,4 +197,41 @@ export function checkDeadline(l: Life) {
   const company = job.company
   leaveJob(l)
   log(l, 'Career', 'Let go', `After too many missed deadlines, ${company} let you go as ${title}.`)
+}
+
+/** Yearly office life: a coworker may retire, leave, be promoted or turn into a rival; the team stays at 4 to 6 with a boss. */
+export function officeYear(l: Life) {
+  const job = l.job
+  if (!job) return
+  const ranks = findTrack(job.track).ranks
+  const goodbye = (p: Person, why: string) => {
+    p.groups = p.groups!.filter(g => g !== 'work')
+    if (p.bond >= 70) p.role = 'Friend'
+    else l.family.splice(l.family.indexOf(p), 1)
+    const newcomer = hireCoworker(l)
+    log(l, 'Career', 'A change at work', `${p.name} ${why}. ${newcomer.name} joined the team.`)
+  }
+  for (const p of team(l).filter(p => p.age >= 66)) goodbye(p, 'retired')
+  const people = team(l)
+  if (people.length && chance(0.15)) goodbye(pick(people), `left ${job.company}`)
+  const stayed = team(l)
+  if (stayed.length && chance(0.12)) {
+    const p = pick(stayed)
+    const next = ranks[Math.min(ranks.indexOf(p.occupation) + 1, ranks.length - 1)]
+    if (next !== p.occupation) {
+      p.occupation = next
+      log(l, 'Career', 'A coworker moves up', `${p.name} was promoted to ${next}.`)
+    }
+  }
+  const cool = team(l).filter(p => p.bond < 40)
+  if (cool.length && chance(0.1)) {
+    const p = pick(cool)
+    p.bond = clamp(p.bond - 10)
+    log(l, 'Career', 'A rival at work', `${p.name} has started competing with you for the boss's attention.`)
+  }
+  if (!boss(l)) {
+    const manager = hireBoss(l)
+    log(l, 'Career', 'A new boss', `${manager.name} is now your boss at ${job.company}.`)
+  }
+  while (team(l).length < 4) hireCoworker(l)
 }

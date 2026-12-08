@@ -7,10 +7,10 @@ import {createLife} from '../src/sim/life.ts'
 import {migrate} from '../src/sim/migrate.ts'
 import type {Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
-import {findAction} from '../src/sim/actions/index.ts'
+import {findAction, interactions} from '../src/sim/actions/index.ts'
 import {salary} from '../src/sim/queries.ts'
 import {careerYear} from '../src/sim/year.ts'
-import {boss, checkDeadline, newProject, projectPoints, startJob, team, workOn} from '../src/sim/work.ts'
+import {boss, checkDeadline, leaveJob, newProject, officeYear, projectPoints, startJob, team, workOn} from '../src/sim/work.ts'
 
 const saveOf = (l: Life) => ({version: 5, active: l.id, lives: [l], earned: ['birth']})
 
@@ -138,7 +138,8 @@ function employed(): Life {
   startJob(l, 'Business')
   l.job!.project = {...l.job!.project, steps: ['Plan', 'Build', 'Ship'], step: 0, work: 0, perStep: 2, points: 40, yearsLeft: 2, bonus: null, helpers: []}
   boss(l)!.bond = 50
-  for (const p of team(l)) p.bond = 50
+  // A different trait from the player's, so shared-trait bonuses don't change bond results.
+  for (const p of [boss(l)!, ...team(l)]) Object.assign(p, {bond: 50, trait: 'Unlike the player'})
   return l
 }
 
@@ -276,4 +277,71 @@ test('the work actions move the project forward', () => {
   assert.ok(project.step * project.perStep + project.work >= 2)
   assert.equal(findAction(l, 'work')!.name, 'Work on the project')
   assert.equal(findAction(l, 'work-special')!.name, 'Network at a mixer')
+})
+
+const ids = (l: Life, p: Life['family'][number]) => interactions(l, p).map(a => a.id)
+const interact = (l: Life, p: Life['family'][number], id: string) => interactions(l, p).find(a => a.id === id)!.perform()
+
+test('coworkers and the boss have work interactions only while you work together', () => {
+  const l = employed()
+  const coworker = team(l)[0]
+  for (const id of ['work-help', 'work-collab', 'work-coffee', 'work-credit']) assert.ok(ids(l, coworker).includes(id), id)
+  assert.ok(!ids(l, coworker).includes('boss-pitch'))
+  for (const id of ['boss-update', 'boss-pitch']) assert.ok(ids(l, boss(l)!).includes(id), id)
+  assert.ok(!ids(l, boss(l)!).includes('work-collab'))
+  coworker.bond = 90
+  leaveJob(l)
+  assert.equal(coworker.role, 'Friend')
+  assert.ok(!ids(l, coworker).some(id => id.startsWith('work-')))
+})
+
+test('collaborating moves the project forward and counts toward the team bonus', () => {
+  const l = employed()
+  const [a, b] = team(l)
+  interact(l, a, 'work-collab')
+  interact(l, a, 'work-collab')
+  interact(l, b, 'work-collab')
+  assert.deepEqual(l.job!.project.helpers, [a.id, b.id])
+  assert.deepEqual([l.job!.project.step, l.job!.project.work], [1, 1])
+  assert.equal(a.bond, 60)
+})
+
+test('taking credit earns points but costs the friendship and karma', () => {
+  const l = employed()
+  const coworker = team(l)[0]
+  const karma = l.stats.karma
+  interact(l, coworker, 'work-credit')
+  assert.equal(l.job!.points, 8)
+  assert.equal(coworker.bond, 35)
+  assert.equal(l.stats.karma, Math.max(0, karma - 3))
+})
+
+test('pitching an idea to the boss can win points or fall flat', () => {
+  const l = employed()
+  const manager = boss(l)!
+  withRandom(0, () => interact(l, manager, 'boss-pitch'))
+  assert.equal(manager.bond, 58)
+  assert.equal(l.job!.points, 5)
+  withRandom(0.999, () => interact(l, manager, 'boss-pitch'))
+  assert.equal(manager.bond, 54)
+  assert.equal(l.job!.points, 5)
+  interact(l, manager, 'boss-update')
+  assert.equal(manager.bond, 60)
+})
+
+test('the office changes each year but keeps a boss and 4 to 6 coworkers', () => {
+  for (const random of [0, 0.05, 0.11, 0.5, 0.999]) {
+    const l = employed()
+    team(l)[0].bond = 20
+    withRandom(random, () => officeYear(l))
+    assert.ok(boss(l))
+    assert.ok(team(l).length >= 4 && team(l).length <= 6, `${random}: ${team(l).length}`)
+  }
+  const l = employed()
+  l.family = l.family.filter(p => p.role !== 'Boss')
+  for (const p of team(l).slice(1)) l.family.splice(l.family.indexOf(p), 1)
+  withRandom(0.999, () => officeYear(l))
+  assert.ok(boss(l))
+  assert.equal(team(l).length, 4)
+  assert.ok(l.entries.some(e => e.title === 'A new boss'))
 })

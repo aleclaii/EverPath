@@ -12,7 +12,7 @@ import {freeHours} from './schedule.ts'
 import {clubYear, gradeYear, leaveSchoolLife, reportCard, schoolStage, startClass, startSubjects} from './school.ts'
 import {selectStory} from './stories.ts'
 import type {Life} from './types.ts'
-import {checkDeadline, pointsNeeded} from './work.ts'
+import {checkDeadline, officeYear, pointsNeeded} from './work.ts'
 
 /** Income, taxes, living costs, debt and asset values for the year. */
 export function finances(l: Life) {
@@ -103,6 +103,7 @@ export function schoolLifeYear(l: Life) {
 /** Project deadlines, promotion once the points bar is full, fame and legal risk. */
 export function careerYear(l: Life) {
   checkDeadline(l)
+  officeYear(l)
   const job = l.job
   const track = currentTrack(l)
   if (!job || !track) return
