@@ -2,7 +2,7 @@ import {countries} from '../../data/countries.ts'
 import {schools, tracks} from '../../data/careers.ts'
 import {applyEffects} from '../effects.ts'
 import {findKit} from '../../data/workProjects.ts'
-import {boss, startJob} from '../work.ts'
+import {boss, leaveJob, startJob, team, workOn} from '../work.ts'
 import {degreeRank, formatMoney, isAdult, jobTitle, salary} from '../queries.ts'
 import {clamp} from '../random.ts'
 import {inGroup, unlimited, type ActionSource} from './action.ts'
@@ -12,21 +12,30 @@ const work = inGroup('Work', 'Career')
 export const careerActions: ActionSource = l => {
   const job = l.job
   if (job) {
+    const kit = findKit(job.track)!
     const out = [
       work({
-        id: 'work', name: 'Work on a project', description: 'Raise your performance toward promotion.', icon: 'briefcase',
+        id: 'work', name: `Work on the ${kit.noun}`, description: `Push ${job.project.name} toward its next milestone.`, icon: 'briefcase', emoji: job.project.emoji,
         run: () => {
-          job.performance = clamp(job.performance + 12)
-          applyEffects(l, {discipline: 2, stress: 4})
-          return 'You completed a demanding project and raised your performance.'
+          applyEffects(l, {discipline: 2, stress: 3})
+          return workOn(l, l.trait === 'Ambitious' || l.stats.discipline > 65 ? 2 : 1)
         },
       }),
       work({
-        id: 'resign', name: 'Resign from your job', description: 'Leave your current position.', icon: 'door', limit: unlimited,
+        id: 'work-special', name: kit.special.name, description: kit.special.description, icon: 'briefcase', emoji: kit.special.emoji,
+        run: () => {
+          applyEffects(l, kit.special.effects ?? {})
+          if (kit.special.team) for (const p of team(l)) p.bond = clamp(p.bond + 2)
+          return workOn(l, 1)
+        },
+      }),
+      work({
+        id: 'resign', name: 'Resign from your job', description: `Leave ${job.company}.`, icon: 'door', limit: unlimited,
         run: () => {
           const title = jobTitle(l)
-          l.job = null
-          return `You resigned as ${title}.`
+          const company = job.company
+          leaveJob(l)
+          return `You resigned as ${title} at ${company}.`
         },
       }),
     ]
@@ -34,7 +43,7 @@ export const careerActions: ActionSource = l => {
       id: 'retire', name: 'Retire', description: 'Receive an annual pension.', icon: 'sun', limit: unlimited,
       run: () => {
         l.pension = Math.round(salary(l) * 0.4)
-        l.job = null
+        leaveJob(l)
         l.retired = true
         return `You retired with an annual pension of ${formatMoney(l, l.pension)}.`
       },

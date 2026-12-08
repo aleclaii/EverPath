@@ -1,4 +1,5 @@
-import {findTrack} from './queries.ts'
+import {log, transfer} from './effects.ts'
+import {findTrack, formatMoney, jobTitle, salary} from './queries.ts'
 import {findKit, sharedWords} from '../data/workProjects.ts'
 import {newcomer} from './people.ts'
 import {chance, clamp, pick, roll, sample} from './random.ts'
@@ -79,4 +80,115 @@ export function startJob(l: Life, track: string) {
   l.retired = false
   l.partTime = null
   formTeam(l)
+}
+
+/** Average bond with coworkers (50 with no team). */
+export function teamMood(l: Life) {
+  const people = team(l)
+  return people.length ? Math.round(people.reduce((sum, p) => sum + p.bond, 0) / people.length) : 50
+}
+
+/** Whether the current project's bonus objective is met right now. */
+export function bonusMet(l: Life) {
+  const project = l.job!.project
+  if (project.bonus === 'team') return new Set(project.helpers).size >= 2
+  if (project.bonus === 'boss') return (boss(l)?.bond ?? 0) >= 70
+  if (project.bonus === 'early') return project.yearsLeft >= 2
+  return false
+}
+
+/** What the bonus objective asks for. */
+export const bonusText: Record<ProjectBonus, string> = {
+  team: 'Collaborate with 2 coworkers',
+  early: 'Finish a year early',
+  boss: 'Have your boss at 70% or more',
+}
+
+/** Points the current project would earn if finished now. */
+export function projectPoints(l: Life) {
+  const project = l.job!.project
+  const mood = 0.8 + (boss(l)?.bond ?? 50) / 250 + teamMood(l) / 250
+  return Math.round(project.points * mood + (bonusMet(l) ? project.points / 2 : 0))
+}
+
+/** Units of work done on the project so far, and in all. */
+export const progress = (project: Project) => ({done: project.step * project.perStep + project.work, total: project.steps.length * project.perStep})
+
+const noun = (l: Life) => findKit(l.job!.track)!.noun
+
+/** Award the finished project and start the next one. */
+function finishProject(l: Life) {
+  const job = l.job!
+  const project = job.project
+  const earned = projectPoints(l)
+  const met = bonusMet(l)
+  const pay = Math.round(salary(l) * earned / 1500)
+  job.points += earned
+  job.finished++
+  job.misses = 0
+  job.warned = false
+  transfer(l, pay, 'Project bonus')
+  job.project = newProject(job)
+  const next = job.project
+  return `You finished ${project.emoji} ${project.name} and earned ${earned} points${met ? ', bonus objective included' : ''}, plus a ${formatMoney(l, pay)} bonus. Next up: ${next.emoji} ${next.name}.`
+}
+
+/** Put units of work into the project, finishing milestones and the project as they fill. */
+export function workOn(l: Life, units: number) {
+  const project = l.job!.project
+  const reached: string[] = []
+  project.work += units
+  while (project.work >= project.perStep && project.step < project.steps.length) {
+    project.work -= project.perStep
+    reached.push(project.steps[project.step])
+    project.step++
+  }
+  if (project.step >= project.steps.length) return finishProject(l)
+  const {done, total} = progress(project)
+  const now = `Next: ${project.steps[project.step]} (${done} of ${total} done).`
+  return reached.length ? `Milestone reached: ${reached.join(', ')}. ${now}` : `You made progress on ${project.emoji} ${project.name}. ${now}`
+}
+
+/** Leave the job: coworkers at 70% or more stay on as friends; the rest drift out of the player's life. */
+export function leaveJob(l: Life) {
+  for (const p of l.family) {
+    if (!p.groups?.includes('work')) continue
+    p.groups = p.groups.filter(g => g !== 'work')
+    if (p.bond >= 70) p.role = 'Friend'
+  }
+  l.family = l.family.filter(p => !(['Colleague', 'Boss'].includes(p.role) && p.alive && p.groups && !p.groups.length))
+  l.job = null
+}
+
+/** Count down to the deadline; at it, an unfinished project costs boss goodwill and maybe the job. */
+export function checkDeadline(l: Life) {
+  const job = l.job
+  if (!job) return
+  const project = job.project
+  project.yearsLeft--
+  if (project.yearsLeft > 0) return
+  const {done, total} = progress(project)
+  const partial = Math.round(project.points / 2 * done / total)
+  job.points += partial
+  job.misses++
+  const manager = boss(l)
+  if (manager) manager.bond = clamp(manager.bond - 12)
+  job.project = newProject(job)
+  log(l, 'Career', 'A missed deadline', `${project.emoji} ${project.name} wasn't finished in time. You kept ${partial} points for the work you did, but ${manager?.name ?? 'management'} was not pleased. Next up: ${job.project.emoji} ${job.project.name}.`)
+  if (job.misses < 2 || (manager?.bond ?? 0) >= 40) return
+  if (!job.warned) {
+    job.warned = true
+    log(l, 'Career', 'A final warning', `${manager?.name ?? 'Your boss'} warned you: one more missed ${noun(l)} and you're out.`)
+    return
+  }
+  if (!chance(0.6)) return
+  const friend = team(l).filter(p => p.bond >= 75).sort((a, b) => b.bond - a.bond)[0]
+  if (friend && chance(0.5)) {
+    log(l, 'Career', 'A friend at work', `${friend.name} covered for you with ${manager?.name ?? 'management'}. You kept your job, for now.`)
+    return
+  }
+  const title = jobTitle(l)
+  const company = job.company
+  leaveJob(l)
+  log(l, 'Career', 'Let go', `After too many missed deadlines, ${company} let you go as ${title}.`)
 }

@@ -7,7 +7,10 @@ import {createLife} from '../src/sim/life.ts'
 import {migrate} from '../src/sim/migrate.ts'
 import type {Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
-import {boss, newProject, startJob, team} from '../src/sim/work.ts'
+import {findAction} from '../src/sim/actions/index.ts'
+import {salary} from '../src/sim/queries.ts'
+import {careerYear} from '../src/sim/year.ts'
+import {boss, checkDeadline, newProject, projectPoints, startJob, team, workOn} from '../src/sim/work.ts'
 
 const saveOf = (l: Life) => ({version: 5, active: l.id, lives: [l], earned: ['birth']})
 
@@ -126,4 +129,151 @@ test('story performance effects add or remove promotion points', () => {
   assert.equal(l.job!.points, 6)
   applyEffects(l, {performance: -20})
   assert.equal(l.job!.points, 0)
+})
+
+/** A Business office assistant with a known project: 3 milestones of 2 units, 40 base points, due in 2 years. */
+function employed(): Life {
+  const l = createLife('Sam Rivera', 'Female', 'United States', 'Portland')
+  l.age = 30
+  startJob(l, 'Business')
+  l.job!.project = {...l.job!.project, steps: ['Plan', 'Build', 'Ship'], step: 0, work: 0, perStep: 2, points: 40, yearsLeft: 2, bonus: null, helpers: []}
+  boss(l)!.bond = 50
+  for (const p of team(l)) p.bond = 50
+  return l
+}
+
+/** Run with Math.random fixed, so chances always (0) or never (0.999) happen. */
+function withRandom<T>(value: number, run: () => T): T {
+  const real = Math.random
+  Math.random = () => value
+  try { return run() } finally { Math.random = real }
+}
+
+test('work fills milestones in order, carrying extra work over', () => {
+  const l = employed()
+  workOn(l, 1)
+  assert.deepEqual([l.job!.project.step, l.job!.project.work], [0, 1])
+  const text = workOn(l, 2)
+  assert.deepEqual([l.job!.project.step, l.job!.project.work], [1, 1])
+  assert.match(text, /Plan/)
+})
+
+test('finishing a project earns points scaled by the boss and team, pays a bonus and starts the next one', () => {
+  const l = employed()
+  const pay = salary(l)
+  assert.equal(projectPoints(l), 48)
+  const text = workOn(l, 6)
+  const job = l.job!
+  assert.equal(job.points, 48)
+  assert.equal(job.finished, 1)
+  assert.equal(job.project.step, 0)
+  assert.notDeepEqual(job.project.steps, ['Plan', 'Build', 'Ship'])
+  assert.deepEqual(l.ledger[0], {age: 30, label: 'Project bonus', amount: Math.round(pay * 48 / 1500)})
+  assert.match(text, /48 points/)
+  boss(l)!.bond = 100
+  for (const p of team(l)) p.bond = 100
+  l.job!.project.points = 40
+  l.job!.project.bonus = null
+  assert.equal(projectPoints(l), 64)
+})
+
+test('bonus objectives add half the base points when met', () => {
+  const l = employed()
+  const project = l.job!.project
+  project.bonus = 'team'
+  project.helpers = [team(l)[0].id]
+  assert.equal(projectPoints(l), 48)
+  project.helpers.push(team(l)[1].id)
+  assert.equal(projectPoints(l), 68)
+  project.bonus = 'boss'
+  assert.equal(projectPoints(l), 48)
+  boss(l)!.bond = 70
+  assert.equal(projectPoints(l), 71)
+  project.bonus = 'early'
+  project.yearsLeft = 1
+  assert.equal(projectPoints(l), 51)
+  project.yearsLeft = 2
+  assert.equal(projectPoints(l), 71)
+})
+
+test('promotion waits for age up, carries extra points and stops at the top rank', () => {
+  const l = employed()
+  l.job!.points = 130
+  careerYear(l)
+  assert.equal(l.job!.level, 1)
+  assert.equal(l.job!.points, 30)
+  l.job!.level = 5
+  l.job!.points = 900
+  careerYear(l)
+  assert.equal(l.job!.level, 5)
+  assert.equal(l.job!.points, 900)
+})
+
+test('a missed deadline gives partial points, upsets the boss and starts a new project', () => {
+  const l = employed()
+  workOn(l, 3)
+  l.job!.project.yearsLeft = 1
+  withRandom(0.999, () => checkDeadline(l))
+  assert.equal(l.job!.points, 10)
+  assert.equal(l.job!.misses, 1)
+  assert.equal(boss(l)!.bond, 38)
+  assert.equal(l.job!.project.step, 0)
+  assert.ok(l.job!.project.yearsLeft >= 1)
+})
+
+test('deadlines that are not due just count down', () => {
+  const l = employed()
+  checkDeadline(l)
+  assert.equal(l.job!.project.yearsLeft, 1)
+  assert.equal(l.job!.misses, 0)
+})
+
+test('repeated misses with an unhappy boss bring a warning, then can cost the job', () => {
+  const l = employed()
+  const close = team(l)[0]
+  close.bond = 72
+  const distant = team(l)[1]
+  l.job!.misses = 1
+  boss(l)!.bond = 30
+  l.job!.project.yearsLeft = 1
+  withRandom(0, () => checkDeadline(l))
+  assert.equal(l.job!.warned, true)
+  assert.equal(l.entries[0].title, 'A final warning')
+  l.job!.project.yearsLeft = 1
+  withRandom(0, () => checkDeadline(l))
+  assert.equal(l.job, null)
+  assert.equal(l.entries[0].title, 'Let go')
+  assert.equal(close.role, 'Friend')
+  assert.deepEqual(close.groups, [])
+  assert.ok(!l.family.includes(distant))
+  assert.ok(!l.family.some(p => p.role === 'Boss'))
+})
+
+test('a coworker who likes you a lot may cover for you', () => {
+  const l = employed()
+  team(l)[0].bond = 80
+  Object.assign(l.job!, {misses: 2, warned: true})
+  boss(l)!.bond = 20
+  l.job!.project.yearsLeft = 1
+  withRandom(0, () => checkDeadline(l))
+  assert.ok(l.job)
+  assert.match(l.entries[0].text, /covered for you/)
+})
+
+test('finishing a project clears misses and the warning', () => {
+  const l = employed()
+  Object.assign(l.job!, {misses: 2, warned: true})
+  workOn(l, 6)
+  assert.equal(l.job!.misses, 0)
+  assert.equal(l.job!.warned, false)
+})
+
+test('the work actions move the project forward', () => {
+  const l = employed()
+  findAction(l, 'work')!.perform()
+  findAction(l, 'work-special')!.perform()
+  const project = l.job!.project
+  assert.ok(project.step * project.perStep + project.work >= 2)
+  assert.equal(findAction(l, 'work')!.name, 'Work on the project')
+  assert.equal(findAction(l, 'work-special')!.name, 'Network at a mixer')
 })
