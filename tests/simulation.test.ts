@@ -108,6 +108,7 @@ test('school, scholarships, degrees and promotion requirements interoperate', ()
   act(l, 'Career', 'work')
   act(l, 'Career', 'work')
   l.job!.points = 100
+  l.job!.project.yearsLeft = 3 // no deadline (and its partial points) this year
   careerYear(l)
   assert.equal(l.job!.level, 1)
   assert.equal(l.job!.points, 0)

@@ -137,6 +137,9 @@ test('work on a project, see it progress, and meet the team', async ({page}) => 
     const {startJob} = await import('/src/sim/work.ts')
     const l = createLife('Sam Rivera', 'Female', 'United States', 'Portland')
     l.age = 25
+    // One unit of work per press: not Ambitious and not highly disciplined.
+    l.trait = 'Curious'
+    l.stats.discipline = 40
     startJob(l, 'Hospitality')
     Object.assign(l.job!.project, {steps: ['Plan the menu', 'Cook service', 'Plate it beautifully'], perStep: 2, step: 0, work: 0})
     localStorage.setItem('everpath.lives.v1', JSON.stringify({version: 5, active: l.id, lives: [l], earned: ['birth']}))
