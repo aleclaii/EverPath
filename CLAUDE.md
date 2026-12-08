@@ -21,6 +21,16 @@ Everpath is an original life simulator: React 19, TypeScript and Vite, built as 
 
 Before calling a change done, run all three checks: `npm test`, `npm run build`, `npm run test:browser`.
 
+One file at a time: `node --experimental-strip-types --test tests/market.test.ts`, or `npx playwright test --project=mobile` for one browser size.
+
+## Where things live
+
+- `src/main.tsx` → `src/app/App.tsx`: page history (`go`, `back`), the open dialog, `update()`, `ageUp()` and `show()`, all provided through `useGame()` (`src/app/GameContext.tsx`).
+- `src/app/navigation.ts`: the `Page` (sections and sub-pages) and `Dialog` types.
+- `src/app/storage.ts`: saves in local storage under `everpath.lives.v1`.
+- `src/sim/year.ts` `advance()`: everything that happens when the player ages up.
+- `src/sim/actions/index.ts`: which action sources feed each section, plus `findAction()`.
+
 ## Code layout and rules
 
 - `src/data/` holds content and `src/sim/` holds rules. Keep React out of both. Simulation functions change a `Life` in place. UI code changes state only through `update()` from `useGame()`, which works on a copy of the save.
@@ -73,4 +83,4 @@ After each feature batch, update README.md:
 - **Saving:** the save version.
 - **Development log:** add one numbered entry.
 
-DESIGN.md and PRODUCT.md describe the look and the product. Update them when the layout or core loop changes.
+DESIGN.md and PRODUCT.md describe the look and the product. Update them when the layout or core loop changes. They are currently out of date (they describe free moments and a desktop layout), so where they disagree with this file or the code, follow this file and the code.
