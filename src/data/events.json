@@ -5506,5 +5506,879 @@
     }
    }
   ]
+ },
+ {
+  "id": "office_cooked_books",
+  "title": "Numbers that don’t add up",
+  "description": "Your boss asks you to round a few figures “in the right direction” before the investors meet.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_office"
+  ],
+  "bondWith": [
+   "Boss"
+  ],
+  "choices": [
+   {
+    "text": "Refuse politely",
+    "outcome": "Your boss is cold for a week, then quietly thanks you when the auditors call.",
+    "effects": {
+     "karma": 5,
+     "stress": 4,
+     "bond": -4
+    }
+   },
+   {
+    "text": "Round them up",
+    "outcome": "The meeting goes well. You sleep badly.",
+    "effects": {
+     "karma": -6,
+     "performance": 4,
+     "stress": 5
+    }
+   }
+  ]
+ },
+ {
+  "id": "office_corner_office",
+  "title": "The empty corner office",
+  "description": "A coveted window office is free. Nobody has claimed it yet.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_office"
+  ],
+  "choices": [
+   {
+    "text": "Move in quietly",
+    "outcome": "You get the view. A few coworkers get annoyed.",
+    "effects": {
+     "happiness": 4,
+     "bond": -5
+    }
+   },
+   {
+    "text": "Suggest a shared lounge",
+    "outcome": "The team loves the idea. Lunch breaks get better.",
+    "effects": {
+     "bond": 6,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "creative_sell_out",
+  "title": "A lucrative commission",
+  "description": "A big brand wants your style for an ad campaign. The money is great. The product is not.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_creative"
+  ],
+  "choices": [
+   {
+    "text": "Take the money",
+    "outcome": "Rent is paid for months. Your art friends tease you.",
+    "effects": {
+     "money": 2500,
+     "happiness": -2
+    }
+   },
+   {
+    "text": "Turn it down",
+    "outcome": "You keep your integrity and your empty wallet.",
+    "effects": {
+     "karma": 3,
+     "happiness": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "creative_rival_show",
+  "title": "A rival’s opening night",
+  "description": "A creative rival invites you to their big opening. Their work is annoyingly good.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_creative"
+  ],
+  "choices": [
+   {
+    "text": "Go and congratulate them",
+    "outcome": "You leave inspired, and with a new contact.",
+    "effects": {
+     "happiness": 3,
+     "karma": 3,
+     "smarts": 1
+    }
+   },
+   {
+    "text": "Skip it and keep working",
+    "outcome": "You get a lot done, fueled entirely by spite.",
+    "effects": {
+     "performance": 4,
+     "stress": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "media_hot_take",
+  "title": "A hot take",
+  "description": "You could post a spicy opinion that would definitely go viral.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_media"
+  ],
+  "choices": [
+   {
+    "text": "Post it",
+    "outcome": "Half the internet loves you; the other half does not.",
+    "effects": {
+     "fame": 5,
+     "stress": 6
+    }
+   },
+   {
+    "text": "Keep it to yourself",
+    "outcome": "Peace and quiet. Your follower count stays put.",
+    "effects": {
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "media_off_record",
+  "title": "Off the record",
+  "description": "A source tells you something huge, then asks you to keep it off the record.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_media"
+  ],
+  "choices": [
+   {
+    "text": "Keep your word",
+    "outcome": "Your source trusts you, and comes back with even better tips.",
+    "effects": {
+     "karma": 5,
+     "performance": 3
+    }
+   },
+   {
+    "text": "Run it anyway",
+    "outcome": "The scoop makes waves. Nobody will tell you anything now.",
+    "effects": {
+     "fame": 4,
+     "karma": -6
+    }
+   }
+  ]
+ },
+ {
+  "id": "care_extra_mile",
+  "title": "Past the end of your shift",
+  "description": "A scared patient asks you to stay a little longer, but your shift ended an hour ago.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_care"
+  ],
+  "choices": [
+   {
+    "text": "Stay with them",
+    "outcome": "They calm down and finally sleep. You get home late and happy.",
+    "effects": {
+     "karma": 5,
+     "happiness": 3,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Hand over to the next shift",
+    "outcome": "Your colleague takes good care of them. You get some rest.",
+    "effects": {
+     "health": 2,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "care_burnout",
+  "title": "Running on empty",
+  "description": "Months of long shifts are catching up with you. A colleague suggests taking time off.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_care"
+  ],
+  "choices": [
+   {
+    "text": "Take a week off",
+    "outcome": "You come back rested and kinder to yourself.",
+    "effects": {
+     "stress": -10,
+     "happiness": 4,
+     "performance": -2
+    }
+   },
+   {
+    "text": "Push through",
+    "outcome": "You keep going. The tiredness keeps going too.",
+    "effects": {
+     "stress": 6,
+     "health": -3,
+     "performance": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "emergency_hero_photo",
+  "title": "Hero on the front page",
+  "description": "A newspaper wants to photograph you as the hero of a rescue, but the whole crew did it.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_emergency"
+  ],
+  "choices": [
+   {
+    "text": "Insist on a crew photo",
+    "outcome": "The crew photo hangs in the station forever.",
+    "effects": {
+     "bond": 7,
+     "karma": 3
+    }
+   },
+   {
+    "text": "Pose alone",
+    "outcome": "You look great on the front page. The crew notices.",
+    "effects": {
+     "fame": 4,
+     "bond": -6
+    }
+   }
+  ]
+ },
+ {
+  "id": "emergency_rule_break",
+  "title": "Bend the rules?",
+  "description": "Protocol says wait for backup, but every minute counts.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_emergency"
+  ],
+  "bondWith": [
+   "Boss"
+  ],
+  "choices": [
+   {
+    "text": "Go in now",
+    "outcome": "It works out, barely. Your boss is relieved and furious.",
+    "effects": {
+     "karma": 3,
+     "stress": 6,
+     "bond": -3
+    }
+   },
+   {
+    "text": "Wait for backup",
+    "outcome": "Backup arrives fast. Everyone gets out safely.",
+    "effects": {
+     "discipline": 3,
+     "performance": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "public_favor",
+  "title": "A favor from a friend",
+  "description": "An old friend asks you to move their permit to the top of the pile.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_public"
+  ],
+  "choices": [
+   {
+    "text": "Say no",
+    "outcome": "Your friend sulks, but your record stays spotless.",
+    "effects": {
+     "karma": 4,
+     "happiness": -2
+    }
+   },
+   {
+    "text": "Help them out",
+    "outcome": "Your friend is grateful. Someone in the office noticed.",
+    "effects": {
+     "karma": -5,
+     "happiness": 2,
+     "performance": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "public_angry_citizen",
+  "title": "An angry visitor",
+  "description": "A furious resident storms into the office about a decision you had nothing to do with.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_public"
+  ],
+  "bondWith": [
+   "Boss"
+  ],
+  "choices": [
+   {
+    "text": "Listen patiently",
+    "outcome": "By the end they are calm, and you have learned something.",
+    "effects": {
+     "karma": 3,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Send them to your boss",
+    "outcome": "Your boss deals with it and remembers who sent them.",
+    "effects": {
+     "stress": -2,
+     "bond": -4
+    }
+   }
+  ]
+ },
+ {
+  "id": "tech_shortcut",
+  "title": "A tempting shortcut",
+  "description": "You could ship by Friday if you skip the tests.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_tech"
+  ],
+  "choices": [
+   {
+    "text": "Skip the tests",
+    "outcome": "It ships on time. A bug shows up a month later.",
+    "effects": {
+     "performance": 3,
+     "stress": 4
+    }
+   },
+   {
+    "text": "Write the tests",
+    "outcome": "It ships on Monday and never breaks.",
+    "effects": {
+     "discipline": 3,
+     "smarts": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "tech_poached",
+  "title": "A recruiter calls",
+  "description": "A rival company offers you more money to jump ship.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_tech"
+  ],
+  "bondWith": [
+   "Boss"
+  ],
+  "choices": [
+   {
+    "text": "Use it to ask for a raise",
+    "outcome": "Your boss bumps your bonus and gives you a long look.",
+    "effects": {
+     "money": 1500,
+     "bond": -3
+    }
+   },
+   {
+    "text": "Stay loyal",
+    "outcome": "Your boss hears about it and appreciates your loyalty.",
+    "effects": {
+     "bond": 6,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "research_bad_data",
+  "title": "Data that ruins everything",
+  "description": "Your latest results contradict the paper your team has spent a year on.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_research"
+  ],
+  "choices": [
+   {
+    "text": "Tell the team",
+    "outcome": "It is painful, but the study is better for it.",
+    "effects": {
+     "karma": 5,
+     "smarts": 2,
+     "stress": 4
+    }
+   },
+   {
+    "text": "Quietly leave it out",
+    "outcome": "The paper is neat and tidy. Your conscience is not.",
+    "effects": {
+     "karma": -6,
+     "performance": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "research_conference",
+  "title": "Conference season",
+  "description": "You can present at a big conference abroad, or stay and keep working.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_research"
+  ],
+  "choices": [
+   {
+    "text": "Go and present",
+    "outcome": "You meet people who will shape your career.",
+    "effects": {
+     "fame": 2,
+     "happiness": 4,
+     "money": -400
+    }
+   },
+   {
+    "text": "Stay in the lab",
+    "outcome": "You make real progress while everyone is away.",
+    "effects": {
+     "performance": 4,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "trades_cut_corner",
+  "title": "Nobody would ever know",
+  "description": "You could save a day by skipping a step nobody would see behind the wall.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_trades"
+  ],
+  "choices": [
+   {
+    "text": "Do it properly",
+    "outcome": "It takes longer, and it will last fifty years.",
+    "effects": {
+     "karma": 4,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Skip it",
+    "outcome": "You finish early. You hope it holds.",
+    "effects": {
+     "karma": -4,
+     "performance": 2,
+     "stress": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "trades_cash_job",
+  "title": "A weekend side job",
+  "description": "A neighbor offers cash for a weekend job.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_trades"
+  ],
+  "choices": [
+   {
+    "text": "Take it",
+    "outcome": "Extra money, sore muscles.",
+    "effects": {
+     "money": 700,
+     "health": -2,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Rest instead",
+    "outcome": "A lazy weekend. You feel human again.",
+    "effects": {
+     "stress": -5,
+     "happiness": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "food_rude_guest",
+  "title": "Send it back",
+  "description": "A loud guest sends their meal back for the third time.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_food"
+  ],
+  "choices": [
+   {
+    "text": "Remake it with a smile",
+    "outcome": "They leave a huge tip and a terrible review.",
+    "effects": {
+     "karma": 3,
+     "stress": 4,
+     "money": 60
+    }
+   },
+   {
+    "text": "Ask them to leave",
+    "outcome": "The kitchen cheers. The owner is less sure.",
+    "effects": {
+     "happiness": 3,
+     "bond": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "food_secret_recipe",
+  "title": "The secret recipe",
+  "description": "A rival restaurant offers to buy your signature recipe.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_food"
+  ],
+  "choices": [
+   {
+    "text": "Sell it",
+    "outcome": "Easy money. Seeing it on their menu stings.",
+    "effects": {
+     "money": 1800,
+     "happiness": -3
+    }
+   },
+   {
+    "text": "Keep it",
+    "outcome": "Your dish stays one of a kind.",
+    "effects": {
+     "performance": 3,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "outdoors_storm",
+  "title": "Storm warning",
+  "description": "A storm is coming in fast while you are out in the field.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_outdoors"
+  ],
+  "choices": [
+   {
+    "text": "Head back now",
+    "outcome": "You lose a day but nobody gets hurt.",
+    "effects": {
+     "discipline": 2,
+     "performance": -1
+    }
+   },
+   {
+    "text": "Finish the work first",
+    "outcome": "You get soaked, but the work is done.",
+    "effects": {
+     "performance": 3,
+     "health": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "outdoors_developer",
+  "title": "A developer comes calling",
+  "description": "A developer wants your help to fast-track building on land you love.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_outdoors"
+  ],
+  "choices": [
+   {
+    "text": "Refuse",
+    "outcome": "The land stays wild. The developer finds someone else to pester.",
+    "effects": {
+     "karma": 5,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Help, for a fee",
+    "outcome": "The fee is generous. The bulldozers arrive in spring.",
+    "effects": {
+     "money": 2000,
+     "karma": -6
+    }
+   }
+  ]
+ },
+ {
+  "id": "fitness_supplement",
+  "title": "A miracle supplement",
+  "description": "A sponsor wants you to promote a supplement you know does nothing.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_fitness"
+  ],
+  "choices": [
+   {
+    "text": "Promote it",
+    "outcome": "The checks clear. Your fans buy a lot of useless powder.",
+    "effects": {
+     "money": 1500,
+     "karma": -5,
+     "fame": 2
+    }
+   },
+   {
+    "text": "Turn it down",
+    "outcome": "You recommend water and sleep instead. Some fans respect it.",
+    "effects": {
+     "karma": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "fitness_injury",
+  "title": "Play through the pain?",
+  "description": "Something twinges in your knee right before a big day.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_fitness"
+  ],
+  "choices": [
+   {
+    "text": "Rest it",
+    "outcome": "You miss the big day but heal properly.",
+    "effects": {
+     "health": 4,
+     "performance": -2
+    }
+   },
+   {
+    "text": "Push through",
+    "outcome": "You make it through. Your knee files a complaint.",
+    "effects": {
+     "performance": 4,
+     "health": -5
+    }
+   }
+  ]
+ },
+ {
+  "id": "travel_layover",
+  "title": "A long layover",
+  "description": "A canceled connection leaves you stuck in a foreign city overnight.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_travel"
+  ],
+  "choices": [
+   {
+    "text": "Explore the city",
+    "outcome": "You find the best noodles of your life.",
+    "effects": {
+     "happiness": 5,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Sleep at the airport",
+    "outcome": "You are well rested, if a little stiff.",
+    "effects": {
+     "health": 1,
+     "stress": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "travel_homesick",
+  "title": "Missing home",
+  "description": "Months on the move have left you missing home.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_travel"
+  ],
+  "bondWith": [
+   "Boss"
+  ],
+  "choices": [
+   {
+    "text": "Ask for a home posting",
+    "outcome": "Your boss arranges it. You miss the adventure a little.",
+    "effects": {
+     "happiness": 4,
+     "bond": 2,
+     "performance": -2
+    }
+   },
+   {
+    "text": "Keep going",
+    "outcome": "Another stamp in the passport, another lonely hotel room.",
+    "effects": {
+     "performance": 3,
+     "happiness": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "streets_loyalty_test",
+  "title": "A loyalty test",
+  "description": "The boss asks you to handle something “delicate” for the crew.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_streets"
+  ],
+  "bondWith": [
+   "Boss"
+  ],
+  "choices": [
+   {
+    "text": "Do it",
+    "outcome": "The boss trusts you more. You trust yourself less.",
+    "effects": {
+     "karma": -6,
+     "bond": 6,
+     "performance": 4
+    }
+   },
+   {
+    "text": "Find an excuse",
+    "outcome": "The boss eyes you suspiciously for a while.",
+    "effects": {
+     "karma": 2,
+     "bond": -6,
+     "stress": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "streets_way_out",
+  "title": "A way out",
+  "description": "An old friend offers you an honest job, far from the crew.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 3,
+  "requires": [
+   "job",
+   "field_streets"
+  ],
+  "choices": [
+   {
+    "text": "Think about it",
+    "outcome": "You start saving and keeping your head down.",
+    "effects": {
+     "karma": 4,
+     "happiness": 2,
+     "performance": -3
+    }
+   },
+   {
+    "text": "Laugh it off",
+    "outcome": "This life is all you know.",
+    "effects": {
+     "karma": -2,
+     "performance": 2
+    }
+   }
+  ]
  }
 ]

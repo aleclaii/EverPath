@@ -158,3 +158,19 @@ test('version 5 saves turn bonus names into objectives', () => {
   assert.ok(validSave(upgraded))
   assert.deepEqual(upgraded.lives[0].job!.project.bonus, genericObjectives.team)
 })
+
+test('every field has its own decision stories, offered only to careers in that field', async () => {
+  const {stories, eligible} = await import('../src/sim/stories.ts')
+  for (const f of fieldPools) {
+    const own = stories.filter(s => s.requires?.includes('field_' + f.id))
+    assert.ok(own.length >= 2, `${f.id} has ${own.length} stories`)
+    const inside = hired(projectKits.find(k => k.fields.includes(f.id))!.track)
+    const outsideKit = projectKits.find(k => !k.fields.includes(f.id))!
+    const outside = hired(outsideKit.track)
+    for (const s of own) {
+      assert.equal(s.category, 'Career')
+      assert.ok(eligible(s, inside), `${s.id} for ${f.id}`)
+      assert.equal(eligible(s, outside), false, `${s.id} not for ${outsideKit.track}`)
+    }
+  }
+})
