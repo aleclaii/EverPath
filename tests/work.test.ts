@@ -365,3 +365,31 @@ test('result cards show points, project progress, boss opinion and promotions', 
   careerYear(l)
   assert.ok(changes(promoted, l).some(c => c.label === 'Promotion'))
 })
+
+test('a prison sentence ends the job and its team, so the next job starts fresh', () => {
+  const l = employed()
+  const old = [boss(l)!, ...team(l)]
+  old[1].bond = 90
+  l.trial = true
+  withRandom(0.999, () => findAction(l, 'legal-aid')!.perform())
+  assert.ok(l.sentence > 0)
+  assert.equal(l.job, null)
+  assert.ok(!l.family.some(p => p.groups?.includes('work')))
+  assert.equal(old[1].role, 'Friend')
+  l.sentence = 0
+  startJob(l, 'Technology')
+  assert.equal(l.family.filter(p => p.role === 'Boss').length, 1)
+  assert.ok(!old.includes(boss(l)!))
+  assert.ok(team(l).length >= 4 && team(l).length <= 6)
+})
+
+test('collaborating and taking credit count toward one yearly limit, not one per coworker', () => {
+  const l = employed()
+  for (const p of team(l)) {
+    interact(l, p, 'work-collab')
+    interact(l, p, 'work-credit')
+  }
+  const project = l.job!.project
+  assert.equal(project.step * project.perStep + project.work, 3)
+  assert.equal(l.job!.points, 24)
+})
