@@ -63,7 +63,46 @@ export interface Person {
 export interface ClubMembership {id: string; since: number; captain: boolean}
 export interface Pet {id: string; name: string; species: string; age: number; bond: number; alive: boolean}
 
-export interface Job {track: string; level: number; years: number; performance: number}
+/** A bonus objective: work with 2 coworkers, finish a year early, or have the boss at 70%+ when finishing. */
+export type ProjectBonus = 'team' | 'early' | 'boss'
+
+/** The player's current piece of work, generated from the career's project kit (data/workProjects.ts). */
+export interface Project {
+  name: string
+  emoji: string
+  /** Milestone names, in order. */
+  steps: string[]
+  /** Milestones finished so far. */
+  step: number
+  /** Units of work done on the current milestone. */
+  work: number
+  /** Units of work each milestone needs. */
+  perStep: number
+  /** Base points for finishing. */
+  points: number
+  /** Age-ups left before the deadline. */
+  yearsLeft: number
+  bonus: ProjectBonus | null
+  /** Ids of coworkers who collaborated on it. */
+  helpers: string[]
+}
+
+export interface Job {
+  track: string
+  level: number
+  years: number
+  /** Employer, generated from the project kit. */
+  company: string
+  /** Promotion points earned toward the next rank. */
+  points: number
+  project: Project | null
+  /** Deadlines missed in a row. */
+  misses: number
+  /** Whether the boss has given a final warning. */
+  warned: boolean
+  /** Projects finished at this job. */
+  finished: number
+}
 export interface Holding {id: string; name: string; kind: string; value: number; upkeep: number}
 export interface Business {name: string; staff: number; price: number; capital: number}
 export interface LedgerEntry {age: number; label: string; amount: number}
