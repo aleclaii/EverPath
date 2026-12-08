@@ -124,3 +124,51 @@ test('an unreadable save starts a new game that keeps saving', async ({page}) =>
   await expect(page.getByRole('button', {name: 'Decide', exact: true})).toBeVisible()
   expect(await page.evaluate(() => localStorage.getItem('everpath.lives.v1.unreadable'))).toBe('{broken')
 })
+
+test('work on a project, see it progress, and meet the team', async ({page}) => {
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
+  const dialog = page.getByRole('dialog')
+  const button = (name: string | RegExp, scope = page) => scope.getByRole('button', {name, exact: typeof name === 'string'})
+  await page.goto('/')
+  // Start from an adult with a kitchen job, built with the game's own code.
+  await page.evaluate(async () => {
+    const {createLife} = await import('/src/sim/life.ts')
+    const {startJob} = await import('/src/sim/work.ts')
+    const l = createLife('Sam Rivera', 'Female', 'United States', 'Portland')
+    l.age = 25
+    startJob(l, 'Hospitality')
+    Object.assign(l.job!.project, {steps: ['Plan the menu', 'Cook service', 'Plate it beautifully'], perStep: 2, step: 0, work: 0})
+    localStorage.setItem('everpath.lives.v1', JSON.stringify({version: 5, active: l.id, lives: [l], earned: ['birth']}))
+  })
+  await page.reload()
+
+  await button('Career').click()
+  await expect(page.getByRole('heading', {name: 'Promotion'})).toBeVisible()
+  await expect(page.locator('.project-card')).toContainText('Current dish')
+  await expect(page.locator('.milestones li.current')).toContainText('Plan the menu')
+
+  // Two units of work finish the first milestone.
+  for (let i = 0; i < 2; i++) {
+    await button(/^Work on the dish/).click()
+    await button('Work on the dish', dialog).click()
+    await expect(page.locator('dialog.event-card')).toBeVisible()
+    await button('Continue', dialog).click()
+    await button('Back').click()
+  }
+  await expect(page.locator('.milestones li.done')).toContainText('Plan the menu')
+  await expect(page.locator('.milestones li.current')).toContainText('Cook service')
+
+  // The team page lists the boss first; the boss has work interactions.
+  await button(/^Your team/).click()
+  await expect(page.getByRole('heading', {name: 'Your team'})).toBeVisible()
+  await page.locator('.person-row').first().click()
+  await expect(page.locator('.profile-details')).toContainText('Boss')
+  await button(/^Give a progress update/).click()
+  await button('Give a progress update', dialog).click()
+  await expect(page.locator('dialog.event-card')).toBeVisible()
+  await button('Continue', dialog).click()
+  await button('Back').click()
+  await expect(button(/^Pitch an idea/)).toBeVisible()
+  expect(errors).toEqual([])
+})

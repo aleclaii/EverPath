@@ -8,6 +8,7 @@ import {clamp} from '../random.ts'
 import {inGroup, unlimited, type ActionSource} from './action.ts'
 
 const work = inGroup('Work', 'Career')
+const yourJob = inGroup('Your job', 'Career')
 
 export const careerActions: ActionSource = l => {
   const job = l.job
@@ -29,7 +30,7 @@ export const careerActions: ActionSource = l => {
           return workOn(l, 1)
         },
       }),
-      work({
+      yourJob({
         id: 'resign', name: 'Resign from your job', description: `Leave ${job.company}.`, icon: 'door', limit: unlimited,
         run: () => {
           const title = jobTitle(l)
@@ -39,7 +40,7 @@ export const careerActions: ActionSource = l => {
         },
       }),
     ]
-    if (l.age >= 60) out.push(work({
+    if (l.age >= 60) out.push(yourJob({
       id: 'retire', name: 'Retire', description: 'Receive an annual pension.', icon: 'sun', limit: unlimited,
       run: () => {
         l.pension = Math.round(salary(l) * 0.4)

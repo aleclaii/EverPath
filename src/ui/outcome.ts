@@ -1,5 +1,6 @@
 import {achievements} from '../data/achievements.ts'
-import {formatMoney} from '../sim/queries.ts'
+import {currentTrack, formatMoney} from '../sim/queries.ts'
+import {boss, progress} from '../sim/work.ts'
 import {statNames, type Life} from '../sim/types.ts'
 import {capitalize, categoryTheme, statEmoji} from './theme.ts'
 
@@ -30,7 +31,29 @@ export function changes(before: Life, after: Life): Change[] {
   add('⭐', 'Popularity', after.popularity - before.popularity)
   const money = Math.round(after.money - before.money)
   if (money) out.push({emoji: '💵', label: 'Money', amount: (money > 0 ? '+' : '−') + formatMoney(after, Math.abs(money)), good: money > 0})
+  out.push(...workChanges(before, after))
   for (const a of achievements) if (after.achievements.includes(a.id) && !before.achievements.includes(a.id)) out.push({emoji: '🏆', label: a.name, amount: 'Unlocked', good: true})
+  return out
+}
+
+/** Promotion points, project progress, a finished project, the boss's opinion and promotions. */
+function workChanges(before: Life, after: Life): Change[] {
+  const was = before.job
+  const now = after.job
+  if (!was || !now || was.track !== now.track) return []
+  const out: Change[] = []
+  if (now.level > was.level) out.push({emoji: '🎉', label: 'Promotion', amount: currentTrack(after)!.ranks[now.level], good: true})
+  else if (now.points !== was.points) out.push({emoji: '📈', label: 'Points', amount: signed(now.points - was.points), good: now.points > was.points})
+  if (now.finished > was.finished) out.push({emoji: was.project.emoji, label: was.project.name, amount: 'Finished', good: true})
+  else if (now.project.name === was.project.name) {
+    const delta = progress(now.project).done - progress(was.project).done
+    if (delta) out.push({emoji: now.project.emoji, label: now.project.name, amount: signed(delta) + ' work', good: delta > 0})
+  }
+  const oldBoss = boss(before)
+  const newBoss = boss(after)
+  if (oldBoss && newBoss && oldBoss.id === newBoss.id && newBoss.bond !== oldBoss.bond) {
+    out.push({emoji: '👔', label: 'Boss', amount: signed(newBoss.bond - oldBoss.bond), good: newBoss.bond > oldBoss.bond})
+  }
   return out
 }
 

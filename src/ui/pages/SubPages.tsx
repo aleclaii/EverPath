@@ -8,6 +8,8 @@ import {storeBlocker} from '../../sim/actions/market.ts'
 import {formatMoney} from '../../sim/queries.ts'
 import {inGroup} from '../../sim/people.ts'
 import {schoolStage} from '../../sim/school.ts'
+import {boss, teamMood} from '../../sim/work.ts'
+import {findKit} from '../../data/workProjects.ts'
 import {ActionList, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
 import {PeopleList, PersonRow, PetRow} from '../people.tsx'
 import {relationshipGroups} from '../relationships.ts'
@@ -39,6 +41,19 @@ function GroupPage({group}: {group: string}) {
         <Metrics items={[['School', stage.name], ['Classmates', members.length - teachers.length], ['Teacher', teachers[0]?.name.split(' ')[0] ?? '—']]} />
         <PeopleList title="Teachers and classmates">
           {[...teachers, ...members.filter(p => p.role !== 'Teacher')].map(p => <PersonRow key={p.id} p={p} />)}
+        </PeopleList>
+      </PageFrame>
+    )
+  }
+  if (group === 'work') {
+    const manager = boss(l)
+    if (!l.job) return <Gone title="Your team" />
+    return (
+      <PageFrame title="Your team">
+        <Metrics items={[['Employer', l.job.company], ['Boss', manager ? manager.bond + '%' : '—'], ['Team', teamMood(l) + '%']]} />
+        <p className="profile-details">Collaborate with coworkers to move your {findKit(l.job.track)!.noun} along. Bosses and teams who like you make every finished one worth more.</p>
+        <PeopleList title={`Boss and coworkers · ${members.length}`}>
+          {[...members.filter(p => p.role === 'Boss'), ...members.filter(p => p.role !== 'Boss')].map(p => <PersonRow key={p.id} p={p} />)}
         </PeopleList>
       </PageFrame>
     )
@@ -79,7 +94,7 @@ function PeoplePage({title}: {title: string}) {
 
 /** "In your class · Soccer" for people who share groups with the player. */
 const sharedGroups = (groups: string[] = []) =>
-  groups.map(g => g === 'class' ? 'In your class' : findClub(g.slice(5))?.name).filter(Boolean).join(' · ')
+  groups.map(g => g === 'class' ? 'In your class' : g === 'work' ? 'Works with you' : findClub(g.slice(5))?.name).filter(Boolean).join(' · ')
 
 function PersonPage({personId}: {personId: string}) {
   const {life: l, open} = useGame()

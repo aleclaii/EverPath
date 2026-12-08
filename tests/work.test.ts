@@ -7,6 +7,7 @@ import {createLife} from '../src/sim/life.ts'
 import {migrate} from '../src/sim/migrate.ts'
 import type {Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
+import {changes} from '../src/ui/outcome.ts'
 import {findAction, interactions} from '../src/sim/actions/index.ts'
 import {salary} from '../src/sim/queries.ts'
 import {careerYear} from '../src/sim/year.ts'
@@ -344,4 +345,23 @@ test('the office changes each year but keeps a boss and 4 to 6 coworkers', () =>
   assert.ok(boss(l))
   assert.equal(team(l).length, 4)
   assert.ok(l.entries.some(e => e.title === 'A new boss'))
+})
+
+test('result cards show points, project progress, boss opinion and promotions', () => {
+  const l = employed()
+  const before = structuredClone(l)
+  workOn(l, 1)
+  boss(l)!.bond += 6
+  l.job!.points += 5
+  const shown = Object.fromEntries(changes(before, l).map(c => [c.label, c.amount]))
+  assert.equal(shown.Points, '+5')
+  assert.equal(shown[before.job!.project.name], '+1 work')
+  assert.equal(shown.Boss, '+6')
+  const finished = structuredClone(l)
+  workOn(l, 6)
+  assert.ok(changes(finished, l).some(c => c.label === before.job!.project.name && c.amount === 'Finished'))
+  const promoted = structuredClone(l)
+  l.job!.points = 200
+  careerYear(l)
+  assert.ok(changes(promoted, l).some(c => c.label === 'Promotion'))
 })

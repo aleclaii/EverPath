@@ -84,7 +84,7 @@ const bondRolesByCondition: Record<string, Role[]> = {
   stepfamily: ['Stepparent', 'Stepsibling'],
   divorced: ['Mother', 'Father', 'Parent'],
   student: ['Classmate', 'Friend', 'Teacher'],
-  job: ['Colleague'],
+  job: ['Colleague', 'Boss'],
   business: ['Colleague'],
 }
 const bondRolesByCategory: Record<string, Role[]> = {

@@ -47,7 +47,7 @@ export function personEmoji(p: {id: string; role: string; age: number; gender?: 
   const tone = bloodRelatives.includes(p.role) ? skinTones[0] : skinTones[[...p.id].reduce((n, c) => n + c.charCodeAt(0), 0) % skinTones.length]
   if (p.age < 3) return '👶' + tone
   if (p.role === 'Teacher') return (female ? '👩' : '👨') + tone + '‍🏫'
-  if (p.role === 'Colleague') return (female ? '👩' : '👨') + tone + '‍💼'
+  if (p.role === 'Colleague' || p.role === 'Boss') return (female ? '👩' : '👨') + tone + '‍💼'
   if (p.age < 13) return (female ? '👧' : '👦') + tone
   if (p.age >= 65) return (female ? '👵' : '👴') + tone
   return (female ? '👩' : '👨') + tone

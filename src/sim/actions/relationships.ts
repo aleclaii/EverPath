@@ -103,7 +103,8 @@ function interactionList(l: Life, p: Person): Interaction[] {
     },
   })
   const job = l.job
-  if (job && p.groups?.includes('work') && p.role === 'Colleague') list.push(
+  // Work interactions come first for people at the player's job.
+  if (job && p.groups?.includes('work') && p.role === 'Colleague') list.unshift(
     {id: 'work-help', name: 'Help with their work', description: 'Lend a hand when they are swamped.', bond: 10,
       run: () => {
         applyEffects(l, {stress: 3, karma: 1})
@@ -122,7 +123,7 @@ function interactionList(l: Life, p: Person): Interaction[] {
         return `You presented ${p.name}'s idea as your own and earned 8 points. They noticed.`
       }},
   )
-  if (job && p.groups?.includes('work') && p.role === 'Boss') list.push(
+  if (job && p.groups?.includes('work') && p.role === 'Boss') list.unshift(
     {id: 'boss-update', name: 'Give a progress update', description: 'Keep them in the loop.', bond: 6},
     {id: 'boss-pitch', name: 'Pitch an idea', description: 'A smart idea impresses; a weak one does not.', bond: 0,
       run: () => {
