@@ -1,6 +1,6 @@
 import {allowanceByWealth, catchUp} from './growingUp.ts'
 import type {Job, Life} from './types.ts'
-import {formTeam, newCompany, newProject} from './work.ts'
+import {formTeam, genericObjectives, newCompany, newProject} from './work.ts'
 
 type Fields = Record<string, unknown>
 const isObject = (v: unknown): v is Fields => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -31,6 +31,17 @@ const steps: Record<number, (save: Fields) => Fields> = {
     ...save,
     version: 5,
     lives: Array.isArray(save.lives) ? save.lives.map(upgradeJobToV5) : save.lives,
+  }),
+  // Version 6 made bonus objectives data: a bonus name ('team', 'early', 'boss') becomes an objective.
+  5: save => ({
+    ...save,
+    version: 6,
+    lives: Array.isArray(save.lives) ? save.lives.map(life => {
+      if (!isObject(life) || !isObject(life.job) || !isObject(life.job.project)) return life
+      const bonus = life.job.project.bonus
+      const objective = typeof bonus === 'string' ? genericObjectives[bonus as keyof typeof genericObjectives] ?? null : bonus
+      return {...life, job: {...life.job, project: {...life.job.project, bonus: objective}}}
+    }) : save.lives,
   }),
   // Version 4 replaced the driving license flag with a list of licenses (car, motorcycle, boat, pilot).
   3: save => ({

@@ -3,7 +3,7 @@ import {schools, tracks} from '../../data/careers.ts'
 import {applyEffects} from '../effects.ts'
 import {findKit} from '../../data/workProjects.ts'
 import {boss, leaveJob, startJob, team, workOn} from '../work.ts'
-import {degreeRank, formatMoney, isAdult, jobTitle, salary} from '../queries.ts'
+import {degreeRank, formatMoney, hasLicense, isAdult, jobTitle, salary} from '../queries.ts'
 import {clamp} from '../random.ts'
 import {inGroup, unlimited, type ActionSource} from './action.ts'
 
@@ -59,6 +59,7 @@ export const careerActions: ActionSource = l => {
       required && degreeRank(l.degree) < degreeRank(required.stage) ? `Requires ${required.label}.`
       : l.stats.smarts < track.skill ? `Requires ${track.skill} smarts.`
       : l.record && track.cleanRecord ? 'Requires a clear legal record.'
+      : track.license && !hasLicense(l, track.license) ? `Requires a ${track.license} license.`
       : ''
     return work({
       id: 'job-' + track.name, name: track.ranks[0], icon: 'briefcase', locked, limit: unlimited,

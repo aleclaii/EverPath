@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {tracks} from '../src/data/careers.ts'
-import {findKit, projectKits, sharedWords} from '../src/data/workProjects.ts'
+import {findField, findKit, projectKits, sharedWords} from '../src/data/workProjects.ts'
 import {applyEffects} from '../src/sim/effects.ts'
 import {createLife} from '../src/sim/life.ts'
 import {migrate} from '../src/sim/migrate.ts'
@@ -11,9 +11,9 @@ import {changes} from '../src/ui/outcome.ts'
 import {findAction, interactions} from '../src/sim/actions/index.ts'
 import {salary} from '../src/sim/queries.ts'
 import {careerYear} from '../src/sim/year.ts'
-import {boss, checkDeadline, leaveJob, newProject, officeYear, projectPoints, startJob, team, workOn} from '../src/sim/work.ts'
+import {boss, checkDeadline, genericObjectives, leaveJob, newProject, officeYear, projectPoints, startJob, team, workOn} from '../src/sim/work.ts'
 
-const saveOf = (l: Life) => ({version: 5, active: l.id, lives: [l], earned: ['birth']})
+const saveOf = (l: Life) => ({version: 6, active: l.id, lives: [l], earned: ['birth']})
 
 /** An adult with a job record but no team, for generator tests. */
 function worker(track = 'Business', level = 0): Life {
@@ -56,7 +56,7 @@ test('generated projects are named, sized and dated within the rules', () => {
       assert.ok(p.yearsLeft >= 1 && p.yearsLeft <= 3)
       assert.equal(p.step, 0)
       assert.equal(p.work, 0)
-      if (p.bonus === 'early') assert.ok(p.yearsLeft >= 2)
+      if (p.bonus?.kind === 'early') assert.ok(p.yearsLeft >= 2)
     }
   }
 })
@@ -73,9 +73,10 @@ test('projects grow with rank', () => {
 
 test('milestones keep their order and start and end where the set does', () => {
   const kit = findKit('Hospitality')!
+  const sets = [...kit.steps, ...kit.fields.flatMap(f => findField(f)!.steps)]
   for (let i = 0; i < 50; i++) {
     const p = newProject(worker('Hospitality', 2).job!)
-    const set = kit.steps.find(s => s[0] === p.steps[0] && s.at(-1) === p.steps.at(-1))
+    const set = sets.find(s => s[0] === p.steps[0] && s.at(-1) === p.steps.at(-1))
     assert.ok(set, p.steps.join(' > '))
     const positions = p.steps.map(step => set.indexOf(step))
     assert.deepEqual(positions, [...positions].sort((a, b) => a - b))
@@ -104,7 +105,7 @@ test('version 4 saves with a job get a company, a team and a project', () => {
   const old = {...l, age: 33, job: {track: 'Law', level: 1, years: 3, performance: 70}}
   const idle = {...structuredClone(l), id: 'second', age: 40, job: null}
   const upgraded = migrate({version: 4, active: l.id, lives: [old, idle], earned: ['birth']}) as {version: number; lives: Life[]}
-  assert.equal(upgraded.version, 5)
+  assert.equal(upgraded.version, 6)
   assert.ok(validSave(upgraded))
   const job = upgraded.lives[0].job!
   assert.equal(job.points, 30)
@@ -182,16 +183,16 @@ test('finishing a project earns points scaled by the boss and team, pays a bonus
 test('bonus objectives add half the base points when met', () => {
   const l = employed()
   const project = l.job!.project
-  project.bonus = 'team'
+  project.bonus = genericObjectives.team
   project.helpers = [team(l)[0].id]
   assert.equal(projectPoints(l), 48)
   project.helpers.push(team(l)[1].id)
   assert.equal(projectPoints(l), 68)
-  project.bonus = 'boss'
+  project.bonus = genericObjectives.boss
   assert.equal(projectPoints(l), 48)
   boss(l)!.bond = 70
   assert.equal(projectPoints(l), 71)
-  project.bonus = 'early'
+  project.bonus = genericObjectives.early
   project.yearsLeft = 1
   assert.equal(projectPoints(l), 51)
   project.yearsLeft = 2
@@ -201,12 +202,12 @@ test('bonus objectives add half the base points when met', () => {
 test('promotion waits for age up, carries extra points and stops at the top rank', () => {
   const l = employed()
   l.job!.points = 130
-  careerYear(l)
+  withRandom(0.999, () => careerYear(l))
   assert.equal(l.job!.level, 1)
   assert.equal(l.job!.points, 30)
   l.job!.level = 5
   l.job!.points = 900
-  careerYear(l)
+  withRandom(0.999, () => careerYear(l))
   assert.equal(l.job!.level, 5)
   assert.equal(l.job!.points, 900)
 })
@@ -392,4 +393,21 @@ test('collaborating and taking credit count toward one yearly limit, not one per
   const project = l.job!.project
   assert.equal(project.step * project.perStep + project.work, 3)
   assert.equal(l.job!.points, 24)
+})
+
+test('the boss stays a rank above you as you rise, and retires at 66', () => {
+  const l = employed()
+  const ranks = ['Office assistant', 'Account executive', 'Team manager', 'Director', 'Vice president', 'CEO']
+  l.job!.points = 100
+  withRandom(0.999, () => careerYear(l))
+  assert.equal(boss(l)!.occupation, ranks[2])
+  Object.assign(l.job!, {level: 4, points: 300})
+  withRandom(0.999, () => careerYear(l))
+  assert.equal(l.job!.level, 5)
+  assert.equal(boss(l)!.occupation, 'Owner')
+  const old = boss(l)!
+  old.age = 66
+  withRandom(0.999, () => officeYear(l))
+  assert.notEqual(boss(l), old)
+  assert.ok(l.entries.some(e => e.title === 'A new boss'))
 })

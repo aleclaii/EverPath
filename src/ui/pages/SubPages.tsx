@@ -13,7 +13,7 @@ import {findKit} from '../../data/workProjects.ts'
 import {ActionList, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
 import {PeopleList, PersonRow, PetRow} from '../people.tsx'
 import {relationshipGroups} from '../relationships.ts'
-import {personEmoji} from '../theme.ts'
+import {capitalize, personEmoji} from '../theme.ts'
 
 export function SubPageView({page}: {page: SubPage}) {
   switch (page.kind) {
@@ -50,7 +50,7 @@ function GroupPage({group}: {group: string}) {
     if (!l.job) return <Gone title="Your team" />
     return (
       <PageFrame title="Your team">
-        <Metrics items={[['Employer', l.job.company], ['Boss', manager ? manager.bond + '%' : '—'], ['Team', teamMood(l) + '%']]} />
+        <Metrics items={[['Employer', capitalize(l.job.company)], ['Boss', manager ? manager.bond + '%' : '—'], ['Team', teamMood(l) + '%']]} />
         <p className="profile-details">Collaborate with coworkers to move your {findKit(l.job.track)!.noun} along. Bosses and teams who like you make every finished one worth more.</p>
         <PeopleList title={`Boss and coworkers · ${members.length}`}>
           {[...members.filter(p => p.role === 'Boss'), ...members.filter(p => p.role !== 'Boss')].map(p => <PersonRow key={p.id} p={p} />)}

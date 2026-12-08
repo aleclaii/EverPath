@@ -63,8 +63,21 @@ export interface Person {
 export interface ClubMembership {id: string; since: number; captain: boolean}
 export interface Pet {id: string; name: string; species: string; age: number; bond: number; alive: boolean}
 
-/** A bonus objective: work with 2 coworkers, finish a year early, or have the boss at 70%+ when finishing. */
-export type ProjectBonus = 'team' | 'early' | 'boss'
+/**
+ * A project's bonus objective, checked when it is finished: collaborate with `count` coworkers ('team'),
+ * work alone ('solo'), finish with 2+ years left ('early'), have the boss at `min`% or more ('boss'),
+ * or have a stat or skill at least `min` (or a stat at most `max`).
+ */
+export interface Objective {
+  kind: 'team' | 'solo' | 'early' | 'boss' | 'stat' | 'skill'
+  /** Shown on the project card, e.g. "Stay calm: stress 40% or less". */
+  text: string
+  count?: number
+  stat?: Stat
+  skill?: Skill
+  min?: number
+  max?: number
+}
 
 /** The player's current piece of work, generated from the career's project kit (data/workProjects.ts). */
 export interface Project {
@@ -82,7 +95,7 @@ export interface Project {
   points: number
   /** Age-ups left before the deadline. */
   yearsLeft: number
-  bonus: ProjectBonus | null
+  bonus: Objective | null
   /** Ids of coworkers who collaborated on it. */
   helpers: string[]
 }
@@ -194,4 +207,4 @@ export interface Life {
 
 export type License = 'car' | 'motorcycle' | 'boat' | 'pilot'
 
-export interface Save {version: 5; active: string; lives: Life[]; earned: string[]}
+export interface Save {version: 6; active: string; lives: Life[]; earned: string[]}

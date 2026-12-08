@@ -1,14 +1,40 @@
 import {log, transfer} from './effects.ts'
 import {findTrack, formatMoney, jobTitle, salary} from './queries.ts'
-import {findKit, sharedWords} from '../data/workProjects.ts'
+import {findField, findKit, sharedWords, type FieldPool, type ProjectKit, type WorkEvent} from '../data/workProjects.ts'
+import {applyEffects} from './effects.ts'
 import {newcomer} from './people.ts'
 import {chance, clamp, pick, roll, sample} from './random.ts'
-import type {Job, Life, Person, Project, ProjectBonus} from './types.ts'
+import type {Job, Life, Objective, Person, Project} from './types.ts'
 
-/** Fill each {slot} in a template from the kit's words or the shared words. */
-function fill(template: string, words: Record<string, string[]>) {
-  const text = template.replace(/\{(\w+)\}/g, (_, slot: string) => pick(words[slot] ?? sharedWords[slot]))
-  return text[0].toUpperCase() + text.slice(1)
+/** Fill each {slot} in a template from `words` or the shared words. */
+const fill = (template: string, words: Record<string, string[]>) =>
+  template.replace(/\{(\w+)\}/g, (_, slot: string) => pick(words[slot] ?? sharedWords[slot]))
+
+const capitalized = (text: string) => text[0].toUpperCase() + text.slice(1)
+
+/** The field pools a career shares. */
+const fieldsOf = (kit: ProjectKit) => kit.fields.map(id => findField(id)).filter((f): f is FieldPool => !!f)
+
+/** Words a career's templates can use: its fields' words, overridden by its own. */
+const wordsOf = (kit: ProjectKit) => Object.assign({}, ...fieldsOf(kit).map(f => f.words), kit.words) as Record<string, string[]>
+
+/** Usually the career's own content; about a third of the time, something its fields share. */
+function ownOrShared<T>(own: T[], shared: T[]): T {
+  return shared.length && (!own.length || chance(0.35)) ? pick(shared) : pick(own)
+}
+
+/** Objectives every career can draw. */
+export const genericObjectives = {
+  team: {kind: 'team', count: 2, text: 'Collaborate with 2 coworkers'},
+  early: {kind: 'early', text: 'Finish a year early'},
+  boss: {kind: 'boss', min: 70, text: 'Have your boss at 70% or more'},
+} satisfies Record<string, Objective>
+
+/** A bonus objective for a new project, or none (about half the time). */
+function pickObjective(kit: ProjectKit, yearsLeft: number): Objective | null {
+  if (!chance(0.55)) return null
+  const generic: Objective[] = [genericObjectives.team, genericObjectives.boss, ...(yearsLeft >= 2 ? [genericObjectives.early] : [])]
+  return chance(0.4) ? pick(generic) : ownOrShared(kit.objectives, fieldsOf(kit).flatMap(f => f.objectives))
 }
 
 /** `count` steps of a set in their original order, always keeping the first and last. */
@@ -23,25 +49,28 @@ export function newProject(job: Pick<Job, 'track' | 'level'>): Project {
   const count = Math.min(5, 2 + roll(0, 1) + Math.floor(job.level / 2))
   const perStep = roll(2, 3)
   const yearsLeft = clamp(Math.ceil(count * perStep / 5) + (chance(0.35) ? 1 : 0), 1, 3)
-  const bonuses: ProjectBonus[] = yearsLeft >= 2 ? ['team', 'boss', 'early'] : ['team', 'boss']
+  const fields = fieldsOf(kit)
+  // A shared field template only uses that field's words, so fill it from the field.
+  const field = fields.length && chance(0.35) ? pick(fields) : undefined
+  const name = field ? fill(pick(field.names), field.words) : fill(pick(kit.names), wordsOf(kit))
   return {
-    name: fill(pick(kit.names), kit.words),
+    name: capitalized(name),
     emoji: pick(kit.emoji),
-    steps: stepsFrom(pick(kit.steps), count),
+    steps: stepsFrom(ownOrShared(kit.steps, fields.flatMap(f => f.steps)), count),
     step: 0,
     work: 0,
     perStep,
     points: Math.round(roll(25, 40) * (1 + 0.35 * job.level)),
     yearsLeft,
-    bonus: chance(0.5) ? pick(bonuses) : null,
+    bonus: pickObjective(kit, yearsLeft),
     helpers: [],
   }
 }
 
-/** A company name for a new job in this track. */
+/** An employer name for a new job in this track. Names may start in lowercase ("the City of …") to read well mid-sentence. */
 export const newCompany = (track: string) => {
   const kit = findKit(track)!
-  return fill(pick(kit.companies), kit.words)
+  return fill(pick(kit.companies), wordsOf(kit))
 }
 
 /** Points needed to reach the next rank from this one. */
@@ -63,12 +92,20 @@ export function hireCoworker(l: Life) {
   return coworker
 }
 
+/** The title one rank above the player; at the top of the ladder, the boss is the owner. */
+const bossTitle = (job: Job) => findTrack(job.track).ranks[job.level + 1] ?? 'Owner'
+
+/** After a promotion, the boss moves up too, so they still outrank the player. */
+export function keepBossAhead(l: Life) {
+  const manager = boss(l)
+  if (manager) manager.occupation = bossTitle(l.job!)
+}
+
 /** A new boss at the player's job, one rank above them. */
 function hireBoss(l: Life) {
   const job = l.job!
-  const ranks = findTrack(job.track).ranks
   const manager = newcomer(l, 'Boss', clamp(l.age + roll(6, 20), 28, 70))
-  Object.assign(manager, {bond: roll(45, 60), occupation: ranks[Math.min(job.level + 1, ranks.length - 1)], groups: ['work']})
+  Object.assign(manager, {bond: roll(45, 60), occupation: bossTitle(job), groups: ['work']})
   l.family.push(manager)
   return manager
 }
@@ -94,21 +131,21 @@ export function teamMood(l: Life) {
   return people.length ? Math.round(people.reduce((sum, p) => sum + p.bond, 0) / people.length) : 50
 }
 
-/** Whether the current project's bonus objective is met right now. */
-export function bonusMet(l: Life) {
+/** Whether an objective is met right now for the player's current project. */
+export function objectiveMet(l: Life, o: Objective) {
   const project = l.job!.project
-  if (project.bonus === 'team') return new Set(project.helpers).size >= 2
-  if (project.bonus === 'boss') return (boss(l)?.bond ?? 0) >= 70
-  if (project.bonus === 'early') return project.yearsLeft >= 2
-  return false
+  switch (o.kind) {
+    case 'team': return new Set(project.helpers).size >= (o.count ?? 2)
+    case 'solo': return project.helpers.length === 0
+    case 'early': return project.yearsLeft >= 2
+    case 'boss': return (boss(l)?.bond ?? 0) >= (o.min ?? 70)
+    case 'stat': return (o.min === undefined || l.stats[o.stat!] >= o.min) && (o.max === undefined || l.stats[o.stat!] <= o.max)
+    case 'skill': return (l.skills[o.skill!] ?? 0) >= (o.min ?? 0)
+  }
 }
 
-/** What the bonus objective asks for. */
-export const bonusText: Record<ProjectBonus, string> = {
-  team: 'Collaborate with 2 coworkers',
-  early: 'Finish a year early',
-  boss: 'Have your boss at 70% or more',
-}
+/** Whether the current project's bonus objective is met right now. */
+export const bonusMet = (l: Life) => !!l.job!.project.bonus && objectiveMet(l, l.job!.project.bonus)
 
 /** Points the current project would earn if finished now. */
 export function projectPoints(l: Life) {
@@ -212,6 +249,13 @@ export function officeYear(l: Life) {
     log(l, 'Career', 'A change at work', `${p.name} ${why}. ${newcomer.name} joined the team.`)
   }
   for (const p of team(l).filter(p => p.age >= 66)) goodbye(p, 'retired')
+  const retiring = boss(l)
+  if (retiring && retiring.age >= 66) {
+    retiring.groups = retiring.groups!.filter(g => g !== 'work')
+    if (retiring.bond >= 70) retiring.role = 'Friend'
+    else l.family.splice(l.family.indexOf(retiring), 1)
+    log(l, 'Career', 'A retirement', `${retiring.name} retired from ${job.company}.`)
+  }
   const people = team(l)
   if (people.length && chance(0.15)) goodbye(pick(people), `left ${job.company}`)
   const stayed = team(l)
@@ -234,4 +278,41 @@ export function officeYear(l: Life) {
     log(l, 'Career', 'A new boss', `${manager.name} is now your boss at ${job.company}.`)
   }
   while (team(l).length < 4) hireCoworker(l)
+}
+
+/**
+ * Something that happens at work, applied and written to the journal. `coworker` is who
+ * {coworker} names and who a `coworker` bond change applies to.
+ */
+export function applyWorkEvent(l: Life, event: WorkEvent, coworker?: Person) {
+  const job = l.job!
+  const manager = boss(l)
+  const text = event.text.replace(/\{(\w+)\}/g, (_, slot: string) =>
+    slot === 'boss' ? manager?.name ?? 'your boss'
+    : slot === 'coworker' ? coworker?.name ?? 'a coworker'
+    : slot === 'project' ? job.project.name
+    : job.company)
+  applyEffects(l, event.effects ?? {})
+  if (event.boss && manager) manager.bond = clamp(manager.bond + event.boss)
+  if (event.team) for (const p of team(l)) p.bond = clamp(p.bond + event.team)
+  if (event.coworker && coworker) coworker.bond = clamp(coworker.bond + event.coworker)
+  if (event.points) job.points = Math.max(0, job.points + event.points)
+  if (event.pay) transfer(l, salary(l) * event.pay, 'Work event')
+  let extra = ''
+  if (event.work && event.work > 0) extra = ' ' + workOn(l, event.work)
+  else if (event.work) {
+    const project = job.project
+    project.work = Math.max(0, project.work + event.work)
+  }
+  log(l, 'Career', event.title, capitalized(text) + extra)
+}
+
+/** Most years, one event from the career or one of its fields. */
+export function workEvent(l: Life) {
+  const job = l.job
+  if (!job || !chance(0.65)) return
+  const kit = findKit(job.track)!
+  const event = ownOrShared(kit.events, fieldsOf(kit).flatMap(f => f.events))
+  const people = team(l)
+  applyWorkEvent(l, event, people.length ? pick(people) : undefined)
 }

@@ -1,10 +1,11 @@
 import {findKit} from '../data/workProjects.ts'
 import {currentTrack} from '../sim/queries.ts'
 import type {Life} from '../sim/types.ts'
-import {bonusMet, bonusText, boss, pointsNeeded, progress, projectPoints, team, teamMood} from '../sim/work.ts'
+import {bonusMet, boss, pointsNeeded, progress, projectPoints, team, teamMood} from '../sim/work.ts'
 import type {NavItem} from './components.tsx'
 import {Icon} from './Icon.tsx'
 import {namePreview} from './people.tsx'
+import {capitalize} from './theme.ts'
 
 const due = (years: number) => years <= 1 ? 'Due at your next birthday' : `Due in ${years} years`
 
@@ -57,8 +58,8 @@ export function ProjectCard({l}: {l: Life}) {
       <div className="track"><i style={{width: done / total * 100 + '%'}} /></div>
       {project.bonus && (
         <p className={'project-bonus' + (bonusMet(l) ? ' met' : '')}>
-          <Icon name={bonusMet(l) ? 'check' : 'star'} size={14} /> Bonus: {bonusText[project.bonus]}
-          {project.bonus === 'team' && ` (${new Set(project.helpers).size} of 2)`}
+          <Icon name={bonusMet(l) ? 'check' : 'star'} size={14} /> Bonus: {project.bonus.text}
+          {project.bonus.kind === 'team' && ` (${new Set(project.helpers).size} of ${project.bonus.count ?? 2})`}
         </p>
       )}
       <p>Worth about {projectPoints(l)} points if you finished it today.</p>
@@ -70,5 +71,5 @@ export function ProjectCard({l}: {l: Life}) {
 export function teamItems(l: Life): NavItem[] {
   if (!l.job) return []
   const people = [boss(l), ...team(l)].filter(p => !!p)
-  return [{emoji: '👥', title: 'Your team', page: {kind: 'group', group: 'work'}, detail: `${l.job.company} · ${namePreview(people.map(p => p.name))}`}]
+  return [{emoji: '👥', title: 'Your team', page: {kind: 'group', group: 'work'}, detail: `${capitalize(l.job.company)} · ${namePreview(people.map(p => p.name))}`}]
 }

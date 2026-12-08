@@ -12,7 +12,7 @@ import {freeHours} from './schedule.ts'
 import {clubYear, gradeYear, leaveSchoolLife, reportCard, schoolStage, startClass, startSubjects} from './school.ts'
 import {selectStory} from './stories.ts'
 import type {Life} from './types.ts'
-import {checkDeadline, officeYear, pointsNeeded} from './work.ts'
+import {checkDeadline, keepBossAhead, officeYear, pointsNeeded, workEvent} from './work.ts'
 
 /** Income, taxes, living costs, debt and asset values for the year. */
 export function finances(l: Life) {
@@ -100,7 +100,7 @@ export function schoolLifeYear(l: Life) {
   }
 }
 
-/** Project deadlines, promotion once the points bar is full, fame and legal risk. */
+/** Project deadlines, office changes, promotion once the points bar is full, a work event, fame and legal risk. */
 export function careerYear(l: Life) {
   checkDeadline(l)
   officeYear(l)
@@ -112,9 +112,11 @@ export function careerYear(l: Life) {
   if (job.points >= pointsNeeded(job.level) && job.level < track.ranks.length - 1) {
     job.points -= pointsNeeded(job.level)
     Object.assign(job, {level: job.level + 1, years: 0})
+    keepBossAhead(l)
     l.careers.push(jobTitle(l))
     log(l, 'Career', 'A step up', `You were promoted to ${jobTitle(l)}. Your annual salary is now ${formatMoney(l, salary(l))}.`)
   }
+  workEvent(l)
   if (track.legalRisk && chance(track.legalRisk) && !l.trial) {
     l.trial = true
     log(l, 'Legal', 'A court summons', 'Your work brought legal scrutiny. Your hearing is ready in Activities.')

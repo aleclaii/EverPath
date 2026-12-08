@@ -1,0 +1,188 @@
+import type {ProjectKit} from '../types.ts'
+
+/** Arts, design, media and style. */
+export const creativeKits: ProjectKit[] = [
+  {
+    track: 'Entertainment', fields: ['creative', 'media'], noun: 'production',
+    emoji: ['🎬', '🎭', '🎤', '📽️', '🎞️', '🌟'],
+    names: ['{title}: the {format}', 'The {title} {format}', '{season} of {title}', 'A {genre} {format}', '{title} live'],
+    companies: ['{bright} Pictures', '{surname} Studios', '{bright} Theater Company', 'Studio {surname}'],
+    words: {
+      title: ['Paper Moons', 'The Last Ferry', 'Midnight Garden', 'Glass Hearts', 'Neon Orchard', 'Small Town Comets'],
+      format: ['film', 'musical', 'series', 'stage show', 'music video', 'tour'],
+      genre: ['heist', 'romantic', 'space', 'detective', 'comedy'],
+    },
+    steps: [
+      ['Learn the script', 'Audition', 'Rehearse', 'Shoot the scenes', 'Do the press tour', 'Premiere night'],
+      ['Read through', 'Block the scenes', 'Dress rehearsal', 'Opening night', 'Closing night'],
+    ],
+    special: {name: 'Run lines with the cast', emoji: '🎭', description: 'Practice scenes after hours.', team: true, effects: {looks: 1}},
+    events: [
+      {title: 'Upstaged', text: '{coworker} improvised a scene in {project} and stole the spotlight.', coworker: -4, effects: {happiness: -2}},
+      {title: 'A standing ovation', text: 'The audience rose to its feet for {project}.', effects: {fame: 3, happiness: 5}, points: 5},
+    ],
+    objectives: [{kind: 'skill', skill: 'performance', min: 30, text: 'Own the stage: performance 30 or more'}],
+  },
+  {
+    track: 'Fashion design', fields: ['creative'], noun: 'collection',
+    emoji: ['👗', '🧵', '👠', '🧥', '👜'],
+    names: ['The {season} {line}', '{fabric} and {fabric2}', 'A {line} for {event}', 'The {city} capsule'],
+    companies: ['House of {surname}', '{bright} Atelier', 'Maison {surname}'],
+    words: {
+      line: ['collection', 'capsule', 'runway look', 'evening line'],
+      fabric: ['Silk', 'Denim', 'Velvet', 'Linen', 'Wool'],
+      fabric2: ['steel', 'lace', 'leather', 'moonlight', 'rain'],
+      event: ['fashion week', 'a royal gala', 'a rock tour', 'the film festival'],
+      city: ['Milan', 'Lagos', 'Seoul', 'Paris', 'Copenhagen'],
+    },
+    steps: [['Build a mood board', 'Sketch the looks', 'Pick the fabrics', 'Sew the samples', 'Fit the models', 'Walk the runway']],
+    special: {name: 'Sketch until midnight', emoji: '✏️', description: 'Fill a notebook with ideas.', effects: {happiness: 1, stress: 1}},
+    events: [
+      {title: 'A celebrity wore it', text: 'A pop star wore a piece from {project} on stage.', effects: {fame: 4}, points: 6},
+      {title: 'A torn seam', text: 'The show piece for {project} ripped at the final fitting.', work: -1, effects: {stress: 6}},
+    ],
+    objectives: [{kind: 'stat', stat: 'looks', min: 60, text: 'Wear your own work: looks 60% or more'}],
+  },
+  {
+    track: 'Graphic design', fields: ['creative', 'tech'], noun: 'design',
+    emoji: ['🖌️', '🖼️', '🔤', '🖍️', '📐'],
+    names: ['A new logo for {client}', 'The {client} {deliverable}', '{season} {deliverable}', 'Rebranding {client}'],
+    companies: ['{bright} Design', 'Studio {surname}', '{surname} Type Foundry'],
+    words: {
+      client: ['a bakery', 'the zoo', 'a bike shop', 'a startup', 'the music festival', 'a bookstore'],
+      deliverable: ['poster series', 'brand guide', 'album cover', 'packaging', 'website'],
+    },
+    steps: [['Read the brief', 'Gather references', 'Sketch thumbnails', 'Make three options', 'Revise it again', 'Send the final files']],
+    special: {name: 'Hold a design critique', emoji: '🧐', description: 'Pin it up and let the team weigh in.', team: true, effects: {smarts: 1}},
+    events: [
+      {title: 'Make the logo bigger', text: 'The client for {project} asked for the logo to be bigger. Five times.', work: -1, effects: {stress: 5}},
+      {title: 'An award shortlist', text: '{project} made the shortlist for a design award.', effects: {fame: 2, happiness: 4}, points: 5},
+    ],
+    objectives: [{kind: 'skill', skill: 'art', min: 30, text: 'Pixel-perfect: art 30 or more'}],
+  },
+  {
+    track: 'Architecture', fields: ['creative', 'trades'], noun: 'building',
+    emoji: ['🏛️', '🏗️', '📐', '🏙️', '🌉'],
+    names: ['The {style} {building}', 'A {building} for {place}', 'The {place} {building}', 'Restoring the old {building}'],
+    companies: ['{surname} Architects', '{bright} Studio', '{surname} + {bright} Design'],
+    words: {
+      style: ['glass', 'timber', 'brutalist', 'solar-powered', 'garden-roofed'],
+      building: ['library', 'train station', 'museum', 'school', 'tower', 'footbridge'],
+      place: ['the waterfront', 'the old mill', 'downtown', 'the university'],
+    },
+    steps: [['Visit the site', 'Draw concept sketches', 'Build a scale model', 'Win the planning approval', 'Oversee construction', 'Open the doors']],
+    special: {name: 'Build a scale model', emoji: '🪵', description: 'Glue, foam and patience.', effects: {smarts: 1, discipline: 1}},
+    events: [
+      {title: 'Planning denied', text: 'The city sent {project} back for changes.', work: -2, effects: {stress: 5}},
+      {title: 'A model admired', text: 'Visitors crowded around your model for {project}.', boss: 4, points: 4},
+    ],
+    objectives: [{kind: 'skill', skill: 'art', min: 25, text: 'Elegant lines: art 25 or more'}],
+  },
+  {
+    track: 'Music', fields: ['creative', 'media'], noun: 'record',
+    emoji: ['🎸', '🎹', '🥁', '🎷', '🎶', '💿'],
+    names: ['The {adjective} {release}', '{title}', 'A {genre} {release}', 'The {title} tour'],
+    companies: ['{bright} Records', '{surname} Music Group', 'the {bright} Collective'],
+    words: {
+      adjective: ['acoustic', 'electric', 'midnight', 'summer', 'heartbreak'],
+      release: ['album', 'single', 'EP', 'live session'],
+      title: ['Static Bloom', 'Paper Rivers', 'Hollow Sun', 'Slow Fireworks', 'Lanterns'],
+      genre: ['jazz', 'synth-pop', 'folk', 'punk', 'soul'],
+    },
+    steps: [['Write the songs', 'Arrange the parts', 'Rehearse', 'Record in the studio', 'Mix and master', 'Play the release show']],
+    special: {name: 'Jam with the band', emoji: '🎸', description: 'Loud, late and loose.', team: true, effects: {happiness: 3}},
+    events: [
+      {title: 'A broken string', text: 'A string snapped mid-solo. You kept playing.', effects: {fame: 1, stress: 2}, points: 2},
+      {title: 'Played on the radio', text: 'A song from {project} got played on the radio.', effects: {fame: 4, happiness: 5}, pay: 0.03},
+    ],
+    objectives: [{kind: 'skill', skill: 'music', min: 35, text: 'Nail every note: music 35 or more'}],
+  },
+  {
+    track: 'Writing', fields: ['creative', 'media'], noun: 'manuscript',
+    emoji: ['📖', '✍️', '📚', '🖋️', '📝'],
+    names: ['{title}', 'The {genre} novel', '{title}: a memoir', 'The {genre} short-story collection'],
+    companies: ['{bright} Press', '{surname} & {bright} Publishers', '{bright} Books'],
+    words: {
+      title: ['The Lighthouse Keeper’s Cat', 'Salt and Ink', 'Every Other Tuesday', 'The Quiet Orchard', 'North of Nowhere'],
+      genre: ['mystery', 'fantasy', 'romance', 'thriller', 'historical'],
+    },
+    steps: [['Outline the plot', 'Write the first chapter', 'Push through the middle', 'Finish the draft', 'Revise with your editor', 'Publish']],
+    special: {name: 'Write 2,000 words', emoji: '⌨️', description: 'Butt in chair, words on page.', effects: {discipline: 2, stress: 1}},
+    events: [
+      {title: 'Writer’s block', text: 'The blank page stared back at you for weeks.', effects: {happiness: -3, stress: 4}},
+      {title: 'A starred review', text: 'An early review called {project} “unputdownable”.', effects: {fame: 3, happiness: 5}, points: 6},
+    ],
+    objectives: [{kind: 'skill', skill: 'writing', min: 35, text: 'Every sentence sings: writing 35 or more'}],
+  },
+  {
+    track: 'Game design', fields: ['tech', 'creative'], noun: 'game',
+    emoji: ['🎮', '🕹️', '👾', '🧩', '🐉'],
+    names: ['{title}', '{title} {sequel}', 'A {genre} game about {theme}', 'The {title} expansion'],
+    companies: ['{bright} Games', '{surname} Interactive', 'Pixel {bright}'],
+    words: {
+      title: ['Moss Knight', 'Starfarm', 'Clockwork Cafe', 'Tiny Kingdom', 'Ghost Ferry'],
+      sequel: ['II', 'Remastered', 'Deluxe', 'Online'],
+      genre: ['puzzle', 'cozy', 'racing', 'roguelike', 'strategy'],
+      theme: ['bees', 'time loops', 'lighthouse keepers', 'robot gardeners', 'moon miners'],
+    },
+    steps: [['Pitch the concept', 'Build a playable prototype', 'Design the levels', 'Playtest', 'Fix a thousand bugs', 'Launch day']],
+    special: {name: 'Run a playtest', emoji: '🕹️', description: 'Watch strangers get stuck.', team: true, effects: {smarts: 1}},
+    events: [
+      {title: 'Crunch time', text: 'The launch date for {project} did not move. The team did.', work: 2, team: -2, effects: {stress: 8, health: -3}},
+      {title: 'A streamer loved it', text: 'A big streamer played the {project} demo for three hours.', effects: {fame: 2}, points: 6},
+    ],
+    objectives: [{kind: 'skill', skill: 'technology', min: 25, text: 'Ship it bug-free: technology 25 or more'}],
+  },
+  {
+    track: 'Journalism', fields: ['media', 'public'], noun: 'story',
+    emoji: ['📰', '🗞️', '🎙️', '🔍', '📸'],
+    names: ['The {topic} investigation', 'Inside {place}', 'Who really runs {place}?', 'The {topic} exposé'],
+    companies: ['the {bright} Herald', 'the {bright} Daily', '{bright} News Network'],
+    words: {
+      topic: ['water bill', 'missing funds', 'stadium deal', 'school board', 'factory'],
+      place: ['city hall', 'the port', 'the hospital board', 'the university'],
+    },
+    steps: [['Chase the tip', 'Find a source', 'Check the facts', 'Get a comment', 'Write it tight', 'Go to print']],
+    special: {name: 'Chase a lead', emoji: '🕵️', description: 'Knock on a door that wants to stay shut.', effects: {smarts: 1, stress: 2}},
+    events: [
+      {title: 'A source went quiet', text: 'Your main source for {project} stopped answering.', work: -1, effects: {stress: 4}},
+      {title: 'Front page', text: '{project} ran on the front page.', effects: {fame: 3}, points: 6, boss: 4},
+    ],
+    objectives: [{kind: 'skill', skill: 'writing', min: 30, text: 'Tight copy: writing 30 or more'}],
+  },
+  {
+    track: 'Content creation', fields: ['media', 'creative'], noun: 'video series',
+    emoji: ['📱', '🎥', '🤳', '💬', '⭐'],
+    names: ['{challenge} challenge', 'A week of {theme}', 'Reacting to {theme}', 'The {theme} vlog'],
+    companies: ['the {bright} channel', '{bright} Creators Network', 'your own channel'],
+    words: {
+      challenge: ['24-hour', 'No-phone', 'Only-red-food', 'Learn-a-skill', 'Tiny-house'],
+      theme: ['street food', 'old cartoons', 'thrift flips', 'speedruns', 'home gyms'],
+    },
+    steps: [['Brainstorm the hook', 'Film the footage', 'Edit for hours', 'Design the thumbnail', 'Post it', 'Reply to comments']],
+    special: {name: 'Go live', emoji: '🔴', description: 'Chat with your audience in real time.', effects: {fame: 1, happiness: 2, stress: 2}},
+    events: [
+      {title: 'The algorithm changed', text: 'Views dropped overnight. {project} needs a new angle.', work: -1, effects: {stress: 5}},
+      {title: 'A brand deal', text: 'A snack company sponsored {project}.', pay: 0.05, effects: {fame: 2}},
+    ],
+    objectives: [{kind: 'stat', stat: 'looks', min: 55, text: 'Thumbnail face: looks 55% or more'}],
+  },
+  {
+    track: 'Hairstyling', fields: ['creative'], noun: 'look',
+    emoji: ['💇', '💈', '✂️', '💅', '🪮'],
+    names: ['The {style} for {client}', 'A {event} makeover', 'The {season} color trend', '{client}’s big {style}'],
+    companies: ['{bright} Salon', 'Shear {bright}', '{surname} Hair Studio'],
+    words: {
+      style: ['bob', 'braids', 'pixie cut', 'curls', 'silver dye job', 'updo'],
+      client: ['a bride', 'a news anchor', 'a nervous teen', 'a rock drummer', 'a regular'],
+      event: ['wedding', 'prom', 'photo shoot', 'job interview'],
+    },
+    steps: [['Consult the client', 'Wash and prep', 'Cut the shape', 'Mix the color', 'Style it', 'Reveal in the mirror']],
+    special: {name: 'Try a new technique', emoji: '✂️', description: 'Practice on a mannequin.', effects: {looks: 1, happiness: 1}},
+    events: [
+      {title: 'A dye disaster', text: 'The color came out green. You fixed it, eventually.', work: -1, effects: {stress: 6}},
+      {title: 'A loyal regular', text: 'A client booked you for a year of appointments.', pay: 0.02, points: 3},
+    ],
+    objectives: [{kind: 'skill', skill: 'art', min: 15, text: 'An artist’s eye: art 15 or more'}],
+  },
+]

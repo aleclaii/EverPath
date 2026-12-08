@@ -1,0 +1,165 @@
+import type {ProjectKit} from '../types.ts'
+
+/** Trades, food, farming, flying and the underworld. */
+export const handsKits: ProjectKit[] = [
+  {
+    track: 'Skilled trades', fields: ['trades'], noun: 'job',
+    emoji: ['🔧', '⚡', '🧰', '🏗️', '🔌', '🪛'],
+    names: ['Rewire the {building}', 'The {street} {fix}', '{building} {fix}', 'The {client} remodel', 'Storm repairs on {street}'],
+    companies: ['{surname} Electric', '{bright} Contractors', '{surname} & Sons', '{bright} Power and Light'],
+    words: {
+      building: ['old bakery', 'school gym', 'corner bar', 'clock tower', 'farmhouse', 'apartment block'],
+      street: ['Elm Street', 'Dockside', 'Mill Lane', 'Station Road', 'Orchard Way'],
+      fix: ['panel upgrade', 'rewiring', 'lighting job', 'solar install', 'emergency call'],
+      client: ['Nakamura', 'Fitzgerald', 'Moreau', 'Haddad', 'Brennan'],
+    },
+    steps: [
+      ['Inspect the site', 'Order the parts', 'Run the wiring', 'Install the fixtures', 'Pass inspection', 'Hand over the keys'],
+      ['Quote the job', 'Pull the permits', 'Strip the old wiring', 'Test every circuit', 'Clean up'],
+    ],
+    special: {name: 'Teach an apprentice', emoji: '🧑‍🔧', description: 'Show someone the ropes.', team: true, effects: {karma: 1}},
+    events: [
+      {title: 'A small shock', text: 'Someone left a circuit live on {project}. You’re fine. Mostly.', effects: {health: -3, stress: 5}},
+      {title: 'Lights on', text: 'You flipped the switch on {project} and the whole block lit up.', points: 4, effects: {happiness: 4}},
+    ],
+    objectives: [{kind: 'stat', stat: 'discipline', min: 60, text: 'Safety first: discipline 60% or more'}],
+  },
+  {
+    track: 'Carpentry', fields: ['trades'], noun: 'build',
+    emoji: ['🪚', '🪵', '🔨', '🪑', '🛖'],
+    names: ['A {wood} {piece} for {client}', 'The {client} deck', 'Rebuilding the old {structure}', 'The {season} cabin'],
+    companies: ['{surname} Woodworks', '{bright} Joinery', '{surname} & Daughters Carpentry'],
+    words: {
+      wood: ['oak', 'cedar', 'walnut', 'reclaimed pine', 'maple'],
+      piece: ['dining table', 'staircase', 'bookcase', 'treehouse', 'front door'],
+      client: ['the library', 'a young family', 'the vineyard', 'a retired sailor'],
+      structure: ['barn', 'boathouse', 'bandstand', 'covered bridge'],
+    },
+    steps: [['Measure twice', 'Choose the wood', 'Cut the pieces', 'Join and glue', 'Sand and finish', 'Install it']],
+    special: {name: 'Carve something by hand', emoji: '🪵', description: 'Slow work, steady hands.', effects: {happiness: 2, stress: -2}},
+    events: [
+      {title: 'A crooked cut', text: 'One wrong cut on {project} meant starting a piece over.', work: -1, effects: {stress: 3}},
+      {title: 'Built to last', text: 'A client sent a photo of your table at their family dinner.', effects: {happiness: 5}, points: 3, pay: 0.01},
+    ],
+    objectives: [{kind: 'skill', skill: 'crafts', min: 30, text: 'Fine joinery: crafts 30 or more'}],
+  },
+  {
+    track: 'Auto repair', fields: ['trades'], noun: 'repair',
+    emoji: ['🚗', '🔧', '🛞', '🏎️', '🛻'],
+    names: ['The {car} with a {problem}', 'Restoring a {year} {car}', 'The {client} fleet service', 'Tune-up week'],
+    companies: ['{surname}’s Garage', '{bright} Auto', '{bright} Motor Works'],
+    words: {
+      car: ['station wagon', 'pickup truck', 'vintage roadster', 'delivery van', 'tiny hatchback'],
+      problem: ['mystery rattle', 'dead battery', 'smoking engine', 'squeaky brakes'],
+      year: ['1967', '1984', '1992', '2003'],
+      client: ['bakery', 'taxi company', 'school bus', 'flower shop'],
+    },
+    steps: [['Listen to the engine', 'Find the fault', 'Order the parts', 'Make the repair', 'Road-test it', 'Hand back the keys']],
+    special: {name: 'Diagnose by ear', emoji: '👂', description: 'Listen until the engine tells you.', effects: {smarts: 1, happiness: 1}},
+    events: [
+      {title: 'A greasy surprise', text: 'Oil sprayed everywhere during {project}. New shirt needed.', effects: {stress: 2, happiness: -1}},
+      {title: 'A car show prize', text: 'The car you restored for {project} won a ribbon at the show.', effects: {fame: 1, happiness: 5}, points: 5},
+    ],
+    objectives: [{kind: 'skill', skill: 'crafts', min: 25, text: 'Mechanical touch: crafts 25 or more'}],
+  },
+  {
+    track: 'Hospitality', fields: ['food'], noun: 'dish',
+    emoji: ['🍲', '🍝', '🥘', '🍰', '🍣', '🥗'],
+    names: ['{style} {dish} for {occasion}', 'The {season} {dish}', '{style} {dish}', 'A {occasion} tasting menu', 'Chef’s {dish} special'],
+    companies: ['{bright} Bistro', 'Café {surname}', 'The {bright} Kitchen', '{surname}’s Table'],
+    words: {
+      style: ['Smoky', 'Citrus', 'Slow-braised', 'Crispy', 'Herb-crusted', 'Spiced', 'Charred', 'Golden'],
+      dish: ['risotto', 'dumplings', 'tart', 'noodle bowl', 'roast', 'chowder', 'tacos', 'soufflé'],
+      occasion: ['a wedding', 'a food critic', 'the harvest festival', 'opening night', 'a birthday banquet', 'the mayor'],
+    },
+    steps: [
+      ['Plan the menu', 'Source the ingredients', 'Prep the station', 'Perfect the recipe', 'Cook service', 'Plate it beautifully'],
+      ['Test a recipe', 'Order produce', 'Train the line', 'Run a soft opening', 'Serve the guests'],
+    ],
+    special: {name: 'Taste-test with the team', emoji: '🥄', description: 'Everyone gets a spoon and an opinion.', team: true, effects: {happiness: 2}},
+    events: [
+      {title: 'Kitchen burn', text: 'A pan handle got you during a rush.', effects: {health: -2, stress: 3}},
+      {title: 'Sold out', text: '{project} sold out before 8 p.m.', points: 5, pay: 0.01, effects: {happiness: 4}},
+    ],
+    objectives: [{kind: 'stat', stat: 'stress', max: 50, text: 'Calm in the weeds: stress 50% or less'}],
+  },
+  {
+    track: 'Pastry', fields: ['food', 'creative'], noun: 'bake',
+    emoji: ['🥐', '🎂', '🧁', '🍪', '🥧', '🍩'],
+    names: ['A {tiers}-tier {cake} for {occasion}', 'The {season} {pastry}', '{flavor} {pastry}', 'The {flavor} showpiece'],
+    companies: ['{bright} Patisserie', 'Boulangerie {surname}', 'The {bright} Bakehouse'],
+    words: {
+      tiers: ['two', 'three', 'five', 'seven'],
+      cake: ['wedding cake', 'chocolate cake', 'sponge tower', 'cheesecake'],
+      occasion: ['a royal wedding', 'a baby shower', 'the town anniversary', 'a cooking show'],
+      pastry: ['croissants', 'macarons', 'éclairs', 'fruit tarts', 'cinnamon buns'],
+      flavor: ['Lavender honey', 'Salted caramel', 'Pistachio rose', 'Blood orange', 'Black sesame'],
+    },
+    steps: [['Plan the flavors', 'Make the dough', 'Let it rise', 'Bake it golden', 'Decorate', 'Box it up']],
+    special: {name: 'Get up at 4 a.m. to bake', emoji: '⏰', description: 'Fresh bread waits for no one.', effects: {discipline: 2, stress: 2}},
+    events: [
+      {title: 'A collapsed soufflé', text: 'The showpiece for {project} sank in the oven.', work: -1, effects: {stress: 5}},
+      {title: 'A line out the door', text: 'Word spread about {project}. The line went around the block.', points: 5, pay: 0.015, effects: {happiness: 4}},
+    ],
+    objectives: [{kind: 'skill', skill: 'art', min: 15, text: 'Too pretty to eat: art 15 or more'}],
+  },
+  {
+    track: 'Farming', fields: ['outdoors', 'food'], noun: 'harvest',
+    emoji: ['🌾', '🚜', '🍅', '🐄', '🌽', '🍎'],
+    names: ['The {season} {crop} harvest', 'A new {animal} barn', 'Going organic with {crop}', 'The {fair} prize {crop}'],
+    companies: ['{surname} Family Farm', '{bright} Acres', '{bright} Orchard'],
+    words: {
+      crop: ['wheat', 'pumpkin', 'apple', 'strawberry', 'potato', 'sunflower'],
+      animal: ['dairy', 'chicken', 'goat', 'pig'],
+      fair: ['county fair', 'harvest festival', 'farm show'],
+    },
+    steps: [['Prepare the soil', 'Plant the seeds', 'Water and weed', 'Keep the pests away', 'Bring in the harvest', 'Sell at the market']],
+    special: {name: 'Work the fields at dawn', emoji: '🌅', description: 'Early start, honest sweat.', effects: {health: 2, discipline: 1}},
+    events: [
+      {title: 'A dry summer', text: 'Weeks without rain stunted {project}.', work: -1, effects: {stress: 5}},
+      {title: 'Blue ribbon', text: 'Your produce from {project} won first prize at the fair.', effects: {happiness: 6, fame: 1}, points: 4, pay: 0.01},
+    ],
+    objectives: [{kind: 'stat', stat: 'health', min: 65, text: 'Farm strong: health 65% or more'}],
+  },
+  {
+    track: 'Aviation', fields: ['travel'], noun: 'flight plan',
+    emoji: ['✈️', '🛫', '🛬', '🧳', '🌤️'],
+    names: ['The {route} route', 'Flight {number} to {city}', 'The {season} charter season', 'Checkride in the {plane}'],
+    companies: ['{bright} Airways', '{bright} Air', '{surname} Charter Flights'],
+    words: {
+      route: ['transatlantic', 'island-hopping', 'red-eye', 'polar', 'mountain'],
+      number: ['212', '88', '417', '9'],
+      city: ['Reykjavik', 'Lima', 'Nairobi', 'Osaka', 'Lisbon'],
+      plane: ['new jet', 'simulator', 'cargo plane', 'seaplane'],
+    },
+    steps: [['File the flight plan', 'Do the walkaround', 'Brief the crew', 'Take off', 'Handle the turbulence', 'Land smoothly']],
+    special: {name: 'Practice in the simulator', emoji: '🕹️', description: 'Engine failures, on purpose.', effects: {smarts: 1, stress: -1}},
+    events: [
+      {title: 'A bird strike', text: 'A goose hit the engine on takeoff. You landed safely.', effects: {stress: 7, fame: 1}, points: 6, boss: 4},
+      {title: 'Delayed at the gate', text: 'Three hours waiting for a missing part.', effects: {stress: 3}, work: -1},
+    ],
+    objectives: [{kind: 'stat', stat: 'stress', max: 40, text: 'Cool in the cockpit: stress 40% or less'}],
+  },
+  {
+    track: 'Underworld', fields: ['streets'], noun: 'job',
+    emoji: ['🕶️', '💰', '🗝️', '🚐', '🎲', '💼'],
+    names: ['The {target} job', 'Operation {codename}', 'A {cargo} run', 'The {place} drop', 'Settle the {target} debt'],
+    companies: ['the {bright} Crew', 'the {surname} Outfit', 'the {bright} Syndicate', 'the Back Room'],
+    words: {
+      target: ['casino', 'warehouse', 'art gallery', 'harbor', 'card game', 'jewelry'],
+      codename: ['Velvet', 'Lowtide', 'Magpie', 'Blackout', 'Silent Bell'],
+      cargo: ['midnight', 'watch', 'perfume', 'tire', 'vinyl'],
+      place: ['dockyard', 'train yard', 'parking garage', 'laundromat', 'bowling alley'],
+    },
+    steps: [
+      ['Case the place', 'Recruit a driver', 'Get the blueprints', 'Pull the job', 'Lose the tail', 'Split the take'],
+      ['Find a buyer', 'Arrange the meet', 'Move the goods', 'Count the cash', 'Lie low'],
+    ],
+    special: {name: 'Call in a favor', emoji: '📞', description: 'Someone owes you. Remind them.', effects: {karma: -2, stress: 2}},
+    events: [
+      {title: 'A double-cross', text: '{coworker} skimmed from {project}. Trust is thin.', coworker: -10, effects: {stress: 5}},
+      {title: 'A clean getaway', text: '{project} went off without a hitch.', points: 5, pay: 0.02},
+    ],
+    objectives: [{kind: 'team', count: 3, text: 'A full crew: collaborate with 3 coworkers'}],
+  },
+]

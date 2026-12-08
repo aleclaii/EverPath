@@ -9,6 +9,7 @@ import {freeHours} from '../../sim/schedule.ts'
 import {schoolStage} from '../../sim/school.ts'
 import {ActionList, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
 import {Icon} from '../Icon.tsx'
+import {capitalize} from '../theme.ts'
 import {namePreview} from '../people.tsx'
 import {familyRoles, relationshipGroups} from '../relationships.ts'
 import {ReportCard, schoolGroups, WeeklySchedule} from '../school.tsx'
@@ -111,7 +112,7 @@ function CareerSummary() {
     <>
       <Metrics items={l.job ? [
         ['Occupation', jobTitle(l)],
-        ['Employer', l.job.company],
+        ['Employer', capitalize(l.job.company)],
         ['Salary', formatMoney(l, salary(l))],
       ] : [
         ['Occupation', jobTitle(l)],
