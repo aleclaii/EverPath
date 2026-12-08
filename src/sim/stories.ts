@@ -5,6 +5,7 @@ import {fieldPools, findKit} from '../data/workProjects.ts'
 import {discover} from './achievements.ts'
 import {applyEffects, log} from './effects.ts'
 import {findClub} from '../data/clubs.ts'
+import {castMember, forget, remember, tell} from './cast.ts'
 import {activePeople, closestWithRole} from './people.ts'
 import {hasLicense, isAdult, isStudent} from './queries.ts'
 import type {Life, Role, Story} from './types.ts'
@@ -56,7 +57,7 @@ export function eligible(s: Story, l: Life, followup = false) {
   if (l.sentence || l.age < s.minAge || l.age > (s.maxAge ?? 150)) return false
   if (l.dropped && !l.enrolled && s.category === 'Education') return false
   const conditions = storyConditions(l, followup)
-  return (s.requires ?? []).every(condition => conditions[condition])
+  return (s.requires ?? []).every(condition => conditions[condition]) && (!s.about || !!castMember(l, s))
 }
 
 /** Queued follow-ups come first; otherwise a weighted pick, preferring stories not yet seen. */
@@ -99,6 +100,7 @@ const bondRolesByCategory: Record<string, Role[]> = {
 const defaultBondRoles: Role[] = ['Friend', 'Sibling', 'Partner', 'Spouse', 'Mother', 'Father', 'Parent']
 
 export function bondTarget(s: Story, l: Life) {
+  if (s.about) return castMember(l, s)
   const roles = s.bondWith
     ?? s.requires?.map(condition => bondRolesByCondition[condition]).find(Boolean)
     ?? bondRolesByCategory[s.category]
@@ -108,12 +110,17 @@ export function bondTarget(s: Story, l: Life) {
 
 /** Resolve the pending story with the chosen option. */
 export function decide(l: Life, index: number) {
-  const story = findStory(l.pending)
-  const choice = story?.choices[index]
-  if (!story || !choice || !l.alive) return false
-  applyEffects(l, choice.effects, choice.effects.bond ? bondTarget(story, l) : undefined)
+  const found = findStory(l.pending)
+  if (!found || !l.alive) return false
+  const story = tell(l, found)
+  const choice = story.choices[index]
+  if (!choice) return false
+  const person = castMember(l, found)
+  applyEffects(l, choice.effects, choice.effects.bond ? bondTarget(found, l) : undefined)
+  if (person && choice.remember) remember(person, choice.remember)
+  if (person && choice.forget) forget(person, choice.forget)
   log(l, story.category, story.title, choice.outcome)
-  l.seen.push(story.id)
+  l.seen.push(found.id)
   l.pending = null
   if (choice.next) l.followups.push(choice.next)
   discover(l)

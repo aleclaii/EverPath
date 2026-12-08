@@ -20,6 +20,9 @@ export interface Choice {
   effects: Effects
   /** Id of a follow-up story (which must require "followup") queued for a later year. */
   next?: string
+  /** A memory to give, or take from, the person the story is about (see sim/cast.ts). */
+  remember?: string
+  forget?: string
 }
 
 export interface Story {
@@ -34,6 +37,8 @@ export interface Story {
   requires?: string[]
   /** Who a "bond" effect applies to, in order of preference. Inferred when omitted. */
   bondWith?: Role[]
+  /** Who the story is about, from `cast` in sim/cast.ts. It happens only if that person exists; {name} and {first} name them. */
+  about?: string
   choices: Choice[]
 }
 
@@ -58,6 +63,8 @@ export interface Person {
   marriedAt?: number
   /** Groups shared with the player: 'class' or 'club:<club id>'. */
   groups?: string[]
+  /** What happened between this person and the player, such as 'covered' or 'rival' (see sim/cast.ts). */
+  memories?: string[]
 }
 
 export interface ClubMembership {id: string; since: number; captain: boolean}
@@ -189,6 +196,8 @@ export interface Life {
   parentsTogether: boolean
   /** Keys of limited actions (and other yearly counters) used this year, once per use. */
   thisYear: string[]
+  /** The life goal chosen at 18 or later (see data/goals.ts): `best` is the highest stage reached, 0 to 3. */
+  goal: {id: string; since: number; best: number} | null
 
   // Health, fame and legal
   illness: string
@@ -207,4 +216,4 @@ export interface Life {
 
 export type License = 'car' | 'motorcycle' | 'boat' | 'pilot'
 
-export interface Save {version: 6; active: string; lives: Life[]; earned: string[]}
+export interface Save {version: 8; active: string; lives: Life[]; earned: string[]}

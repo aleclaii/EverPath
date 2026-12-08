@@ -1,4 +1,6 @@
 import {achievements} from '../data/achievements.ts'
+import {findGoal} from '../data/goals.ts'
+import {energyLeft} from '../sim/energy.ts'
 import {currentTrack, formatMoney} from '../sim/queries.ts'
 import {boss, progress} from '../sim/work.ts'
 import {statNames, type Life} from '../sim/types.ts'
@@ -19,7 +21,7 @@ export interface Change {emoji: string; label: string; amount: string; good: boo
 
 const signed = (n: number) => (n > 0 ? '+' : '−') + Math.abs(n)
 
-/** Stats, grades, popularity, money and achievements that changed between two copies of a life. */
+/** Stats, grades, popularity, money, energy, goal progress and achievements that changed between two copies of a life. */
 export function changes(before: Life, after: Life): Change[] {
   const out: Change[] = []
   const add = (emoji: string, label: string, delta: number, good = delta > 0) => {
@@ -32,8 +34,20 @@ export function changes(before: Life, after: Life): Change[] {
   const money = Math.round(after.money - before.money)
   if (money) out.push({emoji: '💵', label: 'Money', amount: (money > 0 ? '+' : '−') + formatMoney(after, Math.abs(money)), good: money > 0})
   out.push(...workChanges(before, after))
+  const energy = before.age === after.age ? (energyLeft(after) ?? 0) - (energyLeft(before) ?? 0) : 0
+  add('⚡', 'Energy', energy)
+  out.push(...goalChanges(before, after))
   for (const a of achievements) if (after.achievements.includes(a.id) && !before.achievements.includes(a.id)) out.push({emoji: '🏆', label: a.name, amount: 'Unlocked', good: true})
   return out
+}
+
+/** A newly chosen life goal, or a new stage reached on the current one. */
+function goalChanges(before: Life, after: Life): Change[] {
+  const goal = after.goal && findGoal(after.goal.id)
+  if (!after.goal || !goal) return []
+  if (before.goal?.id !== after.goal.id) return [{emoji: goal.emoji, label: 'Life goal', amount: goal.name, good: true}]
+  if (after.goal.best > (before.goal?.best ?? 0)) return [{emoji: goal.emoji, label: goal.name, amount: `Stage ${after.goal.best} of 3`, good: true}]
+  return []
 }
 
 /** Promotion points, project progress, a finished project, the boss's opinion and promotions. */

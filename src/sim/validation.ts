@@ -1,5 +1,6 @@
 import {countries} from '../data/countries.ts'
 import {tracks} from '../data/careers.ts'
+import {findGoal} from '../data/goals.ts'
 import {skillNames, statNames, type Life, type Save, type Skill, type Stat} from './types.ts'
 
 type Fields = Record<string, unknown>
@@ -15,6 +16,7 @@ const fields = (v: Fields, keys: string[], check: (value: unknown) => boolean) =
 const isEntry = (e: unknown) => isObject(e) && fields(e, ['id', 'title', 'text', 'category'], isString) && isNumber(e.age)
 const isPerson = (p: unknown) => isObject(p) && fields(p, ['id', 'name', 'role', 'trait', 'occupation'], isString) &&
   fields(p, ['age', 'health', 'bond'], isNumber) && fields(p, ['alive', 'contact'], isBoolean)
+  && (p.memories === undefined || arrayOf(p.memories, isString))
 const isHolding = (a: unknown) => isObject(a) && fields(a, ['id', 'kind', 'name'], isString) && fields(a, ['value', 'upkeep'], isNumber)
 const isLedgerEntry = (e: unknown) => isObject(e) && fields(e, ['age', 'amount'], isNumber) && isString(e.label)
 const isObjective = (o: unknown) => isObject(o) && ['team', 'solo', 'early', 'boss', 'stat', 'skill'].includes(o.kind as string) && isString(o.text)
@@ -28,6 +30,8 @@ const isBusiness = (b: unknown) => isObject(b) && isString(b.name) && fields(b, 
 const isStat = (v: unknown) => isNumber(v) && (v as number) >= 0 && (v as number) <= 100
 const isClub = (c: unknown) => isObject(c) && isString(c.id) && isNumber(c.since) && isBoolean(c.captain)
 const isPet = (p: unknown) => isObject(p) && fields(p, ['id', 'name', 'species'], isString) && fields(p, ['age', 'bond'], isNumber) && isBoolean(p.alive)
+const isGoal = (g: unknown) => isObject(g) && isString(g.id) && !!findGoal(g.id as string) && isNumber(g.since)
+  && Number.isInteger(g.best) && (g.best as number) >= 0 && (g.best as number) <= 3
 const recordOf = (v: unknown, check: (value: unknown) => boolean) => isObject(v) && Object.values(v).every(check)
 
 function isLife(v: unknown): v is Life {
@@ -49,11 +53,12 @@ function isLife(v: unknown): v is Life {
     && arrayOf(v.assets, isHolding)
     && arrayOf(v.licenses, isString)
     && arrayOf(v.ledger, isLedgerEntry)
+    && (v.goal === null || isGoal(v.goal))
 }
 
 /** Check data loaded from storage before it replaces the game state. */
 export function validSave(value: unknown): value is Save {
-  if (!isObject(value) || value.version !== 6 || !arrayOf(value.earned, isString)) return false
+  if (!isObject(value) || value.version !== 8 || !arrayOf(value.earned, isString)) return false
   const lives = value.lives
   if (!Array.isArray(lives) || !lives.length || !lives.every(isLife)) return false
   const ids = lives.map(l => l.id)

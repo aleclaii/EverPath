@@ -426,3 +426,25 @@
 .project-card .project-bonus.met {
   color: #3f8a4c;
 }
+
+/* Energy left this year, beside the age in the year band. */
+.energy-pill {
+  border-color: #f3c75f99;
+  color: #fbe3a6;
+}
+
+/* What shapes a press of work: skill, burnout and fame. */
+.work-factors {
+  display: grid;
+  gap: 4px;
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  font-size: 13px;
+  color: #45555e;
+}
+
+.work-factors .bad {
+  color: #a3412b;
+  font-weight: 650;
+}

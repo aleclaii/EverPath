@@ -1,5 +1,6 @@
 import {useGame} from '../../app/GameContext.tsx'
 import {findAction, findInteraction} from '../../sim/actions/index.ts'
+import {energyLeft} from '../../sim/energy.ts'
 import {formatMoney} from '../../sim/queries.ts'
 import type {Life} from '../../sim/types.ts'
 import {Icon} from '../Icon.tsx'
@@ -13,6 +14,7 @@ export function ActionDialog({actionId, personId}: {actionId: string; personId?:
   const resolve = (life: Life) => personId ? findInteraction(life, personId, actionId) : findAction(life, actionId)
   const action = resolve(l)
   if (!action) return null
+  const energy = energyLeft(l)
 
   const perform = () => {
     // Look the action up again on the copy of the save that update() changes.
@@ -29,6 +31,7 @@ export function ActionDialog({actionId, personId}: {actionId: string; personId?:
         <dl>
           <dt>Cost</dt><dd>{action.cost ? formatMoney(l, action.cost) : 'Free'}</dd>
           <dt>Effect this year</dt><dd>{action.remaining === Infinity ? 'Every time' : action.remaining ? `${action.remaining} more ${action.remaining === 1 ? 'time' : 'times'}` : 'Used up until you age up'}</dd>
+          {energy !== null && action.remaining !== Infinity && action.remaining > 0 && <><dt>Energy</dt><dd>⚡ 1 of {energy} left</dd></>}
         </dl>
         {action.reason && <p className="notice">{action.reason}</p>}
         <button className="btn primary" disabled={!!action.reason} onClick={perform}>{action.name}</button>

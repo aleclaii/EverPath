@@ -2,6 +2,7 @@ import {log, transfer} from './effects.ts'
 import {findTrack, formatMoney, jobTitle, salary} from './queries.ts'
 import {findField, findKit, sharedWords, type FieldPool, type ProjectKit, type WorkEvent} from '../data/workProjects.ts'
 import {applyEffects} from './effects.ts'
+import {remember} from './cast.ts'
 import {newcomer} from './people.ts'
 import {chance, clamp, pick, roll, sample} from './random.ts'
 import type {Job, Life, Objective, Person, Project} from './types.ts'
@@ -74,7 +75,11 @@ export const newCompany = (track: string) => {
 }
 
 /** Points needed to reach the next rank from this one. */
-export const pointsNeeded = (level: number) => 100 + 50 * level
+/** Fame the next promotion needs: in star careers, each rank past the second needs 25 more. */
+export const fameNeeded = (job: Pick<Job, 'track' | 'level'>) => findTrack(job.track).star ? Math.max(0, job.level) * 25 : 0
+
+/** Points to the next promotion: more at higher ranks, and more in hard-to-climb careers. */
+export const pointsNeeded = (job: Pick<Job, 'track' | 'level'>) => Math.round((100 + 50 * job.level) * (findTrack(job.track).climb ?? 1))
 
 /** The player's boss, while they have a job. */
 export const boss = (l: Life) => l.job ? l.family.find(p => p.alive && p.role === 'Boss' && p.groups?.includes('work')) : undefined
@@ -176,6 +181,16 @@ function finishProject(l: Life) {
   return `You finished ${project.emoji} ${project.name} and earned ${earned} points${met ? ', bonus objective included' : ''}, plus a ${formatMoney(l, pay)} bonus. Next up: ${next.emoji} ${next.name}.`
 }
 
+/**
+ * Units of work one press of "Work on the …" does: 1, plus 1 for drive (Ambitious or discipline over 65)
+ * and 1 for skill (the job's talent at 60 or more). Burnout (stress 80 or more) takes one away.
+ */
+export function workUnits(l: Life) {
+  const talent = l.skills[findTrack(l.job!.track).talent] ?? 0
+  const units = 1 + (l.trait === 'Ambitious' || l.stats.discipline > 65 ? 1 : 0) + (talent >= 60 ? 1 : 0)
+  return l.stats.stress >= 80 ? units - 1 : units
+}
+
 /** Put units of work into the project, finishing milestones and the project as they fill. */
 export function workOn(l: Life, units: number) {
   const project = l.job!.project
@@ -197,7 +212,7 @@ export function leaveJob(l: Life) {
   for (const p of l.family) {
     if (!p.groups?.includes('work')) continue
     p.groups = p.groups.filter(g => g !== 'work')
-    if (p.bond >= 70) p.role = 'Friend'
+    if (p.bond >= 70) { p.role = 'Friend'; remember(p, 'coworker') }
   }
   l.family = l.family.filter(p => !(['Colleague', 'Boss'].includes(p.role) && p.alive && p.groups && !p.groups.length))
   l.job = null
@@ -227,6 +242,7 @@ export function checkDeadline(l: Life) {
   if (!chance(0.6)) return
   const friend = team(l).filter(p => p.bond >= 75).sort((a, b) => b.bond - a.bond)[0]
   if (friend && chance(0.5)) {
+    remember(friend, 'covered')
     log(l, 'Career', 'A friend at work', `${friend.name} covered for you with ${manager?.name ?? 'management'}. You kept your job, for now.`)
     return
   }
@@ -243,7 +259,7 @@ export function officeYear(l: Life) {
   const ranks = findTrack(job.track).ranks
   const goodbye = (p: Person, why: string) => {
     p.groups = p.groups!.filter(g => g !== 'work')
-    if (p.bond >= 70) p.role = 'Friend'
+    if (p.bond >= 70) { p.role = 'Friend'; remember(p, 'coworker') }
     else l.family.splice(l.family.indexOf(p), 1)
     const newcomer = hireCoworker(l)
     log(l, 'Career', 'A change at work', `${p.name} ${why}. ${newcomer.name} joined the team.`)
@@ -252,7 +268,7 @@ export function officeYear(l: Life) {
   const retiring = boss(l)
   if (retiring && retiring.age >= 66) {
     retiring.groups = retiring.groups!.filter(g => g !== 'work')
-    if (retiring.bond >= 70) retiring.role = 'Friend'
+    if (retiring.bond >= 70) { retiring.role = 'Friend'; remember(retiring, 'coworker') }
     else l.family.splice(l.family.indexOf(retiring), 1)
     log(l, 'Career', 'A retirement', `${retiring.name} retired from ${job.company}.`)
   }
@@ -271,6 +287,7 @@ export function officeYear(l: Life) {
   if (cool.length && chance(0.1)) {
     const p = pick(cool)
     p.bond = clamp(p.bond - 10)
+    remember(p, 'rival')
     log(l, 'Career', 'A rival at work', `${p.name} has started competing with you for the boss's attention.`)
   }
   if (!boss(l)) {

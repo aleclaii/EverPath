@@ -1,8 +1,8 @@
 import {findKit} from '../data/workProjects.ts'
 import {available} from '../sim/actions/index.ts'
-import {currentTrack} from '../sim/queries.ts'
+import {currentTrack, starPay} from '../sim/queries.ts'
 import type {Life} from '../sim/types.ts'
-import {bonusMet, boss, pointsNeeded, progress, projectPoints, team, teamMood} from '../sim/work.ts'
+import {bonusMet, boss, fameNeeded, pointsNeeded, progress, projectPoints, team, teamMood, workUnits} from '../sim/work.ts'
 import type {NavItem} from './components.tsx'
 import {Icon} from './Icon.tsx'
 import {namePreview} from './people.tsx'
@@ -15,7 +15,7 @@ export function PromotionPanel({l}: {l: Life}) {
   const job = l.job!
   const ranks = currentTrack(l)!.ranks
   const top = job.level >= ranks.length - 1
-  const needed = pointsNeeded(job.level)
+  const needed = pointsNeeded(job)
   return (
     <section className="panel details-panel work-panel">
       <h2>Promotion</h2>
@@ -24,14 +24,32 @@ export function PromotionPanel({l}: {l: Life}) {
         <b>{top ? `${job.points} points` : `${Math.min(job.points, needed)} / ${needed} points`}</b>
       </div>
       <div className="track"><i style={{width: (top ? 100 : Math.min(100, job.points / needed * 100)) + '%'}} /></div>
-      {!top && job.points >= needed && <p>Your promotion comes through at your next birthday.</p>}
+      {!top && fameNeeded(job) > l.fame && <p>{ranks[job.level + 1]} also needs {fameNeeded(job)}% fame. You have {l.fame}%.</p>}
+      {!top && job.points >= needed && l.fame >= fameNeeded(job) && <p>Your promotion comes through at your next birthday.</p>}
       <div className="work-mood">
         <div><small>Boss</small><b>{boss(l)?.bond ?? '—'}{boss(l) ? '%' : ''}</b></div>
         <div><small>Team</small><b>{teamMood(l)}%</b></div>
         <div><small>Finished</small><b>{job.finished}</b></div>
       </div>
+      <WorkFactors l={l} />
       {job.warned && <p className="notice"><Icon name="alert" size={15} /> Final warning: miss one more deadline and you could be let go.</p>}
     </section>
+  )
+}
+
+/** What shapes how much one press of work does, and how fame shapes pay. */
+function WorkFactors({l}: {l: Life}) {
+  const track = currentTrack(l)!
+  const talent = l.skills[track.talent] ?? 0
+  const units = workUnits(l)
+  const fame = starPay(track, l.fame)
+  return (
+    <ul className="work-factors">
+      <li><span aria-hidden="true">🛠️</span> {capitalize(track.talent)} skill {talent}{talent >= 60 ? ': +1 work per press' : ' (60 for +1 work per press)'}</li>
+      {l.stats.stress >= 80 && <li className="bad"><span aria-hidden="true">🔥</span> Burned out: −1 work per press until your stress drops below 80</li>}
+      <li><span aria-hidden="true">⚙️</span> Each press of work does {units} {units === 1 ? 'unit' : 'units'}</li>
+      {track.star && <li><span aria-hidden="true">🌟</span> Fame {l.fame}%: pay ×{fame.toFixed(1)}</li>}
+    </ul>
   )
 }
 

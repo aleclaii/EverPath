@@ -5,9 +5,11 @@ import {available} from '../../sim/actions/index.ts'
 import {education, formatMoney, jobTitle, netWorth, salary} from '../../sim/queries.ts'
 import {letterGrade} from '../../data/school.ts'
 import type {Action} from '../../sim/actions/index.ts'
+import {energyLeft, energyMax} from '../../sim/energy.ts'
 import {freeHours} from '../../sim/schedule.ts'
 import {schoolStage} from '../../sim/school.ts'
 import {ActionList, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
+import {GoalCard} from '../goals.tsx'
 import {Icon} from '../Icon.tsx'
 import {capitalize} from '../theme.ts'
 import {namePreview} from '../people.tsx'
@@ -43,7 +45,12 @@ function ActionsPage({section}: {section: Section}) {
       {section === 'Assets' && <AssetsSummary />}
       {section === 'Activities' && (
         <>
-          <Metrics items={[['Free time', l.age >= 5 ? freeHours(l) + ' h/week' : 'All of it'], ['Current health', l.illness || 'Feeling well'], ['Personality', l.trait]]} />
+          <Metrics items={[
+            energyMax(l) === null ? ['Free time', l.age >= 5 ? freeHours(l) + ' h/week' : 'All of it'] : ['Energy left', `${energyLeft(l)} of ${energyMax(l)}`],
+            ['Current health', l.illness || 'Feeling well'],
+            ['Personality', l.trait],
+          ]} />
+          <GoalCard l={l} />
           <div className="chips">
             {['All', ...groups].map(g => <button className={filter === g ? 'selected' : ''} key={g} onClick={() => setFilter(g)}>{g}</button>)}
           </div>

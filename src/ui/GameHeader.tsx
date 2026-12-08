@@ -1,11 +1,13 @@
 import {useGame} from '../app/GameContext.tsx'
 import {countries} from '../data/countries.ts'
+import {energyLeft, energyMax} from '../sim/energy.ts'
 import {chapter, formatMoney, jobTitle} from '../sim/queries.ts'
 import {Icon} from './Icon.tsx'
 import {avatar} from './theme.ts'
 
 export function GameHeader({warning}: {warning: string}) {
   const {life: l, open, go} = useGame()
+  const energy = energyLeft(l)
   const schoolIcon = (l.age < 18 && !l.dropped) || l.enrolled ? '🎓' : '💼'
   return (
     <>
@@ -36,6 +38,7 @@ export function GameHeader({warning}: {warning: string}) {
       <div className="year-band">
         <div>
           <span className="age-pill">🎂 Age {l.age}</span>
+          {energy !== null && l.alive && <span className="age-pill energy-pill" role="img" aria-label={`${energy} of ${energyMax(l)} energy left this year`}>⚡ {energy}/{energyMax(l)}</span>}
           <span className="chapter-line">{chapter(l.age)}<i>·</i>{l.birthYear + l.age}</span>
         </div>
       </div>

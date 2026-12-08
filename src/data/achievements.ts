@@ -31,6 +31,7 @@ export const achievements: Achievement[] = [
   {id: 'pet', name: 'Furry family', description: 'Welcome a pet.', unlocked: l => l.pets.length > 0},
   {id: 'licensed', name: 'Behind the wheel', description: 'Earn your driving license.', unlocked: l => l.licenses.includes('car')},
   {id: 'leader', name: 'Top of the ladder', description: 'Reach the highest rank in a career.', unlocked: l => !!l.job && l.job.level === currentTrack(l)!.ranks.length - 1},
+  {id: 'dream', name: 'A dream come true', description: 'Reach the final stage of your life goal.', unlocked: l => l.goal?.best === 3},
 ]
 
 export const achievementName = (id: string) => achievements.find(a => a.id === id)?.name

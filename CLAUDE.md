@@ -30,7 +30,10 @@ One file at a time: `node --experimental-strip-types --test tests/market.test.ts
 - `src/app/storage.ts`: saves in local storage under `everpath.lives.v1`.
 - `src/sim/year.ts` `advance()`: everything that happens when the player ages up.
 - `src/sim/actions/index.ts`: which action sources feed each section, plus `findAction()`.
-- `src/sim/work.ts`: jobs, projects, points, deadlines and the team (boss and coworkers are people in the `work` group). Career content is data: one kit per career in `src/data/work/kits/` (listed in `src/data/workProjects.ts`), plus shared field pools in `src/data/work/fields.ts`. A new career needs both a track in `careers.ts` and a kit; tests check every template slot.
+- `src/sim/energy.ts`: the adult energy budget. Every effective use of a limited action costs adults 1 energy, so tests that press many adult actions in one year can run out (age up, or use a child).
+- `src/sim/cast.ts`: who a story is about (`about` in events.json), `{name}`/`{first}`, and people's memories. Show stories through `tell()` so names are filled in.
+- `src/data/goals.ts` and `src/sim/goals.ts`: life goals (three stages each), chosen at 18 and checked after every action and age up.
+- `src/sim/work.ts`: jobs, projects, points, deadlines and the team (boss and coworkers are people in the `work` group). Career content is data: one kit per career in `src/data/work/kits/` (listed in `src/data/workProjects.ts`), plus shared field pools in `src/data/work/fields.ts`. A new career needs both a track in `careers.ts` (with `top` pay and a `talent` skill; keep peers within about 20%) and a kit; tests check every template slot.
 
 ## Code layout and rules
 

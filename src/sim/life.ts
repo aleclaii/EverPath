@@ -49,7 +49,7 @@ export function createLife(
     degree: '', major: '', enrolled: '', yearsLeft: 0, grade: 60, scholarship: false, dropped: false,
     subjects: {}, clubs: [], popularity: 50, detentions: 0, college: '',
     skills: {}, firsts: [], pets: [], partTime: null, allowance: allowanceByWealth[wealth] ?? 80,
-    licenses: [], drivingLessons: 0, parentsTogether: true, thisYear: [],
+    licenses: [], drivingLessons: 0, parentsTogether: true, thisYear: [], goal: null,
     illness: '', fame: 0, record: 0, sentence: 0, trial: false,
     entries: [], pending: null, followups: [], seen: [], achievements: ['birth'],
   }
@@ -87,7 +87,7 @@ export function starter(): Save {
     l.age = age
     log(l, category, title, text)
   }
-  return {version: 6, active: l.id, lives: [l], earned: ['birth']}
+  return {version: 8, active: l.id, lives: [l], earned: ['birth']}
 }
 
 /** How each relative's role changes when the story passes to one of the player's children. */

@@ -160,7 +160,7 @@ export const creativeKits: ProjectKit[] = [
       theme: ['street food', 'old cartoons', 'thrift flips', 'speedruns', 'home gyms'],
     },
     steps: [['Brainstorm the hook', 'Film the footage', 'Edit for hours', 'Design the thumbnail', 'Post it', 'Reply to comments']],
-    special: {name: 'Go live', emoji: '🔴', description: 'Chat with your audience in real time.', effects: {fame: 1, happiness: 2, stress: 2}},
+    special: {name: 'Go live', emoji: '🔴', description: 'Chat with your audience in real time.', effects: {happiness: 2, stress: 2}},
     events: [
       {title: 'The algorithm changed', text: 'Views dropped overnight. {project} needs a new angle.', work: -1, effects: {stress: 5}},
       {title: 'A brand deal', text: 'A snack company sponsored {project}.', pay: 0.05, effects: {fame: 2}},

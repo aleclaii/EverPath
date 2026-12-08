@@ -43,6 +43,19 @@ const steps: Record<number, (save: Fields) => Fields> = {
       return {...life, job: {...life.job, project: {...life.job.project, bonus: objective}}}
     }) : save.lives,
   }),
+  // Version 7 added a life goal, which older lives haven't chosen yet.
+  6: save => ({
+    ...save,
+    version: 7,
+    lives: Array.isArray(save.lives) ? save.lives.map(life => isObject(life) ? {...life, goal: null} : life) : save.lives,
+  }),
+  // Version 8 gave people memories of what happened with the player. Rivals and coworkers who
+  // covered for the player are recovered from the journal.
+  7: save => ({
+    ...save,
+    version: 8,
+    lives: Array.isArray(save.lives) ? save.lives.map(recallMemories) : save.lives,
+  }),
   // Version 4 replaced the driving license flag with a list of licenses (car, motorcycle, boat, pilot).
   3: save => ({
     ...save,
@@ -53,6 +66,21 @@ const steps: Record<number, (save: Fields) => Fields> = {
       return {...rest, licenses: license ? ['car'] : []}
     }) : save.lives,
   }),
+}
+
+/** Journal entries that show what happened between the player and a named person. */
+const memoryEntries: [title: string, memory: string][] = [['A rival at work', 'rival'], ['A friend at work', 'covered']]
+
+function recallMemories(value: unknown) {
+  if (!isObject(value) || !Array.isArray(value.family) || !Array.isArray(value.entries)) return value
+  const family = value.family.map(p => {
+    if (!isObject(p) || typeof p.name !== 'string') return p
+    const memories = memoryEntries
+      .filter(([title]) => (value.entries as unknown[]).some(e => isObject(e) && e.title === title && typeof e.text === 'string' && e.text.startsWith(p.name as string)))
+      .map(([, memory]) => memory)
+    return memories.length ? {...p, memories} : p
+  })
+  return {...value, family}
 }
 
 function upgradeJobToV5(value: unknown) {

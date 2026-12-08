@@ -13,7 +13,7 @@ import {salary} from '../src/sim/queries.ts'
 import {careerYear} from '../src/sim/year.ts'
 import {boss, checkDeadline, genericObjectives, leaveJob, newProject, officeYear, projectPoints, startJob, team, workOn} from '../src/sim/work.ts'
 
-const saveOf = (l: Life) => ({version: 6, active: l.id, lives: [l], earned: ['birth']})
+const saveOf = (l: Life) => ({version: 8, active: l.id, lives: [l], earned: ['birth']})
 
 /** An adult with a job record but no team, for generator tests. */
 function worker(track = 'Business', level = 0): Life {
@@ -105,7 +105,7 @@ test('version 4 saves with a job get a company, a team and a project', () => {
   const old = {...l, age: 33, job: {track: 'Law', level: 1, years: 3, performance: 70}}
   const idle = {...structuredClone(l), id: 'second', age: 40, job: null}
   const upgraded = migrate({version: 4, active: l.id, lives: [old, idle], earned: ['birth']}) as {version: number; lives: Life[]}
-  assert.equal(upgraded.version, 6)
+  assert.equal(upgraded.version, 8)
   assert.ok(validSave(upgraded))
   const job = upgraded.lives[0].job!
   assert.equal(job.points, 30)

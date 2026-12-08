@@ -1,5 +1,7 @@
 import {discover} from '../achievements.ts'
 import {log, transfer} from '../effects.ts'
+import {energyKey, energyLeft} from '../energy.ts'
+import {checkGoal} from '../goals.ts'
 import {formatMoney} from '../queries.ts'
 import type {Life} from '../types.ts'
 
@@ -20,14 +22,15 @@ export interface ActionSpec {
   locked?: string
   /**
    * How many times a year the action has an effect (default 3). The player can keep using it,
-   * but further uses change nothing and cost nothing until they age up. Use `unlimited` for
-   * purchases, applications and one-off decisions.
+   * but further uses change nothing and cost nothing until they age up. For adults, each
+   * effective use also costs one energy (see energy.ts). Use `unlimited` for purchases,
+   * applications and one-off decisions, which are free.
    */
   limit?: number
   /** What counts toward the limit; defaults to the id. Interactions count per person. */
   key?: string
   /** Opens a picker dialog instead of being performed directly. */
-  opens?: 'clubs' | 'market'
+  opens?: 'clubs' | 'market' | 'goals'
   /** Changes the life and returns the journal text. */
   run: () => string
 }
@@ -42,7 +45,7 @@ export interface Action {
   group: string
   cost: number
   reason: string
-  opens?: 'clubs' | 'market'
+  opens?: 'clubs' | 'market' | 'goals'
   /** Uses left this year that still have an effect (Infinity when unlimited). */
   remaining: number
   /** Performs the action and returns the message to show. */
@@ -71,6 +74,7 @@ export function bind(l: Life, spec: ActionSpec): Action {
     if (!l.alive) return 'This life has ended.'
     if (l.pending) return 'Resolve your yearly decision first.'
     if (spec.locked) return spec.locked
+    if (remaining() > 0 && limit !== unlimited && energyLeft(l) === 0) return 'You’re out of energy this year. Age up to recharge.'
     if (remaining() > 0 && cost > 0 && l.money < cost) return `You need ${formatMoney(l, cost)} for this.`
     return ''
   }
@@ -90,10 +94,14 @@ export function bind(l: Life, spec: ActionSpec): Action {
       if (reason) throw Error(reason)
       if (!remaining()) return `${spec.name} won't make any more difference this year. Age up to make progress again.`
       if (cost) transfer(l, -cost, spec.name)
-      if (limit !== unlimited) l.thisYear.push(key)
+      if (limit !== unlimited) {
+        l.thisYear.push(key)
+        if (energyLeft(l) !== null) l.thisYear.push(energyKey)
+      }
       const text = spec.run()
       log(l, spec.category || spec.group, spec.name, text)
       discover(l)
+      checkGoal(l)
       return text
     },
   }

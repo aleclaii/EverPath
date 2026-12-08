@@ -3,6 +3,7 @@ import {countries} from '../data/countries.ts'
 import {findSpecies} from '../data/pets.ts'
 import {week} from '../data/school.ts'
 import {discover} from './achievements.ts'
+import {checkGoal} from './goals.ts'
 import {applyEffects, log, transfer} from './effects.ts'
 import {firstsYear, householdYear, partTimePay, petsYear, popularityYear} from './growingUp.ts'
 import {person, surname} from './people.ts'
@@ -12,7 +13,7 @@ import {freeHours} from './schedule.ts'
 import {clubYear, gradeYear, leaveSchoolLife, reportCard, schoolStage, startClass, startSubjects} from './school.ts'
 import {selectStory} from './stories.ts'
 import type {Life} from './types.ts'
-import {checkDeadline, keepBossAhead, officeYear, pointsNeeded, workEvent} from './work.ts'
+import {checkDeadline, fameNeeded, keepBossAhead, officeYear, pointsNeeded, workEvent} from './work.ts'
 
 /** Income, taxes, living costs, debt and asset values for the year. */
 export function finances(l: Life) {
@@ -100,6 +101,25 @@ export function schoolLifeYear(l: Life) {
   }
 }
 
+/**
+ * A year in the public eye. Fame creeps up slowly and slumps more often the higher it is;
+ * now and then a breakout year (likelier with real talent) makes someone famous almost overnight.
+ * Most never break out, which is what keeps star careers a gamble.
+ */
+function fameYear(l: Life) {
+  const talent = l.skills[currentTrack(l)!.talent] ?? 0
+  let gain = roll(0, 1) + (l.stats.looks >= 80 ? 1 : 0)
+  if (chance(0.02 + talent / 2500)) {
+    gain += roll(15, 30)
+    log(l, 'Career', 'A breakout year', `Your work as ${jobTitle(l)} caught the public's attention. Suddenly everyone knows your name.`)
+  } else if (chance(l.fame / 150)) {
+    // The more famous you are, the further there is to fall.
+    gain -= roll(5, 12)
+    log(l, 'Career', 'A quiet year', `The spotlight moved on for a while. Fewer people asked about your work as ${jobTitle(l)}.`)
+  }
+  l.fame = clamp(l.fame + gain)
+}
+
 /** Project deadlines, office changes, promotion once the points bar is full, a work event, fame and legal risk. */
 export function careerYear(l: Life) {
   checkDeadline(l)
@@ -108,15 +128,20 @@ export function careerYear(l: Life) {
   const track = currentTrack(l)
   if (!job || !track) return
   job.years++
-  if (track.fame) l.fame = clamp(l.fame + 3 + job.level)
-  if (job.points >= pointsNeeded(job.level) && job.level < track.ranks.length - 1) {
-    job.points -= pointsNeeded(job.level)
+  if (track.fame) fameYear(l)
+  if (job.points >= pointsNeeded(job) && job.level < track.ranks.length - 1 && l.fame >= fameNeeded(job)) {
+    job.points -= pointsNeeded(job)
     Object.assign(job, {level: job.level + 1, years: 0})
     keepBossAhead(l)
     l.careers.push(jobTitle(l))
     log(l, 'Career', 'A step up', `You were promoted to ${jobTitle(l)}. Your annual salary is now ${formatMoney(l, salary(l))}.`)
   }
   workEvent(l)
+  if (track.danger && chance(track.danger)) {
+    l.illness ||= 'A work injury'
+    applyEffects(l, {health: -roll(10, 22), stress: 8})
+    log(l, 'Health', 'Hurt on the job', `You were injured at work as ${jobTitle(l)}. A doctor's visit in Activities can help you recover.`)
+  }
   if (track.legalRisk && chance(track.legalRisk) && !l.trial) {
     l.trial = true
     log(l, 'Legal', 'A court summons', 'Your work brought legal scrutiny. Your hearing is ready in Activities.')
@@ -184,6 +209,7 @@ export function advance(l: Life) {
   educationYear(l)
   schoolLifeYear(l)
   careerYear(l)
+  if (l.fame > 0 && !currentTrack(l)?.fame) l.fame = Math.max(0, l.fame - 2)
   familyYear(l)
   householdYear(l)
   petsYear(l)
@@ -196,6 +222,10 @@ export function advance(l: Life) {
   } else if (l.alive) {
     l.pending = selectStory(l)?.id ?? null
   }
+  if (l.alive && l.age === 18 && !l.goal) {
+    log(l, 'Life goal', 'What do you want from life?', 'You’re an adult now. Choose a life goal in Activities to give these years a direction.')
+  }
+  if (l.alive) checkGoal(l)
   discover(l)
   return true
 }

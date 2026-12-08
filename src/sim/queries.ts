@@ -1,5 +1,5 @@
 import {countries} from '../data/countries.ts'
-import {schools, tracks} from '../data/careers.ts'
+import {schools, tracks, type Track} from '../data/careers.ts'
 import type {License, Life} from './types.ts'
 
 export const isAdult = (l: Life) => l.age >= 18
@@ -46,10 +46,20 @@ export function jobTitle(l: Life) {
   return 'Exploring opportunities'
 }
 
-/** Annual salary before tax: each rank adds 48% of the base salary. */
+/** Base pay at a rank, in game dollars: from the starting salary to `top`, rising by the same proportion each rank. */
+export function rankPay(track: Track, level: number) {
+  const steps = track.ranks.length - 1
+  return steps ? track.salary * (track.top / track.salary) ** (level / steps) : track.salary
+}
+
+/** How much fame multiplies pay in a star career (1 elsewhere). */
+export const starPay = (track: Track, fame: number) => 1 + (track.star ?? 0) * (fame / 100) ** 3
+
+/** Annual salary before tax, in the player's country: rank pay, times fame in star careers. */
 export function salary(l: Life) {
   if (!l.job) return 0
-  return Math.round(findTrack(l.job.track).salary * (1 + l.job.level * 0.48) * countries[l.country].wages)
+  const track = findTrack(l.job.track)
+  return Math.round(rankPay(track, l.job.level) * starPay(track, l.fame) * countries[l.country].wages)
 }
 
 export const netWorth = (l: Life) =>

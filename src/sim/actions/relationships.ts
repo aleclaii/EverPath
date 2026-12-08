@@ -1,3 +1,4 @@
+import {remember} from '../cast.ts'
 import {applyEffects, transfer} from '../effects.ts'
 import {partnerOf, partnerRoles, newcomer, surname} from '../people.ts'
 import {formatMoney, isAdult} from '../queries.ts'
@@ -123,6 +124,7 @@ function interactionList(l: Life, p: Person): Interaction[] {
       run: () => {
         job.points += 8
         applyEffects(l, {karma: -3})
+        remember(p, 'credit')
         return `You presented ${p.name}'s idea as your own and earned 8 points. They noticed.`
       }},
   )

@@ -20,12 +20,13 @@ const categoryThemes: Record<string, {emoji: string; tone: string}> = {
   Travel: {emoji: '🗺️', tone: 'blue'},
   Legal: {emoji: '⚖️', tone: 'coral'},
   Community: {emoji: '🤝', tone: 'green'},
+  'Life goal': {emoji: '🎯', tone: 'gold'},
 }
 export const categoryTheme = (category: string) => categoryThemes[category] ?? {emoji: '🌱', tone: 'green'}
 
 const groupTones: Record<string, string> = {
   Wellbeing: 'green', Education: 'blue', 'Meet people': 'coral', Clubs: 'blue', Creative: 'purple',
-  'Social life': 'coral', 'Growing up': 'gold', Pets: 'green', Learning: 'blue',
+  'Social life': 'coral', 'Growing up': 'gold', Pets: 'green', Learning: 'blue', 'Life goal': 'gold',
 }
 export const groupTone = (group: string) => groupTones[group] ?? 'sand'
 

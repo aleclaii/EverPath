@@ -6380,5 +6380,927 @@
     }
    }
   ]
+ },
+ {
+  "id": "rival_took_idea",
+  "title": "Your idea, their name",
+  "description": "{name} presented your idea in the team meeting as their own. The boss loved it.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 2,
+  "requires": [
+   "job"
+  ],
+  "about": "rival",
+  "choices": [
+   {
+    "text": "Confront {first} in private",
+    "outcome": "You told {first} you noticed. They went quiet, then pink. It won’t happen again, but the air between you is colder.",
+    "effects": {
+     "bond": -6,
+     "stress": 4,
+     "performance": 3
+    }
+   },
+   {
+    "text": "Outwork them",
+    "outcome": "You said nothing and doubled down. By the end of the quarter, nobody was confused about whose work was whose.",
+    "effects": {
+     "performance": 7,
+     "stress": 7,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Offer {first} a truce",
+    "outcome": "Over a long lunch you agreed there was room for both of you. {first} seemed relieved.",
+    "effects": {
+     "bond": 22,
+     "karma": 3
+    },
+    "forget": "rival",
+    "remember": "ally",
+    "next": "ally_returns"
+   }
+  ]
+ },
+ {
+  "id": "rival_struggling",
+  "title": "{first} is drowning",
+  "description": "Your rival {name} is weeks behind and the boss is starting to notice. You could tip the balance either way.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 2,
+  "requires": [
+   "job"
+  ],
+  "about": "rival",
+  "choices": [
+   {
+    "text": "Help quietly",
+    "outcome": "You stayed late and untangled the worst of it with {first}. Neither of you mentioned it in the meeting.",
+    "effects": {
+     "bond": 25,
+     "karma": 5,
+     "stress": 4
+    },
+    "forget": "rival",
+    "remember": "ally",
+    "next": "ally_returns"
+   },
+   {
+    "text": "Let them sink",
+    "outcome": "You kept your head down while {first} struggled. Your own numbers looked very good by comparison.",
+    "effects": {
+     "performance": 6,
+     "karma": -5
+    }
+   },
+   {
+    "text": "Mention it to the boss",
+    "outcome": "You raised “concerns about the timeline.” The boss took note. So did {first}.",
+    "effects": {
+     "performance": 4,
+     "bond": -12,
+     "karma": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "ally_returns",
+  "title": "A word in the right ear",
+  "description": "{name} remembers how things changed between you. A promotion discussion is coming up, and they have the boss’s ear.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 2,
+  "requires": [
+   "followup",
+   "job"
+  ],
+  "about": "ally",
+  "choices": [
+   {
+    "text": "Ask {first} to vouch for you",
+    "outcome": "{first} spoke up for you without hesitating. The boss started looking at you differently.",
+    "effects": {
+     "performance": 10,
+     "bond": 4
+    }
+   },
+   {
+    "text": "Suggest you both go for it",
+    "outcome": "You pitched a joint plan. It was ambitious, a little risky, and very you.",
+    "effects": {
+     "performance": 6,
+     "bond": 8,
+     "happiness": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "rival_promoted",
+  "title": "{first} got the job",
+  "description": "The promotion you were hoping for went to {name}. They’re trying very hard not to look pleased.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 2,
+  "requires": [
+   "job"
+  ],
+  "about": "rival",
+  "choices": [
+   {
+    "text": "Congratulate them properly",
+    "outcome": "You shook {first}’s hand and meant most of it. It took the sting out of the whole floor.",
+    "effects": {
+     "karma": 4,
+     "bond": 12,
+     "happiness": -2
+    }
+   },
+   {
+    "text": "Ask the boss what you’re missing",
+    "outcome": "The feedback was blunt and useful. You wrote all of it down.",
+    "effects": {
+     "performance": 5,
+     "smarts": 2,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Sulk for a week",
+    "outcome": "You were short with everyone for days. Nobody said anything, which was worse.",
+    "effects": {
+     "happiness": -5,
+     "stress": 5,
+     "bond": -5
+    }
+   }
+  ]
+ },
+ {
+  "id": "covered_favor",
+  "title": "Returning the favor",
+  "description": "{name} once covered for you when your job was on the line. Now they need help: a weekend move across town and nobody else to ask.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "covered",
+  "choices": [
+   {
+    "text": "Spend the weekend lifting boxes",
+    "outcome": "Your back ached for days, but {first} hugged you at the door of their new place.",
+    "effects": {
+     "bond": 12,
+     "karma": 4,
+     "stress": 4,
+     "health": -1
+    },
+    "remember": "ally"
+   },
+   {
+    "text": "Pay for movers instead",
+    "outcome": "You couldn’t make the time, so you sent movers. {first} was grateful, if a little surprised.",
+    "effects": {
+     "money": -900,
+     "bond": 6
+    }
+   },
+   {
+    "text": "Make an excuse",
+    "outcome": "You said you were busy. {first} said it was fine. It didn’t sound fine.",
+    "effects": {
+     "bond": -18,
+     "karma": -4
+    },
+    "forget": "covered"
+   }
+  ]
+ },
+ {
+  "id": "wronged_confronts",
+  "title": "{first} hasn’t forgotten",
+  "description": "{name} catches you alone by the coffee machine. “You presented my work as yours. I want to know why.”",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 2,
+  "about": "wronged",
+  "choices": [
+   {
+    "text": "Apologize and share the credit",
+    "outcome": "You told the team where the idea really came from. It cost you some points and earned you some respect.",
+    "effects": {
+     "bond": 22,
+     "karma": 6,
+     "performance": -4
+    },
+    "remember": "mended"
+   },
+   {
+    "text": "Deny everything",
+    "outcome": "{first} looked at you for a long moment and walked away. Word has a way of getting around.",
+    "effects": {
+     "bond": -15,
+     "karma": -4,
+     "stress": 5
+    },
+    "next": "wronged_payback"
+   },
+   {
+    "text": "Laugh it off",
+    "outcome": "You said everyone borrows ideas. {first} didn’t laugh.",
+    "effects": {
+     "bond": -8,
+     "karma": -2
+    },
+    "next": "wronged_payback"
+   }
+  ]
+ },
+ {
+  "id": "wronged_payback",
+  "title": "A taste of your own medicine",
+  "description": "In a big meeting, {name} presents your best work as their own, looking straight at you.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 2,
+  "requires": [
+   "followup",
+   "job"
+  ],
+  "about": "wronged",
+  "choices": [
+   {
+    "text": "Let it go",
+    "outcome": "You let it pass. Maybe you had it coming. Maybe now you’re even.",
+    "effects": {
+     "performance": -6,
+     "karma": 3,
+     "happiness": -2
+    },
+    "remember": "mended"
+   },
+   {
+    "text": "Call it out on the spot",
+    "outcome": "You set the record straight in front of everyone. It worked, and the meeting was very awkward.",
+    "effects": {
+     "performance": 4,
+     "bond": -10,
+     "stress": 6
+    }
+   }
+  ]
+ },
+ {
+  "id": "boss_cold",
+  "title": "{first} wants a word",
+  "description": "Your boss, {name}, closes the door behind you. “I’m not sure this is working out.”",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 2,
+  "requires": [
+   "job"
+  ],
+  "about": "bossCold",
+  "choices": [
+   {
+    "text": "Ask what to improve",
+    "outcome": "You listened, took notes and came back with a plan. {first} seemed surprised, in a good way.",
+    "effects": {
+     "bond": 14,
+     "discipline": 3,
+     "stress": 4
+    }
+   },
+   {
+    "text": "Start looking elsewhere",
+    "outcome": "You nodded along and updated your résumé that night. Knowing you have options helps.",
+    "effects": {
+     "stress": -3,
+     "happiness": 2,
+     "bond": -4
+    }
+   },
+   {
+    "text": "Go over their head",
+    "outcome": "You took your case to their manager. It was bold. {first} will remember it.",
+    "effects": {
+     "performance": 5,
+     "bond": -16,
+     "stress": 6
+    }
+   }
+  ]
+ },
+ {
+  "id": "boss_mentor",
+  "title": "Under {first}’s wing",
+  "description": "{name} thinks you have a future and offers to mentor you: early breakfasts, hard questions and their honest opinion.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 2,
+  "requires": [
+   "job"
+  ],
+  "about": "bossFan",
+  "choices": [
+   {
+    "text": "Accept gratefully",
+    "outcome": "The breakfasts were early and the questions were hard. You got sharper every week.",
+    "effects": {
+     "performance": 8,
+     "smarts": 3,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Ask for a stretch project instead",
+    "outcome": "{first} handed you something nobody else wanted. It was terrifying and great.",
+    "effects": {
+     "performance": 6,
+     "discipline": 3,
+     "stress": 5
+    }
+   },
+   {
+    "text": "Politely decline",
+    "outcome": "You said you’d rather find your own way. {first} respected it, mostly.",
+    "effects": {
+     "bond": -5,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "coworker_venture",
+  "title": "{first}’s big idea",
+  "description": "Your old coworker {name} is starting a company and wants you in. They need a little money and a lot of belief.",
+  "category": "Finances",
+  "minAge": 21,
+  "weight": 2,
+  "about": "formerCoworker",
+  "choices": [
+   {
+    "text": "Invest",
+    "outcome": "You wrote the check before you could talk yourself out of it. {first} promised to make it count.",
+    "effects": {
+     "money": -5000,
+     "bond": 10,
+     "stress": 3
+    },
+    "next": "coworker_venture_result"
+   },
+   {
+    "text": "Help on weekends",
+    "outcome": "You gave them Saturdays instead of money: spreadsheets, coffee and moral support.",
+    "effects": {
+     "bond": 12,
+     "stress": 4,
+     "smarts": 2
+    }
+   },
+   {
+    "text": "Wish them luck",
+    "outcome": "You told {first} you’d cheer from the sidelines. They understood.",
+    "effects": {
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "coworker_venture_result",
+  "title": "How it turned out",
+  "description": "{name}’s company found its first real customers. There’s an offer to buy out early backers.",
+  "category": "Finances",
+  "minAge": 21,
+  "weight": 2,
+  "requires": [
+   "followup"
+  ],
+  "about": "formerCoworker",
+  "choices": [
+   {
+    "text": "Cash out",
+    "outcome": "You sold your share for more than twice what you put in. {first} bought the first round.",
+    "effects": {
+     "money": 11000,
+     "happiness": 5
+    }
+   },
+   {
+    "text": "Stay in for the long run",
+    "outcome": "You kept your share and a seat at the table. The yearly check is small, but growing.",
+    "effects": {
+     "money": 4000,
+     "bond": 10,
+     "happiness": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "friend_moving_away",
+  "title": "{first} is moving away",
+  "description": "Your close friend {name} got a job on the other side of the country. They leave next month.",
+  "category": "Relationships",
+  "minAge": 14,
+  "weight": 2,
+  "about": "closeFriend",
+  "choices": [
+   {
+    "text": "Help pack and plan visits",
+    "outcome": "You filled their car with boxes and your calendar with visits. It still felt like a small ending.",
+    "effects": {
+     "bond": 8,
+     "happiness": -2,
+     "karma": 2
+    }
+   },
+   {
+    "text": "Throw a goodbye party",
+    "outcome": "Everyone came. {first} cried during the toast and blamed the onions.",
+    "effects": {
+     "bond": 10,
+     "happiness": 4,
+     "money": -300
+    }
+   },
+   {
+    "text": "Ask them to stay",
+    "outcome": "You asked. {first} hugged you and went anyway.",
+    "effects": {
+     "bond": 2,
+     "happiness": -4
+    }
+   }
+  ]
+ },
+ {
+  "id": "friend_wedding_speech",
+  "title": "A speech for {first}",
+  "description": "{name} is getting married and wants you to give the speech.",
+  "category": "Relationships",
+  "minAge": 21,
+  "weight": 2,
+  "about": "closeFriend",
+  "choices": [
+   {
+    "text": "Make them laugh",
+    "outcome": "Your story about the camping trip brought the house down. {first} is still laughing.",
+    "effects": {
+     "bond": 10,
+     "happiness": 5,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Make them cry",
+    "outcome": "You kept it short and true. Half the room reached for tissues.",
+    "effects": {
+     "bond": 12,
+     "karma": 3
+    }
+   },
+   {
+    "text": "Ask someone else to do it",
+    "outcome": "You couldn’t face the microphone. {first} said it was fine, and gave you a kind look.",
+    "effects": {
+     "bond": -4,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "fading_friend_message",
+  "title": "A message from {first}",
+  "description": "Out of nowhere, {name} sends a message: “Thinking of you. It’s been too long.”",
+  "category": "Relationships",
+  "minAge": 14,
+  "weight": 2,
+  "about": "fadingFriend",
+  "choices": [
+   {
+    "text": "Call them right away",
+    "outcome": "You talked for two hours. It was like no time had passed at all.",
+    "effects": {
+     "bond": 22,
+     "happiness": 4
+    },
+    "remember": "mended"
+   },
+   {
+    "text": "Suggest meeting up",
+    "outcome": "You set a date. It took three tries, but you finally shared a meal and a lot of catching up.",
+    "effects": {
+     "bond": 16,
+     "happiness": 3,
+     "money": -40
+    }
+   },
+   {
+    "text": "Leave it unanswered",
+    "outcome": "You meant to reply. You didn’t.",
+    "effects": {
+     "bond": -10
+    }
+   }
+  ]
+ },
+ {
+  "id": "ex_reappears",
+  "title": "{name}, again",
+  "description": "You run into your former partner {name} at a café. They look well, and a little nervous.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "ex",
+  "choices": [
+   {
+    "text": "Sit down for a coffee",
+    "outcome": "You caught up for an hour. Whatever went wrong between you feels further away now.",
+    "effects": {
+     "happiness": 3,
+     "bond": 10
+    }
+   },
+   {
+    "text": "Ask what really happened back then",
+    "outcome": "It was honest, and hard. You walked home lighter.",
+    "effects": {
+     "smarts": 2,
+     "stress": -3,
+     "bond": 5
+    }
+   },
+   {
+    "text": "Wave and keep walking",
+    "outcome": "Some doors are better left closed. You felt surprisingly calm about it.",
+    "effects": {
+     "discipline": 2,
+     "happiness": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "partner_strangers",
+  "title": "Like strangers",
+  "description": "{name} says it out loud over dinner: “We hardly talk anymore. It feels like we live next to each other, not together.”",
+  "category": "Family",
+  "minAge": 18,
+  "weight": 2,
+  "about": "strainedPartner",
+  "choices": [
+   {
+    "text": "Plan a trip for two",
+    "outcome": "A week away, no phones. You remembered why you chose each other.",
+    "effects": {
+     "money": -1800,
+     "bond": 18,
+     "happiness": 5
+    }
+   },
+   {
+    "text": "Suggest counseling",
+    "outcome": "It was awkward at first, then useful. You both learned to say the hard things gently.",
+    "effects": {
+     "money": -800,
+     "bond": 12,
+     "stress": -4
+    }
+   },
+   {
+    "text": "Say everything is fine",
+    "outcome": "You changed the subject. {first} stopped bringing it up, which wasn’t the same as it being fixed.",
+    "effects": {
+     "bond": -10,
+     "stress": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "spouse_still_you",
+  "title": "Still {first}",
+  "description": "Years in, you catch {name} humming in the kitchen and feel exactly what you felt at the start.",
+  "category": "Family",
+  "minAge": 25,
+  "weight": 2,
+  "about": "devotedSpouse",
+  "choices": [
+   {
+    "text": "Renew your vows",
+    "outcome": "A small ceremony with the people who matter. {first} wrote new vows and read them twice.",
+    "effects": {
+     "money": -3000,
+     "bond": 6,
+     "happiness": 8
+    }
+   },
+   {
+    "text": "Cook their favorite meal",
+    "outcome": "You burned the first attempt and nailed the second. {first} noticed both.",
+    "effects": {
+     "bond": 5,
+     "happiness": 5
+    }
+   }
+  ]
+ },
+ {
+  "id": "parent_needs_help",
+  "title": "{first} needs more help",
+  "description": "Your parent {name} is finding the stairs hard and the days long. Something has to change.",
+  "category": "Family",
+  "minAge": 25,
+  "weight": 2,
+  "about": "agingParent",
+  "choices": [
+   {
+    "text": "Move them in with you",
+    "outcome": "It’s crowded and sometimes tense, but there’s someone humming in the kitchen in the morning now.",
+    "effects": {
+     "bond": 16,
+     "stress": 10,
+     "karma": 5
+    }
+   },
+   {
+    "text": "Arrange good care",
+    "outcome": "You found a place with a garden and kind staff, and you pay for it gladly.",
+    "effects": {
+     "money": -6000,
+     "bond": 6,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Visit every week",
+    "outcome": "Sunday visits became the steady part of your week: tea, crosswords, old stories.",
+    "effects": {
+     "bond": 12,
+     "stress": 4,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "parent_old_stories",
+  "title": "{first}’s old stories",
+  "description": "{name} starts telling you about growing up: places that no longer exist, people you never met.",
+  "category": "Family",
+  "minAge": 25,
+  "weight": 2,
+  "about": "agingParent",
+  "choices": [
+   {
+    "text": "Record every word",
+    "outcome": "You have hours of recordings now. Someday they will be priceless.",
+    "effects": {
+     "bond": 10,
+     "happiness": 4
+    }
+   },
+   {
+    "text": "Ask about the hard years",
+    "outcome": "They told you things they had never told anyone. You understand them better now.",
+    "effects": {
+     "bond": 12,
+     "smarts": 2,
+     "stress": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "grown_child_advice",
+  "title": "{first} asks for advice",
+  "description": "Your grown child {name} has two offers: one safe, one exciting. They want to know what you think.",
+  "category": "Family",
+  "minAge": 36,
+  "weight": 2,
+  "about": "grownChild",
+  "choices": [
+   {
+    "text": "Tell them to follow their heart",
+    "outcome": "{first} took the exciting one and called you, thrilled, after the first week.",
+    "effects": {
+     "bond": 10,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Push for the safe option",
+    "outcome": "{first} took the safe job. They say they’re fine. They don’t say it very often.",
+    "effects": {
+     "bond": -4,
+     "discipline": 1
+    }
+   },
+   {
+    "text": "Help them weigh it up",
+    "outcome": "You made a list together at the kitchen table, like you used to with homework.",
+    "effects": {
+     "bond": 8,
+     "smarts": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "distant_child",
+  "title": "{first} isn’t calling back",
+  "description": "Your child {name} hasn’t returned your calls in weeks. Their messages are short.",
+  "category": "Family",
+  "minAge": 34,
+  "weight": 2,
+  "about": "distantChild",
+  "choices": [
+   {
+    "text": "Show up with dinner",
+    "outcome": "They hesitated at the door, then let you in. You ate on the sofa and talked until late.",
+    "effects": {
+     "bond": 16,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Write them a letter",
+    "outcome": "You wrote the things that are hard to say out loud. A week later, {first} called.",
+    "effects": {
+     "bond": 12,
+     "smarts": 1
+    }
+   },
+   {
+    "text": "Give them space",
+    "outcome": "You decided to wait. The quiet stretched on.",
+    "effects": {
+     "bond": -3,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "grandchild_day",
+  "title": "A day with {first}",
+  "description": "Your grandchild {name} is staying with you for the day and has very firm opinions about what to do.",
+  "category": "Family",
+  "minAge": 40,
+  "weight": 2,
+  "about": "grandchild",
+  "choices": [
+   {
+    "text": "Go wherever they want",
+    "outcome": "Zoo, ice cream, playground, zoo again. You were exhausted and delighted.",
+    "effects": {
+     "money": -150,
+     "bond": 10,
+     "happiness": 6
+    }
+   },
+   {
+    "text": "Teach them something you love",
+    "outcome": "By the end of the day, {first} could do it almost as well as you. Almost.",
+    "effects": {
+     "bond": 8,
+     "smarts": 1,
+     "happiness": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "sibling_loan",
+  "title": "{first} needs a loan",
+  "description": "Your sibling {name} is short on rent and embarrassed to ask. They ask anyway.",
+  "category": "Family",
+  "minAge": 18,
+  "weight": 2,
+  "about": "sibling",
+  "choices": [
+   {
+    "text": "Lend the money",
+    "outcome": "You transferred it the same evening. {first} promised to pay you back.",
+    "effects": {
+     "money": -4000,
+     "bond": 12
+    },
+    "next": "sibling_repays"
+   },
+   {
+    "text": "Help them make a budget",
+    "outcome": "You spent an evening with spreadsheets and takeout. It was more useful than money.",
+    "effects": {
+     "bond": 5,
+     "smarts": 2
+    }
+   },
+   {
+    "text": "Say no, kindly",
+    "outcome": "You couldn’t do it this time. {first} said they understood.",
+    "effects": {
+     "bond": -6
+    }
+   }
+  ]
+ },
+ {
+  "id": "sibling_repays",
+  "title": "{first} pays you back",
+  "description": "{name} turns up with an envelope and a big grin. Every cent, and a bit extra.",
+  "category": "Family",
+  "minAge": 18,
+  "weight": 2,
+  "requires": [
+   "followup"
+  ],
+  "about": "sibling",
+  "choices": [
+   {
+    "text": "Take it, with thanks",
+    "outcome": "You took the envelope and the hug that came with it.",
+    "effects": {
+     "money": 4300,
+     "bond": 5
+    }
+   },
+   {
+    "text": "Tell them to keep it",
+    "outcome": "{first} argued for ten minutes, then gave up and cooked you dinner instead.",
+    "effects": {
+     "bond": 15,
+     "karma": 4,
+     "happiness": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "ally_needs_backup",
+  "title": "{first} needs backup",
+  "description": "Your ally at work, {name}, is pitching something risky to the boss and asks you to stand beside them.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 2,
+  "requires": [
+   "job"
+  ],
+  "about": "ally",
+  "choices": [
+   {
+    "text": "Back them all the way",
+    "outcome": "You put your name next to theirs. The pitch landed, and you both got the credit.",
+    "effects": {
+     "performance": 6,
+     "bond": 8,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Help, but stay quiet in the room",
+    "outcome": "You helped with the slides and kept quiet in the meeting. {first} noticed.",
+    "effects": {
+     "bond": -4,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "covered_again",
+  "title": "An old debt",
+  "description": "Years ago, {name} covered for you when you were about to be let go. You hear they’re going through a rough patch.",
+  "category": "Relationships",
+  "minAge": 20,
+  "weight": 2,
+  "about": "covered",
+  "choices": [
+   {
+    "text": "Take them out for dinner",
+    "outcome": "You listened more than you talked. {first} said it was the best evening they’d had in months.",
+    "effects": {
+     "bond": 10,
+     "money": -80,
+     "karma": 3
+    }
+   },
+   {
+    "text": "Help them find work",
+    "outcome": "You made calls and called in favors. Two weeks later, {first} had an interview.",
+    "effects": {
+     "bond": 14,
+     "karma": 5,
+     "stress": 3
+    }
+   }
+  ]
  }
 ]
