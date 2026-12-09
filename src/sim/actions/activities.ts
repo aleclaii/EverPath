@@ -1,4 +1,5 @@
-import {activities} from '../../data/activities.ts'
+import {activities, type Activity} from '../../data/activities.ts'
+import {milestones} from '../../data/milestones.ts'
 import {countries, countryNames, type Continent} from '../../data/countries.ts'
 import {applyEffects, trainAll, transfer} from '../effects.ts'
 import {formatMoney, isAdult} from '../queries.ts'
@@ -11,11 +12,37 @@ import {bind, inGroup, unlimited, type ActionSpec, type ActionSource} from './ac
 /** The story theme each activity group is journaled under, so the story director can match it. */
 const activityTheme: Record<string, string> = {Learning: 'Education', Community: 'Community', Wellbeing: 'Health'}
 
+/** How many years ahead an activity shows, greyed out, before it opens, and how many per group. */
+const upcomingYears = 3
+const upcomingPerGroup = 2
+
+/**
+ * Why an activity isn't open yet: too young, or a childhood first still to learn while it can be practiced.
+ * '' when it's open, null when it shouldn't be listed at all (outgrown, or too far off).
+ */
+function activityBlocker(l: Life, a: Activity): string | null {
+  if (l.age > (a.maxAge ?? 150)) return null
+  const practice = a.needs ? milestones.find(m => m.id === a.needs)?.practice : undefined
+  const missing = a.needs && !l.firsts.includes(a.needs)
+  if (missing && (!practice || l.age > practice.maxAge)) return null
+  if (l.age < a.minAge) return a.minAge - l.age <= upcomingYears ? `Opens at age ${a.minAge}.` : null
+  return missing ? `${practice!.name} first.` : ''
+}
+
 export const lifestyleActions: ActionSource = l => {
-  const out: ActionSpec[] = activities
-    .filter(a => l.age >= a.minAge && l.age <= (a.maxAge ?? 150) && (!a.needs || l.firsts.includes(a.needs)))
-    .map(a => ({
-      id: a.id, name: a.name, description: a.description, icon: a.icon, emoji: a.emoji, group: a.group, category: activityTheme[a.group] ?? 'Lifestyle', cost: a.cost, preview: a.effects,
+  // Open activities, then a few that open soon (greyed out with the reason), soonest first.
+  const shown = activities.flatMap(a => {
+    const locked = activityBlocker(l, a)
+    return locked === null ? [] : [{a, locked}]
+  })
+  const upcoming = shown.filter(x => x.locked).sort((x, y) => x.a.minAge - y.a.minAge)
+  const kept = new Set(shown.filter(x => !x.locked).map(x => x.a.id))
+  for (const x of upcoming) {
+    if (upcoming.filter(y => y.a.group === x.a.group && kept.has(y.a.id)).length < upcomingPerGroup) kept.add(x.a.id)
+  }
+  const out: ActionSpec[] = shown.filter(x => kept.has(x.a.id))
+    .map(({a, locked}) => ({
+      id: a.id, name: a.name, description: a.description, icon: a.icon, emoji: a.emoji, group: a.group, category: activityTheme[a.group] ?? 'Lifestyle', cost: a.cost, preview: a.effects, locked,
       run: () => {
         applyEffects(l, a.effects)
         trainAll(l, a.skills)
@@ -35,8 +62,8 @@ export const lifestyleActions: ActionSource = l => {
       return 'A checkup and a course of treatment improved your health.'
     },
   }))
-  if (l.age >= 13) out.push(wellbeing({
-    id: 'publish', name: 'Share a creative project', description: 'Build an audience for your work.', icon: 'star',
+  if (l.age >= 13 - upcomingYears) out.push(wellbeing({
+    id: 'publish', name: 'Share a creative project', description: 'Build an audience for your work.', icon: 'star', locked: l.age < 13 ? 'Opens at age 13.' : '',
     run: () => {
       applyEffects(l, {fame: roll(2, 9), happiness: 2})
       return 'Your project found an audience and your public profile grew.'
@@ -63,9 +90,10 @@ export const leisureActions: ActionSource = l => !isAdult(l) ? [] : [inGroup('Le
   },
 })]
 
-/** Opens the world page, where each continent lists the countries an adult can move to. */
-export const relocationActions: ActionSource = l => !isAdult(l) ? [] : [inGroup('Relocation', 'Travel')({
+/** Opens the world page, where each continent lists the countries an adult can move to. Teens see it greyed out. */
+export const relocationActions: ActionSource = l => l.age < 18 - upcomingYears ? [] : [inGroup('Relocation', 'Travel')({
   id: 'move-abroad', name: 'Move abroad', description: `Settle in one of ${countryNames.length - 1} other countries.`, icon: 'travel', emoji: '🌍',
+  locked: isAdult(l) ? '' : 'Opens at age 18.',
   limit: unlimited, opens: 'world', run: () => '',
 })]
 

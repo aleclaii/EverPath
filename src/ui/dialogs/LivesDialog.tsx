@@ -15,7 +15,7 @@ export function LivesDialog() {
           <button key={n.id} onClick={() => select(n.id)}>
             <span className="square green"><Icon name={n.alive ? 'sprout' : 'journal'} /></span>
             <span><b>{n.name}</b><small>Age {n.age} · Generation {n.generation} · {n.alive ? 'Living' : 'Remembered'}</small></span>
-            <Icon name={n.id === life.id ? 'check' : 'right'} />
+            <Icon name={n.id === life.id ? 'check' : 'more'} />
           </button>
         ))}
         <button className="btn primary" onClick={() => open({kind: 'new'})}><Icon name="plus" /> New life</button>

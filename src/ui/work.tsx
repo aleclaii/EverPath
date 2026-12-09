@@ -4,7 +4,7 @@ import {available} from '../sim/actions/index.ts'
 import {currentTrack, starPay} from '../sim/queries.ts'
 import type {Life} from '../sim/types.ts'
 import {bonusMet, boss, fameNeeded, pointsNeeded, progress, projectPoints, team, teamMood, workUnits} from '../sim/work.ts'
-import type {NavItem} from './components.tsx'
+import {Meter, type NavItem} from './components.tsx'
 import {Icon} from './Icon.tsx'
 import {namePreview} from './people.tsx'
 import {capitalize} from './theme.ts'
@@ -14,7 +14,9 @@ const due = (years: number) => years <= 1 ? 'Due at your next birthday' : `Due i
 /** Promotion points toward the next rank, and how the boss and team feel. */
 export function PromotionPanel({l}: {l: Life}) {
   const job = l.job!
-  const ranks = currentTrack(l)!.ranks
+  const track = currentTrack(l)!
+  const ranks = track.ranks
+  const manager = boss(l)
   const top = job.level >= ranks.length - 1
   const needed = pointsNeeded(job)
   return (
@@ -25,13 +27,16 @@ export function PromotionPanel({l}: {l: Life}) {
         <b>{top ? `${job.points} points` : `${Math.min(job.points, needed)} / ${needed} points`}</b>
       </div>
       <div className="track"><i style={{width: (top ? 100 : Math.min(100, job.points / needed * 100)) + '%'}} /></div>
-      {!top && fameNeeded(job) > l.fame && <p>{ranks[job.level + 1]} also needs {fameNeeded(job)}% fame. You have {l.fame}%.</p>}
+      {!top && fameNeeded(job) > l.fame && <p>{ranks[job.level + 1]} also needs more fame: reach the mark on the fame bar.</p>}
       {!top && job.points >= needed && l.fame >= fameNeeded(job) && <p>Your promotion comes through at your next birthday.</p>}
       <div className="work-mood">
-        <div><small>Boss</small><b>{boss(l)?.bond ?? '—'}{boss(l) ? '%' : ''}</b></div>
-        <div><small>Team</small><b>{teamMood(l)}%</b></div>
+        <div><small>Boss</small>{manager ? <Meter label="Boss" value={manager.bond} tone="bond" /> : <b>—</b>}</div>
+        <div><small>Team</small><Meter label="Team" value={teamMood(l)} tone="bond" /></div>
         <div><small>Finished</small><b>{job.finished}</b></div>
       </div>
+      {(track.star || fameNeeded(job) > 0) && (
+        <div className="work-fame"><small>Fame</small><Meter label="Fame" value={l.fame} tone="fame" mark={!top && fameNeeded(job) > 0 ? fameNeeded(job) : undefined} /></div>
+      )}
       <WorkFactors l={l} />
       {finalWarning(l) && <p className="notice"><Icon name="alert" size={15} /> {finalWarning(l)}</p>}
     </section>
@@ -49,7 +54,7 @@ function WorkFactors({l}: {l: Life}) {
       <li><span aria-hidden="true">🛠️</span> {capitalize(track.talent)} skill {talent}{talent >= 60 ? ': +1 work per press' : ' (60 for +1 work per press)'}</li>
       {l.stats.stress >= 80 && <li className="bad"><span aria-hidden="true">🔥</span> Burned out: −1 work per press until your stress drops below 80</li>}
       <li><span aria-hidden="true">⚙️</span> Each press of work does {units} {units === 1 ? 'unit' : 'units'}</li>
-      {track.star && <li><span aria-hidden="true">🌟</span> Fame {l.fame}%: pay ×{fame.toFixed(1)}</li>}
+      {track.star && <li><span aria-hidden="true">🌟</span> Fame multiplies your pay ×{fame.toFixed(1)}</li>}
       {setbackNotes(l).map(n => <li className="bad" key={n.emoji}><span aria-hidden="true">{n.emoji}</span> {n.text}</li>)}
     </ul>
   )

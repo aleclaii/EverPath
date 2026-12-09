@@ -12,9 +12,9 @@ import {schoolStage} from '../../sim/school.ts'
 import {boss, teamMood} from '../../sim/work.ts'
 import {fieldPools, findKit} from '../../data/workProjects.ts'
 import type {Action} from '../../sim/actions/index.ts'
-import {ActionList, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
+import {ActionList, Meter, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
 import {PeopleList, PersonRow, PetRow} from '../people.tsx'
-import {relationshipGroups} from '../relationships.ts'
+import {bandOf, diedLabel, relationshipBands, relationshipGroups, rolePlural} from '../relationships.ts'
 import {capitalize, personEmoji} from '../theme.ts'
 
 export function SubPageView({page}: {page: SubPage}) {
@@ -55,7 +55,7 @@ function GroupPage({group}: {group: string}) {
     if (!l.job) return <Gone title="Your team" />
     return (
       <PageFrame title="Your team">
-        <Metrics items={[['Employer', capitalize(l.job.company)], ['Boss', manager ? manager.bond + '%' : '—'], ['Team', teamMood(l) + '%']]} />
+        <Metrics items={[['Employer', capitalize(l.job.company)], ['Boss', manager ? <Meter label="Boss" value={manager.bond} tone="bond" /> : '—'], ['Team', <Meter label="Team" value={teamMood(l)} tone="bond" />]]} />
         <p className="profile-details">Collaborate with coworkers to move your {findKit(l.job.track)!.noun} along. Bosses and teams who like you make every finished one worth more.</p>
         <PeopleList title={`Boss and coworkers · ${members.length}`}>
           {[...members.filter(p => p.role === 'Boss'), ...members.filter(p => p.role !== 'Boss')].map(p => <PersonRow key={p.id} p={p} />)}
@@ -79,7 +79,9 @@ function GroupPage({group}: {group: string}) {
   )
 }
 
-/** Everyone in one relationship group, the pets, or those remembered. */
+const count = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`
+
+/** Everyone in one relationship group, the pets, or those remembered. Long lists are banded. */
 function PeoplePage({title}: {title: string}) {
   const {life: l} = useGame()
   if (title === 'Pets') return (
@@ -87,12 +89,29 @@ function PeoplePage({title}: {title: string}) {
       <PeopleList title="At home">{l.pets.filter(p => p.alive).map(pet => <PetRow key={pet.id} pet={pet} />)}</PeopleList>
     </PageFrame>
   )
-  const roles = relationshipGroups.find(g => g.title === title)?.roles
-  const people = title === 'Remembered' ? l.family.filter(p => !p.alive) : l.family.filter(p => p.alive && roles?.includes(p.role))
+  if (title === 'Remembered') {
+    const people = l.family.filter(p => !p.alive)
+    const pets = l.pets.filter(p => !p.alive)
+    if (!people.length && !pets.length) return <Gone title={title} />
+    return (
+      <PageFrame title="Remembered">
+        {relationshipBands.map(band => {
+          const inBand = people.filter(p => bandOf(p.role) === band)
+          return inBand.length ? <PeopleList key={band} title={band}>{inBand.map(p => <PersonRow key={p.id} p={p} />)}</PeopleList> : null
+        })}
+        {pets.length > 0 && <PeopleList title="Pets">{pets.map(pet => <PetRow key={pet.id} pet={pet} />)}</PeopleList>}
+      </PageFrame>
+    )
+  }
+  const roles = relationshipGroups.find(g => g.title === title)?.roles ?? []
+  const people = l.family.filter(p => p.alive && roles.includes(p.role))
   if (!people.length) return <Gone title={title} />
+  const byRole = roles.map(role => [role, people.filter(p => p.role === role)] as const).filter(([, list]) => list.length)
   return (
     <PageFrame title={title}>
-      <PeopleList title={`${people.length} ${people.length === 1 ? 'person' : 'people'}`}>{people.map(p => <PersonRow key={p.id} p={p} />)}</PeopleList>
+      {people.length >= 4 && byRole.length > 1
+        ? byRole.map(([role, list]) => <PeopleList key={role} title={`${rolePlural[role] ?? role} · ${list.length}`}>{list.map(p => <PersonRow key={p.id} p={p} />)}</PeopleList>)
+        : <PeopleList title={count(people.length)}>{people.map(p => <PersonRow key={p.id} p={p} />)}</PeopleList>}
     </PageFrame>
   )
 }
@@ -109,12 +128,12 @@ function PersonPage({personId}: {personId: string}) {
   return (
     <PageFrame title={p.name}>
       <div className="person-hero"><span className="avatar emoji large" aria-hidden="true">{personEmoji(p)}</span>
-        <p className="profile-details">{p.role} · Age {p.age} · {p.trait} · {p.occupation}{shared && <><br />{shared}</>}</p>
+        <p className="profile-details">{p.role} · {p.alive ? `Age ${p.age}` : `Died at ${p.age}`} · {p.trait} · {p.occupation}{shared && <><br />{shared}</>}</p>
       </div>
-      <Metrics items={[['Relationship', p.bond + '%'], ['Health', p.health + '%']]} />
+      <Metrics items={[['Relationship', <Meter label="Relationship" value={p.bond} tone="bond" number />], ['Health', <Meter label="Health" value={p.health} tone="health" number />]]} />
       {p.alive
         ? <section className="action-section"><h2>Interactions</h2><ActionList items={interactions(l, p)} choose={a => open({kind: 'interaction', personId, actionId: a.id})} /></section>
-        : <p className="notice">Remembered in your family journal.</p>}
+        : <p className="notice">{diedLabel(l, p) === 'Remembered' ? '' : diedLabel(l, p) + '. '}Remembered in your family journal.</p>}
     </PageFrame>
   )
 }
@@ -129,7 +148,7 @@ function PetPage({petId}: {petId: string}) {
       <div className="person-hero"><span className="avatar emoji large" aria-hidden="true">{pet.alive ? kind.emoji : '🕊️'}</span>
         <p className="profile-details">{pet.species} · Age {pet.age} · Usually lives about {kind.lifespan} years</p>
       </div>
-      <Metrics items={[['Bond', pet.bond + '%'], ['Status', pet.alive ? 'Happy at home' : 'Remembered']]} />
+      <Metrics items={[['Bond', <Meter label="Bond" value={pet.bond} tone="bond" number />], ['Status', pet.alive ? 'Happy at home' : diedLabel(l, pet)]]} />
       {pet.alive && <section className="action-section"><h2>Interactions</h2><ActionList items={petInteractions(l, pet)} choose={a => open({kind: 'interaction', personId: pet.id, actionId: a.id})} /></section>}
     </PageFrame>
   )
@@ -143,11 +162,10 @@ function JobBoard() {
   const fieldOf = (a: Action) => findKit(a.id.slice('job-'.length))?.fields[0]
   return (
     <PageFrame title="Job board">
-      <Metrics items={[['Education', education(l)], ['Smarts', l.stats.smarts + '%'], ['Open to you', jobs.filter(a => !a.reason).length + ' of ' + jobs.length]]} />
+      <Metrics items={[['Education', education(l)], ['Smarts', <Meter label="Smarts" value={l.stats.smarts} tone="smarts" number />], ['Open to you', jobs.filter(a => !a.reason).length + ' of ' + jobs.length]]} />
       {fieldPools.map(f => {
         const items = jobs.filter(a => fieldOf(a) === f.id)
           .sort((a, b) => Number(!!a.reason) - Number(!!b.reason))
-          .map(a => a.reason ? {...a, description: `${a.reason} ${a.description}`} : a)
         return items.length ? (
           <section className="action-section" key={f.id}>
             <h2><span aria-hidden="true">{f.emoji}</span> {f.label}</h2>

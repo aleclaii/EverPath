@@ -20,7 +20,7 @@ export function ToneDialog() {
           <button className="action-tile" key={tone} onClick={() => choose(tone)} aria-current={tone === l.tone || undefined}>
             <span className="square sand"><span aria-hidden="true">{toneKnobs[tone].emoji}</span></span>
             <span className="tile-content"><b>{tone}{tone === l.tone ? ' (current)' : ''}</b><small>{toneKnobs[tone].description}</small></span>
-            <Icon name="right" size={15} />
+            <Icon name={tone === l.tone ? 'check' : 'more'} size={15} />
           </button>
         ))}
       </div>

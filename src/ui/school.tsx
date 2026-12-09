@@ -5,7 +5,7 @@ import {inGroup} from '../sim/people.ts'
 import {weeklySchedule} from '../sim/schedule.ts'
 import {schoolStage} from '../sim/school.ts'
 import {skillNames, type Life} from '../sim/types.ts'
-import type {NavItem} from './components.tsx'
+import {Meter, type NavItem} from './components.tsx'
 import {capitalize} from './theme.ts'
 
 /** The 168-hour week as a bar, with what each part is spent on. */
@@ -34,7 +34,7 @@ export function ReportCard({l}: {l: Life}) {
       <h2>Report card</h2>
       <div className="report-card">
         {subjects.map(([name, value]) => (
-          <div key={name}><span>{name}</span><b className={'letter grade-' + letterGrade(value)}>{letterGrade(value)}</b><small>{value}%</small></div>
+          <div key={name}><span>{name}</span><b className={'letter grade-' + letterGrade(value)}>{letterGrade(value)}</b><Meter label={name} value={value} tone="grade" /></div>
         ))}
       </div>
     </section>

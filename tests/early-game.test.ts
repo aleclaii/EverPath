@@ -12,6 +12,7 @@ import type {Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
 import {advance, educationYear, finances} from '../src/sim/year.ts'
 import {petsYear} from '../src/sim/growingUp.ts'
+import {diedLabel} from '../src/ui/relationships.ts'
 
 function act(l: Life, section: string, id: string) {
   const action = available(l, section).find(a => a.id === id) ?? findAction(l, id)
@@ -153,11 +154,42 @@ test('pets join the family and eventually pass away', () => {
 
 test('learning to ride a bike unlocks bike rides', () => {
   const l = grownTo(6)
-  if (!l.firsts.includes('bike')) {
-    while (!l.firsts.includes('bike')) { l.thisYear = []; act(l, 'Activities', 'learn-bike') }
-  }
-  assert.ok(available(l, 'Activities').some(a => a.id === 'bike'))
+  l.firsts = l.firsts.filter(f => f !== 'bike')
+  const bike = () => available(l, 'Activities').find(a => a.id === 'bike')
+  assert.equal(bike()?.reason, 'Practice riding a bike first.')
+  while (!l.firsts.includes('bike')) { l.thisYear = []; act(l, 'Activities', 'learn-bike') }
+  assert.equal(bike()?.reason, '')
   assert.ok(l.firsts.includes('word') && l.firsts.includes('steps'))
+})
+
+test('activities that open soon are listed greyed out with the reason, a few per group', () => {
+  const l = grownTo(6)
+  const list = available(l, 'Activities')
+  const diary = list.find(a => a.id === 'diary')!
+  assert.equal(diary.reason, 'Opens at age 7.')
+  assert.throws(() => diary.perform(), /Opens at age 7/)
+  for (const a of activities.filter(a => a.minAge > 9)) assert.ok(!list.some(x => x.id === a.id), `${a.id} is too far off to list`)
+  const upcoming = list.filter(a => a.reason.startsWith('Opens at age'))
+  assert.ok(upcoming.length > 0)
+  for (const group of new Set(upcoming.map(a => a.group))) assert.ok(upcoming.filter(a => a.group === group).length <= 2, `at most two upcoming ${group} activities`)
+  // Teens see moving abroad before they can do it.
+  const teen = grownTo(16)
+  assert.equal(available(teen, 'Activities').find(a => a.id === 'move-abroad')?.reason, 'Opens at age 18.')
+})
+
+test('people and pets who have died say how long ago', () => {
+  const l = grownTo(10)
+  const grandparent = newcomer(l, 'Grandparent', 84)
+  grandparent.alive = false
+  l.family.push(grandparent)
+  assert.equal(diedLabel(l, grandparent), 'Remembered')
+  l.entries.unshift({id: 'gone', age: l.age - 2, category: 'Family', title: 'Remembering ' + grandparent.name, text: ''})
+  assert.equal(diedLabel(l, grandparent), 'Died 2 years ago')
+  l.pets = [{id: 'p1', name: 'Biscuit', species: 'Dog', age: 40, bond: 60, alive: true}]
+  petsYear(l)
+  assert.equal(diedLabel(l, l.pets[0]), 'Died this year')
+  l.age++
+  assert.equal(diedLabel(l, l.pets[0]), 'Died 1 year ago')
 })
 
 test('version 1 saves are upgraded to the current version', () => {

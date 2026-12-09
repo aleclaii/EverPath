@@ -8,12 +8,12 @@ import type {Action} from '../../sim/actions/index.ts'
 import {energyLeft, energyMax} from '../../sim/energy.ts'
 import {freeHours} from '../../sim/schedule.ts'
 import {schoolStage} from '../../sim/school.ts'
-import {ActionList, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
+import {ActionList, Meter, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
 import {GoalCard} from '../goals.tsx'
 import {Icon} from '../Icon.tsx'
 import {capitalize} from '../theme.ts'
 import {namePreview} from '../people.tsx'
-import {familyRoles, relationshipGroups} from '../relationships.ts'
+import {familyRoles, relationshipBands, relationshipGroups, type RelationshipBand} from '../relationships.ts'
 import {ReportCard, schoolGroups, WeeklySchedule} from '../school.tsx'
 import {jobBoardItems, PromotionPanel, ProjectCard, teamItems} from '../work.tsx'
 import {AchievementsPage} from './AchievementsPage.tsx'
@@ -37,7 +37,9 @@ function ActionsPage({section}: {section: Section}) {
   const actions = available(l, section).filter(a => !a.id.startsWith('leave-') && !a.id.startsWith('job-'))
   const groups = [...new Set(actions.map(a => a.group))]
   const shown = filter === 'All' ? groups : groups.filter(g => g === filter)
-  const choose = (a: Action) => a.opens === 'market' || a.opens === 'world' ? go({kind: a.opens}) : open(a.opens ? {kind: a.opens} : {kind: 'action', actionId: a.id})
+  // Locked actions open their card, which says why, instead of the page or picker they lead to.
+  const choose = (a: Action) => a.reason ? open({kind: 'action', actionId: a.id})
+    : a.opens === 'market' || a.opens === 'world' ? go({kind: a.opens}) : open(a.opens ? {kind: a.opens} : {kind: 'action', actionId: a.id})
   return (
     <>
       {section === 'Relationships' && <RelationshipsSummary />}
@@ -61,7 +63,7 @@ function ActionsPage({section}: {section: Section}) {
         : shown.map(group => (
           <section className="action-section" key={group}>
             <h2>{group}</h2>
-            <ActionList items={actions.filter(a => a.group === group)} choose={choose} />
+            <ActionList items={actions.filter(a => a.group === group).sort((a, b) => Number(!!a.reason) - Number(!!b.reason))} choose={choose} />
           </section>
         ))}
       {section === 'Career' && l.age < 5 && <p className="notice">Elementary school starts at age 5.</p>}
@@ -74,17 +76,19 @@ function ActionsPage({section}: {section: Section}) {
   )
 }
 
+/** People grouped behind buttons, in bands: family (with pets), love, friends, work, and those who have died. */
 function RelationshipsSummary() {
   const {life: l, open} = useGame()
   const living = l.family.filter(p => p.alive)
   const pets = l.pets.filter(p => p.alive)
-  const remembered = l.family.filter(p => !p.alive)
-  const groups: NavItem[] = relationshipGroups.flatMap(g => {
+  const remembered = [...l.family.filter(p => !p.alive), ...l.pets.filter(p => !p.alive)]
+  const bandItems = (band: RelationshipBand): NavItem[] => relationshipGroups.filter(g => g.band === band).flatMap(g => {
     const people = living.filter(p => g.roles.includes(p.role))
     return people.length ? [{emoji: g.emoji, title: g.title, detail: namePreview(people.map(p => p.name)), page: {kind: 'people', title: g.title}}] : []
   })
-  if (pets.length) groups.push({emoji: '🐾', title: 'Pets', detail: namePreview(pets.map(p => p.name)), page: {kind: 'people', title: 'Pets'}})
-  if (remembered.length) groups.push({emoji: '🕊️', title: 'Remembered', detail: namePreview(remembered.map(p => p.name)), page: {kind: 'people', title: 'Remembered'}})
+  const family = bandItems('Family')
+  if (pets.length) family.push({emoji: '🐾', title: 'Pets', detail: namePreview(pets.map(p => p.name)), page: {kind: 'people', title: 'Pets'}})
+  const memory: NavItem[] = remembered.length ? [{emoji: '🕊️', title: 'Remembered', detail: namePreview(remembered.map(p => p.name)), page: {kind: 'people', title: 'Remembered'}}] : []
   return (
     <>
       <Metrics items={[
@@ -97,7 +101,9 @@ function RelationshipsSummary() {
         <h2>{l.name.split(' ')[0]}’s relationships</h2>
         <button className="text-link" onClick={() => open({kind: 'tree'})}><Icon name="branch" size={16} /> Family tree</button>
       </div>
-      <NavSection title="People" items={groups} />
+      <NavSection title="Family" items={family} />
+      {relationshipBands.slice(1).map(band => <NavSection key={band} title={band} items={bandItems(band)} />)}
+      <NavSection title="In memory" items={memory} />
       <p className="notice">Meet new people, date and grow your family from Activities.</p>
     </>
   )
@@ -110,8 +116,8 @@ function CareerSummary() {
     <>
       <Metrics items={[
         ['School', stage.name],
-        ['Average', `${letterGrade(l.grade)} · ${l.grade}%`],
-        ['Popularity', l.popularity + '%'],
+        ['Average', <>{letterGrade(l.grade)}<Meter label="Average grade" value={l.grade} tone="grade" /></>],
+        ['Popularity', <Meter label="Popularity" value={l.popularity} tone="popularity" />],
       ]} />
       <ReportCard l={l} />
       <WeeklySchedule l={l} />
@@ -126,7 +132,7 @@ function CareerSummary() {
       ] : [
         ['Occupation', jobTitle(l)],
         ['Education', education(l)],
-        ['Academic performance', l.grade + '%'],
+        ['Academic performance', <Meter label="Academic performance" value={l.grade} tone="grade" />],
       ]} />
       {l.job && <><PromotionPanel l={l} /><ProjectCard l={l} /></>}
       {l.enrolled && <p className="notice">{l.major} · {l.yearsLeft} years until graduation</p>}
