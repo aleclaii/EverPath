@@ -76,11 +76,11 @@ function interactionList(l: Life, p: Person): Interaction[] {
     },
   }]
   const list: Interaction[] = [
-    {id: 'visit', emoji: '🫂', name: 'Spend time together', description: 'Share a little of your day.', bond: 9},
+    {id: 'visit', emoji: '🕰️', name: 'Spend time together', description: 'Share a little of your day.', bond: 9},
     {id: 'gift', emoji: '🎁', name: 'Give a gift', description: 'Choose something thoughtful.', bond: 12, cost: 25},
   ]
   if (l.age >= 5) list.push(
-    {id: 'argue', emoji: '😤', name: 'Argue', description: 'Get it off your chest. You’ll feel lighter; they’ll feel hurt.', bond: -12,
+    {id: 'argue', emoji: '🗯️', name: 'Argue', description: 'Get it off your chest. You’ll feel lighter; they’ll feel hurt.', bond: -12,
       run: () => {
         applyEffects(l, {stress: -6})
         return `You told ${p.name} what was bothering you. You feel lighter; they feel hurt. Your bond is now ${p.bond}%.`
@@ -88,7 +88,7 @@ function interactionList(l: Life, p: Person): Interaction[] {
     {id: 'apologize', emoji: '🙏', name: 'Apologize', description: 'Acknowledge a past disagreement.', bond: 6},
   )
   if (['Classmate', 'Clubmate'].includes(p.role)) list.push({
-    id: 'befriend', emoji: '🤝', name: 'Make friends', description: 'Sit together, talk, trade snacks.', bond: 7,
+    id: 'befriend', emoji: '🍪', name: 'Make friends', description: 'Sit together, talk, trade snacks.', bond: 7,
     run: () => {
       if (p.bond < 65) return `You and ${p.name} are getting along. Your bond is now ${p.bond}%.`
       p.role = 'Friend'
