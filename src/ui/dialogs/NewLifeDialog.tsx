@@ -1,23 +1,17 @@
 import {useState} from 'react'
 import {useGame} from '../../app/GameContext.tsx'
-import {continents, countries, countriesIn, detailedCountries} from '../../data/countries.ts'
+import {continents, countries, countriesIn} from '../../data/countries.ts'
 import {genders} from '../../data/people.ts'
 import {toneKnobs, tones, type Tone} from '../../data/tones.ts'
 import {createLife} from '../../sim/life.ts'
-import {randomName} from '../../sim/people.ts'
-import {pick} from '../../sim/random.ts'
 import {Icon} from '../Icon.tsx'
 import {Modal} from '../Modal.tsx'
 import {categoryTheme} from '../theme.ts'
-
-function randomCharacter() {
-  const country = pick(detailedCountries)
-  return {name: randomName(), gender: pick(genders), country, city: pick(countries[country].cities), tone: 'Standard' as Tone}
-}
+import {changeCharacter, randomCharacter} from '../newLife.ts'
 
 export function NewLifeDialog() {
   const {update, go, show} = useGame()
-  const [form, setForm] = useState(randomCharacter)
+  const [form, setForm] = useState(() => randomCharacter())
   const set = (changes: Partial<typeof form>) => setForm({...form, ...changes})
   const name = form.name.trim()
 
@@ -37,14 +31,14 @@ export function NewLifeDialog() {
     <Modal title="Start a new life">
       <form className="creation" onSubmit={begin}>
         <p>Start at birth with a new family, personality, and set of possibilities. Your other lives stay saved.</p>
-        <button className="btn subtle" type="button" onClick={() => setForm({...randomCharacter(), tone: form.tone})}><Icon name="dice" size={17} /> Randomize character</button>
+        <button className="btn subtle" type="button" onClick={() => setForm(randomCharacter(form.tone))}><Icon name="dice" size={17} /> Randomize character</button>
         <label>Character name<input maxLength={44} required value={form.name} onChange={e => set({name: e.target.value})} /></label>
         <label>Gender
-          <select value={form.gender} onChange={e => set({gender: e.target.value})}>{genders.map(g => <option key={g}>{g}</option>)}</select>
+          <select value={form.gender} onChange={e => setForm(changeCharacter(form, {gender: e.target.value}))}>{genders.map(g => <option key={g}>{g}</option>)}</select>
         </label>
         <div className="form-row">
           <label>Birth country
-            <select value={form.country} onChange={e => set({country: e.target.value, city: countries[e.target.value].cities[0]})}>
+            <select value={form.country} onChange={e => setForm(changeCharacter(form, {country: e.target.value}))}>
               {continents.map(continent => (
                 <optgroup key={continent} label={continent}>{countriesIn(continent).map(c => <option key={c.name} value={c.name}>{c.flag} {c.name}</option>)}</optgroup>
               ))}

@@ -476,3 +476,43 @@
   line-height: 1.35;
   color: #5a6b74;
 }
+
+/* World news in the journal: a compact running line (sim/world.ts headlines). */
+.timeline-entry.world {
+  padding-bottom: 14px;
+}
+
+.timeline-entry.world:not(:last-child):before {
+  top: 24px;
+}
+
+.world-mark {
+  justify-self: center;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.timeline-entry.world h3 {
+  font-size: 14px;
+  margin: 2px 0 1px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.timeline-entry.world p {
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.world-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e7eff9;
+  color: #5b7da6;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0;
+  vertical-align: 1px;
+}

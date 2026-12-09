@@ -1,10 +1,14 @@
 import {inDownturn} from './setbacks.ts'
+import {inBoom} from './world.ts'
 import {release} from './director.ts'
 import {log, transfer} from './effects.ts'
 import {findTrack, formatMoney, jobTitle, salary} from './queries.ts'
 import {findField, findKit, sharedWords, type FieldPool, type ProjectKit, type WorkEvent} from '../data/workProjects.ts'
 import {applyEffects} from './effects.ts'
 import {remember} from './cast.ts'
+import {findNaming} from '../data/naming/index.ts'
+import {lightEffect} from '../data/worldEvents.ts'
+import {namingOf} from './naming.ts'
 import {newcomer} from './people.ts'
 import {chance, clamp, pick, roll, sample} from './random.ts'
 import type {Job, Life, Objective, Person, Project} from './types.ts'
@@ -12,6 +16,12 @@ import type {Job, Life, Objective, Person, Project} from './types.ts'
 /** Fill each {slot} in a template from `words` or the shared words. */
 const fill = (template: string, words: Record<string, string[]>) =>
   template.replace(/\{(\w+)\}/g, (_, slot: string) => pick(words[slot] ?? sharedWords[slot]))
+
+/** Family names for company names in a naming region; regions without family names use first names. */
+function surnamesOf(naming: string) {
+  const r = findNaming(naming)
+  return r.family.length ? r.family : r.male
+}
 
 const capitalized = (text: string) => text[0].toUpperCase() + text.slice(1)
 
@@ -71,9 +81,9 @@ export function newProject(job: Pick<Job, 'track' | 'level'>): Project {
 }
 
 /** An employer name for a new job in this track. Names may start in lowercase ("the City of …") to read well mid-sentence. */
-export const newCompany = (track: string) => {
+export const newCompany = (track: string, naming = 'english-speaking') => {
   const kit = findKit(track)!
-  return fill(pick(kit.companies), wordsOf(kit))
+  return fill(pick(kit.companies), {...wordsOf(kit), surname: surnamesOf(naming)})
 }
 
 /** Points needed to reach the next rank from this one. */
@@ -136,7 +146,7 @@ export function formTeam(l: Life) {
 
 /** Start a job in a track at its first rank, with a company, a first project and a team. */
 export function startJob(l: Life, track: string) {
-  const job = {track, level: 0, years: 0, company: newCompany(track), points: 0, misses: 0, warned: false, finished: 0, reviewed: 0}
+  const job = {track, level: 0, years: 0, company: newCompany(track, namingOf(l.country)), points: 0, misses: 0, warned: false, finished: 0, reviewed: 0}
   l.job = {...job, project: newProject(job)}
   l.retired = false
   l.partTime = null
@@ -162,6 +172,9 @@ export function objectiveMet(l: Life, o: Objective) {
   }
 }
 
+/** Bonuses shrink by 40% in a downturn and grow by a quarter in a boom (the two multiply). */
+export const bonusFactor = (l: Life) => (inDownturn(l) ? 0.6 : 1) * (inBoom(l) ? lightEffect.boomBonus : 1)
+
 /** Whether the current project's bonus objective is met right now. */
 export const bonusMet = (l: Life) => !!l.job!.project.bonus && objectiveMet(l, l.job!.project.bonus)
 
@@ -183,8 +196,7 @@ function finishProject(l: Life) {
   const project = job.project
   const earned = projectPoints(l)
   const met = bonusMet(l)
-  // A downturn shrinks bonuses by 40%.
-  const pay = Math.round(salary(l) * earned / 1500 * (inDownturn(l) ? 0.6 : 1))
+  const pay = Math.round(salary(l) * earned / 1500 * bonusFactor(l))
   job.points += earned
   job.finished++
   job.misses = 0
@@ -334,7 +346,7 @@ export function applyWorkEvent(l: Life, event: WorkEvent, coworker?: Person) {
   if (event.team) for (const p of team(l)) p.bond = clamp(p.bond + event.team)
   if (event.coworker && coworker) coworker.bond = clamp(coworker.bond + event.coworker)
   if (event.points) job.points = Math.max(0, job.points + event.points)
-  if (event.pay) transfer(l, salary(l) * event.pay * (event.pay > 0 && inDownturn(l) ? 0.6 : 1), 'Work event')
+  if (event.pay) transfer(l, salary(l) * event.pay * (event.pay > 0 ? bonusFactor(l) : 1), 'Work event')
   let extra = ''
   if (event.work && event.work > 0) extra = ' ' + workOn(l, event.work)
   else if (event.work) {

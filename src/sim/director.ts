@@ -58,6 +58,12 @@ export function recentThemes(l: Life) {
  * from the last two stories, tension for notable and dramatic stories, and the tone's mood
  * and liking for stories about the player's own people.
  */
+/** Karma tilts what happens to the player: high karma makes hopeful stories likelier, low karma hard ones. 1 at karma 50. */
+export function karmaTilt(karma: number, mood: Mood) {
+  const k = karma / 100
+  return mood === 'hopeful' ? 0.6 + 0.8 * k : mood === 'hard' ? 1.4 - 0.8 * k : 1
+}
+
 export function directorWeight(l: Life, s: Story) {
   const {theme, intensity, mood} = storyTraits(s)
   const tone = knobs(l)
@@ -67,7 +73,7 @@ export function directorWeight(l: Life, s: Story) {
   const t = l.tension / 100
   const pacing = intensity === 'dramatic' ? 0.2 + 2.3 * t ** (1 / tone.swing) : intensity === 'notable' ? 0.6 + 0.8 * t : 1
   const tilt = mood === 'hopeful' ? tone.mood : mood === 'hard' ? 1 / tone.mood : 1
-  return recent * variety * pacing * tilt * (s.about ? tone.personal : 1)
+  return recent * variety * pacing * tilt * karmaTilt(l.stats.karma, mood) * (s.about ? tone.personal : 1)
 }
 
 /** Tension builds a little every year, faster in tones with bigger swings. */

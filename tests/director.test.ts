@@ -4,7 +4,7 @@ import {toneKnobs, tones, type Tone} from '../src/data/tones.ts'
 import {continueLife, createLife, starter} from '../src/sim/life.ts'
 import {migrate} from '../src/sim/migrate.ts'
 import {newcomer} from '../src/sim/people.ts'
-import {directorWeight, storyTraits, tensionYear} from '../src/sim/director.ts'
+import {directorWeight, karmaTilt, storyTraits, tensionYear} from '../src/sim/director.ts'
 import {log} from '../src/sim/effects.ts'
 import {familyYear} from '../src/sim/year.ts'
 import {decide, findStory, isSecondStory, selectStory, stories} from '../src/sim/stories.ts'
@@ -28,6 +28,7 @@ function withRandom<T>(value: number, run: () => T): T {
 function adult(tone: Tone = 'Standard'): Life {
   const l = createLife('Sam Rivera', 'Female', 'United States', 'Austin', tone)
   Object.assign(l, {age: 30, entries: [], seen: [], tension: 50})
+  l.stats.karma = 50
   return l
 }
 
@@ -63,7 +64,7 @@ test('a version 8 save upgrades to version 9 with tone, tension, economy and rev
   delete (raw.job as Record<string, unknown>).reviewed
   save.version = 8
   const up = migrate(structuredClone(save)) as Save
-  assert.equal(up.version, 9)
+  assert.equal(up.version, 10)
   assert.ok(validSave(up))
   const l = up.lives[0]
   assert.deepEqual({tone: l.tone, tension: l.tension, economy: l.economy, reviewed: l.job!.reviewed}, {tone: 'Standard', tension: 30, economy: {downturn: 0}, reviewed: 3})
@@ -219,4 +220,21 @@ test('a waiting second story is known as one, so its card shows only its own cha
   withRandom(0, () => decide(l, 0))
   assert.ok(l.pending)
   assert.equal(isSecondStory(l), true)
+})
+
+test('karma tilts hopeful against hard stories', () => {
+  const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`)
+  near(karmaTilt(0, 'hopeful'), 0.6)
+  near(karmaTilt(0, 'hard'), 1.4)
+  for (const mood of ['hopeful', 'mixed', 'hard'] as const) near(karmaTilt(50, mood), 1)
+  near(karmaTilt(100, 'hopeful'), 1.4)
+  near(karmaTilt(100, 'hard'), 0.6)
+  for (const k of [0, 13, 77, 100]) assert.equal(karmaTilt(k, 'mixed'), 1)
+  const hopeful = stories.find(s => storyTraits(s).mood === 'hopeful')!
+  const l = adult()
+  l.stats.karma = 90
+  const high = directorWeight(l, hopeful)
+  l.stats.karma = 10
+  const low = directorWeight(l, hopeful)
+  near(high / low, (0.6 + 0.72) / (0.6 + 0.08))
 })

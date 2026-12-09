@@ -3,7 +3,7 @@ import {findPartTimeJob, workWeeksPerYear} from '../data/jobs.ts'
 import {firstWords, milestones} from '../data/milestones.ts'
 import {findSpecies} from '../data/pets.ts'
 import {applyEffects, log} from './effects.ts'
-import {newcomer, surname} from './people.ts'
+import {kin, newcomer, person, takenNames} from './people.ts'
 import {chance, clamp, pick, roll} from './random.ts'
 import {schoolStage, startClass, startSubjects} from './school.ts'
 import type {Life} from './types.ts'
@@ -31,9 +31,9 @@ export function householdYear(l: Life) {
   const mother = l.family.find(p => p.alive && p.role === 'Mother')
   const father = l.family.find(p => p.alive && p.role === 'Father')
   const stepparent = l.family.find(p => p.alive && p.role === 'Stepparent')
-  const lastName = surname(l.name)
   const newBaby = (role: 'Sibling' | 'Half-sibling', title: string) => {
-    const baby = newcomer(l, role, 0, lastName)
+    const parents = (role === 'Sibling' ? [father, mother] : [stepparent, mother ?? father]).filter(p => !!p)
+    const baby = kin(l, role, 0, parents)
     l.family.push(baby)
     log(l, 'Family', title, `${baby.name} was born. You are a big ${role === 'Sibling' ? 'sibling' : 'half-sibling'} now.`)
     applyEffects(l, {happiness: 3, stress: 2})
@@ -53,7 +53,7 @@ export function householdYear(l: Life) {
     l.family.push(partner)
     log(l, 'Family', 'A blended family', `${parent.name} married ${partner.name}, who became your stepparent.`)
     for (let i = roll(0, 2); i > 0; i--) {
-      const stepsibling = newcomer(l, 'Stepsibling', Math.max(0, l.age + roll(-5, 5)), surname(partner.name))
+      const stepsibling = person('Stepsibling', Math.max(0, l.age + roll(-5, 5)), partner.naming!, {parents: [partner], taken: takenNames(l)})
       l.family.push(stepsibling)
       log(l, 'Family', 'New faces at home', `${stepsibling.name}, your new stepsibling, moved in.`)
     }

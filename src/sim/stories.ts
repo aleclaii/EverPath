@@ -13,6 +13,9 @@ import {castMember, forget, remember, tell} from './cast.ts'
 import {activePeople, closestWithRole} from './people.ts'
 import {hasLicense, isAdult, isStudent} from './queries.ts'
 import type {Life, Role, Story} from './types.ts'
+import {worldConditions} from './world.ts'
+import {findNaming, namingRegions} from '../data/naming/index.ts'
+import {namingOf} from './naming.ts'
 
 const secondStory = 'second-story'
 
@@ -21,14 +24,29 @@ export const stories = content as Story[]
 export const isSecondStory = (l: Life) => !!l.pending && l.thisYear.includes(secondStory)
 export const findStory = (id: string | null) => stories.find(s => s.id === id)
 
+/** What `l.seen` records for a generated story (`gen:<template>`), so the same template doesn't come back soon. */
+export const seenId = (id: string) => id.startsWith('gen:') ? id.split(':').slice(0, 2).join(':') : id
+
+/** The story waiting for a decision: a generated one (kept in `l.generated`) or one from events.json. */
+export const pendingStory = (l: Life): Story | undefined =>
+  l.pending?.startsWith('gen:') ? (l.generated?.id === l.pending ? l.generated : undefined) : findStory(l.pending)
+
 /**
  * Conditions a story can list in "requires". A country's tag (see data/countries.ts)
  * is also a condition. Add new conditions here.
  */
+/** One condition per base naming region, `region_<id>`: true for the region the player lives in (and its parent). */
+function regionConditions(l: Life) {
+  const own = findNaming(namingOf(l.country))
+  return Object.fromEntries(namingRegions.filter(r => !r.parent).map(r => ['region_' + r.id.replace(/-/g, '_'), r.id === own.id || r.id === own.parent]))
+}
+
 export function storyConditions(l: Life, followup = false): Record<string, boolean> {
   const people = activePeople(l)
   const knows = (...roles: Role[]) => people.some(p => roles.includes(p.role))
   return {
+    ...worldConditions(l),
+    ...regionConditions(l),
     followup,
     adult: isAdult(l),
     student: isStudent(l),
@@ -50,6 +68,7 @@ export function storyConditions(l: Life, followup = false): Record<string, boole
     partner: knows('Partner', 'Spouse'),
     child: knows('Child'),
     friend: knows('Friend'),
+    grandparent: knows('Grandparent'),
     car: l.assets.some(a => a.kind === 'Car'),
     boat: l.assets.some(a => a.kind === 'Boat'),
     aircraft: l.assets.some(a => a.kind === 'Aircraft'),
@@ -76,14 +95,15 @@ export function eligible(s: Story, l: Life, followup = false) {
 
 /**
  * Queued follow-ups come first (unless `fresh`); otherwise a weighted pick, preferring stories
- * not yet seen and shaped by the director. `exclude` keeps one story out, such as the one just told.
+ * not yet seen and shaped by the director. `exclude` keeps one story out, such as the one just told;
+ * `extra` adds stories that aren't in events.json, such as a generated one (sim/generate.ts).
  */
-export function selectStory(l: Life, options: {fresh?: boolean; exclude?: string} = {}) {
+export function selectStory(l: Life, options: {fresh?: boolean; exclude?: string; extra?: Story[]} = {}) {
   while (!options.fresh && l.followups.length) {
     const next = findStory(l.followups.shift()!)
     if (next && eligible(next, l, true)) return next
   }
-  const all = stories.filter(s => s.id !== options.exclude && eligible(s, l))
+  const all = [...stories, ...options.extra ?? []].filter(s => s.id !== options.exclude && eligible(s, l))
   let pool = all.filter(s => !l.seen.includes(s.id))
   if (!pool.length) pool = all.filter(s => !l.seen.slice(-3).includes(s.id))
   if (!pool.length) pool = all
@@ -129,7 +149,7 @@ export function bondTarget(s: Story, l: Life) {
 
 /** Resolve the pending story with the chosen option. */
 export function decide(l: Life, index: number) {
-  const found = findStory(l.pending)
+  const found = pendingStory(l)
   if (!found || !l.alive) return false
   const story = tell(l, found)
   const choice = story.choices[index]
@@ -139,8 +159,10 @@ export function decide(l: Life, index: number) {
   if (person && choice.remember) remember(person, choice.remember)
   if (person && choice.forget) forget(person, choice.forget)
   log(l, story.category, story.title, choice.outcome)
-  l.seen.push(found.id)
+  // A generated story is remembered by its template, and no longer needs keeping whole.
+  l.seen.push(seenId(found.id))
   l.pending = null
+  l.generated = null
   if (choice.next) l.followups.push(choice.next)
   if (storyTraits(found).intensity === 'dramatic') release(l)
   // Some tones bring a second story in a year, after the first is decided.

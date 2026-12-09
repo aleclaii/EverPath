@@ -2,6 +2,7 @@ import {tones} from '../data/tones.ts'
 import {countries} from '../data/countries.ts'
 import {tracks} from '../data/careers.ts'
 import {findGoal} from '../data/goals.ts'
+import {isNaming} from '../data/naming/index.ts'
 import {skillNames, statNames, type Life, type Save, type Skill, type Stat} from './types.ts'
 
 type Fields = Record<string, unknown>
@@ -18,6 +19,7 @@ const isEntry = (e: unknown) => isObject(e) && fields(e, ['id', 'title', 'text',
 const isPerson = (p: unknown) => isObject(p) && fields(p, ['id', 'name', 'role', 'trait', 'occupation'], isString) &&
   fields(p, ['age', 'health', 'bond'], isNumber) && fields(p, ['alive', 'contact'], isBoolean)
   && (p.memories === undefined || arrayOf(p.memories, isString))
+  && (p.naming === undefined || isNaming(p.naming)) && (p.familyName === undefined || isString(p.familyName))
 const isHolding = (a: unknown) => isObject(a) && fields(a, ['id', 'kind', 'name'], isString) && fields(a, ['value', 'upkeep'], isNumber)
 const isLedgerEntry = (e: unknown) => isObject(e) && fields(e, ['age', 'amount'], isNumber) && isString(e.label)
 const isObjective = (o: unknown) => isObject(o) && ['team', 'solo', 'early', 'boss', 'stat', 'skill'].includes(o.kind as string) && isString(o.text)
@@ -33,6 +35,9 @@ const isClub = (c: unknown) => isObject(c) && isString(c.id) && isNumber(c.since
 const isPet = (p: unknown) => isObject(p) && fields(p, ['id', 'name', 'species'], isString) && fields(p, ['age', 'bond'], isNumber) && isBoolean(p.alive)
 const isGoal = (g: unknown) => isObject(g) && isString(g.id) && !!findGoal(g.id as string) && isNumber(g.since)
   && Number.isInteger(g.best) && (g.best as number) >= 0 && (g.best as number) <= 3
+const isWorldEvent = (e: unknown) => isObject(e) && isString(e.id) && isString(e.kind) && arrayOf(e.countries, isString)
+  && (e.region === undefined || isNaming(e.region)) && fields(e, ['started', 'ends'], isNumber)
+const isStory = (s: unknown) => isObject(s) && isString(s.id) && isString(s.title) && Array.isArray(s.choices) && s.choices.length > 0
 const recordOf = (v: unknown, check: (value: unknown) => boolean) => isObject(v) && Object.values(v).every(check)
 
 function isLife(v: unknown): v is Life {
@@ -57,11 +62,14 @@ function isLife(v: unknown): v is Life {
     && (v.goal === null || isGoal(v.goal))
     && (tones as readonly unknown[]).includes(v.tone) && isNumber(v.tension)
     && isObject(v.economy) && isNumber(v.economy.downturn)
+    && isNaming(v.naming) && isString(v.familyName)
+    && isObject(v.world) && arrayOf(v.world.events, isWorldEvent)
+    && (v.generated === null || isStory(v.generated))
 }
 
 /** Check data loaded from storage before it replaces the game state. */
 export function validSave(value: unknown): value is Save {
-  if (!isObject(value) || value.version !== 9 || !arrayOf(value.earned, isString)) return false
+  if (!isObject(value) || value.version !== 10 || !arrayOf(value.earned, isString)) return false
   const lives = value.lives
   if (!Array.isArray(lives) || !lives.length || !lives.every(isLife)) return false
   const ids = lives.map(l => l.id)

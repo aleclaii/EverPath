@@ -12,6 +12,7 @@ import {ActionList, Meter, Metrics, NavSection, PageFrame, type NavItem} from '.
 import {GoalCard} from '../goals.tsx'
 import {Icon} from '../Icon.tsx'
 import {capitalize} from '../theme.ts'
+import {givenOf} from '../../sim/naming.ts'
 import {namePreview} from '../people.tsx'
 import {familyRoles, relationshipBands, relationshipGroups, type RelationshipBand} from '../relationships.ts'
 import {ReportCard, schoolGroups, WeeklySchedule} from '../school.tsx'
@@ -84,11 +85,11 @@ function RelationshipsSummary() {
   const remembered = [...l.family.filter(p => !p.alive), ...l.pets.filter(p => !p.alive)]
   const bandItems = (band: RelationshipBand): NavItem[] => relationshipGroups.filter(g => g.band === band).flatMap(g => {
     const people = living.filter(p => g.roles.includes(p.role))
-    return people.length ? [{emoji: g.emoji, title: g.title, detail: namePreview(people.map(p => p.name)), page: {kind: 'people', title: g.title}}] : []
+    return people.length ? [{emoji: g.emoji, title: g.title, detail: namePreview(people), page: {kind: 'people', title: g.title}}] : []
   })
   const family = bandItems('Family')
-  if (pets.length) family.push({emoji: '🐾', title: 'Pets', detail: namePreview(pets.map(p => p.name)), page: {kind: 'people', title: 'Pets'}})
-  const memory: NavItem[] = remembered.length ? [{emoji: '🕊️', title: 'Remembered', detail: namePreview(remembered.map(p => p.name)), page: {kind: 'people', title: 'Remembered'}}] : []
+  if (pets.length) family.push({emoji: '🐾', title: 'Pets', detail: namePreview(pets), page: {kind: 'people', title: 'Pets'}})
+  const memory: NavItem[] = remembered.length ? [{emoji: '🕊️', title: 'Remembered', detail: namePreview(remembered), page: {kind: 'people', title: 'Remembered'}}] : []
   return (
     <>
       <Metrics items={[
@@ -98,7 +99,7 @@ function RelationshipsSummary() {
         ['Generation', l.generation],
       ]} />
       <div className="section-heading">
-        <h2>{l.name.split(' ')[0]}’s relationships</h2>
+        <h2>{givenOf(l)}’s relationships</h2>
         <button className="text-link" onClick={() => open({kind: 'tree'})}><Icon name="branch" size={16} /> Family tree</button>
       </div>
       <NavSection title="Family" items={family} />

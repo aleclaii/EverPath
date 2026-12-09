@@ -1,6 +1,6 @@
 import {useGame} from '../../app/GameContext.tsx'
 import {tell} from '../../sim/cast.ts'
-import {decide, findStory, isSecondStory} from '../../sim/stories.ts'
+import {decide, isSecondStory, pendingStory} from '../../sim/stories.ts'
 import {EventCard} from '../EventCard.tsx'
 import {changes, newLines} from '../outcome.ts'
 import type {Life} from '../../sim/types.ts'
@@ -9,7 +9,7 @@ import {categoryTheme} from '../theme.ts'
 /** The year's story and its choices; the result card then shows the outcome and the rest of the year. */
 export function DecisionDialog({before}: {before?: Life}) {
   const {life: l, update, show} = useGame()
-  const found = findStory(l.pending)
+  const found = pendingStory(l)
   if (!found) return null
   const story = tell(l, found)
   const {emoji} = categoryTheme(story.category)

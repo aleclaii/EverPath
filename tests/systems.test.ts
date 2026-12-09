@@ -7,6 +7,7 @@ import {cast, castMember, tell} from '../src/sim/cast.ts'
 import {createLife} from '../src/sim/life.ts'
 import {migrate} from '../src/sim/migrate.ts'
 import {newcomer} from '../src/sim/people.ts'
+import {givenOf} from '../src/sim/naming.ts'
 import {decide, eligible, findStory, stories} from '../src/sim/stories.ts'
 import {skillNames, type Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
@@ -159,7 +160,8 @@ test('choices change what a person remembers, and follow-ups come back to them',
   decide(l, 2)
   assert.ok(rival.bond > 20)
   assert.ok(rival.memories?.includes('ally'))
-  assert.ok(l.entries[0].text.includes(rival.name.split(' ')[0]))
+  // {first} is the given name, which comes last in family-first regions.
+  assert.ok(l.entries[0].text.includes(givenOf(rival)))
   assert.deepEqual(l.followups, ['ally_returns'])
   assert.equal(castMember(l, findStory('ally_returns')!), rival)
 })
@@ -193,7 +195,7 @@ test('version 7 saves recover rivals and coworkers who covered from the journal'
     {id: 'c', age: 29, category: 'Career', title: 'A friend at work', text: `${friend.name} covered for you with your boss. You kept your job, for now.`},
   )
   const upgraded = migrate({version: 7, active: l.id, lives: [l], earned: ['birth']}) as {version: number; lives: Life[]}
-  assert.equal(upgraded.version, 9)
+  assert.equal(upgraded.version, 10)
   assert.ok(validSave(upgraded))
   const people = upgraded.lives[0].family
   assert.deepEqual(people.find(p => p.id === rival.id)!.memories, ['rival'])
@@ -201,7 +203,7 @@ test('version 7 saves recover rivals and coworkers who covered from the journal'
   const sibling = newcomer(l, 'Sibling', 30)
   sibling.memories = [7 as unknown as string]
   l.family.push(sibling)
-  assert.equal(validSave({version: 9, active: l.id, lives: [l], earned: ['birth']}), false)
+  assert.equal(validSave({version: 10, active: l.id, lives: [l], earned: ['birth']}), false)
 })
 
 test('buying and reselling cannot farm money or stats', () => {

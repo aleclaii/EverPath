@@ -6,7 +6,7 @@ import {discover} from '../src/sim/achievements.ts'
 import {continueLife, createLife, starter} from '../src/sim/life.ts'
 import {person} from '../src/sim/people.ts'
 import {netWorth} from '../src/sim/queries.ts'
-import {bondTarget, decide, eligible, findStory, selectStory, stories, storyConditions} from '../src/sim/stories.ts'
+import {bondTarget, decide, eligible, findStory, pendingStory, selectStory, stories, storyConditions} from '../src/sim/stories.ts'
 import type {Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
 import {startJob} from '../src/sim/work.ts'
@@ -46,8 +46,8 @@ test('story bond effects reach the person the story is about', () => {
   const l = createLife()
   l.age = 30
   const mother = l.family.find(p => p.role === 'Mother')!
-  const partner = person('Partner', 30)
-  const friend = person('Friend', 30)
+  const partner = person('Partner', 30, 'english-speaking')
+  const friend = person('Friend', 30, 'english-speaking')
   l.family.push(partner, friend)
   const partnerStory = stories.find(s => s.requires?.includes('partner') && s.choices.some(c => c.effects.bond))!
   assert.equal(bondTarget(partnerStory, l), partner)
@@ -71,7 +71,7 @@ test('150 lifetimes resolve one event at a time, end, and retain bounded statist
       if (l.alive) assert.ok(l.pending, 'a story every year')
       for (let stories = 0; l.alive && l.pending; stories++) {
         assert.ok(stories < 2, 'at most two stories a year')
-        const s = findStory(l.pending)
+        const s = pendingStory(l)
         assert.ok(s)
         assert.equal(advance(l), false)
         assert.ok(eligible(s, l, true))
@@ -172,7 +172,7 @@ test('relationship choices, death, grandchild lineage, treatment, and achievemen
 
   const kid = l.family.find(p => p.role === 'Child')!
   kid.age = 25
-  const grandchild = person('Grandchild', 2)
+  const grandchild = person('Grandchild', 2, 'english-speaking')
   grandchild.parentId = kid.id
   l.family.push(grandchild)
 

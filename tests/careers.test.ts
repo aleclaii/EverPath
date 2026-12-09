@@ -154,7 +154,7 @@ test('version 5 saves turn bonus names into objectives', () => {
   const old = structuredClone(l) as unknown as {job: {project: {bonus: unknown}}}
   old.job.project.bonus = 'team'
   const upgraded = migrate({version: 5, active: l.id, lives: [old], earned: ['birth']}) as {version: number; lives: Life[]}
-  assert.equal(upgraded.version, 9)
+  assert.equal(upgraded.version, 10)
   assert.ok(validSave(upgraded))
   assert.deepEqual(upgraded.lives[0].job!.project.bonus, genericObjectives.team)
 })

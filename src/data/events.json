@@ -7765,5 +7765,2647 @@
     }
    }
   ]
+ },
+ {
+  "id": "called_up",
+  "title": "Called up",
+  "description": "A letter arrived with the national crest on it. With the war on, you have been called up to serve.",
+  "category": "Community",
+  "minAge": 18,
+  "weight": 12,
+  "requires": [
+   "wartime",
+   "adult"
+  ],
+  "intensity": "dramatic",
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Serve",
+    "outcome": "You reported for duty. The training was brutal and the nights were long, but you came through it changed.",
+    "effects": {
+     "health": -10,
+     "stress": 12,
+     "discipline": 8,
+     "karma": 4
+    }
+   },
+   {
+    "text": "Refuse on principle",
+    "outcome": "You stated your objection before a panel. They let you do community work instead, though not everyone forgave you.",
+    "effects": {
+     "stress": 10,
+     "happiness": -6,
+     "karma": 5
+    }
+   },
+   {
+    "text": "Leave the country",
+    "outcome": "You spent your savings on a way out and kept your head down. The road abroad is open now, if you choose to take it (see Relocation).",
+    "effects": {
+     "money": -3000,
+     "stress": 12,
+     "happiness": -5
+    }
+   }
+  ],
+  "maxAge": 50
+ },
+ {
+  "id": "sibling_called_up",
+  "title": "{first} is called up",
+  "description": "{name} has been called up to serve in the war. The house feels very quiet.",
+  "category": "Family",
+  "minAge": 10,
+  "weight": 12,
+  "requires": [
+   "wartime"
+  ],
+  "about": "adultSibling",
+  "intensity": "notable",
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Write every week",
+    "outcome": "You wrote long letters about nothing in particular. {first} said they were the best part of the week.",
+    "effects": {
+     "bond": 10,
+     "stress": 6,
+     "happiness": -4
+    },
+    "remember": "serving"
+   },
+   {
+    "text": "Send a care package",
+    "outcome": "Socks, chocolate and a photo of home. {first} wrote back a single line: “Thank you.”",
+    "effects": {
+     "money": -150,
+     "bond": 8,
+     "stress": 5,
+     "happiness": -3
+    },
+    "remember": "serving"
+   }
+  ]
+ },
+ {
+  "id": "home_damaged",
+  "title": "Your home is damaged",
+  "description": "The disaster tore through your neighbourhood. Your home is still standing, but only just.",
+  "category": "Lifestyle",
+  "minAge": 18,
+  "weight": 12,
+  "requires": [
+   "disaster",
+   "adult"
+  ],
+  "intensity": "dramatic",
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Fix it yourself",
+    "outcome": "Weeks of weekends, borrowed tools and sore hands. It is not perfect, but it is yours again.",
+    "effects": {
+     "money": -3000,
+     "stress": 10,
+     "discipline": 5,
+     "health": -3
+    }
+   },
+   {
+    "text": "Wait for the insurance",
+    "outcome": "The forms went back and forth for months. The payout came eventually, smaller than you hoped.",
+    "effects": {
+     "money": -1200,
+     "stress": 14,
+     "happiness": -6
+    }
+   },
+   {
+    "text": "Stay with family for a while",
+    "outcome": "You slept on a fold-out bed and ate dinners you didn’t cook. It was cramped and kind.",
+    "effects": {
+     "happiness": -5,
+     "stress": 6,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "evacuation",
+  "title": "Leaving in a hurry",
+  "description": "Sirens, a knock at the door and twenty minutes to leave. The whole area is being evacuated.",
+  "category": "Lifestyle",
+  "minAge": 6,
+  "weight": 12,
+  "requires": [
+   "disaster"
+  ],
+  "intensity": "dramatic",
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Pack the essentials calmly",
+    "outcome": "You made a list, stuck to it and were on the road in fifteen minutes. It felt like being an adult.",
+    "effects": {
+     "stress": 8,
+     "discipline": 4,
+     "happiness": -4
+    }
+   },
+   {
+    "text": "Save the photo albums",
+    "outcome": "You left the toothbrushes behind but saved every photo. Nobody regretted the trade.",
+    "effects": {
+     "stress": 10,
+     "happiness": -2
+    }
+   },
+   {
+    "text": "Help the neighbours first",
+    "outcome": "You helped an older couple next door load their car. You left last, and you are glad you did.",
+    "effects": {
+     "karma": 7,
+     "stress": 12,
+     "health": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "refugees_arrive",
+  "title": "New neighbours from the war",
+  "description": "A family fleeing the fighting has moved in down the street. They arrived with two suitcases and a tired dog.",
+  "category": "Community",
+  "minAge": 12,
+  "weight": 12,
+  "requires": [
+   "wartime"
+  ],
+  "intensity": "notable",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Bring them dinner",
+    "outcome": "You knocked with a pot of soup. They invited you in, and you stayed for hours.",
+    "effects": {
+     "karma": 8,
+     "money": -100,
+     "happiness": 3,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Help them find work",
+    "outcome": "You made calls and wrote a reference. The father started at a bakery the next week.",
+    "effects": {
+     "karma": 6,
+     "stress": 4,
+     "smarts": 2
+    }
+   },
+   {
+    "text": "Keep to yourself",
+    "outcome": "You waved from the window. Later you wondered what their story was.",
+    "effects": {
+     "happiness": -3,
+     "karma": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "strike_shortages",
+  "title": "Empty shelves",
+  "description": "The strike has emptied the shops. Bread is rationed and the queues go round the block.",
+  "category": "Lifestyle",
+  "minAge": 10,
+  "weight": 12,
+  "requires": [
+   "unrest"
+  ],
+  "intensity": "notable",
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Queue at dawn",
+    "outcome": "You stood in line before sunrise every morning. You got bread, and a lot of thinking done.",
+    "effects": {
+     "stress": 6,
+     "discipline": 4,
+     "happiness": -3
+    }
+   },
+   {
+    "text": "Share what you have",
+    "outcome": "You split your groceries with the family upstairs. They paid you back in cake when the strike ended.",
+    "effects": {
+     "karma": 6,
+     "happiness": 2,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Join the protest",
+    "outcome": "You marched with the strikers through the city centre. It was loud, cold and hopeful.",
+    "effects": {
+     "stress": 6,
+     "karma": 3,
+     "happiness": 2,
+     "health": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "savings_shrink",
+  "title": "Your savings shrink",
+  "description": "The currency crisis is eating your savings. What cost ten last month costs fourteen now.",
+  "category": "Finances",
+  "minAge": 18,
+  "weight": 12,
+  "requires": [
+   "crisis",
+   "adult"
+  ],
+  "intensity": "notable",
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Buy things that hold value",
+    "outcome": "You spent your savings on tools and furniture you needed anyway. At least they won’t shrink.",
+    "effects": {
+     "money": -1500,
+     "stress": 4,
+     "smarts": 2
+    }
+   },
+   {
+    "text": "Hold on and wait",
+    "outcome": "You did nothing and watched the numbers. It was the hardest kind of patience.",
+    "effects": {
+     "stress": 10,
+     "happiness": -5
+    }
+   },
+   {
+    "text": "Cut back on everything",
+    "outcome": "No eating out, no new clothes, no taxis. It worked, mostly.",
+    "effects": {
+     "money": 500,
+     "happiness": -6,
+     "discipline": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "lockdown",
+  "title": "Lockdown",
+  "description": "With the pandemic spreading, everyone has been told to stay home. Weeks become months.",
+  "category": "Health",
+  "minAge": 6,
+  "weight": 12,
+  "requires": [
+   "pandemic"
+  ],
+  "intensity": "dramatic",
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Learn something new",
+    "outcome": "You finally learned the thing you always meant to. It kept the walls from closing in.",
+    "effects": {
+     "smarts": 6,
+     "stress": 6,
+     "happiness": -3
+    }
+   },
+   {
+    "text": "Call everyone you love",
+    "outcome": "Long calls every evening. You were closer to some people from a distance than you had been in years.",
+    "effects": {
+     "happiness": 3,
+     "stress": 5,
+     "karma": 3
+    }
+   },
+   {
+    "text": "Go a little stir-crazy",
+    "outcome": "You reorganised the kitchen four times and talked to the plants. It was a strange season.",
+    "effects": {
+     "stress": 12,
+     "happiness": -8,
+     "health": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "home_safe",
+  "title": "{first} comes home",
+  "description": "The war is over, and {name} is coming home safe. You hear the door before you see them.",
+  "category": "Family",
+  "minAge": 8,
+  "weight": 12,
+  "requires": [
+   "peacetime"
+  ],
+  "about": "servingSibling",
+  "intensity": "dramatic",
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Throw a party",
+    "outcome": "Half the street came. {first} laughed for the first time in a long time.",
+    "effects": {
+     "happiness": 12,
+     "bond": 14,
+     "money": -300,
+     "stress": -4
+    },
+    "forget": "serving"
+   },
+   {
+    "text": "Just sit together",
+    "outcome": "You sat on the steps with two cups of tea and said very little. It was perfect.",
+    "effects": {
+     "happiness": 10,
+     "bond": 16,
+     "stress": -8
+    },
+    "forget": "serving"
+   }
+  ]
+ },
+ {
+  "id": "peace_new_job",
+  "title": "The peace brings work",
+  "description": "With the war over, new businesses are opening everywhere. Someone wants to hire you.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 12,
+  "requires": [
+   "peacetime",
+   "adult"
+  ],
+  "intensity": "notable",
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Take the job",
+    "outcome": "The pay is good and the office smells of fresh paint. Everything feels possible.",
+    "effects": {
+     "money": 2500,
+     "happiness": 6,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Help rebuild instead",
+    "outcome": "You joined a crew rebuilding schools. The pay is less, the days are long and you love it.",
+    "effects": {
+     "money": 1000,
+     "karma": 6,
+     "happiness": 6
+    }
+   }
+  ],
+  "maxAge": 70
+ },
+ {
+  "id": "boom_side_work",
+  "title": "Everyone is hiring",
+  "description": "The boom has cranes on every corner. A builder down the road offers you paid weekend work.",
+  "category": "Finances",
+  "minAge": 16,
+  "weight": 12,
+  "requires": [
+   "boom"
+  ],
+  "intensity": "notable",
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Take every shift",
+    "outcome": "Long Saturdays, good pay and a tan you didn’t plan on.",
+    "effects": {
+     "money": 2000,
+     "health": 2,
+     "stress": 4,
+     "discipline": 3
+    }
+   },
+   {
+    "text": "Take a few shifts",
+    "outcome": "Just enough to put something aside, and still have your Sundays.",
+    "effects": {
+     "money": 900,
+     "happiness": 4,
+     "stress": -2
+    }
+   }
+  ],
+  "maxAge": 70
+ },
+ {
+  "id": "town_hosts_games",
+  "title": "The games come to town",
+  "description": "The games are being held in your country, and the city is buzzing. Volunteers are wanted.",
+  "category": "Community",
+  "minAge": 8,
+  "weight": 12,
+  "requires": [
+   "celebration"
+  ],
+  "intensity": "dramatic",
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Volunteer",
+    "outcome": "You handed out water to athletes from everywhere. One gave you a pin from their country.",
+    "effects": {
+     "happiness": 10,
+     "karma": 5,
+     "stress": 2,
+     "health": 2
+    }
+   },
+   {
+    "text": "Buy tickets",
+    "outcome": "You saw a world record broken from the cheap seats. You’ll tell people about it for years.",
+    "effects": {
+     "money": -400,
+     "happiness": 14,
+     "stress": -4
+    }
+   },
+   {
+    "text": "Watch from a rooftop",
+    "outcome": "You and your friends watched the fireworks from a rooftop with a bag of snacks.",
+    "effects": {
+     "happiness": 9,
+     "stress": -7
+    }
+   }
+  ]
+ },
+ {
+  "id": "festival_volunteer",
+  "title": "Helping at the festival",
+  "description": "The national celebrations need hands. The organisers are looking for volunteers.",
+  "category": "Community",
+  "minAge": 12,
+  "weight": 12,
+  "requires": [
+   "celebration"
+  ],
+  "intensity": "notable",
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Run a stall",
+    "outcome": "You sold lemonade for twelve hours and made a dozen friends.",
+    "effects": {
+     "happiness": 6,
+     "karma": 4,
+     "money": 200
+    }
+   },
+   {
+    "text": "Join the parade",
+    "outcome": "You marched in a costume you did not choose and had the best day of the year.",
+    "effects": {
+     "happiness": 8,
+     "stress": -4,
+     "looks": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "harvest_party",
+  "title": "The harvest party",
+  "description": "The bumper season ends with a party in the town square. There is more food than anyone can eat.",
+  "category": "Community",
+  "minAge": 6,
+  "weight": 12,
+  "requires": [
+   "bumper"
+  ],
+  "intensity": "notable",
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Dance until late",
+    "outcome": "You danced with strangers under strings of lights until the band packed up.",
+    "effects": {
+     "happiness": 8,
+     "stress": -5,
+     "health": 1
+    }
+   },
+   {
+    "text": "Help cook",
+    "outcome": "You stirred a pot the size of a bathtub with an old man who told terrible jokes.",
+    "effects": {
+     "happiness": 6,
+     "karma": 4,
+     "smarts": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "breakthrough_hope",
+  "title": "The new treatment",
+  "description": "The medical breakthrough has reached your local clinic. Someone in your family who has been unwell for years is first in line.",
+  "category": "Health",
+  "minAge": 10,
+  "weight": 12,
+  "requires": [
+   "breakthrough"
+  ],
+  "intensity": "dramatic",
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Go with them",
+    "outcome": "You held their hand in the waiting room. Three months later, they were walking to the shops on their own.",
+    "effects": {
+     "happiness": 12,
+     "stress": -8,
+     "karma": 3
+    }
+   },
+   {
+    "text": "Read everything about it",
+    "outcome": "You became the family expert on the science. It was a good kind of obsession.",
+    "effects": {
+     "smarts": 6,
+     "happiness": 8,
+     "stress": -5
+    }
+   }
+  ]
+ },
+ {
+  "id": "strong_currency_trip",
+  "title": "A trip suddenly feels affordable",
+  "description": "Your country’s currency is strong, and flights abroad cost half what they did last year.",
+  "category": "Travel",
+  "minAge": 18,
+  "weight": 12,
+  "requires": [
+   "strongcurrency",
+   "adult"
+  ],
+  "intensity": "dramatic",
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Take the trip",
+    "outcome": "You saw a city you had only seen in photos. It was better than the photos.",
+    "effects": {
+     "money": -1200,
+     "happiness": 14,
+     "stress": -10
+    }
+   },
+   {
+    "text": "Buy something you have wanted for years",
+    "outcome": "Imported and suddenly affordable. You still smile every time you use it.",
+    "effects": {
+     "money": -600,
+     "happiness": 9,
+     "stress": -4
+    }
+   }
+  ]
+ },
+ {
+  "id": "english_speaking_bonfire_night",
+  "title": "Bonfire night",
+  "description": "The whole street turns out for a bonfire, sparklers and toffee apples.",
+  "category": "Community",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_english_speaking"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Write your name with a sparkler",
+    "outcome": "You wrote it three times before it fizzled. Someone took a photo you still have.",
+    "effects": {
+     "happiness": 6,
+     "stress": -3
+    }
+   },
+   {
+    "text": "Help build the bonfire",
+    "outcome": "You dragged branches all afternoon and got to watch it go up first.",
+    "effects": {
+     "happiness": 5,
+     "discipline": 2,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "english_speaking_snow_day_power_cut",
+  "title": "The ice storm",
+  "description": "An ice storm took the power out for three days. The house is cold and dark.",
+  "category": "Lifestyle",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_english_speaking"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Camp in the living room",
+    "outcome": "Blankets, candles and board games by torchlight. It was miserable and a little magical.",
+    "effects": {
+     "stress": 5,
+     "happiness": -2,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Check on the neighbours",
+    "outcome": "You knocked on doors with a flask of tea. Mrs. Walsh across the road cried a little.",
+    "effects": {
+     "karma": 6,
+     "stress": 4,
+     "health": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "hispanic_dia_de_muertos",
+  "title": "Building the altar",
+  "description": "Your family is building an altar for the Day of the Dead, with marigolds, candles and photos.",
+  "category": "Family",
+  "minAge": 6,
+  "weight": 2,
+  "requires": [
+   "region_hispanic"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Add a photo of your own",
+    "outcome": "You chose a picture of your grandmother laughing. Everyone agreed it was the right one.",
+    "effects": {
+     "happiness": 6,
+     "karma": 3,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Make the sugar skulls",
+    "outcome": "Your skulls came out lopsided, and everyone loved them anyway.",
+    "effects": {
+     "happiness": 5,
+     "looks": 1,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "hispanic_long_siesta_heat",
+  "title": "The summer the heat came early",
+  "description": "A brutal summer heat settles over the city. Nobody sleeps, and tempers run short.",
+  "category": "Health",
+  "minAge": 10,
+  "weight": 2,
+  "requires": [
+   "region_hispanic"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Live by night",
+    "outcome": "You slept through the afternoons and lived after dark like everyone else. It worked, mostly.",
+    "effects": {
+     "stress": 4,
+     "health": -2,
+     "happiness": -2
+    }
+   },
+   {
+    "text": "Escape to the coast",
+    "outcome": "You squeezed into a cousin’s flat by the sea for a week. The sea made up for the sofa bed.",
+    "effects": {
+     "money": -400,
+     "happiness": 5,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "lusophone_carnival_bloco",
+  "title": "Joining a carnival bloco",
+  "description": "A street band is forming for Carnival, and they need people who can bang a drum.",
+  "category": "Community",
+  "minAge": 12,
+  "weight": 2,
+  "requires": [
+   "region_lusophone"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Learn the drum",
+    "outcome": "Three weeks of practice and blistered hands. On the day, you never missed a beat.",
+    "effects": {
+     "happiness": 8,
+     "discipline": 3,
+     "stress": -4
+    }
+   },
+   {
+    "text": "Dance in the crowd",
+    "outcome": "You followed the band for six hours and lost your voice.",
+    "effects": {
+     "happiness": 7,
+     "health": 1,
+     "stress": -4
+    }
+   }
+  ]
+ },
+ {
+  "id": "lusophone_festa_lost_wallet",
+  "title": "A wallet lost at the festa",
+  "description": "Somewhere between the sardines and the fireworks at the street festival, your wallet disappeared.",
+  "category": "Lifestyle",
+  "minAge": 14,
+  "weight": 2,
+  "requires": [
+   "region_lusophone"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Retrace your steps",
+    "outcome": "You searched until 3 a.m. A stallholder had kept it for you, cash and all.",
+    "effects": {
+     "stress": 5,
+     "karma": 2,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Write it off",
+    "outcome": "You cancelled your cards and laughed about it eventually. Eventually.",
+    "effects": {
+     "money": -150,
+     "stress": 5,
+     "happiness": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "french_boulangerie_apprentice",
+  "title": "Up before the bakers",
+  "description": "The baker down the street offers to show you how bread is made, if you can be there at four in the morning.",
+  "category": "Lifestyle",
+  "minAge": 12,
+  "weight": 2,
+  "requires": [
+   "region_french"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Set the alarm",
+    "outcome": "Your first baguette was a disaster. Your fifth was the best thing you ever ate.",
+    "effects": {
+     "discipline": 4,
+     "happiness": 5,
+     "smarts": 1
+    }
+   },
+   {
+    "text": "Just buy the croissants",
+    "outcome": "You never learned to bake, but you never missed a fresh croissant either.",
+    "effects": {
+     "happiness": 4,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "french_strike_commute",
+  "title": "Another transport strike",
+  "description": "The trains are on strike again. Getting anywhere takes three times as long.",
+  "category": "Lifestyle",
+  "minAge": 14,
+  "weight": 2,
+  "requires": [
+   "region_french"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Cycle across the city",
+    "outcome": "Your legs ached for a week, and then they didn’t. You kept cycling after the strike.",
+    "effects": {
+     "health": 3,
+     "stress": 4,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Stay home and grumble",
+    "outcome": "You complained with everyone else, which was its own kind of national sport.",
+    "effects": {
+     "stress": 6,
+     "happiness": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "germanic_christmas_market",
+  "title": "The Christmas market",
+  "description": "The square has filled with wooden stalls, mulled drinks and the smell of roasted almonds.",
+  "category": "Community",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_germanic"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Ride the carousel",
+    "outcome": "You rode it twice. The second time you waved at everyone like royalty.",
+    "effects": {
+     "happiness": 6,
+     "stress": -3
+    }
+   },
+   {
+    "text": "Buy a gift for someone",
+    "outcome": "You found a hand-carved ornament for someone you love. They still hang it every year.",
+    "effects": {
+     "happiness": 5,
+     "karma": 3,
+     "money": -30
+    }
+   }
+  ]
+ },
+ {
+  "id": "germanic_quiet_hours_complaint",
+  "title": "A note about the noise",
+  "description": "A neighbour slipped a polite but firm note under your door about noise during quiet hours.",
+  "category": "Lifestyle",
+  "minAge": 16,
+  "weight": 2,
+  "requires": [
+   "region_germanic"
+  ],
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Apologise with cake",
+    "outcome": "You knocked with a cake. Herr Weber turned out to be lovely, just a light sleeper.",
+    "effects": {
+     "karma": 4,
+     "money": -15,
+     "stress": -1
+    }
+   },
+   {
+    "text": "Write a note back",
+    "outcome": "A paper war of increasingly formal notes followed. Nobody won.",
+    "effects": {
+     "stress": 6,
+     "happiness": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "nordic_midsummer_bonfire",
+  "title": "Midsummer",
+  "description": "It is the lightest night of the year, and everyone is out by the water with flowers in their hair.",
+  "category": "Community",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_nordic"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Dance around the pole",
+    "outcome": "You danced like a frog with fifty strangers. It is a tradition, apparently.",
+    "effects": {
+     "happiness": 7,
+     "stress": -4
+    }
+   },
+   {
+    "text": "Pick seven flowers",
+    "outcome": "You put them under your pillow, as the old story says. You dreamed of nothing at all, and slept beautifully.",
+    "effects": {
+     "happiness": 5,
+     "stress": -3,
+     "health": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "nordic_polar_night",
+  "title": "The long dark",
+  "description": "The sun has barely risen for weeks. The winter dark is starting to weigh on you.",
+  "category": "Health",
+  "minAge": 12,
+  "weight": 2,
+  "requires": [
+   "region_nordic"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Get a daylight lamp",
+    "outcome": "You sat by it every morning with coffee. It helped more than you expected.",
+    "effects": {
+     "money": -80,
+     "stress": -2,
+     "happiness": 2,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Push through",
+    "outcome": "You kept to your routine and counted the days until spring. There were a lot of them.",
+    "effects": {
+     "stress": 6,
+     "happiness": -5
+    }
+   }
+  ]
+ },
+ {
+  "id": "icelandic_thorrablot",
+  "title": "Þorrablót",
+  "description": "The midwinter feast is here, with fermented shark, sour ram and a great deal of singing.",
+  "category": "Community",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_icelandic"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Try the shark",
+    "outcome": "You ate it and kept a straight face. The table cheered.",
+    "effects": {
+     "happiness": 5,
+     "karma": 1,
+     "looks": 1
+    }
+   },
+   {
+    "text": "Lead a song",
+    "outcome": "You don’t know all the words, but nobody else does either.",
+    "effects": {
+     "happiness": 7,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "icelandic_volcano_ash",
+  "title": "Ash in the air",
+  "description": "A volcano has woken up nearby. Flights are cancelled and grey ash dusts every car.",
+  "category": "Lifestyle",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_icelandic"
+  ],
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Go and see the lava",
+    "outcome": "From a safe distance, it was the most beautiful thing you have ever seen.",
+    "effects": {
+     "happiness": 5,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Stay in and wait",
+    "outcome": "You stayed home with the windows shut until the wind changed.",
+    "effects": {
+     "stress": 5,
+     "happiness": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "italian_sunday_lunch",
+  "title": "Sunday lunch at Nonna’s",
+  "description": "Sunday lunch has lasted five hours, and nobody has stopped eating or arguing.",
+  "category": "Family",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_italian",
+   "grandparent"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Ask for the recipe",
+    "outcome": "Nonna said it couldn’t be written down, then wrote it down for you anyway.",
+    "effects": {
+     "happiness": 6,
+     "smarts": 1,
+     "karma": 2
+    }
+   },
+   {
+    "text": "Take a nap on the sofa",
+    "outcome": "You slept through the arguing about football. It was glorious.",
+    "effects": {
+     "happiness": 4,
+     "stress": -5
+    }
+   }
+  ]
+ },
+ {
+  "id": "italian_earthquake_cracks",
+  "title": "Cracks in the walls",
+  "description": "A small earthquake rattled the town in the night. Nobody was hurt, but there are new cracks in the walls.",
+  "category": "Lifestyle",
+  "minAge": 10,
+  "weight": 2,
+  "requires": [
+   "region_italian"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Have it checked properly",
+    "outcome": "The engineer was expensive and reassuring. The cracks were only plaster.",
+    "effects": {
+     "money": -300,
+     "stress": -2,
+     "smarts": 1
+    }
+   },
+   {
+    "text": "Fill them in yourself",
+    "outcome": "You patched them with filler. Every small tremor since has made you jump.",
+    "effects": {
+     "stress": 6,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "greek_name_day",
+  "title": "Your name day",
+  "description": "It is your name day, and relatives you barely know keep phoning with good wishes.",
+  "category": "Family",
+  "minAge": 6,
+  "weight": 2,
+  "requires": [
+   "region_greek"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Host an open house",
+    "outcome": "People came and went all evening with pastries. You didn’t wash a dish for days.",
+    "effects": {
+     "happiness": 7,
+     "karma": 2,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Keep it small",
+    "outcome": "Just your closest family and a cake. It was exactly enough.",
+    "effects": {
+     "happiness": 5,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "greek_wildfire_smoke",
+  "title": "Smoke on the hills",
+  "description": "A wildfire is burning on the hills outside town. The sky has turned orange.",
+  "category": "Health",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_greek"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Volunteer with the fire crews",
+    "outcome": "You carried water and food to exhausted firefighters for three days.",
+    "effects": {
+     "karma": 7,
+     "stress": 8,
+     "health": -4
+    }
+   },
+   {
+    "text": "Keep the windows shut",
+    "outcome": "You stayed inside with wet towels at the door until the smoke cleared.",
+    "effects": {
+     "stress": 6,
+     "happiness": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "east_slavic_maslenitsa",
+  "title": "Maslenitsa week",
+  "description": "It is pancake week at the end of winter. There are pancakes everywhere, and a straw figure to burn.",
+  "category": "Community",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_east_slavic",
+   "grandparent"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Eat too many pancakes",
+    "outcome": "You lost count after eleven. Your grandmother was very proud.",
+    "effects": {
+     "happiness": 6,
+     "health": -1,
+     "stress": -3
+    }
+   },
+   {
+    "text": "Join the snowball fight",
+    "outcome": "The whole square took sides. You came home soaked and grinning.",
+    "effects": {
+     "happiness": 7,
+     "health": 1,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "east_slavic_hard_winter_pipes",
+  "title": "Frozen pipes",
+  "description": "The coldest week in years has frozen the pipes. There is no hot water anywhere in the building.",
+  "category": "Lifestyle",
+  "minAge": 10,
+  "weight": 2,
+  "requires": [
+   "region_east_slavic"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Organise the building",
+    "outcome": "You got everyone to chip in for a plumber. You became the building’s unofficial leader.",
+    "effects": {
+     "karma": 4,
+     "stress": 4,
+     "money": -100,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Wait it out",
+    "outcome": "You boiled kettles to wash for a week. You have never appreciated a hot shower more.",
+    "effects": {
+     "stress": 6,
+     "happiness": -4
+    }
+   }
+  ]
+ },
+ {
+  "id": "west_slavic_baltic_song_festival",
+  "title": "The song festival",
+  "description": "Thousands are gathering for the great song festival. Your choir needs one more voice.",
+  "category": "Community",
+  "minAge": 10,
+  "weight": 2,
+  "requires": [
+   "region_west_slavic_baltic"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Join the choir",
+    "outcome": "You sang in a choir of twenty thousand. You felt it in your chest for weeks.",
+    "effects": {
+     "happiness": 8,
+     "discipline": 2,
+     "stress": -4
+    }
+   },
+   {
+    "text": "Listen from the field",
+    "outcome": "You lay on the grass with a picnic and let the sound wash over you.",
+    "effects": {
+     "happiness": 6,
+     "stress": -5
+    }
+   }
+  ]
+ },
+ {
+  "id": "west_slavic_baltic_river_flood",
+  "title": "The river rises",
+  "description": "Weeks of rain have pushed the river over its banks. The low streets are under water.",
+  "category": "Community",
+  "minAge": 10,
+  "weight": 2,
+  "requires": [
+   "region_west_slavic_baltic"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Fill sandbags",
+    "outcome": "You filled sandbags until midnight beside people you had never met.",
+    "effects": {
+     "karma": 6,
+     "stress": 6,
+     "health": -3
+    }
+   },
+   {
+    "text": "Move things upstairs",
+    "outcome": "You carried everything you could to the upper floor. The cellar was lost.",
+    "effects": {
+     "stress": 7,
+     "money": -200,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "south_slavic_slava_feast",
+  "title": "A family feast",
+  "description": "Your family’s great yearly feast is today. The table bends under the weight of food.",
+  "category": "Family",
+  "minAge": 6,
+  "weight": 2,
+  "requires": [
+   "region_south_slavic"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Help in the kitchen",
+    "outcome": "You rolled cabbage leaves with your aunts for hours and heard every family secret.",
+    "effects": {
+     "happiness": 6,
+     "karma": 2,
+     "smarts": 1
+    }
+   },
+   {
+    "text": "Sit with the old men",
+    "outcome": "You listened to stories about the old days and learned a card game you still play.",
+    "effects": {
+     "happiness": 5,
+     "stress": -3,
+     "smarts": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "south_slavic_summer_no_jobs",
+  "title": "A summer with no work",
+  "description": "Every summer job in town has gone to someone else. Half your friends are talking about leaving for work abroad.",
+  "category": "Career",
+  "minAge": 16,
+  "weight": 2,
+  "requires": [
+   "region_south_slavic"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Start something yourself",
+    "outcome": "You fixed bikes for neighbours out of the garage. It paid for the summer, just.",
+    "effects": {
+     "money": 300,
+     "discipline": 4,
+     "stress": 4
+    }
+   },
+   {
+    "text": "Think about leaving",
+    "outcome": "You looked up jobs abroad every evening. Thinking about it was exhausting.",
+    "effects": {
+     "stress": 6,
+     "happiness": -4
+    }
+   }
+  ]
+ },
+ {
+  "id": "albanian_summer_day",
+  "title": "Summer Day",
+  "description": "It is Dita e Verës, the spring festival, and the whole town smells of ballokume cookies.",
+  "category": "Community",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_albanian"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Bake ballokume",
+    "outcome": "Your cookies came out rock hard, as they are meant to. Everyone took two.",
+    "effects": {
+     "happiness": 6,
+     "karma": 2,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Picnic in the hills",
+    "outcome": "You spent the day in the hills with family and a basket of food.",
+    "effects": {
+     "happiness": 6,
+     "health": 1,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "albanian_cousin_abroad",
+  "title": "A cousin leaves for work abroad",
+  "description": "Your favourite cousin is leaving to work abroad. The farewell dinner is full of tears and promises.",
+  "category": "Family",
+  "minAge": 10,
+  "weight": 2,
+  "requires": [
+   "region_albanian"
+  ],
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Promise to call every week",
+    "outcome": "You kept the promise for a year, then every month. They never forgot it.",
+    "effects": {
+     "happiness": -2,
+     "karma": 3,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Give them something from home",
+    "outcome": "You gave them a jar of honey from your village. They wrote back that they cried opening it.",
+    "effects": {
+     "happiness": 2,
+     "karma": 4,
+     "stress": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "hungarian_sziget",
+  "title": "A week at the island festival",
+  "description": "A festival is taking over an island in the Danube for a week. Your friends have a spare ticket.",
+  "category": "Lifestyle",
+  "minAge": 16,
+  "weight": 2,
+  "requires": [
+   "region_hungarian"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Go for the whole week",
+    "outcome": "You camped, danced and swam in the Danube at dawn. You came back a different person.",
+    "effects": {
+     "happiness": 9,
+     "stress": -5,
+     "health": -1,
+     "money": -200
+    }
+   },
+   {
+    "text": "Go for one night",
+    "outcome": "One perfect night and your own bed afterwards.",
+    "effects": {
+     "happiness": 6,
+     "stress": -3,
+     "money": -60
+    }
+   }
+  ]
+ },
+ {
+  "id": "hungarian_danube_flood",
+  "title": "The Danube floods",
+  "description": "The Danube has risen higher than anyone remembers. The riverside roads are closed.",
+  "category": "Community",
+  "minAge": 10,
+  "weight": 2,
+  "requires": [
+   "region_hungarian"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Help with the sandbags",
+    "outcome": "You worked a night shift on the embankment with half the city.",
+    "effects": {
+     "karma": 6,
+     "stress": 6,
+     "health": -3
+    }
+   },
+   {
+    "text": "Stay away from the water",
+    "outcome": "You watched the news and worried. The water stopped just short of your street.",
+    "effects": {
+     "stress": 6,
+     "happiness": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "romanian_martisor",
+  "title": "Mărțișor",
+  "description": "It is the first of March, and everyone is giving little red-and-white charms for spring.",
+  "category": "Community",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_romanian"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Make charms for your friends",
+    "outcome": "You tied red and white string until your fingers hurt. Everyone wore theirs all month.",
+    "effects": {
+     "happiness": 6,
+     "karma": 3
+    }
+   },
+   {
+    "text": "Wear yours until the first blossom",
+    "outcome": "You hung it on a blossoming tree, as tradition says. It felt like luck.",
+    "effects": {
+     "happiness": 5,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "romanian_winter_wolves",
+  "title": "Snowed in at the village",
+  "description": "A winter storm has cut off your grandparents’ village. The roads won’t open for days.",
+  "category": "Family",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_romanian",
+   "grandparent"
+  ],
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Help with the animals",
+    "outcome": "You fed the animals at dawn with your grandfather. You understood him better after.",
+    "effects": {
+     "discipline": 4,
+     "karma": 2,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Stay by the stove",
+    "outcome": "Stories, soup and cards by the stove for four days.",
+    "effects": {
+     "happiness": 3,
+     "stress": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "arabic_ramadan_iftar",
+  "title": "Iftar with the neighbours",
+  "description": "The neighbours have invited your family to break the fast together. The table is full of dishes.",
+  "category": "Community",
+  "minAge": 6,
+  "weight": 2,
+  "requires": [
+   "region_arabic"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Bring a dish of your own",
+    "outcome": "Your dish was gone in minutes. The neighbours asked for the recipe.",
+    "effects": {
+     "happiness": 6,
+     "karma": 4,
+     "money": -20
+    }
+   },
+   {
+    "text": "Help serve",
+    "outcome": "You carried plates until everyone had eaten, then ate the best leftovers.",
+    "effects": {
+     "happiness": 5,
+     "karma": 3,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "arabic_sandstorm",
+  "title": "The sandstorm",
+  "description": "A sandstorm has turned the sky brown. Schools are closed and the air is thick.",
+  "category": "Health",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_arabic"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Seal the windows",
+    "outcome": "You stuffed towels in every gap and stayed in for two days.",
+    "effects": {
+     "stress": 5,
+     "health": -2,
+     "happiness": -2
+    }
+   },
+   {
+    "text": "Help an elderly neighbour",
+    "outcome": "You brought groceries to the old man next door, scarf over your face.",
+    "effects": {
+     "karma": 6,
+     "stress": 4,
+     "health": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "turkic_nowruz",
+  "title": "Nowruz",
+  "description": "Spring has arrived, and with it Nowruz: new clothes, wheat sprouts and fires to jump over.",
+  "category": "Community",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_turkic"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Jump over the fire",
+    "outcome": "You cleared it in one leap and left the old year behind you.",
+    "effects": {
+     "happiness": 7,
+     "stress": -3
+    }
+   },
+   {
+    "text": "Visit every relative",
+    "outcome": "Twelve houses, twelve plates of sweets. You couldn’t move by evening.",
+    "effects": {
+     "happiness": 5,
+     "karma": 3,
+     "health": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "turkic_earthquake_drill",
+  "title": "The ground shakes",
+  "description": "An earthquake shook the city in the night. Your building is standing, but nobody wants to go back inside.",
+  "category": "Lifestyle",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_turkic"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Sleep in the park",
+    "outcome": "The whole neighbourhood slept outside under blankets for two nights.",
+    "effects": {
+     "stress": 7,
+     "happiness": -3
+    }
+   },
+   {
+    "text": "Pack an emergency bag",
+    "outcome": "You packed water, a torch and copies of everything. Being ready helped.",
+    "effects": {
+     "stress": 3,
+     "discipline": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "persian_yalda_night",
+  "title": "Yalda night",
+  "description": "It is the longest night of the year. The family stays up eating pomegranates and reading poetry.",
+  "category": "Family",
+  "minAge": 6,
+  "weight": 2,
+  "requires": [
+   "region_persian"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Read a poem aloud",
+    "outcome": "You read a verse at random, and it seemed to be written about you.",
+    "effects": {
+     "happiness": 6,
+     "smarts": 2,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Stay up until dawn",
+    "outcome": "You were the last awake, watching the first light come back.",
+    "effects": {
+     "happiness": 5,
+     "stress": -3,
+     "health": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "persian_drought_water",
+  "title": "The dry summer",
+  "description": "There has been no rain for months. Water is cut off for hours every day.",
+  "category": "Lifestyle",
+  "minAge": 10,
+  "weight": 2,
+  "requires": [
+   "region_persian"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Fill every container",
+    "outcome": "You filled bottles at night and planned every wash. It became a routine.",
+    "effects": {
+     "discipline": 4,
+     "stress": 5
+    }
+   },
+   {
+    "text": "Share with neighbours",
+    "outcome": "You lent your big water barrel to the family next door.",
+    "effects": {
+     "karma": 5,
+     "stress": 5,
+     "happiness": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "hebrew_sukkah",
+  "title": "Building the sukkah",
+  "description": "It is time to build the harvest hut on the balcony, with palm fronds and paper chains.",
+  "category": "Family",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_hebrew"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Decorate it",
+    "outcome": "Your paper chains went everywhere. It was the most colourful sukkah on the street.",
+    "effects": {
+     "happiness": 6,
+     "stress": -3
+    }
+   },
+   {
+    "text": "Sleep in it",
+    "outcome": "You slept under the palm fronds and could see the stars through the roof.",
+    "effects": {
+     "happiness": 6,
+     "stress": -2,
+     "health": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "hebrew_heatwave_fires",
+  "title": "A summer of fires",
+  "description": "A heatwave has brought wildfires to the hills near town. Ash is falling like snow.",
+  "category": "Health",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_hebrew"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Help at the shelter",
+    "outcome": "You sorted donations at the shelter for evacuated families.",
+    "effects": {
+     "karma": 6,
+     "stress": 6
+    }
+   },
+   {
+    "text": "Stay inside",
+    "outcome": "You kept the windows shut and the fan on, and watched the news too much.",
+    "effects": {
+     "stress": 6,
+     "happiness": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "south_asian_diwali_lights",
+  "title": "Diwali",
+  "description": "The house is full of oil lamps, sweets and relatives. The fireworks start at dusk.",
+  "category": "Family",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_south_asian"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Draw the rangoli",
+    "outcome": "You drew a coloured-powder pattern by the door. Your aunt said it was the best on the street.",
+    "effects": {
+     "happiness": 6,
+     "looks": 1,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Hand out sweets to the neighbours",
+    "outcome": "You came home with an empty box and a full heart.",
+    "effects": {
+     "happiness": 5,
+     "karma": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "south_asian_monsoon_floods",
+  "title": "The monsoon floods the street",
+  "description": "The monsoon came hard this year. The street outside is a river, knee-deep and brown.",
+  "category": "Lifestyle",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_south_asian"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Wade through anyway",
+    "outcome": "You arrived soaked and proud. Half the street stayed home.",
+    "effects": {
+     "discipline": 4,
+     "health": -2,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Help bail out the shop downstairs",
+    "outcome": "You passed buckets with the shopkeeper’s family until dark.",
+    "effects": {
+     "karma": 6,
+     "stress": 4,
+     "health": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "chinese_lunar_new_year",
+  "title": "Lunar New Year",
+  "description": "The whole family is home for the new year. There are dumplings to fold and red envelopes to collect.",
+  "category": "Family",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_chinese",
+   "grandparent"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Fold dumplings with Grandma",
+    "outcome": "Yours were the ugliest, and you found the lucky coin in one of them.",
+    "effects": {
+     "happiness": 7,
+     "stress": -3,
+     "karma": 1
+    }
+   },
+   {
+    "text": "Watch the lion dance",
+    "outcome": "The lion came right up to you and blinked. You laughed so hard you cried.",
+    "effects": {
+     "happiness": 6,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "chinese_gaokao_pressure",
+  "title": "The big exam",
+  "description": "The national exam is weeks away. Everyone in the family has an opinion about how you should study.",
+  "category": "Education",
+  "minAge": 16,
+  "weight": 2,
+  "requires": [
+   "region_chinese",
+   "student"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Study every waking hour",
+    "outcome": "You studied until your eyes ached. Whatever happens, you gave it everything.",
+    "effects": {
+     "smarts": 6,
+     "stress": 12,
+     "health": -3
+    }
+   },
+   {
+    "text": "Keep a balance",
+    "outcome": "You studied hard and still went running every evening. Your aunt disapproved.",
+    "effects": {
+     "smarts": 3,
+     "stress": 5,
+     "health": 1
+    }
+   }
+  ],
+  "maxAge": 18
+ },
+ {
+  "id": "japanese_hanami",
+  "title": "Cherry blossom picnic",
+  "description": "The cherry trees are in full bloom, and the park is full of picnic blankets.",
+  "category": "Community",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_japanese"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Save a spot at dawn",
+    "outcome": "You guarded the best spot under the oldest tree for five hours. Everyone thanked you.",
+    "effects": {
+     "happiness": 6,
+     "discipline": 2,
+     "stress": -3
+    }
+   },
+   {
+    "text": "Walk under the trees at night",
+    "outcome": "The lanterns lit the petals pink. It felt like walking through a painting.",
+    "effects": {
+     "happiness": 7,
+     "stress": -4
+    }
+   }
+  ]
+ },
+ {
+  "id": "japanese_typhoon_night",
+  "title": "Typhoon night",
+  "description": "A typhoon is passing overhead. The windows rattle, and the trains have stopped.",
+  "category": "Lifestyle",
+  "minAge": 6,
+  "weight": 2,
+  "requires": [
+   "region_japanese"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Tape the windows and wait",
+    "outcome": "You sat up listening to the wind with a torch and a bag of snacks.",
+    "effects": {
+     "stress": 6,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Help a neighbour secure their roof",
+    "outcome": "You held the ladder in the rain while he tied everything down.",
+    "effects": {
+     "karma": 5,
+     "stress": 5,
+     "health": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "korean_chuseok",
+  "title": "Chuseok",
+  "description": "The harvest holiday has brought the whole family together, with rice cakes and a trip to the ancestors’ graves.",
+  "category": "Family",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_korean",
+   "grandparent"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Make songpyeon",
+    "outcome": "Your half-moon rice cakes came out lopsided. Your grandmother said that means a pretty future.",
+    "effects": {
+     "happiness": 6,
+     "stress": -2,
+     "looks": 1
+    }
+   },
+   {
+    "text": "Play yut with the cousins",
+    "outcome": "You won the stick game three times and gloated all evening.",
+    "effects": {
+     "happiness": 6,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "korean_hagwon_nights",
+  "title": "Late nights at the cram school",
+  "description": "Your parents have signed you up for evening classes after school, every day of the week.",
+  "category": "Education",
+  "minAge": 12,
+  "weight": 2,
+  "requires": [
+   "region_korean",
+   "student"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Work hard and get through it",
+    "outcome": "You came home at ten every night. Your grades rose and your sleep fell.",
+    "effects": {
+     "smarts": 5,
+     "stress": 10,
+     "health": -2
+    }
+   },
+   {
+    "text": "Ask to drop one class",
+    "outcome": "It took a long talk. You got one evening a week back.",
+    "effects": {
+     "stress": -2,
+     "happiness": 3,
+     "smarts": 1
+    }
+   }
+  ],
+  "maxAge": 18
+ },
+ {
+  "id": "vietnamese_tet",
+  "title": "Tết",
+  "description": "It is Tết, the new year, and the house is full of peach blossoms and sticky rice cakes.",
+  "category": "Family",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_vietnamese"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Wrap bánh chưng",
+    "outcome": "You wrapped the rice cakes in banana leaves with your uncle. They boiled all night.",
+    "effects": {
+     "happiness": 6,
+     "discipline": 2,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Visit the flower market",
+    "outcome": "The streets were a sea of yellow apricot blossoms. You brought one branch home.",
+    "effects": {
+     "happiness": 6,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "vietnamese_typhoon_rice",
+  "title": "The storm takes the harvest",
+  "description": "A typhoon flattened the rice fields near your grandparents’ village just before harvest.",
+  "category": "Family",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_vietnamese",
+   "grandparent"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Help replant",
+    "outcome": "You worked in the mud for a week. Your grandfather said you had good hands.",
+    "effects": {
+     "karma": 5,
+     "health": -2,
+     "discipline": 4,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Send money home",
+    "outcome": "You sent what you could. They called to say it was more than enough.",
+    "effects": {
+     "money": -300,
+     "karma": 5,
+     "stress": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "southeast_asian_water_festival",
+  "title": "The water festival",
+  "description": "It is the new year water festival. Everyone in the street has a bucket, and nobody stays dry.",
+  "category": "Community",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_southeast_asian",
+   "grandparent"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Arm yourself with a water gun",
+    "outcome": "You soaked strangers, and strangers soaked you. It was the best afternoon of the year.",
+    "effects": {
+     "happiness": 8,
+     "stress": -4
+    }
+   },
+   {
+    "text": "Pour water over the elders’ hands",
+    "outcome": "You poured scented water gently over your grandparents’ hands for luck. They blessed you.",
+    "effects": {
+     "happiness": 5,
+     "karma": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "southeast_asian_haze_season",
+  "title": "The haze",
+  "description": "Smoke from distant fires has drifted over the city. The sky is yellow, and schools are closed.",
+  "category": "Health",
+  "minAge": 6,
+  "weight": 2,
+  "requires": [
+   "region_southeast_asian"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Stay in with the air purifier",
+    "outcome": "You spent a week indoors. You read four books.",
+    "effects": {
+     "smarts": 2,
+     "stress": 4,
+     "happiness": -2
+    }
+   },
+   {
+    "text": "Hand out masks",
+    "outcome": "You handed out masks to delivery riders with a neighbourhood group.",
+    "effects": {
+     "karma": 6,
+     "health": -2,
+     "stress": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "west_african_naming_ceremony",
+  "title": "A naming ceremony",
+  "description": "A new baby has arrived in the family. The naming ceremony brings drumming, dancing and a great deal of jollof.",
+  "category": "Family",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_west_african"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Dance with the drummers",
+    "outcome": "You danced until your aunties cheered. Somebody filmed it.",
+    "effects": {
+     "happiness": 7,
+     "stress": -3,
+     "health": 1
+    }
+   },
+   {
+    "text": "Help cook for the crowd",
+    "outcome": "You stirred an enormous pot of jollof. People asked who made it.",
+    "effects": {
+     "happiness": 5,
+     "karma": 3,
+     "smarts": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "west_african_harmattan",
+  "title": "The harmattan",
+  "description": "The dry harmattan wind has blown in from the desert. Dust covers everything, and everyone has a cough.",
+  "category": "Health",
+  "minAge": 6,
+  "weight": 2,
+  "requires": [
+   "region_west_african"
+  ],
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Keep the house sealed",
+    "outcome": "You swept twice a day and kept damp cloths at the windows.",
+    "effects": {
+     "discipline": 3,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Enjoy the cool mornings",
+    "outcome": "The mornings were chilly for once. You wore a jumper and felt very glamorous.",
+    "effects": {
+     "happiness": 3,
+     "health": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "east_african_harambee",
+  "title": "A harambee",
+  "description": "The community is holding a fundraiser to build a new classroom. Everyone is pulling together.",
+  "category": "Community",
+  "minAge": 10,
+  "weight": 2,
+  "requires": [
+   "region_east_african"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Give what you can",
+    "outcome": "You gave a little. The new classroom has your name on the list of helpers.",
+    "effects": {
+     "money": -100,
+     "karma": 6,
+     "happiness": 4
+    }
+   },
+   {
+    "text": "Help build it",
+    "outcome": "You mixed cement with your neighbours for three Saturdays.",
+    "effects": {
+     "karma": 5,
+     "health": 2,
+     "discipline": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "east_african_long_drought",
+  "title": "The long rains don’t come",
+  "description": "The rains are late, and then they don’t come at all. Water is getting expensive.",
+  "category": "Lifestyle",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_east_african"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Carry water for your family",
+    "outcome": "You made the trip to the borehole every morning before the day began.",
+    "effects": {
+     "discipline": 5,
+     "health": -2,
+     "stress": 4
+    }
+   },
+   {
+    "text": "Help start a water tank project",
+    "outcome": "You helped a church group buy tanks to catch the next rain.",
+    "effects": {
+     "karma": 6,
+     "stress": 3,
+     "smarts": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "horn_of_africa_coffee_ceremony",
+  "title": "The coffee ceremony",
+  "description": "Your grandmother is roasting coffee beans over the coals for the coffee ceremony. The neighbours are drifting in.",
+  "category": "Family",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_horn_of_africa",
+   "grandparent"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Stay for all three cups",
+    "outcome": "You stayed for the third cup, the blessing. The stories got better with each one.",
+    "effects": {
+     "happiness": 6,
+     "stress": -4,
+     "karma": 1
+    }
+   },
+   {
+    "text": "Learn to roast the beans",
+    "outcome": "Your first batch burned. Your second was perfect, and Grandma said so.",
+    "effects": {
+     "happiness": 5,
+     "smarts": 1,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "horn_of_africa_locusts",
+  "title": "The locusts",
+  "description": "A swarm of locusts has darkened the sky over the farms. They are eating everything green.",
+  "category": "Community",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_horn_of_africa"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Bang pots to drive them off",
+    "outcome": "You banged a saucepan in the fields for hours. It helped, a little.",
+    "effects": {
+     "stress": 6,
+     "karma": 2,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Help the farmers afterwards",
+    "outcome": "You helped your neighbours clear the damage and replant.",
+    "effects": {
+     "karma": 6,
+     "health": -2,
+     "stress": 4
+    }
+   }
+  ]
+ },
+ {
+  "id": "southern_african_braai",
+  "title": "The family braai",
+  "description": "It is a long weekend, and the whole family is gathering for a braai that will last until dark.",
+  "category": "Family",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_southern_african"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Man the fire",
+    "outcome": "Your uncle handed you the tongs for the first time. It felt like a promotion.",
+    "effects": {
+     "happiness": 6,
+     "discipline": 2,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Play cricket in the garden",
+    "outcome": "You hit the ball over the wall twice and had to fetch it both times.",
+    "effects": {
+     "happiness": 6,
+     "health": 1,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "southern_african_load_shedding",
+  "title": "The power cuts",
+  "description": "The power has been cut for hours every day this month. The schedule changes every week.",
+  "category": "Lifestyle",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_southern_african"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Plan around the schedule",
+    "outcome": "You charged everything in the good hours and cooked by gas light. You got good at it.",
+    "effects": {
+     "discipline": 4,
+     "stress": 4
+    }
+   },
+   {
+    "text": "Get a small solar panel",
+    "outcome": "It was expensive, but the lights stayed on.",
+    "effects": {
+     "money": -500,
+     "stress": -2,
+     "happiness": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "pacific_islander_umu_feast",
+  "title": "The earth-oven feast",
+  "description": "The whole village is digging the earth oven for a feast. The food will cook under hot stones all morning.",
+  "category": "Community",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_pacific_islander"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Help wrap the food",
+    "outcome": "You wrapped taro and fish in leaves with the aunties, who teased you kindly.",
+    "effects": {
+     "happiness": 6,
+     "karma": 3,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Join the dancing",
+    "outcome": "You danced in front of everyone and forgot to be shy.",
+    "effects": {
+     "happiness": 7,
+     "stress": -3,
+     "looks": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "pacific_islander_cyclone_season",
+  "title": "The cyclone",
+  "description": "A cyclone is heading for the islands. Boats are being pulled up and windows boarded.",
+  "category": "Community",
+  "minAge": 6,
+  "weight": 2,
+  "requires": [
+   "region_pacific_islander"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Shelter in the church hall",
+    "outcome": "You spent the night with half the village in the church hall, singing over the wind.",
+    "effects": {
+     "stress": 6,
+     "karma": 2,
+     "happiness": -2
+    }
+   },
+   {
+    "text": "Help clear up after",
+    "outcome": "You spent a week clearing fallen palms and fixing roofs.",
+    "effects": {
+     "karma": 6,
+     "health": -2,
+     "discipline": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "caucasus_supra",
+  "title": "The supra",
+  "description": "A family feast, the supra, has gone on for hours. The toastmaster has made eleven toasts so far.",
+  "category": "Family",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_caucasus",
+   "grandparent"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Make a toast of your own",
+    "outcome": "You toasted your grandparents. The room went quiet, then cheered.",
+    "effects": {
+     "happiness": 7,
+     "karma": 2,
+     "stress": -2
+    }
+   },
+   {
+    "text": "Sing with the old men",
+    "outcome": "You joined the table songs. Your voice cracked and nobody minded.",
+    "effects": {
+     "happiness": 6,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "caucasus_mountain_road",
+  "title": "The road is closed",
+  "description": "A landslide has closed the only mountain road to your grandparents’ village.",
+  "category": "Family",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_caucasus",
+   "grandparent"
+  ],
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Walk the long way",
+    "outcome": "You hiked the old shepherds’ path for six hours. They cried when they saw you.",
+    "effects": {
+     "health": 2,
+     "karma": 4,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Call every day until it opens",
+    "outcome": "You called every evening. Your grandfather told you the same story four times.",
+    "effects": {
+     "happiness": 2,
+     "stress": 3,
+     "karma": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "mongolian_naadam",
+  "title": "Naadam",
+  "description": "The summer festival is here: wrestling, archery and horse races across the open steppe.",
+  "category": "Community",
+  "minAge": 5,
+  "weight": 2,
+  "requires": [
+   "region_mongolian"
+  ],
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Cheer the child jockeys",
+    "outcome": "You screamed until you were hoarse as the horses came over the hill.",
+    "effects": {
+     "happiness": 7,
+     "stress": -3
+    }
+   },
+   {
+    "text": "Try the archery",
+    "outcome": "You hit the target once. The old archers clapped anyway.",
+    "effects": {
+     "happiness": 5,
+     "discipline": 2,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "mongolian_dzud",
+  "title": "The hard winter",
+  "description": "A brutal winter, a dzud, has frozen the grazing land. Herders are losing their animals.",
+  "category": "Community",
+  "minAge": 8,
+  "weight": 2,
+  "requires": [
+   "region_mongolian"
+  ],
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Help the herders",
+    "outcome": "You helped carry feed to a family’s winter camp.",
+    "effects": {
+     "karma": 6,
+     "health": -3,
+     "stress": 5
+    }
+   },
+   {
+    "text": "Donate warm clothes",
+    "outcome": "You gathered coats and boots from the whole building.",
+    "effects": {
+     "karma": 5,
+     "stress": 2
+    }
+   }
+  ]
  }
 ]

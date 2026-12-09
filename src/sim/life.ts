@@ -5,7 +5,9 @@ import {findClub} from '../data/clubs.ts'
 import {discover} from './achievements.ts'
 import {log, transfer} from './effects.ts'
 import {allowanceByWealth, catchUp} from './growingUp.ts'
-import {livingChildren, newcomer, person, randomName, surname} from './people.ts'
+import {findNaming} from '../data/naming/index.ts'
+import {childName, fatherFor, fullName, namingOf, splitName} from './naming.ts'
+import {livingChildren, newcomer, person} from './people.ts'
 import {formatMoney, netWorth} from './queries.ts'
 import {chance, pick, roll, uid} from './random.ts'
 import {joinClub} from './school.ts'
@@ -15,28 +17,41 @@ const startingMoney: Record<string, number> = {Modest: 20, Comfortable: 75, Affl
 
 /** A newborn with a generated family. Omitted details are randomized. */
 export function createLife(
-  name = randomName(),
+  name?: string,
   gender = pick(genders),
   country = pick(detailedCountries),
   city = pick(countries[country].cities),
   tone: Tone = 'Standard',
 ): Life {
-  const familyName = surname(name)
+  // Family is named by the birth country's region. A typed name is split by the region's order,
+  // and where the rule passes a family name on, the father (and for a double name, the mother) carries it.
+  const naming = namingOf(country)
+  const rule = findNaming(naming).surnames
+  const typed = name?.trim() ? splitName(naming, name) : null
+  const passesOn = typed?.familyName && ['inherited', 'gendered', 'double'].includes(rule)
   const wealth = pick(['Modest', 'Comfortable', 'Affluent'])
   const family: Person[] = []
-  const relative = (role: Role, age: number) => {
-    const p = person(role, age, familyName, [name.trim(), ...family.map(p => p.name)])
+  let player = typed ?? {name: '', familyName: ''}
+  const relative = (role: Role, age: number, opts: Parameters<typeof person>[3] = {}) => {
+    const p = person(role, age, naming, {...opts, taken: [player.name, ...family.map(p => p.name)]})
     family.push(p)
     return p
   }
-  const mother = relative('Mother', roll(22, 38))
-  const father = relative('Father', roll(23, 42))
-  relative('Grandparent', mother.age + roll(22, 35))
-  relative('Aunt', mother.age + roll(-4, 8))
-  if (chance(0.55)) relative('Sibling', roll(1, 9))
+  const typedWords = typed?.name.split(' ') ?? []
+  const mothersName = rule === 'double' && typedWords.length >= 3 ? typedWords[typedWords.length - 1] : undefined
+  const mother = relative('Mother', roll(22, 38), mothersName ? {line: {name: mothersName, familyName: mothersName}} : {})
+  const father = relative('Father', roll(23, 42), passesOn ? {line: {name: typed!.name, familyName: typed!.familyName}} : {})
+  // A typed patronym names the father: "Jónsdóttir" means he is Jón.
+  const fathersGiven = rule === 'patronymic' && typed?.familyName ? fatherFor(naming, gender, typed.familyName) : undefined
+  if (fathersGiven) father.name = fullName(naming, fathersGiven, father.familyName ?? '', 'Male')
+  if (!typed) player = childName(naming, gender, [father, mother])
+  relative('Grandparent', mother.age + roll(22, 35), {line: father})
+  relative('Aunt', mother.age + roll(-4, 8), {line: father})
+  if (chance(0.55)) relative('Sibling', roll(1, 9), {parents: [father, mother]})
 
   const l: Life = {
-    id: uid(), name: name.trim(), gender, country, city, birthCountry: country,
+    id: uid(), name: player.name, gender, country, city, birthCountry: country,
+    naming, familyName: player.familyName, world: {events: []}, generated: null,
     birthday: pick(months) + ' ' + roll(1, 28),
     birthYear: 2026, age: 0, generation: 1, alive: true, ending: '', inherited: false,
     trait: pick(traits), wealth,
@@ -90,7 +105,7 @@ export function starter(): Save {
     l.age = age
     log(l, category, title, text)
   }
-  return {version: 9, active: l.id, lives: [l], earned: ['birth']}
+  return {version: 10, active: l.id, lives: [l], earned: ['birth']}
 }
 
 /** How each relative's role changes when the story passes to one of the player's children. */
@@ -104,8 +119,11 @@ export function continueLife(parent: Life, childId: string): Life {
   const child = parent.family.find(p => p.id === childId && p.role === 'Child' && p.alive)
   if (parent.alive || parent.inherited || !child) throw Error('Choose a living child from a completed life.')
 
-  const l = createLife(child.name, undefined, parent.country, parent.city, parent.tone)
+  const l = createLife(child.name, child.gender, parent.country, parent.city, parent.tone)
   l.economy = {...parent.economy}
+  l.world = JSON.parse(JSON.stringify(parent.world))
+  l.naming = child.naming ?? parent.naming
+  l.familyName = child.familyName ?? parent.familyName
   l.age = child.age
   l.birthYear = parent.birthYear + parent.age - child.age
   l.trait = child.trait
@@ -113,8 +131,8 @@ export function continueLife(parent: Life, childId: string): Life {
   l.parentLife = parent.id
   l.stats.health = child.health
 
-  const ancestor = person(parent.gender === 'Female' ? 'Mother' : parent.gender === 'Male' ? 'Father' : 'Parent', parent.age)
-  Object.assign(ancestor, {id: parent.id, name: parent.name, alive: false, trait: parent.trait})
+  const ancestor = person(parent.gender === 'Female' ? 'Mother' : parent.gender === 'Male' ? 'Father' : 'Parent', parent.age, parent.naming)
+  Object.assign(ancestor, {id: parent.id, name: parent.name, familyName: parent.familyName, alive: false, trait: parent.trait})
 
   l.family = []
   for (const member of parent.family) {

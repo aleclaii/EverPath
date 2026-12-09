@@ -1,4 +1,6 @@
+import {countries} from '../data/countries.ts'
 import {allowanceByWealth, catchUp} from './growingUp.ts'
+import {findStory} from './stories.ts'
 import type {Job, Life} from './types.ts'
 import {formTeam, genericObjectives, newCompany, newProject} from './work.ts'
 
@@ -67,6 +69,14 @@ const steps: Record<number, (save: Fields) => Fields> = {
       return {...life, job, tone: 'Standard', tension: 30, economy: {downturn: 0}}
     }) : save.lives,
   }),
+  // Version 10 named people by region and added the world. Existing names stay as they are: each
+  // person's family name is their last word. The player and blood relatives take the birth country's
+  // region; everyone else the region where the player lives now.
+  9: save => ({
+    ...save,
+    version: 10,
+    lives: Array.isArray(save.lives) ? save.lives.map(upgradeLifeToV10) : save.lives,
+  }),
   // Version 4 replaced the driving license flag with a list of licenses (car, motorcycle, boat, pilot).
   3: save => ({
     ...save,
@@ -94,12 +104,28 @@ function recallMemories(value: unknown) {
   return {...value, family}
 }
 
+const bloodRoles = ['Mother', 'Father', 'Parent', 'Grandparent', 'Great-grandparent', 'Aunt', 'Uncle', 'Cousin', 'Sibling', 'Half-sibling', 'Niece or nephew', 'Child', 'Grandchild']
+const lastWord = (name: unknown) => typeof name === 'string' ? name.trim().split(/\s+/).at(-1) ?? '' : ''
+const namingIn = (country: unknown) => countries[country as string]?.naming ?? 'english-speaking'
+
+function upgradeLifeToV10(life: unknown) {
+  if (!isObject(life)) return life
+  const birth = namingIn(life.birthCountry)
+  const here = namingIn(life.country)
+  const family = Array.isArray(life.family) ? life.family.map(p => isObject(p)
+    // People an earlier upgrade step made (coworkers, catch-up family) already follow the new rules.
+    ? {...p, naming: typeof p.naming === 'string' ? p.naming : bloodRoles.includes(p.role as string) ? birth : here, familyName: typeof p.familyName === 'string' ? p.familyName : lastWord(p.name)}
+    : p) : life.family
+  const pending = typeof life.pending === 'string' && !findStory(life.pending) ? null : life.pending
+  return {...life, family, pending, naming: birth, familyName: lastWord(life.name), world: {events: []}, generated: null}
+}
+
 function upgradeJobToV5(value: unknown) {
   if (!isObject(value) || !isObject(value.job)) return value
   const {performance, ...old} = value.job
   const life = {...value, family: Array.isArray(value.family) ? [...value.family] : value.family} as unknown as Life
   try {
-    const job = {...old, company: newCompany(old.track as string), points: Math.max(0, Math.round((performance as number) - 40)), misses: 0, warned: false, finished: 0, reviewed: 0} as Omit<Job, 'project'>
+    const job = {...old, company: newCompany(old.track as string, countries[value.country as string]?.naming), points: Math.max(0, Math.round((performance as number) - 40)), misses: 0, warned: false, finished: 0, reviewed: 0} as Omit<Job, 'project'>
     life.job = {...job, project: newProject(job)}
     formTeam(life)
   } catch {

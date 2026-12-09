@@ -2,6 +2,7 @@ import type {ReactNode} from 'react'
 import {useGame} from '../app/GameContext.tsx'
 import type {Page} from '../app/navigation.ts'
 import {findSpecies} from '../data/pets.ts'
+import {givenOf} from '../sim/naming.ts'
 import type {Person, Pet} from '../sim/types.ts'
 import {Meter} from './components.tsx'
 import {Icon} from './Icon.tsx'
@@ -42,7 +43,7 @@ export function PeopleList({title, children}: {title: string; children: ReactNod
 }
 
 /** "Arden, Robin and 2 more" */
-export function namePreview(names: string[]) {
-  const first = names.slice(0, 2).map(n => n.split(' ')[0])
-  return names.length > 2 ? `${first.join(', ')} and ${names.length - 2} more` : first.join(' and ')
+export function namePreview(people: {name: string; naming?: string}[]) {
+  const first = people.slice(0, 2).map(givenOf)
+  return people.length > 2 ? `${first.join(', ')} and ${people.length - 2} more` : first.join(' and ')
 }

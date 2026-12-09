@@ -1,3 +1,4 @@
+import {givenOf} from './naming.ts'
 import {activePeople, parents} from './people.ts'
 import type {Choice, Life, Person, Story} from './types.ts'
 
@@ -32,6 +33,9 @@ export const cast: Record<string, (l: Life, people: Person[]) => Person | undefi
   distantChild: (_, people) => coolest(people.filter(p => p.role === 'Child' && p.age >= 16 && p.bond < 40)),
   grandchild: (_, people) => closest(people.filter(p => p.role === 'Grandchild')),
   sibling: (_, people) => closest(people.filter(p => ['Sibling', 'Half-sibling', 'Stepsibling'].includes(p.role))),
+  // A sibling old enough to be called up to a war, and one who was (sibling_called_up leaves the memory).
+  adultSibling: (_, people) => closest(people.filter(p => ['Sibling', 'Half-sibling', 'Stepsibling'].includes(p.role) && p.age >= 18 && p.age <= 45)),
+  servingSibling: (_, people) => closest(people.filter(p => ['Sibling', 'Half-sibling', 'Stepsibling'].includes(p.role) && remembers(p, 'serving'))),
 }
 
 /** The person a story is about, if it names one. */
@@ -39,7 +43,7 @@ export const castMember = (l: Life, s: Pick<Story, 'about'>) => s.about ? cast[s
 
 /** Fill {name} and {first} with the person a story is about ("someone" if they are gone). */
 function fill(text: string, p: Person | undefined) {
-  return text.replace(/\{name\}/g, p?.name ?? 'someone').replace(/\{first\}/g, p?.name.split(' ')[0] ?? 'someone')
+  return text.replace(/\{name\}/g, p?.name ?? 'someone').replace(/\{first\}/g, p ? givenOf(p) : 'someone')
 }
 
 /** The story as the player reads it, with its person named. */

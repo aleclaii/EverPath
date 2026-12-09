@@ -1,25 +1,29 @@
-import {firstNames, lastNames, occupations, traits} from '../data/people.ts'
+import {occupations, traits} from '../data/people.ts'
+import {childName, pickNaming, randomName, sameLine, type Parent} from './naming.ts'
 import {pick, roll, uid} from './random.ts'
 import type {Life, Person, Role} from './types.ts'
 
 export const parentRoles: Role[] = ['Mother', 'Father', 'Parent']
 export const partnerRoles: Role[] = ['Partner', 'Spouse']
 
-export const randomName = () => pick(firstNames) + ' ' + pick(lastNames)
-export const surname = (name: string) => name.trim().split(/\s+/).at(-1)!
 export const initials = (name: string) => name.split(' ').map(part => part[0]).slice(0, 2).join('')
 
 const femaleRoles: Role[] = ['Mother', 'Aunt']
 const maleRoles: Role[] = ['Father', 'Uncle']
 
-/** A new person. Their full name is never one of `taken`, such as the player's. */
-export function person(role: Role, age: number, lastName?: string, taken: string[] = []): Person {
-  let name = ''
-  for (let tries = 0; tries < 20 && (!name || taken.includes(name)); tries++) name = pick(firstNames) + ' ' + (lastName || pick(lastNames))
-  const occupation = age < 18 ? 'Student' : age >= 66 ? 'Retired' : ''
+/**
+ * A new person named by the `naming` region: a child of `parents`, a relative on `line`'s side
+ * (sharing their family name), or a stranger. Their full name is never one of `taken`.
+ */
+export function person(role: Role, age: number, naming: string, opts: {parents?: Parent[]; line?: Parent; taken?: string[]} = {}): Person {
   const gender = femaleRoles.includes(role) ? 'Female' : maleRoles.includes(role) ? 'Male' : pick(['Female', 'Male'])
+  const taken = opts.taken ?? []
+  const make = () => opts.parents ? childName(naming, gender, opts.parents) : opts.line ? sameLine(naming, gender, opts.line) : randomName(naming, gender)
+  let named = make()
+  for (let tries = 0; tries < 20 && taken.includes(named.name); tries++) named = make()
+  const occupation = age < 18 ? 'Student' : age >= 66 ? 'Retired' : ''
   return {
-    id: uid(), name, role, gender, age,
+    id: uid(), name: named.name, naming, familyName: named.familyName, role, gender, age,
     bond: roll(52, 87),
     health: roll(64, 98),
     trait: pick(traits),
@@ -29,9 +33,17 @@ export function person(role: Role, age: number, lastName?: string, taken: string
   }
 }
 
-/** Someone new in the player's life, never sharing a full name with the player or anyone they know. */
-export const newcomer = (l: Life, role: Role, age: number, lastName?: string) =>
-  person(role, age, lastName, [l.name, ...l.family.map(p => p.name)])
+/** Names already in use around the player. */
+export const takenNames = (l: Life) => [l.name, ...l.family.map(p => p.name)]
+
+/** Someone new in the player's life, named where they live now (sometimes from elsewhere), never sharing a full name with anyone they know. */
+export const newcomer = (l: Life, role: Role, age: number) => person(role, age, pickNaming(l), {taken: takenNames(l)})
+
+/** A blood relative of the player born later (a sibling, a child), named by the player's birth region. */
+export const kin = (l: Life, role: Role, age: number, parents: Parent[]) => person(role, age, l.naming, {parents, taken: takenNames(l)})
+
+/** The player as a parent, for naming their children. */
+export const asParent = (l: Life): Parent => ({name: l.name, familyName: l.familyName, gender: l.gender, naming: l.naming})
 
 /** Living people the player is still in contact with. */
 export const activePeople = (l: Life) => l.family.filter(p => p.alive && p.contact)

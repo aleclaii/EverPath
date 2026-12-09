@@ -33,6 +33,10 @@ export interface CountrySeed {
   cost?: number
   /** Story requirement tag; defaults to the name in lower case with underscores. */
   tag?: string
+  /** The naming region (src/data/naming/) its people's names come from. */
+  naming: string
+  /** Many immigrants: 30% of new people have names from another region instead of 15%. */
+  diverse?: boolean
 }
 
 export interface Country {
@@ -58,6 +62,9 @@ export interface Country {
   medical: number
   /** False for a scaffold: playable, with its economy estimated from income and only a few cities. */
   detailed: boolean
+  /** The naming region its people's names come from. */
+  naming: string
+  diverse: boolean
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100
@@ -95,6 +102,8 @@ function build(seed: CountrySeed, continent: Continent): Country {
     wages,
     medical: seed.medical ?? Math.round(10 + 40 * wages),
     detailed: seed.tax !== undefined && seed.medical !== undefined,
+    naming: seed.naming,
+    diverse: seed.diverse ?? false,
   }
 }
 
@@ -109,6 +118,16 @@ export const countries: Record<string, Country> = Object.fromEntries(
 
 /** Every country name, alphabetical. */
 export const countryNames = Object.keys(countries).sort((a, b) => a.localeCompare(b))
+
+/** Countries whose name takes "the" in a sentence. */
+const takesThe = new Set([
+  'Bahamas', 'Central African Republic', 'Comoros', 'Democratic Republic of the Congo', 'Dominican Republic', 'Gambia', 'Maldives',
+  'Marshall Islands', 'Netherlands', 'Philippines', 'Republic of the Congo', 'Seychelles', 'Solomon Islands', 'United Arab Emirates',
+  'United Kingdom', 'United States',
+])
+
+/** A country's name as it reads in a sentence: "the Netherlands", "France". */
+export const countryPhrase = (name: string) => takesThe.has(name) ? `the ${name}` : name
 
 /** Countries with full detail; random new lives start in one of these. */
 export const detailedCountries = countryNames.filter(n => countries[n].detailed)

@@ -1,6 +1,6 @@
 import {remember} from '../cast.ts'
 import {applyEffects, transfer} from '../effects.ts'
-import {partnerOf, partnerRoles, newcomer, surname} from '../people.ts'
+import {asParent, kin, partnerOf, partnerRoles, newcomer} from '../people.ts'
 import {formatMoney, isAdult} from '../queries.ts'
 import {chance, clamp, roll} from '../random.ts'
 import {findKit} from '../../data/workProjects.ts'
@@ -35,7 +35,7 @@ export const relationshipActions: ActionSource = l => {
   if (isAdult(l)) out.push(meetPeople({
     id: 'adopt', name: 'Adopt a child', description: 'Welcome a child into your family.', icon: 'sprout', cost: 1200, limit: 1,
     run: () => {
-      const child = newcomer(l, 'Child', roll(0, 4), surname(l.name))
+      const child = kin(l, 'Child', roll(0, 4), [asParent(l)])
       l.family.push(child)
       return `You welcomed ${child.name} into your family.`
     },
@@ -43,7 +43,7 @@ export const relationshipActions: ActionSource = l => {
   if (isAdult(l) && partner) out.push(meetPeople({
     id: 'baby', name: 'Plan for a child', description: `Grow your family with ${partner.name}.`, icon: 'sprout', cost: 200, limit: 1,
     run: () => {
-      const baby = newcomer(l, 'Child', 0, surname(l.name))
+      const baby = kin(l, 'Child', 0, [asParent(l), partner])
       l.family.push(baby)
       applyEffects(l, {happiness: 9, stress: 5})
       return `You and ${partner.name} welcomed ${baby.name} into the family.`
