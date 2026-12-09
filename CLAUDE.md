@@ -68,6 +68,8 @@ When `Life` or `Save` changes shape, do all of these together:
 
 - Each story `id` must be unique, and each `requires` condition must exist in `storyConditions()` in `src/sim/stories.ts`. Tests check both.
 - Check for an existing story on the same theme before adding one.
+- Every choice costs something or trades: none may be at least as good as another on every effect, and all-upside stories need `"gift": true` (at most 15%). The kindest choice may be best by `choiceNet` in at most half of the stories where karma differs. `tests/choices.test.ts` checks stories and templates. Pin `mood` and `intensity` on a story if a change to its effects would move its label.
+- Discipline, karma and stress are hidden: never show their numbers (cards, previews, objectives, goal details, help text). Use `statWord()` from `src/data/statWords.ts`, and only `visibleStats` in `changes()`.
 - When editing the file with a script, keep its format: 1-space indentation and real Unicode characters (Python: `json.dump(..., indent=1, ensure_ascii=False)`).
 
 ## Interface rules
