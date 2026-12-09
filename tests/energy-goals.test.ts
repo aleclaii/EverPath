@@ -16,7 +16,7 @@ import {changes} from '../src/ui/outcome.ts'
 function adult(age = 30): Life {
   const l = createLife('Sam Rivera', 'Female', 'United States', 'Portland')
   Object.assign(l, {age, pending: null, trait: 'Curious'})
-  Object.assign(l.stats, {health: 80, stress: 30})
+  Object.assign(l.stats, {health: 80, stress: 30, happiness: 60, karma: 50})
   return l
 }
 

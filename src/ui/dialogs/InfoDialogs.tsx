@@ -6,6 +6,7 @@ import {Icon} from '../Icon.tsx'
 import {Journal} from '../Journal.tsx'
 import {Modal} from '../Modal.tsx'
 import {Firsts, SkillList} from '../school.tsx'
+import {diminishingNote, statHelp} from '../theme.ts'
 
 const menuPages: [Section, string][] = [
   ['Life overview', 'life'], ['Relationships', 'people'], ['Activities', 'activities'],
@@ -44,7 +45,8 @@ export function ProfileDialog() {
     <Modal title="Character profile">
       <Metrics items={[['Personality', l.trait], ['Family background', l.wealth]]} />
       <div className="profile-details"><span>{l.gender}</span> · Born {l.birthday}, {l.birthYear} in {l.birthCountry}</div>
-      <div className="all-stats">{statNames.map(s => <StatCard key={s} name={s} value={l.stats[s]} />)}</div>
+      <div className="all-stats">{statNames.map(s => <StatCard key={s} name={s} value={l.stats[s]} help={statHelp[s]} />)}</div>
+      <p className="profile-details">{diminishingNote}</p>
       <h3 className="profile-heading">Skills</h3>
       <SkillList l={l} />
       {l.firsts.length > 0 && <><h3 className="profile-heading">Firsts</h3><Firsts l={l} /></>}

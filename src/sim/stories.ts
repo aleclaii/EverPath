@@ -72,7 +72,8 @@ export function selectStory(l: Life) {
   if (!pool.length) pool = all
 
   const weight = (s: Story) =>
-    (s.weight || 1) * (s.requires?.length ? 2 : 1) * (l.trait === 'Curious' && s.category === 'Education' ? 1.5 : 1)
+    // Stories about the player's own people matter most, so they come up more often.
+    (s.weight || 1) * (s.requires?.length ? 2 : 1) * (s.about ? 2 : 1) * (l.trait === 'Curious' && s.category === 'Education' ? 1.5 : 1)
   let ticket = Math.random() * pool.reduce((sum, s) => sum + weight(s), 0)
   return pool.find(s => (ticket -= weight(s)) <= 0) || pool[0]
 }

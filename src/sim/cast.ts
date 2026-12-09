@@ -37,16 +37,15 @@ export const cast: Record<string, (l: Life, people: Person[]) => Person | undefi
 /** The person a story is about, if it names one. */
 export const castMember = (l: Life, s: Pick<Story, 'about'>) => s.about ? cast[s.about]?.(l, activePeople(l)) : undefined
 
-/** Fill {name} and {first} with the person a story is about. */
+/** Fill {name} and {first} with the person a story is about ("someone" if they are gone). */
 function fill(text: string, p: Person | undefined) {
-  if (!p) return text
-  return text.replace(/\{name\}/g, p.name).replace(/\{first\}/g, p.name.split(' ')[0])
+  return text.replace(/\{name\}/g, p?.name ?? 'someone').replace(/\{first\}/g, p?.name.split(' ')[0] ?? 'someone')
 }
 
 /** The story as the player reads it, with its person named. */
 export function tell(l: Life, s: Story): Story {
+  if (!s.about) return s
   const p = castMember(l, s)
-  if (!p) return s
   const choice = (c: Choice): Choice => ({...c, text: fill(c.text, p), outcome: fill(c.outcome, p)})
   return {...s, title: fill(s.title, p), description: fill(s.description, p), choices: s.choices.map(choice)}
 }

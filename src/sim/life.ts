@@ -2,7 +2,7 @@ import {countries, countryNames} from '../data/countries.ts'
 import {genders, months, traits} from '../data/people.ts'
 import {findClub} from '../data/clubs.ts'
 import {discover} from './achievements.ts'
-import {log} from './effects.ts'
+import {log, transfer} from './effects.ts'
 import {allowanceByWealth, catchUp} from './growingUp.ts'
 import {livingChildren, newcomer, person, randomName, surname} from './people.ts'
 import {formatMoney, netWorth} from './queries.ts'
@@ -125,7 +125,9 @@ export function continueLife(parent: Life, childId: string): Life {
   catchUp(l)
 
   l.entries = []
-  l.money = Math.max(0, Math.floor(netWorth(parent) / livingChildren(parent).length))
+  l.money = 0
+  l.ledger = []
+  transfer(l, Math.max(0, Math.floor(netWorth(parent) / livingChildren(parent).length)), 'Inheritance')
   log(l, 'Milestone', 'A story continues', `You inherited ${formatMoney(l, l.money)} from ${parent.name} and began the next chapter of your family story.`)
   parent.inherited = true
   discover(l)

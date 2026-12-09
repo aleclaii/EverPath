@@ -11,7 +11,7 @@ export const lifestyleActions: ActionSource = l => {
   const out: ActionSpec[] = activities
     .filter(a => l.age >= a.minAge && l.age <= (a.maxAge ?? 150) && (!a.needs || l.firsts.includes(a.needs)))
     .map(a => ({
-      id: a.id, name: a.name, description: a.description, icon: a.icon, emoji: a.emoji, group: a.group, category: 'Lifestyle', cost: a.cost,
+      id: a.id, name: a.name, description: a.description, icon: a.icon, emoji: a.emoji, group: a.group, category: 'Lifestyle', cost: a.cost, preview: a.effects,
       run: () => {
         applyEffects(l, a.effects)
         trainAll(l, a.skills)

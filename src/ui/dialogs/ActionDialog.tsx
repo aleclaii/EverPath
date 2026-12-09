@@ -2,11 +2,16 @@ import {useGame} from '../../app/GameContext.tsx'
 import {findAction, findInteraction} from '../../sim/actions/index.ts'
 import {energyLeft} from '../../sim/energy.ts'
 import {formatMoney} from '../../sim/queries.ts'
-import type {Life} from '../../sim/types.ts'
+import {statNames, type Effects, type Life} from '../../sim/types.ts'
 import {Icon} from '../Icon.tsx'
 import {Modal} from '../Modal.tsx'
 import {changes} from '../outcome.ts'
-import {categoryTheme} from '../theme.ts'
+import {capitalize, categoryTheme, statEmoji} from '../theme.ts'
+
+/** "😊 +4 Happiness · 🌩️ −3 Stress" for an action's stat changes, or '' when it changes none. */
+function previewText(effects: Effects) {
+  return statNames.filter(s => effects[s]).map(s => `${statEmoji[s]} ${effects[s]! > 0 ? '+' : '−'}${Math.abs(effects[s]!)} ${capitalize(s)}`).join(' · ')
+}
 
 /** Details and confirmation for one action, or for an interaction with a person when `personId` is set. */
 export function ActionDialog({actionId, personId}: {actionId: string; personId?: string}) {
@@ -32,6 +37,7 @@ export function ActionDialog({actionId, personId}: {actionId: string; personId?:
           <dt>Cost</dt><dd>{action.cost ? formatMoney(l, action.cost) : 'Free'}</dd>
           <dt>Effect this year</dt><dd>{action.remaining === Infinity ? 'Every time' : action.remaining ? `${action.remaining} more ${action.remaining === 1 ? 'time' : 'times'}` : 'Used up until you age up'}</dd>
           {energy !== null && action.remaining !== Infinity && action.remaining > 0 && <><dt>Energy</dt><dd>⚡ 1 of {energy} left</dd></>}
+          {action.preview && previewText(action.preview) && <><dt>Changes</dt><dd>{previewText(action.preview)}</dd></>}
         </dl>
         {action.reason && <p className="notice">{action.reason}</p>}
         <button className="btn primary" disabled={!!action.reason} onClick={perform}>{action.name}</button>

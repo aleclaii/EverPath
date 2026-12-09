@@ -12,19 +12,24 @@ import {currentTrack, formatMoney, hasHome, isStudent, jobTitle, salary} from '.
 import {freeHours} from './schedule.ts'
 import {clubYear, gradeYear, leaveSchoolLife, reportCard, schoolStage, startClass, startSubjects} from './school.ts'
 import {selectStory} from './stories.ts'
-import type {Life} from './types.ts'
+import type {Business, Life} from './types.ts'
 import {checkDeadline, fameNeeded, keepBossAhead, officeYear, pointsNeeded, workEvent} from './work.ts'
+
+/**
+ * A shop's yearly profit. Each employee adds less than the last, so profit peaks at about 14 staff.
+ * Prices trade steadiness for upside: budget is steady, premium is a gamble with a slight edge.
+ */
+export function businessProfit(shop: Business) {
+  const luck = shop.price === 1 ? roll(85, 115) : shop.price === 3 ? roll(25, 195) : roll(60, 140)
+  return Math.round((5000 + 3800 * shop.staff ** 0.8) * luck / 100 - shop.staff * 1800)
+}
 
 /** Income, taxes, living costs, debt and asset values for the year. */
 export function finances(l: Life) {
   const country = countries[l.country]
   const pay = salary(l)
   const pocketMoney = l.age >= 6 && l.age < 18 ? l.allowance : 0
-  let profit = 0
-  if (l.business) {
-    const {staff, price} = l.business
-    profit = Math.round((5000 + staff * 3800) * (1 + (price - 2) * 0.1) * (roll(55, 145) / 100) - staff * 1800)
-  }
+  const profit = l.business ? businessProfit(l.business) : 0
   const income = Math.round((pay + partTimePay(l)) * (1 - country.tax)) + l.pension + pocketMoney + profit
 
   if (l.debt > 0) l.debt = Math.round(l.debt * 1.04)
@@ -159,7 +164,8 @@ export function familyYear(l: Life) {
     p.health = clamp(p.health + (p.age > 60 ? -roll(0, 3) : roll(-1, 1)))
     p.bond = clamp(p.bond + roll(-2, 1))
 
-    if (p.age >= 105 || (p.age > 68 && chance((p.age - 68) * 0.0017))) {
+    // Poor health makes an older relative likelier to pass away.
+    if (p.age >= 105 || (p.age > 60 && chance(Math.max(0, p.age - 68) * 0.0017 + (100 - p.health) * 0.0004))) {
       p.alive = false
       log(l, 'Family', 'Remembering ' + p.name, `${p.name} passed away at age ${p.age}.`)
       if (['Mother', 'Father', 'Grandparent'].includes(p.role) && p.bond >= 50) {
@@ -182,9 +188,12 @@ export function familyYear(l: Life) {
 /** Yearly stat drift, new illnesses, and the chance that this life ends. */
 export function healthYear(l: Life) {
   applyEffects(l, {
-    health: (l.age > 56 ? -roll(0, 2) : roll(-2, 2)) - (l.illness ? 2 : 0) - (l.stats.stress > 75 ? 1 : 0),
-    happiness: roll(-2, 2),
-    stress: roll(-2, 2),
+    health: (l.age > 56 ? -roll(0, 2) : roll(-2, 2)) - (l.illness ? 2 : 0) - (l.stats.stress > 75 ? 1 : 0) - (l.stats.happiness < 25 ? 2 : 0),
+    // Moods drift back toward ordinary: high spirits need keeping up, stress eases with time,
+    // and a reputation fades unless you keep earning it.
+    happiness: roll(-2, 2) + Math.round((60 - l.stats.happiness) / 10),
+    stress: roll(-2, 2) + Math.round((25 - l.stats.stress) / 10),
+    karma: Math.round((50 - l.stats.karma) / 25),
     looks: l.age > 65 ? -roll(0, 1) : 0,
   })
   if (!l.illness && l.age > 2 && chance(l.age > 60 ? 0.09 : 0.035)) {

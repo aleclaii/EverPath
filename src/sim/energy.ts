@@ -8,7 +8,8 @@ export const energyKey = 'energy'
 
 /**
  * How much an adult can do in a year: one unit for every six free hours a week (about 15 with
- * no job, 9 with a full-time job), less for poor health, high stress, small children and old age.
+ * no job, 9 with a full-time job), less for poor health, high stress, low spirits, small children and
+ * old age, and more for an Ambitious personality or high happiness.
  * Every effective use of an action with a yearly limit costs one unit. Children have no budget;
  * their week of hours limits them instead. Returns null for children.
  */
@@ -20,6 +21,9 @@ export function energyMax(l: Life): number | null {
   energy -= Math.min(2, l.family.filter(p => p.alive && p.role === 'Child' && p.age < 6).length)
   if (l.age >= 75) energy -= 2
   if (l.trait === 'Ambitious') energy += 1
+  // A good mood gives you more to spend; a low one takes some away.
+  if (l.stats.happiness >= 80) energy += 1
+  if (l.stats.happiness < 30) energy -= 1
   return clamp(energy, 4, 16)
 }
 

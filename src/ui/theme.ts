@@ -1,5 +1,19 @@
 import type {Stat} from '../sim/types.ts'
 
+/** What each stat does in the rules, shown in the character profile. Keep in step with sim/. */
+export const statHelp: Record<Stat, string> = {
+  happiness: '80 or more gives an adult 1 extra energy; below 30 costs 1, and below 25 wears down health. Drifts back toward 60 each year.',
+  health: 'Below 40 costs an adult 2 energy. Low health shortens your life.',
+  smarts: 'Opens schools and careers, and helps with pitches, exams and license tests.',
+  looks: 'Raises popularity at school and the chance of a date at a dance. At 80 or more, fame grows faster in public careers.',
+  discipline: 'Over 65, grades improve each year and each press of work does an extra unit.',
+  karma: '75 or more makes people warm to you faster; 25 or less, slower. Fades toward 50 over time.',
+  stress: 'Over 70 costs an adult 2 energy, over 75 wears down health, and 80 or more burns you out at work. Eases toward 25 each year.',
+}
+
+/** Improvements count for half above 70 and a quarter above 85 (see statChange in sim/effects.ts). */
+export const diminishingNote = 'Gains count for less once a stat is high.'
+
 export const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 export const statEmoji: Record<Stat, string> = {happiness: '😊', health: '❤️', smarts: '🧠', looks: '✨', discipline: '🎯', karma: '🍀', stress: '🌩️'}

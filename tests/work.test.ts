@@ -137,6 +137,7 @@ test('story performance effects add or remove promotion points', () => {
 function employed(): Life {
   const l = createLife('Sam Rivera', 'Female', 'United States', 'Portland')
   l.age = 30
+  l.stats.karma = 50
   startJob(l, 'Business')
   l.job!.project = {...l.job!.project, steps: ['Plan', 'Build', 'Ship'], step: 0, work: 0, perStep: 2, points: 40, yearsLeft: 2, bonus: null, helpers: []}
   boss(l)!.bond = 50

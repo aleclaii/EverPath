@@ -14,12 +14,13 @@ export function Metrics({items}: {items: [label: string, value: ReactNode][]}) {
   )
 }
 
-export function StatCard({name, value}: {name: Stat; value: number}) {
+export function StatCard({name, value, help}: {name: Stat; value: number; help?: string}) {
   return (
     <div className={'stat-card ' + name}>
       <div className="stat-label"><span className="stat-icon"><Icon name={name} size={17} /></span>{capitalize(name)}</div>
       <div className="stat-value">{value}<span>%</span></div>
       <div className="track"><i style={{width: value + '%'}} /></div>
+      {help && <p className="stat-help">{help}</p>}
     </div>
   )
 }

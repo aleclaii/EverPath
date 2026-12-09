@@ -47,11 +47,13 @@ export const bankingActions: ActionSource = l => {
     },
   }))
   if (l.debt > 20000) out.push(banking({
-    id: 'insolvency', name: 'File for bankruptcy', description: 'Sell your assets to discharge debts.', icon: 'scale',
+    id: 'insolvency', name: 'File for bankruptcy', description: 'Give up your cash, savings and assets to discharge your debts.', icon: 'scale',
     run: () => {
-      Object.assign(l, {money: 0, debt: 0, assets: [], business: null})
+      // Retirement savings go too, so borrowing into them before filing gains nothing.
+      if (l.money > 0) transfer(l, -l.money, 'Bankruptcy')
+      Object.assign(l, {debt: 0, retirement: 0, assets: [], business: null})
       applyEffects(l, {stress: 15})
-      return 'Your assets were liquidated and your outstanding debts discharged.'
+      return 'Your cash, savings and assets were liquidated and your debts discharged.'
     },
   }))
   return out
@@ -81,7 +83,7 @@ export const businessActions: ActionSource = l => {
   })]
   return [
     business({
-      id: 'hire', name: 'Hire an employee', description: 'Increase payroll and capacity.', icon: 'people', cost: 1200,
+      id: 'hire', name: 'Hire an employee', description: 'More staff sell more, but each adds less than the last.', icon: 'people', cost: 1200,
       run: () => {
         shop.staff++
         shop.capital += 800
@@ -89,16 +91,16 @@ export const businessActions: ActionSource = l => {
       },
     }),
     business({
-      id: 'price', name: 'Adjust shop prices', description: 'Cycle between budget, standard and premium pricing.', icon: 'coins',
+      id: 'price', name: 'Adjust shop prices', description: `Now ${priceTiers[shop.price]}. Budget is steady; premium is a gamble with a slight edge.`, icon: 'coins',
       run: () => {
         shop.price = (shop.price % 3) + 1
         return `Your prices are now ${priceTiers[shop.price]}.`
       },
     }),
     business({
-      id: 'expand', name: 'Expand your shop', description: 'Add selling space and two employees.', icon: 'shop', cost: 5000,
+      id: 'expand', name: 'Expand your shop', description: 'Add selling space and two employees. Building work adds only part of its cost to the shop’s value.', icon: 'shop', cost: 5000,
       run: () => {
-        shop.capital += 5000
+        shop.capital += 3000
         shop.staff += 2
         return 'You opened a larger floor and hired two employees.'
       },

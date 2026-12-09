@@ -3,7 +3,7 @@ import {log, transfer} from '../effects.ts'
 import {energyKey, energyLeft} from '../energy.ts'
 import {checkGoal} from '../goals.ts'
 import {formatMoney} from '../queries.ts'
-import type {Life} from '../types.ts'
+import type {Effects, Life} from '../types.ts'
 
 /** How an action is described by the modules in this folder. */
 export interface ActionSpec {
@@ -31,6 +31,8 @@ export interface ActionSpec {
   key?: string
   /** Opens a picker dialog instead of being performed directly. */
   opens?: 'clubs' | 'market' | 'goals'
+  /** The stat changes the action makes, when they are fixed, shown before the player commits. */
+  preview?: Effects
   /** Changes the life and returns the journal text. */
   run: () => string
 }
@@ -46,6 +48,7 @@ export interface Action {
   cost: number
   reason: string
   opens?: 'clubs' | 'market' | 'goals'
+  preview?: Effects
   /** Uses left this year that still have an effect (Infinity when unlimited). */
   remaining: number
   /** Performs the action and returns the message to show. */
@@ -86,6 +89,7 @@ export function bind(l: Life, spec: ActionSpec): Action {
     emoji: spec.emoji,
     group: spec.group,
     opens: spec.opens,
+    preview: spec.preview,
     cost,
     reason: blocker(),
     remaining: remaining(),

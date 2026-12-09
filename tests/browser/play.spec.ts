@@ -204,7 +204,7 @@ test('choose a life goal and spend energy as an adult', async ({page}) => {
     const {createLife} = await import('/src/sim/life.ts')
     const l = createLife('Sam Rivera', 'Female', 'United States', 'Portland')
     Object.assign(l, {age: 30, trait: 'Curious', money: 150_000})
-    Object.assign(l.stats, {health: 80, stress: 10})
+    Object.assign(l.stats, {health: 80, stress: 10, happiness: 60, karma: 50})
     localStorage.setItem('everpath.lives.v1', JSON.stringify({version: 8, active: l.id, lives: [l], earned: ['birth']}))
   })
   await page.reload()

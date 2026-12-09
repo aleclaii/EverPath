@@ -26,7 +26,8 @@ function buy(l: Life, store: Store, item: StoreItem) {
     l.assets.push({id: uid(), name, kind, value: investmentKinds.includes(kind) ? value : Math.round(value * 0.75), upkeep: item.upkeep ?? 0})
   }
   if (item.mystery) {
-    const value = Math.round(item.price * pick([0.5, 0.8, 1, 1.5, 2, 6]))
+    // Worth a little less than the price on average, with the odd big find.
+    const value = Math.round(item.price * pick([0.1, 0.3, 0.5, 0.7, 1, 3]))
     const prize = pick(['Antique pocket watch', 'Signed baseball', 'Retro game console', 'Vintage guitar pedal', 'Old coin collection', 'Brass telescope'])
     keep(prize, value, 'Collectible')
     applyEffects(l, {happiness: value > item.price ? 5 : -1})
@@ -34,13 +35,17 @@ function buy(l: Life, store: Store, item: StoreItem) {
   }
   if (store.mortgage) l.debt += item.price - Math.round(item.price * 0.2)
   if (item.kind) keep(item.name, item.price)
+  // A kept item's effects count once a year, so buying and reselling it can't farm stats.
+  const key = 'enjoyed:' + item.id
+  if (item.kind && l.thisYear.includes(key)) return `You bought another ${item.name.toLowerCase()}. ${item.kind === 'Home' ? 'It is an investment' : 'It adds to your collection'}, but the novelty has worn off for this year.`
+  if (item.kind) l.thisYear.push(key)
   applyEffects(l, item.effects ?? {})
   trainAll(l, item.skills)
   if (item.petBond) for (const pet of l.pets) if (pet.alive) pet.bond = Math.min(100, pet.bond + item.petBond)
   return item.outcome ?? `You bought ${item.kind ? 'a ' : ''}${item.name.toLowerCase()}${store.mortgage ? ' with a mortgage' : ''}.`
 }
 
-/** A store's items as actions. Kept items can be bought any number of times; treats count three times a year. */
+/** A store's items as actions. */
 export function storeItems(l: Life, storeId: string): Action[] {
   const store = findStore(storeId)
   if (!store) return []
@@ -51,7 +56,9 @@ export function storeItems(l: Life, storeId: string): Action[] {
       ? `${formatMoney(l, item.price)} · ${formatMoney(l, item.price * 0.2)} down`
       : `${formatMoney(l, item.price)}${item.upkeep ? ` · ${formatMoney(l, item.upkeep)} a year to keep` : ''}`,
     cost: store.mortgage ? Math.round(item.price * 0.2) : item.price,
-    limit: item.kind || item.mystery ? unlimited : undefined,
+    preview: item.effects,
+    // Kept items can be bought any number of times; mystery boxes and treats count three times a year.
+    limit: item.kind ? unlimited : undefined,
     locked,
     run: () => buy(l, store, item),
   }))

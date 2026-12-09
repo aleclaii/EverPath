@@ -448,3 +448,11 @@
   color: #a3412b;
   font-weight: 650;
 }
+
+/* What a stat does, under its bar in the character profile. */
+.stat-help {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: #5a6b74;
+}

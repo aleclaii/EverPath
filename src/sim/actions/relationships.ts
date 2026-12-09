@@ -56,7 +56,7 @@ interface Interaction {
   id: string
   name: string
   description: string
-  /** Bond change; a shared personality trait adds 2 to positive changes. */
+  /** Bond change; positive changes get `warmth()` added. */
   bond: number
   cost?: number
   limit?: number
@@ -79,7 +79,11 @@ function interactionList(l: Life, p: Person): Interaction[] {
     {id: 'gift', name: 'Give a gift', description: 'Choose something thoughtful.', bond: 12, cost: 25},
   ]
   if (l.age >= 5) list.push(
-    {id: 'argue', name: 'Argue', description: 'Tell them what is bothering you.', bond: -12},
+    {id: 'argue', name: 'Argue', description: 'Get it off your chest. You’ll feel lighter; they’ll feel hurt.', bond: -12,
+      run: () => {
+        applyEffects(l, {stress: -6})
+        return `You told ${p.name} what was bothering you. You feel lighter; they feel hurt. Your bond is now ${p.bond}%.`
+      }},
     {id: 'apologize', name: 'Apologize', description: 'Acknowledge a past disagreement.', bond: 6},
   )
   if (['Classmate', 'Clubmate'].includes(p.role)) list.push({
@@ -178,10 +182,13 @@ function interactionList(l: Life, p: Person): Interaction[] {
       },
     })
     if (isAdult(l)) list.push({
-      id: 'affair', name: 'Have an affair', description: 'Risk trust in your relationship.', bond: -35,
+      id: 'affair', name: 'Have an affair', description: 'A thrill now, and an even chance that it comes out.', bond: 0,
       run: () => {
-        applyEffects(l, {karma: -8, stress: 7})
-        return `Your affair damaged trust with ${p.name}.`
+        applyEffects(l, {happiness: 8, karma: -4})
+        if (!chance(0.5)) return `You kept your affair secret from ${p.name}. For now.`
+        p.bond = clamp(p.bond - 35)
+        applyEffects(l, {karma: -4, stress: 8})
+        return `${p.name} found out about your affair. Your bond is now ${p.bond}%.`
       },
     })
   }
@@ -195,6 +202,14 @@ function interactionList(l: Life, p: Person): Interaction[] {
   return list
 }
 
+/**
+ * Extra bond from a kind gesture: 2 for a shared personality, 1 for a good reputation
+ * (karma 75 or more), and 2 less for a bad one (25 or less).
+ */
+export function warmth(l: Life, p: Person) {
+  return (p.trait === l.trait ? 2 : 0) + (l.stats.karma >= 75 ? 1 : l.stats.karma <= 25 ? -2 : 0)
+}
+
 /** Things the player can do with one person. */
 export function interactions(l: Life, p: Person): Action[] {
   if (!p.alive || l.sentence) return []
@@ -202,8 +217,7 @@ export function interactions(l: Life, p: Person): Action[] {
     id: i.id, name: i.name, description: i.description, icon: 'people', group: 'Relationships', cost: i.cost,
     limit: i.limit, key: i.key ?? p.id + ':' + i.id,
     run: () => {
-      const affinity = i.bond > 0 && p.trait === l.trait ? 2 : 0
-      p.bond = clamp(p.bond + i.bond + affinity)
+      p.bond = clamp(p.bond + i.bond + (i.bond > 0 ? warmth(l, p) : 0))
       applyEffects(l, {happiness: i.bond >= 0 ? 2 : -3})
       return i.run ? i.run() : `${i.name} with ${p.name}. Your bond is now ${p.bond}%.`
     },

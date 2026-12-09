@@ -45,6 +45,7 @@ One file at a time: `node --experimental-strip-types --test tests/market.test.ts
 
 - Each area exports an `ActionSource`, listed under its section in `index.ts`. `findAction()` searches every source by `id`, so ids must be unique across all of them. A test checks every age from 0 to 18.
 - An action takes effect 3 times a year by default. Pressing it again does nothing and costs nothing until the player ages up. Use `limit: 1` for once-a-year events. Use `limit: unlimited` for purchases and one-off choices, such as buying, quitting, joining, moving or tests. Actions that share a `key` share one limit.
+- Stat gains have diminishing returns (`statChange` in `effects.ts`), and several rules read happiness, karma, stress and discipline. Tests that assert exact stat or bond changes should pin those stats first, since `createLife` randomizes them. When a rule starts reading a stat, update `statHelp` in `src/ui/theme.ts`.
 - Record money with `transfer(l, amount, label)`, which writes the ledger. `applyEffects` with `money` labels the entry "Story decision", so use it only in stories.
 - Create people with `newcomer(l, role, age)`. Plain `person()` can repeat the player's full name.
 - `log()` stores journal entries newest first, so `l.entries[0]` is the latest. The journal displays them oldest first.
