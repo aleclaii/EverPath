@@ -6,7 +6,7 @@ export interface Milestone {
   title: string
   text: string
   age?: number
-  practice?: {name: string; description: string; minAge: number; maxAge: number; chance: number; skill: Skill; icon: string}
+  practice?: {name: string; description: string; minAge: number; maxAge: number; chance: number; skill: Skill; icon: string; emoji: string}
 }
 
 export const milestones: Milestone[] = [
@@ -17,11 +17,11 @@ export const milestones: Milestone[] = [
   {id: 'teen', age: 13, title: 'Officially a teenager', text: 'You turned thirteen. Everything feels a little more complicated, and a little more yours.'},
   {
     id: 'bike', title: 'Two wheels', text: 'The training wheels came off and you rode all the way to the end of the street.',
-    practice: {name: 'Practice riding a bike', description: 'Try it without training wheels.', minAge: 4, maxAge: 12, chance: 0.45, skill: 'athletics', icon: 'sun'},
+    practice: {name: 'Practice riding a bike', description: 'Try it without training wheels.', minAge: 4, maxAge: 12, chance: 0.45, skill: 'athletics', icon: 'sun', emoji: '🚲'},
   },
   {
     id: 'swim', title: 'Swimming on your own', text: 'You swam a full length of the pool without touching the side.',
-    practice: {name: 'Take swimming lessons', description: 'Learn to swim at the local pool.', minAge: 4, maxAge: 14, chance: 0.5, skill: 'athletics', icon: 'heart'},
+    practice: {name: 'Take swimming lessons', description: 'Learn to swim at the local pool.', minAge: 4, maxAge: 14, chance: 0.5, skill: 'athletics', icon: 'heart', emoji: '🏊'},
   },
 ]
 

@@ -1,17 +1,16 @@
 import {useGame} from '../../app/GameContext.tsx'
 import type {Section} from '../../app/navigation.ts'
 import {statNames} from '../../sim/types.ts'
-import {Metrics, StatCard} from '../components.tsx'
+import {Label, Metrics, StatCard} from '../components.tsx'
 import {Icon} from '../Icon.tsx'
 import {Journal} from '../Journal.tsx'
 import {Modal} from '../Modal.tsx'
 import {Firsts, SkillList} from '../school.tsx'
-import {diminishingNote, statHelp} from '../theme.ts'
+import {diminishingNote, emojiFor, statHelp} from '../theme.ts'
 
-const menuPages: [Section, string][] = [
-  ['Life overview', 'life'], ['Relationships', 'people'], ['Activities', 'activities'],
-  ['Career', 'briefcase'], ['Assets', 'wallet'], ['Achievements', 'trophy'],
-]
+const menuPages: Section[] = ['Life overview', 'Relationships', 'Activities', 'Career', 'Assets', 'Achievements']
+
+const MenuEmoji = ({text}: {text: string}) => <span className="menu-emoji" aria-hidden="true">{emojiFor(text)}</span>
 
 /** Pages end in a chevron; Saved lives, Story tone and How to play open a dialog, so they end in "…". */
 export function MenuDialog() {
@@ -19,10 +18,10 @@ export function MenuDialog() {
   return (
     <Modal title="Game menu">
       <nav className="menu-list" aria-label="Game menu">
-        {menuPages.map(([page, icon]) => <button key={page} onClick={() => go(page)}><Icon name={icon} />{page}<Icon name="right" size={15} /></button>)}
-        <button onClick={() => open({kind: 'lives'})}><Icon name="folder" />Saved lives<Icon name="more" size={15} /></button>
-        <button onClick={() => open({kind: 'tone'})}><Icon name="dice" />Story tone<Icon name="more" size={15} /></button>
-        <button onClick={() => open({kind: 'help'})}><Icon name="help" />How to play<Icon name="more" size={15} /></button>
+        {menuPages.map(page => <button key={page} onClick={() => go(page)}><MenuEmoji text={page} />{page}<Icon name="right" size={15} /></button>)}
+        <button onClick={() => open({kind: 'lives'})}><MenuEmoji text="Saved lives" />Saved lives<Icon name="more" size={15} /></button>
+        <button onClick={() => open({kind: 'tone'})}><MenuEmoji text="Story tone" />Story tone<Icon name="more" size={15} /></button>
+        <button onClick={() => open({kind: 'help'})}><MenuEmoji text="How to play" />How to play<Icon name="more" size={15} /></button>
       </nav>
     </Modal>
   )
@@ -49,9 +48,9 @@ export function ProfileDialog() {
       <div className="profile-details"><span>{l.gender}</span> · Born {l.birthday}, {l.birthYear} in {l.birthCountry}</div>
       <div className="all-stats">{statNames.map(s => <StatCard key={s} name={s} value={l.stats[s]} help={statHelp[s]} />)}</div>
       <p className="profile-details">{diminishingNote}</p>
-      <h3 className="profile-heading">Skills</h3>
+      <h3 className="profile-heading"><Label text="Skills" /></h3>
       <SkillList l={l} />
-      {l.firsts.length > 0 && <><h3 className="profile-heading">Firsts</h3><Firsts l={l} /></>}
+      {l.firsts.length > 0 && <><h3 className="profile-heading"><Label text="Firsts" /></h3><Firsts l={l} /></>}
     </Modal>
   )
 }

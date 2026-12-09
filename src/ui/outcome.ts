@@ -37,7 +37,7 @@ export function changes(before: Life, after: Life): Change[] {
   const energy = before.age === after.age ? (energyLeft(after) ?? 0) - (energyLeft(before) ?? 0) : 0
   add('⚡', 'Energy', energy)
   out.push(...goalChanges(before, after))
-  for (const a of achievements) if (after.achievements.includes(a.id) && !before.achievements.includes(a.id)) out.push({emoji: '🏆', label: a.name, amount: 'Unlocked', good: true})
+  for (const a of achievements) if (after.achievements.includes(a.id) && !before.achievements.includes(a.id)) out.push({emoji: a.emoji, label: a.name, amount: 'Unlocked', good: true})
   return out
 }
 

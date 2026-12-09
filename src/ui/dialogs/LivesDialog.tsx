@@ -13,12 +13,12 @@ export function LivesDialog() {
       <div className="save-list">
         {save.lives.map(n => (
           <button key={n.id} onClick={() => select(n.id)}>
-            <span className="square green"><Icon name={n.alive ? 'sprout' : 'journal'} /></span>
+            <span className="square green"><span aria-hidden="true">{n.alive ? '🌱' : '🕊️'}</span></span>
             <span><b>{n.name}</b><small>Age {n.age} · Generation {n.generation} · {n.alive ? 'Living' : 'Remembered'}</small></span>
             <Icon name={n.id === life.id ? 'check' : 'more'} />
           </button>
         ))}
-        <button className="btn primary" onClick={() => open({kind: 'new'})}><Icon name="plus" /> New life</button>
+        <button className="btn primary" onClick={() => open({kind: 'new'})}><span aria-hidden="true">🌱</span> New life</button>
       </div>
     </Modal>
   )

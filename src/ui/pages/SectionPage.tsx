@@ -8,9 +8,8 @@ import type {Action} from '../../sim/actions/index.ts'
 import {energyLeft, energyMax} from '../../sim/energy.ts'
 import {freeHours} from '../../sim/schedule.ts'
 import {schoolStage} from '../../sim/school.ts'
-import {ActionList, Meter, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
+import {ActionList, Label, Meter, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
 import {GoalCard} from '../goals.tsx'
-import {Icon} from '../Icon.tsx'
 import {capitalize} from '../theme.ts'
 import {givenOf} from '../../sim/naming.ts'
 import {namePreview} from '../people.tsx'
@@ -55,19 +54,19 @@ function ActionsPage({section}: {section: Section}) {
           ]} />
           <GoalCard l={l} />
           <div className="chips">
-            {['All', ...groups].map(g => <button className={filter === g ? 'selected' : ''} key={g} onClick={() => setFilter(g)}>{g}</button>)}
+            {['All', ...groups].map(g => <button className={filter === g ? 'selected' : ''} key={g} onClick={() => setFilter(g)}><Label text={g} /></button>)}
           </div>
         </>
       )}
       {!l.alive
-        ? <p className="notice">This life is complete. Open the life summary to read your legacy.</p>
+        ? <p className="notice"><span aria-hidden="true">🕊️</span> This life is complete. Open the life summary to read your legacy.</p>
         : shown.map(group => (
           <section className="action-section" key={group}>
-            <h2>{group}</h2>
+            <h2><Label text={group} /></h2>
             <ActionList items={actions.filter(a => a.group === group).sort((a, b) => Number(!!a.reason) - Number(!!b.reason))} choose={choose} />
           </section>
         ))}
-      {section === 'Career' && l.age < 5 && <p className="notice">Elementary school starts at age 5.</p>}
+      {section === 'Career' && l.age < 5 && <p className="notice"><span aria-hidden="true">🏫</span> Elementary school starts at age 5.</p>}
       {section === 'Career' && <NavSection title="Your workplace" items={teamItems(l)} />}
       {section === 'Career' && <NavSection title="Find a job" items={jobBoardItems(l)} />}
       {section === 'Career' && <NavSection title="Class and clubs" items={schoolGroups(l)} />}
@@ -99,13 +98,13 @@ function RelationshipsSummary() {
         ['Generation', l.generation],
       ]} />
       <div className="section-heading">
-        <h2>{givenOf(l)}’s relationships</h2>
-        <button className="text-link" onClick={() => open({kind: 'tree'})}><Icon name="branch" size={16} /> Family tree</button>
+        <h2><Label emoji="💞" text={`${givenOf(l)}’s relationships`} /></h2>
+        <button className="text-link" onClick={() => open({kind: 'tree'})}><span aria-hidden="true">🌳</span> Family tree</button>
       </div>
       <NavSection title="Family" items={family} />
       {relationshipBands.slice(1).map(band => <NavSection key={band} title={band} items={bandItems(band)} />)}
       <NavSection title="In memory" items={memory} />
-      <p className="notice">Meet new people, date and grow your family from Activities.</p>
+      <p className="notice"><span aria-hidden="true">👋</span> Meet new people, date and grow your family from Activities.</p>
     </>
   )
 }
@@ -136,10 +135,10 @@ function CareerSummary() {
         ['Academic performance', <Meter label="Academic performance" value={l.grade} tone="grade" />],
       ]} />
       {l.job && <><PromotionPanel l={l} /><ProjectCard l={l} /></>}
-      {l.enrolled && <p className="notice">{l.major} · {l.yearsLeft} years until graduation</p>}
-      {l.scholarship && !l.degree && <p className="notice">You earned a university tuition scholarship.</p>}
-      {!l.job && l.age < 18 && <p className="notice"><Icon name="briefcase" /> Full-time careers open at age 18.</p>}
-      {l.college && !l.degree && !l.enrolled && <p className="notice">Accepted to {l.college.toLowerCase()}.</p>}
+      {l.enrolled && <p className="notice"><span aria-hidden="true">🎓</span> {l.major} · {l.yearsLeft} years until graduation</p>}
+      {l.scholarship && !l.degree && <p className="notice"><span aria-hidden="true">🏅</span> You earned a university tuition scholarship.</p>}
+      {!l.job && l.age < 18 && <p className="notice"><span aria-hidden="true">💼</span> Full-time careers open at age 18.</p>}
+      {l.college && !l.degree && !l.enrolled && <p className="notice"><span aria-hidden="true">📬</span> Accepted to {l.college.toLowerCase()}.</p>}
       {l.age >= 5 && !l.job && <WeeklySchedule l={l} />}
     </>
   )
@@ -151,14 +150,14 @@ function AssetsSummary() {
     <>
       <Metrics items={[['Bank balance', formatMoney(l, l.money)], ['Net worth', formatMoney(l, netWorth(l))], ['Outstanding debt', formatMoney(l, l.debt)]]} />
       <div className="panel details-panel">
-        <h2>Annual finances</h2>
+        <h2><Label text="Annual finances" /></h2>
         <dl>
-          <dt>After-tax income</dt><dd>{formatMoney(l, l.lastIncome)}</dd>
-          <dt>Expenses and repayments</dt><dd>{formatMoney(l, l.lastExpense)}</dd>
-          <dt>Retirement savings</dt><dd>{formatMoney(l, l.retirement)}</dd>
-          {l.business && <><dt>{l.business.name}</dt><dd>{l.business.staff} employees</dd></>}
+          <dt><Label text="After-tax income" /></dt><dd>{formatMoney(l, l.lastIncome)}</dd>
+          <dt><Label text="Expenses and repayments" /></dt><dd>{formatMoney(l, l.lastExpense)}</dd>
+          <dt><Label text="Retirement savings" /></dt><dd>{formatMoney(l, l.retirement)}</dd>
+          {l.business && <><dt><Label emoji="🏪" text={l.business.name} /></dt><dd>{l.business.staff} employees</dd></>}
         </dl>
-        {l.age < 18 && <p>Allowance arrives each year from age 6. Banking and investments open at 18.</p>}
+        {l.age < 18 && <p><span aria-hidden="true">🪙</span> Allowance arrives each year from age 6. Banking and investments open at 18.</p>}
       </div>
     </>
   )
@@ -169,9 +168,9 @@ function Ledger() {
   if (!l.ledger.length) return null
   return (
     <section className="panel details-panel">
-      <h2>Transactions</h2>
+      <h2><Label text="Transactions" /></h2>
       <div className="ledger">
-        {l.ledger.slice(0, 30).map((t, i) => <div key={i}><span>Age {t.age} · {t.label}</span><b>{formatMoney(l, t.amount)}</b></div>)}
+        {l.ledger.slice(0, 30).map((t, i) => <div key={i}><span><span aria-hidden="true">{t.amount < 0 ? '💸' : '💵'}</span> Age {t.age} · {t.label}</span><b>{formatMoney(l, t.amount)}</b></div>)}
       </div>
     </section>
   )

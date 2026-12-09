@@ -21,8 +21,10 @@
   background: #f7f8f4;
   --green: #285740;
   --ink: #233329;
-  --muted: #626e65;
-  --line: #dfe4da;
+  --muted: #4a554d;
+  --line: #d5dccf;
+  /* Outlines of cards, boxes and buttons: thick and dark enough to stand off the background. */
+  --edge: 2px solid #b8c3b1;
   --bg: #f7f8f4;
   --display: 'Bricolage Grotesque','DM Sans',sans-serif;
 }
@@ -35,6 +37,7 @@ button,
 input,
 select {
   font: inherit;
+  border-radius: 0;
 }
 
 button {
@@ -103,6 +106,7 @@ h3 {
 small {
   display: block;
   font-size: 13px;
+  font-weight: 500;
   color: var(--muted);
 }
 
@@ -157,7 +161,7 @@ main {
   gap: 7px;
   background: #243e31b8;
   border: 1px solid #b6c8a84c;
-  border-radius: 6px;
+  border-radius: 0;
   padding: 3px 9px;
   width: fit-content;
   color: #f6faec;
@@ -166,7 +170,7 @@ main {
 .generation {
   position: absolute;
   border: 1px solid #ffffff3b;
-  border-radius: 6px;
+  border-radius: 0;
   background: #263c32bd;
   color: #fffbe9;
   gap: 6px;
@@ -200,8 +204,8 @@ main {
 
 .stat-card {
   background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border: var(--edge);
+  border-radius: 0;
   --tone: #438967;
   --tint: #e7f2e6;
 }
@@ -237,7 +241,7 @@ main {
   place-items: center;
   background: var(--tint);
   color: var(--tone);
-  border-radius: 8px;
+  border-radius: 0;
 }
 
 .stat-card .meter {
@@ -247,7 +251,7 @@ main {
 .track {
   height: 5px;
   background: #eef0eb;
-  border-radius: 5px;
+  border-radius: 0;
   overflow: hidden;
 }
 
@@ -255,10 +259,50 @@ main {
   height: 100%;
   display: block;
   background: var(--tone);
-  border-radius: 5px;
+  border-radius: 0;
 }
 
 /* Text for screen readers only. */
+/* Emoji in front of headings, labels and menu items (`Label` in components.tsx). */
+.label-emoji {
+  margin-right: .4em;
+  font-weight: 400;
+}
+
+/* Four narrow metrics: the emoji goes above its label so long labels don't wrap. */
+.metrics:has(> :nth-child(4)) .label-emoji {
+  display: block;
+  margin-bottom: 3px;
+}
+
+.stat-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.menu-emoji {
+  width: 24px;
+  font-size: 18px;
+  line-height: 1;
+  text-align: center;
+}
+
+.mast-emoji {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.summary-emoji {
+  display: block;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.achievement:not(.earned) .square span {
+  filter: grayscale(1);
+  opacity: .6;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -342,8 +386,8 @@ main {
 .achievement,
 .action-tile {
   background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border: var(--edge);
+  border-radius: 0;
 }
 
 .panel-head {
@@ -361,9 +405,9 @@ main {
   color: #5e675e;
   gap: 5px;
   background: #f9faf6;
-  border: 1px solid var(--line);
+  border: var(--edge);
   padding: 4px 7px;
-  border-radius: 6px;
+  border-radius: 0;
   font-size: 11px;
 }
 
@@ -409,11 +453,11 @@ main {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 9px;
+  border-radius: 0;
 }
 
 .event-icon {
-  border-radius: 50%;
+  border-radius: 0;
   width: 33px;
   height: 33px;
 }
@@ -446,7 +490,7 @@ main {
 
 .muted {
   background: #eff1ec;
-  color: #7d867b;
+  color: #5d675f;
 }
 
 .event-meta {
@@ -454,7 +498,7 @@ main {
   align-items: center;
   gap: 6px;
   font-size: 11px;
-  color: #728075;
+  color: #55615a;
   line-height: 1.3;
 }
 
@@ -476,7 +520,7 @@ main {
 
 .timeline-entry p {
   line-height: 1.55;
-  color: #69736a;
+  color: #4f5951;
   max-width: 65ch;
 }
 
@@ -495,7 +539,7 @@ main {
 .action-tile>svg,
 .save-list button>svg:last-child {
   margin-left: auto;
-  color: #8e998c;
+  color: #6c776d;
 }
 
 .btn {
@@ -503,7 +547,7 @@ main {
   gap: 7px;
   min-height: 40px;
   padding: 9px 15px;
-  border-radius: 7px;
+  border-radius: 0;
   font-size: 14px;
   font-weight: 640;
 }
@@ -528,6 +572,7 @@ main {
 .btn.subtle,
 .btn.secondary {
   background: #edf2e7;
+  border: 2px solid #b8c9ae;
   color: #345c3c;
 }
 
@@ -553,7 +598,7 @@ main {
 }
 
 .metrics>div+div {
-  border-left: 1px solid var(--line);
+  border-left: 2px solid var(--line);
 }
 
 .metrics strong {
@@ -581,7 +626,7 @@ main {
 
 .action-tile:hover {
   background: #f9fbf6;
-  border-color: #c1ceba;
+  border-color: #9fb096;
 }
 
 .avatar {
@@ -608,9 +653,12 @@ main {
   opacity: .55;
 }
 
-.action-tile.locked b,
+.action-tile.locked b {
+  color: #5d675f;
+}
+
 .action-tile.locked small:not(.row-reason) {
-  opacity: .55;
+  color: #6b756d;
 }
 
 .action-tile.locked:hover b {
@@ -618,7 +666,7 @@ main {
 }
 
 .action-tile small.row-reason {
-  color: #86652b;
+  color: #6f521b;
   font-weight: 650;
 }
 
@@ -665,45 +713,52 @@ dd {
 .modal p {
   font-size: 14px;
   line-height: 1.6;
-  color: #5c685e;
+  color: #4a554d;
 }
 
 .notice {
   font-size: 13px;
   padding: 12px 14px;
   background: #edf2e8;
-  border-radius: 8px;
+  border: 2px solid #c7d6be;
+  border-radius: 0;
   color: #416047;
   gap: 9px;
   margin: 12px 0;
 }
 
 .chips {
-  gap: 6px;
   flex-wrap: wrap;
+  /* Square buttons that touch: each overlaps its neighbor's border by 2px. */
+  padding: 0 2px 2px 0;
 }
 
 .chips button {
-  border: 1px solid var(--line);
+  position: relative;
+  margin: 0 -2px -2px 0;
+  border: var(--edge);
   background: white;
-  border-radius: 16px;
+  border-radius: 0;
   font-size: 13px;
-  padding: 5px 12px;
+  font-weight: 600;
+  color: var(--ink);
+  padding: 6px 12px;
 }
 
 .chips button.selected {
-  background: #385e42;
+  z-index: 1;
+  background: #2f5139;
   color: white;
-  border-color: #385e42;
+  border-color: #2f5139;
 }
 
 .achievement>svg {
   margin-left: auto;
-  color: #68834b;
+  color: #56703c;
 }
 
 .achievement.earned {
-  border-color: #d4ddbf;
+  border-color: #c2cf9e;
 }
 
 .ledger>div {
@@ -719,7 +774,7 @@ dd {
   width: 33px;
   height: 33px;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: 0;
 }
 
 .icon-btn:hover {
@@ -816,11 +871,11 @@ dd {
   gap: 10px;
   justify-content: space-between;
   text-align: left;
-  border: 1px solid #d8e0d2;
+  border: var(--edge);
   background: #f6f9f2;
   font-weight: 600;
   font-size: 14px;
-  border-radius: 8px;
+  border-radius: 0;
 }
 
 .save-list>button:hover,
@@ -838,8 +893,8 @@ dd {
 .creation input,
 .creation select {
   background: white;
-  border: 1px solid #cbd5c6;
-  border-radius: 6px;
+  border: 2px solid #aab7a3;
+  border-radius: 0;
   padding: 9px 10px;
   width: 100%;
   font-size: 14px;
@@ -873,7 +928,7 @@ dd {
   padding: 18px;
   background: #e9f1df;
   text-align: center;
-  border-radius: 8px;
+  border-radius: 0;
   color: #355736;
 }
 

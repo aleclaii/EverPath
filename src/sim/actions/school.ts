@@ -19,7 +19,7 @@ export const schoolActions: ActionSource = l => {
   if (isStudent(l)) {
     out.push(
       school({
-        id: 'study', name: 'Study harder', description: 'Improve grades and build discipline.', icon: 'book',
+        id: 'study', emoji: '📚', name: 'Study harder', description: 'Improve grades and build discipline.', icon: 'book',
         run: () => {
           shiftGrades(l, 8)
           applyEffects(l, {smarts: 3, discipline: 3, stress: 2})
@@ -27,7 +27,7 @@ export const schoolActions: ActionSource = l => {
         },
       }),
       school({
-        id: 'skip', name: 'Skip a class', description: 'Trade academic performance for a free afternoon. You might get caught.', icon: 'sun',
+        id: 'skip', emoji: '🙈', name: 'Skip a class', description: 'Trade academic performance for a free afternoon. You might get caught.', icon: 'sun',
         run: () => {
           shiftGrades(l, -7)
           applyEffects(l, {happiness: 3, discipline: -3, popularity: 1})
@@ -46,7 +46,7 @@ export const schoolActions: ActionSource = l => {
       }),
     )
     if (l.age >= 16) out.push(school({
-      id: 'drop', name: 'Leave school', description: 'End your current enrollment.', icon: 'door', limit: unlimited,
+      id: 'drop', emoji: '🚪', name: 'Leave school', description: 'End your current enrollment.', icon: 'door', limit: unlimited,
       run: () => {
         if (!l.enrolled) l.dropped = true
         Object.assign(l, {enrolled: '', yearsLeft: 0})
@@ -57,7 +57,7 @@ export const schoolActions: ActionSource = l => {
   }
 
   if (isAdult(l) && l.dropped && !l.enrolled) out.push(school({
-    id: 'diploma', name: 'Finish a school equivalency', description: 'Earn access to higher education.', icon: 'grad', cost: 120, limit: unlimited,
+    id: 'diploma', emoji: '📜', name: 'Finish a school equivalency', description: 'Earn access to higher education.', icon: 'grad', cost: 120, limit: unlimited,
     run: () => {
       l.dropped = false
       l.grade = Math.max(60, l.grade)
@@ -66,7 +66,7 @@ export const schoolActions: ActionSource = l => {
   }))
 
   if ((l.age === 17 || l.age === 18) && !l.dropped && !l.enrolled && !l.degree) out.push(school({
-    id: 'apply', name: 'Apply to colleges', description: 'Grades, clubs, skills and reputation all count.', icon: 'grad', limit: 1,
+    id: 'apply', emoji: '📝', name: 'Apply to colleges', description: 'Grades, clubs, skills and reputation all count.', icon: 'grad', limit: 1,
     run: () => {
       const score = collegeScore(l)
       const accepted = colleges.filter(c => score >= c.minScore)
@@ -80,7 +80,7 @@ export const schoolActions: ActionSource = l => {
   if (isAdult(l) && !l.enrolled && !l.dropped && !l.job && next) {
     const college = next.stage === 'University' ? colleges.find(c => c.name === l.college) : undefined
     for (const major of next.majors) out.push(school({
-      id: 'degree-' + major, name: 'Study ' + major, icon: 'grad', limit: unlimited,
+      id: 'degree-' + major, name: 'Study ' + major, icon: 'grad', emoji: majorEmoji[major] ?? '🎓', limit: unlimited,
       description: `${college?.name ?? next.stage} · ${next.years} years`,
       locked: l.grade < 50 ? 'Requires 50% academic performance.' : '',
       run: () => {
@@ -107,13 +107,13 @@ export function collegeScore(l: Life) {
 export const clubActions: ActionSource = l => {
   if (!isStudent(l) || l.age < 5) return []
   const out: ActionSpec[] = [clubs({
-    id: 'club', name: 'Join a club', description: 'Pick from this year’s clubs and teams.', icon: 'people', limit: unlimited, opens: 'clubs',
+    id: 'club', emoji: '🏅', name: 'Join a club', description: 'Pick from this year’s clubs and teams.', icon: 'people', limit: unlimited, opens: 'clubs',
     run: () => '',
   })]
   for (const membership of l.clubs) {
     const club = findClub(membership.id)
     if (club) out.push(clubs({
-      id: 'leave-' + club.id, name: 'Leave ' + club.name, description: `Free up ${club.hours} hours a week.`, icon: 'door', limit: unlimited,
+      id: 'leave-' + club.id, emoji: '👋', name: 'Leave ' + club.name, description: `Free up ${club.hours} hours a week.`, icon: 'door', limit: unlimited,
       run: () => {
         leaveClub(l, club.id)
         return `You left ${club.name} and freed up ${club.hours} hours a week.`
@@ -137,12 +137,15 @@ export function clubChoices(l: Life): Action[] {
   })))
 }
 
+/** Degree subjects; others fall back to a mortarboard. */
+const majorEmoji: Record<string, string> = {Arts: '🎭', Science: '🔬', Business: '📈'}
+
 export const partTimeActions: ActionSource = l => {
   if (l.age < 11 || l.job || l.sentence) return []
   if (l.partTime) {
     const job = findPartTimeJob(l.partTime.id)
     return [partTime({
-      id: 'quit-part-time', name: 'Quit your job as ' + job.name.toLowerCase(), description: `Free up ${job.hours} hours a week.`, icon: 'door', limit: unlimited,
+      id: 'quit-part-time', emoji: '🚪', name: 'Quit your job as ' + job.name.toLowerCase(), description: `Free up ${job.hours} hours a week.`, icon: 'door', limit: unlimited,
       run: () => {
         l.partTime = null
         return `You handed in your notice as ${job.name.toLowerCase()}.`
@@ -150,7 +153,7 @@ export const partTimeActions: ActionSource = l => {
     })]
   }
   return partTimeJobs.filter(j => l.age >= j.minAge - 1).map(job => partTime({
-    id: 'part-time-' + job.id, name: job.name, icon: 'briefcase', limit: unlimited,
+    id: 'part-time-' + job.id, name: job.name, icon: 'briefcase', emoji: job.emoji, limit: unlimited,
     description: `${job.hours} h/week · ${formatMoney(l, job.pay)}/hour`,
     locked: l.age < job.minAge ? `Opens at age ${job.minAge}.`
       : job.smarts && l.stats.smarts < job.smarts ? `Requires ${job.smarts} smarts.`

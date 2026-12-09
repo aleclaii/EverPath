@@ -28,7 +28,7 @@
 .schedule-bar {
   display: flex;
   height: 14px;
-  border-radius: 7px;
+  border-radius: 0;
   overflow: hidden;
   gap: 2px;
   background: #eef0eb;
@@ -60,7 +60,7 @@
 .schedule-row dt i {
   width: 10px;
   height: 10px;
-  border-radius: 3px;
+  border-radius: 0;
 }
 
 .sleep {
@@ -100,8 +100,8 @@
   align-items: center;
   column-gap: 8px;
   padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: var(--edge);
+  border-radius: 0;
 }
 
 .report-card span {
@@ -124,20 +124,20 @@
 }
 
 .grade-A {
-  color: #3f8a4c;
+  color: #2f6e3b;
 }
 
 .grade-B {
-  color: #5b7da6;
+  color: #3f6590;
 }
 
 .grade-C {
-  color: #a27629;
+  color: #84601f;
 }
 
 .grade-D,
 .grade-F {
-  color: #b96e58;
+  color: #9a5541;
 }
 
 /* Skills in the character profile */
@@ -312,7 +312,7 @@
   align-items: center;
   gap: 6px;
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: 0;
   background: #254633;
   color: #fff;
   font-weight: 700;
@@ -340,7 +340,7 @@
 }
 
 .work-meter span {
-  color: #5c685e;
+  color: #4a554d;
 }
 
 .work-mood {
@@ -352,8 +352,8 @@
 
 .work-mood > div {
   padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: var(--edge);
+  border-radius: 0;
 }
 
 .work-mood small,
@@ -369,8 +369,8 @@
 .work-fame {
   margin-top: 8px;
   padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: var(--edge);
+  border-radius: 0;
 }
 
 .work-fame .meter {
@@ -416,7 +416,7 @@
   gap: 6px;
   padding: 6px 2px;
   font-size: 14px;
-  color: #8a948c;
+  color: #5f6a61;
 }
 
 .milestones li.current {
@@ -425,7 +425,7 @@
 }
 
 .milestones li.done {
-  color: #3f8a4c;
+  color: #2f6e3b;
 }
 
 .milestones li.done span {
@@ -444,7 +444,7 @@
 }
 
 .project-card .project-bonus.met {
-  color: #3f8a4c;
+  color: #2f6e3b;
 }
 
 /* Energy left this year, beside the age in the year band. */
@@ -474,7 +474,7 @@
   margin: 6px 0 0;
   font-size: 12px;
   line-height: 1.35;
-  color: #5a6b74;
+  color: #475861;
 }
 
 /* World news in the journal: a compact running line (sim/world.ts headlines). */

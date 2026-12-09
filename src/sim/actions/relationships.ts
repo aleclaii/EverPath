@@ -15,7 +15,7 @@ export const relationshipActions: ActionSource = l => {
   const out: ActionSpec[] = []
   const partner = partnerOf(l)
   if (l.age >= 3) out.push(meetPeople({
-    id: 'meet', name: 'Meet a new friend', description: 'Get to know someone nearby.', icon: 'people',
+    id: 'meet', emoji: '👋', name: 'Meet a new friend', description: 'Get to know someone nearby.', icon: 'people',
     run: () => {
       const friend = newcomer(l, 'Friend', Math.max(3, l.age + roll(-2, 2)))
       friend.bond = l.trait === friend.trait ? 75 : 55
@@ -24,7 +24,7 @@ export const relationshipActions: ActionSource = l => {
     },
   }))
   if (l.age >= 16 && !partner) out.push(meetPeople({
-    id: 'date', name: 'Go on a date', description: 'Meet someone and see how you get along.', icon: 'heart',
+    id: 'date', emoji: '🌹', name: 'Go on a date', description: 'Meet someone and see how you get along.', icon: 'heart',
     run: () => {
       const date = newcomer(l, 'Partner', l.age)
       l.family.push(date)
@@ -33,7 +33,7 @@ export const relationshipActions: ActionSource = l => {
     },
   }))
   if (isAdult(l)) out.push(meetPeople({
-    id: 'adopt', name: 'Adopt a child', description: 'Welcome a child into your family.', icon: 'sprout', cost: 1200, limit: 1,
+    id: 'adopt', emoji: '👶', name: 'Adopt a child', description: 'Welcome a child into your family.', icon: 'sprout', cost: 1200, limit: 1,
     run: () => {
       const child = kin(l, 'Child', roll(0, 4), [asParent(l)])
       l.family.push(child)
@@ -41,7 +41,7 @@ export const relationshipActions: ActionSource = l => {
     },
   }))
   if (isAdult(l) && partner) out.push(meetPeople({
-    id: 'baby', name: 'Plan for a child', description: `Grow your family with ${partner.name}.`, icon: 'sprout', cost: 200, limit: 1,
+    id: 'baby', emoji: '🍼', name: 'Plan for a child', description: `Grow your family with ${partner.name}.`, icon: 'sprout', cost: 200, limit: 1,
     run: () => {
       const baby = kin(l, 'Child', 0, [asParent(l), partner])
       l.family.push(baby)
@@ -55,6 +55,7 @@ export const relationshipActions: ActionSource = l => {
 interface Interaction {
   id: string
   name: string
+  emoji?: string
   description: string
   /** Bond change; positive changes get `warmth()` added. */
   bond: number
@@ -68,26 +69,26 @@ interface Interaction {
 
 function interactionList(l: Life, p: Person): Interaction[] {
   if (!p.contact) return [{
-    id: 'reconnect', name: 'Reconnect', description: 'Try to restore contact.', bond: 8,
+    id: 'reconnect', emoji: '📞', name: 'Reconnect', description: 'Try to restore contact.', bond: 8,
     run: () => {
       p.contact = true
       return `You opened a conversation with ${p.name}.`
     },
   }]
   const list: Interaction[] = [
-    {id: 'visit', name: 'Spend time together', description: 'Share a little of your day.', bond: 9},
-    {id: 'gift', name: 'Give a gift', description: 'Choose something thoughtful.', bond: 12, cost: 25},
+    {id: 'visit', emoji: '🕰️', name: 'Spend time together', description: 'Share a little of your day.', bond: 9},
+    {id: 'gift', emoji: '🎁', name: 'Give a gift', description: 'Choose something thoughtful.', bond: 12, cost: 25},
   ]
   if (l.age >= 5) list.push(
-    {id: 'argue', name: 'Argue', description: 'Get it off your chest. You’ll feel lighter; they’ll feel hurt.', bond: -12,
+    {id: 'argue', emoji: '🗯️', name: 'Argue', description: 'Get it off your chest. You’ll feel lighter; they’ll feel hurt.', bond: -12,
       run: () => {
         applyEffects(l, {stress: -6})
         return `You told ${p.name} what was bothering you. You feel lighter; they feel hurt. Your bond is now ${p.bond}%.`
       }},
-    {id: 'apologize', name: 'Apologize', description: 'Acknowledge a past disagreement.', bond: 6},
+    {id: 'apologize', emoji: '🙏', name: 'Apologize', description: 'Acknowledge a past disagreement.', bond: 6},
   )
   if (['Classmate', 'Clubmate'].includes(p.role)) list.push({
-    id: 'befriend', name: 'Make friends', description: 'Sit together, talk, trade snacks.', bond: 7,
+    id: 'befriend', emoji: '🍪', name: 'Make friends', description: 'Sit together, talk, trade snacks.', bond: 7,
     run: () => {
       if (p.bond < 65) return `You and ${p.name} are getting along. Your bond is now ${p.bond}%.`
       p.role = 'Friend'
@@ -95,14 +96,14 @@ function interactionList(l: Life, p: Person): Interaction[] {
     },
   })
   if (Object.keys(l.subjects).length && ['Classmate', 'Clubmate', 'Friend'].includes(p.role) && Math.abs(p.age - l.age) <= 2) list.push({
-    id: 'study-together', name: 'Study together', description: 'Two heads are better than one.', bond: 5,
+    id: 'study-together', emoji: '📖', name: 'Study together', description: 'Two heads are better than one.', bond: 5,
     run: () => {
       shiftGrades(l, 2)
       return `You and ${p.name} studied together. Your grades ticked up to ${l.grade}%.`
     },
   })
   if (p.role === 'Teacher' && Object.keys(l.subjects).length) list.push({
-    id: 'extra-help', name: 'Ask for extra help', description: 'Stay after class with your weakest subject.', bond: 5,
+    id: 'extra-help', emoji: '🙋', name: 'Ask for extra help', description: 'Stay after class with your weakest subject.', bond: 5,
     run: () => {
       const subject = weakestSubject(l)
       shiftGrades(l, 10, subject)
@@ -112,19 +113,19 @@ function interactionList(l: Life, p: Person): Interaction[] {
   const job = l.job
   // Work interactions come first for people at the player's job.
   if (job && p.groups?.includes('work') && p.role === 'Colleague') list.unshift(
-    {id: 'work-help', name: 'Help with their work', description: 'Lend a hand when they are swamped.', bond: 10,
+    {id: 'work-help', emoji: '🙌', name: 'Help with their work', description: 'Lend a hand when they are swamped.', bond: 10,
       run: () => {
         applyEffects(l, {stress: 3, karma: 1})
         return `You helped ${p.name} catch up. Your bond is now ${p.bond}%.`
       }},
     // Collaborating and taking credit are limited per year across the whole team, not per coworker.
-    {id: 'work-collab', name: 'Collaborate on the ' + findKit(job.track)!.noun, description: `Work on ${job.project.name} together.`, bond: 5, key: 'work-collab',
+    {id: 'work-collab', emoji: '🧩', name: 'Collaborate on the ' + findKit(job.track)!.noun, description: `Work on ${job.project.name} together.`, bond: 5, key: 'work-collab',
       run: () => {
         if (!job.project.helpers.includes(p.id)) job.project.helpers.push(p.id)
         return `You and ${p.name} worked on it together. ${workOn(l, 1)}`
       }},
-    {id: 'work-coffee', name: 'Grab a coffee', description: 'Ten minutes away from the desk.', bond: 7, cost: 5},
-    {id: 'work-credit', name: 'Take credit for their work', description: 'Good for you. Bad for them.', bond: -15, key: 'work-credit',
+    {id: 'work-coffee', emoji: '☕', name: 'Grab a coffee', description: 'Ten minutes away from the desk.', bond: 7, cost: 5},
+    {id: 'work-credit', emoji: '😈', name: 'Take credit for their work', description: 'Good for you. Bad for them.', bond: -15, key: 'work-credit',
       run: () => {
         job.points += 8
         applyEffects(l, {karma: -3})
@@ -133,8 +134,8 @@ function interactionList(l: Life, p: Person): Interaction[] {
       }},
   )
   if (job && p.groups?.includes('work') && p.role === 'Boss') list.unshift(
-    {id: 'boss-update', name: 'Give a progress update', description: 'Keep them in the loop.', bond: 6},
-    {id: 'boss-pitch', name: 'Pitch an idea', description: 'A smart idea impresses; a weak one does not.', bond: 0,
+    {id: 'boss-update', emoji: '📊', name: 'Give a progress update', description: 'Keep them in the loop.', bond: 6},
+    {id: 'boss-pitch', emoji: '💡', name: 'Pitch an idea', description: 'A smart idea impresses; a weak one does not.', bond: 0,
       run: () => {
         if (chance(0.2 + l.stats.smarts / 150)) {
           p.bond = clamp(p.bond + 8)
@@ -146,9 +147,9 @@ function interactionList(l: Life, p: Person): Interaction[] {
       }},
   )
   if (['Sibling', 'Half-sibling', 'Stepsibling'].includes(p.role) && l.age >= 3) list.push(
-    {id: 'play-sibling', name: 'Play together', description: 'Build a fort, invent a game.', bond: 8},
+    {id: 'play-sibling', emoji: '🧸', name: 'Play together', description: 'Build a fort, invent a game.', bond: 8},
     {
-      id: 'prank', name: 'Prank them', description: 'Harmless. Probably.', bond: -4,
+      id: 'prank', emoji: '😜', name: 'Prank them', description: 'Harmless. Probably.', bond: -4,
       run: () => {
         applyEffects(l, {happiness: 4})
         return `You hid a rubber spider in ${p.name}'s cereal. The scream was worth it.`
@@ -156,7 +157,7 @@ function interactionList(l: Life, p: Person): Interaction[] {
     },
   )
   if (['Mother', 'Father', 'Grandparent', 'Stepparent'].includes(p.role) && l.age >= 5) list.push({
-    id: 'ask', name: 'Ask for money', description: 'A close relative may help.', bond: -3,
+    id: 'ask', emoji: '💸', name: 'Ask for money', description: 'A close relative may help.', bond: -3,
     run: () => {
       const gift = p.bond > 45 ? roll(10, 60) : 0
       if (!gift) return `${p.name} declined this time.`
@@ -165,7 +166,7 @@ function interactionList(l: Life, p: Person): Interaction[] {
     },
   })
   if (isAdult(l) && p.role === 'Partner') list.push({
-    id: 'marry', name: 'Propose marriage', description: 'Ask to build a life together.', bond: 3, cost: 100,
+    id: 'marry', emoji: '💍', name: 'Propose marriage', description: 'Ask to build a life together.', bond: 3, cost: 100,
     run: () => {
       if (p.bond < 67) return `${p.name} wants more time.`
       p.role = 'Spouse'
@@ -175,14 +176,14 @@ function interactionList(l: Life, p: Person): Interaction[] {
   })
   if (partnerRoles.includes(p.role)) {
     list.push({
-      id: 'split', name: p.role === 'Spouse' ? 'Divorce' : 'End the relationship', description: 'Go your separate ways.', bond: -23, limit: unlimited,
+      id: 'split', emoji: '💔', name: p.role === 'Spouse' ? 'Divorce' : 'End the relationship', description: 'Go your separate ways.', bond: -23, limit: unlimited,
       run: () => {
         p.role = 'Former partner'
         return `You and ${p.name} ended your relationship.`
       },
     })
     if (isAdult(l)) list.push({
-      id: 'affair', name: 'Have an affair', description: 'A thrill now, and an even chance that it comes out.', bond: 0,
+      id: 'affair', emoji: '🤫', name: 'Have an affair', description: 'A thrill now, and an even chance that it comes out.', bond: 0,
       run: () => {
         applyEffects(l, {happiness: 8, karma: -4})
         if (!chance(0.5)) return `You kept your affair secret from ${p.name}. For now.`
@@ -193,7 +194,7 @@ function interactionList(l: Life, p: Person): Interaction[] {
     })
   }
   if (l.age >= 13) list.push({
-    id: 'distance', name: 'Cut contact', description: 'Step back from this relationship.', bond: -10, limit: unlimited,
+    id: 'distance', emoji: '🚫', name: 'Cut contact', description: 'Step back from this relationship.', bond: -10, limit: unlimited,
     run: () => {
       p.contact = false
       return `You chose to cut contact with ${p.name}.`
@@ -214,7 +215,7 @@ export function warmth(l: Life, p: Person) {
 export function interactions(l: Life, p: Person): Action[] {
   if (!p.alive || l.sentence) return []
   return interactionList(l, p).map(i => bind(l, {
-    id: i.id, name: i.name, description: i.description, icon: 'people', group: 'Relationships', cost: i.cost,
+    id: i.id, name: i.name, description: i.description, icon: 'people', emoji: i.emoji, group: 'Relationships', cost: i.cost,
     limit: i.limit, key: i.key ?? p.id + ':' + i.id,
     run: () => {
       p.bond = clamp(p.bond + i.bond + (i.bond > 0 ? warmth(l, p) : 0))

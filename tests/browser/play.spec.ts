@@ -255,11 +255,13 @@ test('choose a life goal and spend energy as an adult', async ({page}) => {
   await expect(page.locator('.goal-card')).toContainText('A fortune')
   await expect(page.locator('.goal-card .milestones li.done')).toContainText('Six figures')
   await expect(button(/^Change your life goal/)).toBeVisible()
+  // Headings carry an emoji that screen readers skip.
+  await expect(page.getByRole('heading', {name: 'Wellbeing', exact: true}).locator('.label-emoji')).toHaveText('🧘')
 
   // A limited action costs one energy.
   const action = page.locator('.action-section').filter({hasText: 'Wellbeing'}).getByRole('button').first()
   await action.click()
-  await expect(dialog.getByText('⚡ 1 of 15 left')).toBeVisible()
+  await expect(dialog.getByText('1 of 15 left', {exact: true})).toBeVisible()
   await dialog.locator('.btn.primary').click()
   await expect(dialog.getByLabel('What changed')).toContainText('Energy')
   await button('Continue', dialog).click()

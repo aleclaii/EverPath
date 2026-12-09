@@ -5,7 +5,7 @@ import {inGroup} from '../sim/people.ts'
 import {weeklySchedule} from '../sim/schedule.ts'
 import {schoolStage} from '../sim/school.ts'
 import {skillNames, type Life} from '../sim/types.ts'
-import {Meter, type NavItem} from './components.tsx'
+import {Label, Meter, type NavItem} from './components.tsx'
 import {capitalize} from './theme.ts'
 
 /** The 168-hour week as a bar, with what each part is spent on. */
@@ -14,14 +14,14 @@ export function WeeklySchedule({l}: {l: Life}) {
   const segments = [...items, {label: 'Free time', hours: Math.max(0, free), kind: 'free' as const}]
   return (
     <section className="panel details-panel schedule">
-      <h2>Your week</h2>
+      <h2><Label text="Your week" /></h2>
       <div className="schedule-bar" role="img" aria-label={`${free} of ${week.total} hours free each week`}>
         {segments.map((s, i) => <i key={i} className={s.kind} style={{flexGrow: s.hours}} title={`${s.label}: ${s.hours} h`} />)}
       </div>
       <dl>
         {segments.map((s, i) => <div key={i} className="schedule-row"><dt><i className={s.kind} />{s.label}</dt><dd>{s.hours} h</dd></div>)}
       </dl>
-      {free < week.minimumFree + 8 && <p className="notice">Your week is nearly full. A packed schedule raises stress.</p>}
+      {free < week.minimumFree + 8 && <p className="notice"><span aria-hidden="true">😮‍💨</span> Your week is nearly full. A packed schedule raises stress.</p>}
     </section>
   )
 }
@@ -31,10 +31,10 @@ export function ReportCard({l}: {l: Life}) {
   if (!subjects.length) return null
   return (
     <section className="panel details-panel">
-      <h2>Report card</h2>
+      <h2><Label text="Report card" /></h2>
       <div className="report-card">
         {subjects.map(([name, value]) => (
-          <div key={name}><span>{name}</span><b className={'letter grade-' + letterGrade(value)}>{letterGrade(value)}</b><Meter label={name} value={value} tone="grade" /></div>
+          <div key={name}><span><Label text={name} /></span><b className={'letter grade-' + letterGrade(value)}>{letterGrade(value)}</b><Meter label={name} value={value} tone="grade" /></div>
         ))}
       </div>
     </section>
@@ -58,11 +58,11 @@ export function schoolGroups(l: Life): NavItem[] {
 
 export function SkillList({l}: {l: Life}) {
   const known = skillNames.filter(s => (l.skills[s] ?? 0) > 0)
-  if (!known.length) return <p className="profile-details">No skills yet. Clubs and activities build them.</p>
+  if (!known.length) return <p className="profile-details"><span aria-hidden="true">🌱</span> No skills yet. Clubs and activities build them.</p>
   return (
     <div className="skill-list">
       {known.map(s => (
-        <div key={s}><span>{capitalize(s)}</span><div className="track"><i style={{width: (l.skills[s] ?? 0) + '%'}} /></div><b>{l.skills[s]}</b></div>
+        <div key={s}><span><Label text={capitalize(s)} /></span><div className="track"><i style={{width: (l.skills[s] ?? 0) + '%'}} /></div><b>{l.skills[s]}</b></div>
       ))}
     </div>
   )
