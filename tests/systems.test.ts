@@ -80,6 +80,7 @@ test('star promotions past the second rank need fame as well as points', () => {
   const l = worker('Music')
   l.job!.level = 1
   l.job!.points = 1000
+  l.skills[findTrack('Music').talent] = 100
   l.fame = 10
   assert.equal(fameNeeded(l.job!), 25)
   withRandom(0.999, () => careerYear(l))
@@ -192,7 +193,7 @@ test('version 7 saves recover rivals and coworkers who covered from the journal'
     {id: 'c', age: 29, category: 'Career', title: 'A friend at work', text: `${friend.name} covered for you with your boss. You kept your job, for now.`},
   )
   const upgraded = migrate({version: 7, active: l.id, lives: [l], earned: ['birth']}) as {version: number; lives: Life[]}
-  assert.equal(upgraded.version, 8)
+  assert.equal(upgraded.version, 9)
   assert.ok(validSave(upgraded))
   const people = upgraded.lives[0].family
   assert.deepEqual(people.find(p => p.id === rival.id)!.memories, ['rival'])
@@ -200,7 +201,7 @@ test('version 7 saves recover rivals and coworkers who covered from the journal'
   const sibling = newcomer(l, 'Sibling', 30)
   sibling.memories = [7 as unknown as string]
   l.family.push(sibling)
-  assert.equal(validSave({version: 8, active: l.id, lives: [l], earned: ['birth']}), false)
+  assert.equal(validSave({version: 9, active: l.id, lives: [l], earned: ['birth']}), false)
 })
 
 test('buying and reselling cannot farm money or stats', () => {

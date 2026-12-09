@@ -22,8 +22,9 @@ test('each continent has at least ten detailed countries; the rest are scaffolds
   }
   for (const c of all) {
     assert.equal(new Set(c.cities).size, c.cities.length, `${c.name} repeats a city`)
-    if (c.detailed) assert.ok(c.cities.length >= 4, `${c.name} needs at least four cities`)
-    else assert.ok(c.cities.length >= 1 && c.cities.length <= 3, `${c.name} scaffold has ${c.cities.length} cities`)
+    if (c.name === 'Vatican City') continue
+    if (c.detailed) assert.ok(c.cities.length >= 5, `${c.name} needs at least five cities`)
+    else assert.ok(c.cities.length >= 5 && c.cities.length <= 10, `${c.name} scaffold has ${c.cities.length} cities`)
   }
 })
 

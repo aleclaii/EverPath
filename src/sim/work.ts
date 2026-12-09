@@ -1,3 +1,5 @@
+import {inDownturn} from './setbacks.ts'
+import {release} from './director.ts'
 import {log, transfer} from './effects.ts'
 import {findTrack, formatMoney, jobTitle, salary} from './queries.ts'
 import {findField, findKit, sharedWords, type FieldPool, type ProjectKit, type WorkEvent} from '../data/workProjects.ts'
@@ -78,6 +80,17 @@ export const newCompany = (track: string) => {
 /** Fame the next promotion needs: in star careers, each rank past the second needs 25 more. */
 export const fameNeeded = (job: Pick<Job, 'track' | 'level'>) => findTrack(job.track).star ? Math.max(0, job.level) * 25 : 0
 
+/**
+ * The career skill the next rank needs: nothing up to the middle of the ladder, then rising
+ * evenly to 80 at the top rank.
+ */
+export function talentNeeded(job: Pick<Job, 'track' | 'level'>) {
+  const top = findTrack(job.track).ranks.length - 1
+  const next = job.level + 1
+  const half = top / 2
+  return next <= half ? 0 : Math.round(80 * (next - half) / (top - half))
+}
+
 /** Points to the next promotion: more at higher ranks, and more in hard-to-climb careers. */
 export const pointsNeeded = (job: Pick<Job, 'track' | 'level'>) => Math.round((100 + 50 * job.level) * (findTrack(job.track).climb ?? 1))
 
@@ -123,7 +136,7 @@ export function formTeam(l: Life) {
 
 /** Start a job in a track at its first rank, with a company, a first project and a team. */
 export function startJob(l: Life, track: string) {
-  const job = {track, level: 0, years: 0, company: newCompany(track), points: 0, misses: 0, warned: false, finished: 0}
+  const job = {track, level: 0, years: 0, company: newCompany(track), points: 0, misses: 0, warned: false, finished: 0, reviewed: 0}
   l.job = {...job, project: newProject(job)}
   l.retired = false
   l.partTime = null
@@ -170,7 +183,8 @@ function finishProject(l: Life) {
   const project = job.project
   const earned = projectPoints(l)
   const met = bonusMet(l)
-  const pay = Math.round(salary(l) * earned / 1500)
+  // A downturn shrinks bonuses by 40%.
+  const pay = Math.round(salary(l) * earned / 1500 * (inDownturn(l) ? 0.6 : 1))
   job.points += earned
   job.finished++
   job.misses = 0
@@ -246,10 +260,16 @@ export function checkDeadline(l: Life) {
     log(l, 'Career', 'A friend at work', `${friend.name} covered for you with ${manager?.name ?? 'management'}. You kept your job, for now.`)
     return
   }
+  letGo(l, 'After too many missed deadlines')
+}
+
+/** Lose the job for poor work: "<reason>, <company> let you go as <title>." */
+export function letGo(l: Life, reason: string) {
   const title = jobTitle(l)
-  const company = job.company
+  const company = l.job!.company
   leaveJob(l)
-  log(l, 'Career', 'Let go', `After too many missed deadlines, ${company} let you go as ${title}.`)
+  log(l, 'Career', 'Let go', `${reason}, ${company} let you go as ${title}.`)
+  release(l)
 }
 
 /** Yearly office life: a coworker may retire, leave, be promoted or turn into a rival; the team stays at 4 to 6 with a boss. */
@@ -314,7 +334,7 @@ export function applyWorkEvent(l: Life, event: WorkEvent, coworker?: Person) {
   if (event.team) for (const p of team(l)) p.bond = clamp(p.bond + event.team)
   if (event.coworker && coworker) coworker.bond = clamp(coworker.bond + event.coworker)
   if (event.points) job.points = Math.max(0, job.points + event.points)
-  if (event.pay) transfer(l, salary(l) * event.pay, 'Work event')
+  if (event.pay) transfer(l, salary(l) * event.pay * (event.pay > 0 && inDownturn(l) ? 0.6 : 1), 'Work event')
   let extra = ''
   if (event.work && event.work > 0) extra = ' ' + workOn(l, event.work)
   else if (event.work) {

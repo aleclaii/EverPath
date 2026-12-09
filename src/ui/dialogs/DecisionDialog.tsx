@@ -1,6 +1,6 @@
 import {useGame} from '../../app/GameContext.tsx'
 import {tell} from '../../sim/cast.ts'
-import {decide, findStory} from '../../sim/stories.ts'
+import {decide, findStory, isSecondStory} from '../../sim/stories.ts'
 import {EventCard} from '../EventCard.tsx'
 import {changes, newLines} from '../outcome.ts'
 import type {Life} from '../../sim/types.ts'
@@ -17,7 +17,8 @@ export function DecisionDialog({before}: {before?: Life}) {
     const next = update(life => { decide(life, index) })
     const [outcome, ...rest] = newLines(l, next)
     // The year's other events happened when the player aged up, before this decision.
-    const year = l.entries.filter(e => e.age === next.age).reverse().map(e => ({emoji: categoryTheme(e.category).emoji, title: e.title, text: e.text}))
+    // A second story's card leaves them out: the first story's card already showed them.
+    const year = isSecondStory(l) ? [] : l.entries.filter(e => e.age === next.age).reverse().map(e => ({emoji: categoryTheme(e.category).emoji, title: e.title, text: e.text}))
     show({tag: `Age ${next.age} · ${story.category}`, emoji, title: story.title, lines: [{text: outcome?.text ?? ''}, ...rest, ...year], changes: changes(before ?? l, next)})
   }
   return (

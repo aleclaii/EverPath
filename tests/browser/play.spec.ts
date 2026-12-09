@@ -6,9 +6,14 @@ test('play, navigate, restore a pending decision, and keep distinct lives', asyn
   const dialog = page.getByRole('dialog')
   const button = (name: string | RegExp, scope = page) => scope.getByRole('button', {name, exact: typeof name === 'string'})
   // Every action, decision and age up ends with a result card.
+  // A year's decision can bring a second story (a tone's `second` chance), which opens straight after.
   const continueFromResult = async () => {
     await expect(page.locator('dialog.event-card')).toBeVisible()
     await button('Continue', dialog).click()
+    if (await dialog.getByText('What will you do?').isVisible()) {
+      await dialog.locator('.event-choices button').first().click()
+      await button('Continue', dialog).click()
+    }
   }
 
   await page.goto('/')
@@ -100,9 +105,21 @@ test('play, navigate, restore a pending decision, and keep distinct lives', asyn
   // A new life gets its own slot; the first one is still there.
   await button('New life').click()
   await dialog.getByLabel('Character name').fill('Test Player')
+  await dialog.getByLabel('Story tone').selectOption('Gentle')
   await button(/Begin life/, dialog).click()
   await continueFromResult()
   await expect(page.getByText('🎂 Age 0', {exact: true})).toBeVisible()
+  // The story tone is chosen at the start and can be changed from the menu.
+  await button(/View Test Player/).click()
+  await expect(dialog).toContainText('Gentle')
+  await button('Close dialog', dialog).click()
+  await button('Open game menu').click()
+  await button('Story tone', dialog).click()
+  await button(/Eventful/, dialog).click()
+  await continueFromResult()
+  await button(/View Test Player/).click()
+  await expect(dialog).toContainText('Eventful')
+  await button('Close dialog', dialog).click()
   await button('Open game menu').click()
   await button('Saved lives', dialog).click()
   await button(/Alex Morgan/, dialog).click()
@@ -143,7 +160,7 @@ test('work on a project, see it progress, and meet the team', async ({page}) => 
     l.stats.smarts = 60
     startJob(l, 'Hospitality')
     Object.assign(l.job!.project, {steps: ['Plan the menu', 'Cook service', 'Plate it beautifully'], perStep: 2, step: 0, work: 0})
-    localStorage.setItem('everpath.lives.v1', JSON.stringify({version: 8, active: l.id, lives: [l], earned: ['birth']}))
+    localStorage.setItem('everpath.lives.v1', JSON.stringify({version: 9, active: l.id, lives: [l], earned: ['birth']}))
   })
   await page.reload()
 
@@ -205,7 +222,7 @@ test('choose a life goal and spend energy as an adult', async ({page}) => {
     const l = createLife('Sam Rivera', 'Female', 'United States', 'Portland')
     Object.assign(l, {age: 30, trait: 'Curious', money: 150_000})
     Object.assign(l.stats, {health: 80, stress: 10, happiness: 60, karma: 50})
-    localStorage.setItem('everpath.lives.v1', JSON.stringify({version: 8, active: l.id, lives: [l], earned: ['birth']}))
+    localStorage.setItem('everpath.lives.v1', JSON.stringify({version: 9, active: l.id, lives: [l], earned: ['birth']}))
   })
   await page.reload()
 

@@ -4,13 +4,21 @@ import {hustles} from '../data/hustles.ts'
 import {fieldPools, findKit} from '../data/workProjects.ts'
 import {discover} from './achievements.ts'
 import {applyEffects, log} from './effects.ts'
+import {directorWeight, release, storyTraits} from './director.ts'
+import {chance} from './random.ts'
+import {knobs} from './tone.ts'
+import {inDownturn, recently} from './setbacks.ts'
 import {findClub} from '../data/clubs.ts'
 import {castMember, forget, remember, tell} from './cast.ts'
 import {activePeople, closestWithRole} from './people.ts'
 import {hasLicense, isAdult, isStudent} from './queries.ts'
 import type {Life, Role, Story} from './types.ts'
 
+const secondStory = 'second-story'
+
 export const stories = content as Story[]
+/** Whether the waiting story is the year's extra one, told after the first. */
+export const isSecondStory = (l: Life) => !!l.pending && l.thisYear.includes(secondStory)
 export const findStory = (id: string | null) => stories.find(s => s.id === id)
 
 /**
@@ -50,6 +58,10 @@ export function storyConditions(l: Life, followup = false): Record<string, boole
     // field_office, field_care, …: the player's job is in that field (data/work/fields.ts).
     ...Object.fromEntries(fieldPools.map(f => ['field_' + f.id, !!l.job && !!findKit(l.job.track)?.fields.includes(f.id)])),
     // usa, japan, …: the country the player lives in; africa, north_america, …: its continent.
+    downturn: inDownturn(l),
+    laidoff: recently(l, 'Laid off'),
+    passedover: recently(l, 'Passed over'),
+    jobless: isAdult(l) && !l.job && !l.retired && !l.enrolled && !l.sentence,
     [countries[l.country].tag]: true,
     [tagOf(countries[l.country].continent)]: true,
   }
@@ -62,20 +74,24 @@ export function eligible(s: Story, l: Life, followup = false) {
   return (s.requires ?? []).every(condition => conditions[condition]) && (!s.about || !!castMember(l, s))
 }
 
-/** Queued follow-ups come first; otherwise a weighted pick, preferring stories not yet seen. */
-export function selectStory(l: Life) {
-  while (l.followups.length) {
+/**
+ * Queued follow-ups come first (unless `fresh`); otherwise a weighted pick, preferring stories
+ * not yet seen and shaped by the director. `exclude` keeps one story out, such as the one just told.
+ */
+export function selectStory(l: Life, options: {fresh?: boolean; exclude?: string} = {}) {
+  while (!options.fresh && l.followups.length) {
     const next = findStory(l.followups.shift()!)
     if (next && eligible(next, l, true)) return next
   }
-  const all = stories.filter(s => eligible(s, l))
+  const all = stories.filter(s => s.id !== options.exclude && eligible(s, l))
   let pool = all.filter(s => !l.seen.includes(s.id))
   if (!pool.length) pool = all.filter(s => !l.seen.slice(-3).includes(s.id))
   if (!pool.length) pool = all
 
   const weight = (s: Story) =>
     // Stories about the player's own people matter most, so they come up more often.
-    (s.weight || 1) * (s.requires?.length ? 2 : 1) * (s.about ? 2 : 1) * (l.trait === 'Curious' && s.category === 'Education' ? 1.5 : 1)
+    (s.weight || 1) * (s.requires?.length ? 2 : 1) * (s.about ? 2 : 1) * (l.trait === 'Curious' && s.category === 'Education' ? 1.5 : 1) *
+    directorWeight(l, s)
   let ticket = Math.random() * pool.reduce((sum, s) => sum + weight(s), 0)
   return pool.find(s => (ticket -= weight(s)) <= 0) || pool[0]
 }
@@ -126,6 +142,12 @@ export function decide(l: Life, index: number) {
   l.seen.push(found.id)
   l.pending = null
   if (choice.next) l.followups.push(choice.next)
+  if (storyTraits(found).intensity === 'dramatic') release(l)
+  // Some tones bring a second story in a year, after the first is decided.
+  if (!l.thisYear.includes(secondStory) && chance(knobs(l).second)) {
+    l.thisYear.push(secondStory)
+    l.pending = selectStory(l, {fresh: true, exclude: found.id})?.id ?? null
+  }
   discover(l)
   return true
 }

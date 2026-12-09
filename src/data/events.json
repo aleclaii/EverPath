@@ -7302,5 +7302,468 @@
     }
    }
   ]
+ },
+ {
+  "id": "belt_tightening",
+  "title": "Tightening the belt",
+  "description": "Prices are up and the news is full of layoffs. Your budget needs a rethink.",
+  "category": "Finances",
+  "minAge": 18,
+  "requires": [
+   "downturn"
+  ],
+  "choices": [
+   {
+    "text": "Cut back hard",
+    "outcome": "You cancelled the extras and cooked every night. The savings add up, even if the evenings feel smaller.",
+    "effects": {
+     "money": 1500,
+     "happiness": -4,
+     "discipline": 3
+    }
+   },
+   {
+    "text": "Carry on as before",
+    "outcome": "You kept your habits and tried not to look at the news. The bills noticed, even if you didn’t.",
+    "effects": {
+     "money": -800,
+     "happiness": 2,
+     "stress": 4
+    }
+   },
+   {
+    "text": "Take on extra work",
+    "outcome": "Evenings and weekends went to side jobs. The money helps; your back would like a word.",
+    "effects": {
+     "money": 2500,
+     "stress": 7,
+     "health": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "office_rumours",
+  "title": "Whispers in the break room",
+  "description": "Word is the company is planning cuts. Everyone is watching the boss’s door.",
+  "category": "Career",
+  "minAge": 18,
+  "requires": [
+   "downturn",
+   "job"
+  ],
+  "choices": [
+   {
+    "text": "Make yourself indispensable",
+    "outcome": "You volunteered for everything and stayed late all month. People noticed, and so did your sleep.",
+    "effects": {
+     "performance": 8,
+     "stress": 6
+    }
+   },
+   {
+    "text": "Quietly polish your résumé",
+    "outcome": "You updated your résumé and caught up with a few old contacts. Having a plan B made the rumors easier to ignore.",
+    "effects": {
+     "smarts": 2,
+     "stress": -3,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Rally the team",
+    "outcome": "You organized lunch and kept spirits up. Nobody knows what’s coming, but at least nobody faces it alone.",
+    "effects": {
+     "karma": 4,
+     "stress": 2,
+     "happiness": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "neighbor_in_need",
+  "title": "A neighbor in need",
+  "description": "Your neighbor lost their job when the recession hit. Their kids still need lunches.",
+  "category": "Community",
+  "minAge": 18,
+  "requires": [
+   "downturn"
+  ],
+  "choices": [
+   {
+    "text": "Drop off groceries",
+    "outcome": "You left two full bags on their step. The thank-you note in your mailbox the next day was in a child’s handwriting.",
+    "effects": {
+     "money": -300,
+     "karma": 6,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Help with their résumé",
+    "outcome": "You spent a Sunday afternoon reworking their résumé together. They have three interviews lined up.",
+    "effects": {
+     "karma": 4,
+     "smarts": 1,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Keep to yourself",
+    "outcome": "Times are hard for everyone. You kept your head down and hoped someone else would help.",
+    "effects": {
+     "karma": -2,
+     "stress": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "box_of_desk_things",
+  "title": "A box of desk things",
+  "description": "The box from your old desk is still by the front door. You haven’t unpacked it.",
+  "category": "Career",
+  "minAge": 18,
+  "requires": [
+   "laidoff",
+   "jobless"
+  ],
+  "choices": [
+   {
+    "text": "Unpack it and move on",
+    "outcome": "The mug went in the cupboard and the plant went on the windowsill. Somehow the room feels lighter.",
+    "effects": {
+     "happiness": 4,
+     "stress": -4,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Throw it all out",
+    "outcome": "Into the recycling it went, badge and all. It felt good for about a minute.",
+    "effects": {
+     "stress": -2,
+     "happiness": -2
+    }
+   },
+   {
+    "text": "Call a friend from work",
+    "outcome": "You called someone from the old team. You laughed about the coffee machine for an hour.",
+    "effects": {
+     "happiness": 3,
+     "stress": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "severance_plans",
+  "title": "What to do with the severance",
+  "description": "Your severance arrived. It won’t last forever, and everyone has an opinion about it.",
+  "category": "Finances",
+  "minAge": 18,
+  "requires": [
+   "laidoff",
+   "jobless"
+  ],
+  "choices": [
+   {
+    "text": "Put some toward a business idea",
+    "outcome": "You spent part of it on equipment and a simple website. The idea feels real now, and so does the risk.",
+    "effects": {
+     "money": -3000,
+     "happiness": 6,
+     "stress": 8
+    }
+   },
+   {
+    "text": "Retrain for something new",
+    "outcome": "You signed up for an evening course in a field that is hiring. It’s hard work, and it feels like a door opening.",
+    "effects": {
+     "money": -900,
+     "smarts": 6,
+     "discipline": 3
+    }
+   },
+   {
+    "text": "Save it and job hunt",
+    "outcome": "You put it all in savings and sent out applications every morning. Steady, if not exciting.",
+    "effects": {
+     "stress": 3,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "layoff_talk_at_home",
+  "title": "Talking it through",
+  "description": "Since the layoff, dinners at home have been quiet. Your partner keeps glancing at you.",
+  "category": "Relationships",
+  "minAge": 18,
+  "requires": [
+   "laidoff",
+   "partner"
+  ],
+  "choices": [
+   {
+    "text": "Say how you really feel",
+    "outcome": "You admitted you were scared. Your partner reached across the table and held on.",
+    "effects": {
+     "bond": 6,
+     "stress": -5,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Insist everything is fine",
+    "outcome": "You said you were fine. Neither of you believed it, and the silence came back.",
+    "effects": {
+     "bond": -4,
+     "stress": 5
+    }
+   },
+   {
+    "text": "Make a plan together",
+    "outcome": "You sat down with a notebook and worked out the next few months together. It helped to see it on paper.",
+    "effects": {
+     "bond": 4,
+     "discipline": 3,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "their_promotion_party",
+  "title": "A promotion party",
+  "description": "The team is celebrating {name}, who got the promotion you wanted. There’s cake.",
+  "category": "Career",
+  "minAge": 18,
+  "requires": [
+   "passedover",
+   "job"
+  ],
+  "about": "rival",
+  "choices": [
+   {
+    "text": "Raise a glass to {first}",
+    "outcome": "You made a short toast and meant most of it. {first} looked surprised, then grateful.",
+    "effects": {
+     "karma": 4,
+     "happiness": -2,
+     "bond": 6
+    }
+   },
+   {
+    "text": "Skip it and work late",
+    "outcome": "You stayed at your desk while the laughter carried down the hall. Your report is excellent.",
+    "effects": {
+     "performance": 5,
+     "stress": 4,
+     "discipline": 2
+    }
+   },
+   {
+    "text": "Ask {first} for advice",
+    "outcome": "You asked {first} what made the difference. The answer was useful, and the rivalry cooled.",
+    "effects": {
+     "smarts": 2,
+     "bond": 4
+    },
+    "remember": "ally",
+    "forget": "rival"
+   }
+  ]
+ },
+ {
+  "id": "asking_why",
+  "title": "Asking why",
+  "description": "You were passed over. You could ask your boss what it would take next time.",
+  "category": "Career",
+  "minAge": 18,
+  "requires": [
+   "passedover",
+   "job"
+  ],
+  "choices": [
+   {
+    "text": "Ask for honest feedback",
+    "outcome": "The answer stung, but it was specific. You know what to work on now.",
+    "effects": {
+     "stress": 3,
+     "performance": 6,
+     "smarts": 2
+    }
+   },
+   {
+    "text": "Keep your head down",
+    "outcome": "You said nothing and carried on. The question sits with you on the drive home.",
+    "effects": {
+     "stress": 2,
+     "happiness": -3
+    }
+   },
+   {
+    "text": "Start looking elsewhere",
+    "outcome": "You browsed a few job listings over lunch. Just knowing there are options helps.",
+    "effects": {
+     "discipline": 2,
+     "stress": -2,
+     "happiness": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "friend_perspective",
+  "title": "A friend’s perspective",
+  "description": "Over coffee, a friend asks why you’ve seemed down lately.",
+  "category": "Relationships",
+  "minAge": 18,
+  "requires": [
+   "passedover",
+   "friend"
+  ],
+  "choices": [
+   {
+    "text": "Tell them about work",
+    "outcome": "You told the whole story. They listened, then said exactly what you needed to hear.",
+    "effects": {
+     "stress": -6,
+     "bond": 4
+    }
+   },
+   {
+    "text": "Laugh it off",
+    "outcome": "You made a joke and changed the subject. They let it go, for now.",
+    "effects": {
+     "happiness": 2,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Ask what they would do",
+    "outcome": "They had been passed over once too. Their advice was practical, and kind.",
+    "effects": {
+     "smarts": 2,
+     "bond": 3,
+     "discipline": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "long_weekdays",
+  "title": "The long weekdays",
+  "description": "Weekdays feel strange with nowhere to be. The afternoons stretch out.",
+  "category": "Lifestyle",
+  "minAge": 18,
+  "requires": [
+   "jobless"
+  ],
+  "choices": [
+   {
+    "text": "Build a routine",
+    "outcome": "Up at seven, a walk, then applications until lunch. The days have a shape again.",
+    "effects": {
+     "discipline": 5,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Sleep in and binge shows",
+    "outcome": "You finished three series in a week. Your sleep is a mess and you feel worse for it.",
+    "effects": {
+     "happiness": 3,
+     "health": -3,
+     "discipline": -3
+    }
+   },
+   {
+    "text": "Volunteer somewhere",
+    "outcome": "You started helping at the food bank twice a week. Being needed feels good.",
+    "effects": {
+     "karma": 5,
+     "happiness": 3,
+     "smarts": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "job_fair_line",
+  "title": "A job fair downtown",
+  "description": "A job fair has taken over the convention center. The line wraps around the block.",
+  "category": "Career",
+  "minAge": 18,
+  "requires": [
+   "jobless"
+  ],
+  "choices": [
+   {
+    "text": "Wait in line with your résumé",
+    "outcome": "Three hours later you had handed over twelve résumés and lost all feeling in your feet.",
+    "effects": {
+     "stress": 4,
+     "discipline": 3
+    }
+   },
+   {
+    "text": "Chat with recruiters outside",
+    "outcome": "You skipped the line and talked to recruiters on their smoke breaks. Two of them took your number.",
+    "effects": {
+     "smarts": 2,
+     "stress": 2,
+     "happiness": 1
+    }
+   },
+   {
+    "text": "Go home",
+    "outcome": "The crowd was too much. You went home and felt worse about it all evening.",
+    "effects": {
+     "stress": -2,
+     "happiness": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "dinner_questions",
+  "title": "Questions at dinner",
+  "description": "At a family dinner, a relative asks what you’re doing for work these days.",
+  "category": "Family",
+  "minAge": 18,
+  "requires": [
+   "jobless"
+  ],
+  "choices": [
+   {
+    "text": "Answer honestly",
+    "outcome": "You said you were between jobs. Your aunt knows someone who is hiring, of course.",
+    "effects": {
+     "stress": 2,
+     "happiness": 3,
+     "karma": 3
+    }
+   },
+   {
+    "text": "Change the subject",
+    "outcome": "You asked about their garden instead. It worked, but the question hung in the air.",
+    "effects": {
+     "stress": 3
+    }
+   },
+   {
+    "text": "Make it sound better than it is",
+    "outcome": "You called it a “career break”. Everyone nodded, and you felt a little hollow.",
+    "effects": {
+     "karma": -3,
+     "stress": -2,
+     "happiness": 2
+    }
+   }
+  ]
  }
 ]

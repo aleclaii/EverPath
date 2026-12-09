@@ -1,3 +1,4 @@
+import {finalWarning, setbackNotes} from '../sim/setbacks.ts'
 import {findKit} from '../data/workProjects.ts'
 import {available} from '../sim/actions/index.ts'
 import {currentTrack, starPay} from '../sim/queries.ts'
@@ -32,7 +33,7 @@ export function PromotionPanel({l}: {l: Life}) {
         <div><small>Finished</small><b>{job.finished}</b></div>
       </div>
       <WorkFactors l={l} />
-      {job.warned && <p className="notice"><Icon name="alert" size={15} /> Final warning: miss one more deadline and you could be let go.</p>}
+      {finalWarning(l) && <p className="notice"><Icon name="alert" size={15} /> {finalWarning(l)}</p>}
     </section>
   )
 }
@@ -49,6 +50,7 @@ function WorkFactors({l}: {l: Life}) {
       {l.stats.stress >= 80 && <li className="bad"><span aria-hidden="true">🔥</span> Burned out: −1 work per press until your stress drops below 80</li>}
       <li><span aria-hidden="true">⚙️</span> Each press of work does {units} {units === 1 ? 'unit' : 'units'}</li>
       {track.star && <li><span aria-hidden="true">🌟</span> Fame {l.fame}%: pay ×{fame.toFixed(1)}</li>}
+      {setbackNotes(l).map(n => <li className="bad" key={n.emoji}><span aria-hidden="true">{n.emoji}</span> {n.text}</li>)}
     </ul>
   )
 }

@@ -8,11 +8,14 @@ import type {Life} from '../types.ts'
 import {bind, inGroup, unlimited, type ActionSpec, type ActionSource} from './action.ts'
 
 /** Hobbies from data/activities.ts plus health, creative and public-life actions. */
+/** The story theme each activity group is journaled under, so the story director can match it. */
+const activityTheme: Record<string, string> = {Learning: 'Education', Community: 'Community', Wellbeing: 'Health'}
+
 export const lifestyleActions: ActionSource = l => {
   const out: ActionSpec[] = activities
     .filter(a => l.age >= a.minAge && l.age <= (a.maxAge ?? 150) && (!a.needs || l.firsts.includes(a.needs)))
     .map(a => ({
-      id: a.id, name: a.name, description: a.description, icon: a.icon, emoji: a.emoji, group: a.group, category: 'Lifestyle', cost: a.cost, preview: a.effects,
+      id: a.id, name: a.name, description: a.description, icon: a.icon, emoji: a.emoji, group: a.group, category: activityTheme[a.group] ?? 'Lifestyle', cost: a.cost, preview: a.effects,
       run: () => {
         applyEffects(l, a.effects)
         trainAll(l, a.skills)

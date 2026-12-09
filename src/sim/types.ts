@@ -1,3 +1,4 @@
+import type {Tone} from '../data/tones.ts'
 export const statNames = ['happiness', 'health', 'smarts', 'looks', 'discipline', 'karma', 'stress'] as const
 export type Stat = (typeof statNames)[number]
 export type Stats = Record<Stat, number>
@@ -25,6 +26,9 @@ export interface Choice {
   forget?: string
 }
 
+export type Intensity = 'everyday' | 'notable' | 'dramatic'
+export type Mood = 'hopeful' | 'mixed' | 'hard'
+
 export interface Story {
   id: string
   title: string
@@ -39,6 +43,10 @@ export interface Story {
   bondWith?: Role[]
   /** Who the story is about, from `cast` in sim/cast.ts. It happens only if that person exists; {name} and {first} name them. */
   about?: string
+  /** Overrides for the director's labels (sim/director.ts), when the guess from category and effects is wrong. */
+  theme?: string
+  intensity?: Intensity
+  mood?: Mood
   choices: Choice[]
 }
 
@@ -122,6 +130,8 @@ export interface Job {
   warned: boolean
   /** Projects finished at this job. */
   finished: number
+  /** Projects finished as of the last yearly review. */
+  reviewed: number
 }
 export interface Holding {id: string; name: string; kind: string; value: number; upkeep: number}
 export interface Business {name: string; staff: number; price: number; capital: number}
@@ -209,6 +219,12 @@ export interface Life {
   // Turn state and history
   entries: Entry[]
   pending: string | null
+  /** The feel of the story (data/tones.ts). */
+  tone: Tone
+  /** How long since the last big moment, 0 to 100: high tension makes a dramatic story likelier. */
+  tension: number
+  /** Years left in a recession; 0 when the economy is calm. */
+  economy: {downturn: number}
   followups: string[]
   seen: string[]
   achievements: string[]
@@ -216,4 +232,4 @@ export interface Life {
 
 export type License = 'car' | 'motorcycle' | 'boat' | 'pilot'
 
-export interface Save {version: 8; active: string; lives: Life[]; earned: string[]}
+export interface Save {version: 9; active: string; lives: Life[]; earned: string[]}

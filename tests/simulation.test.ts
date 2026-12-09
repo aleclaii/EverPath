@@ -67,7 +67,10 @@ test('150 lifetimes resolve one event at a time, end, and retain bounded statist
     const l = createLife()
     while (l.alive) {
       assert.ok(advance(l))
-      if (l.alive) {
+      // One story a year, sometimes followed by a second one (story tones).
+      if (l.alive) assert.ok(l.pending, 'a story every year')
+      for (let stories = 0; l.alive && l.pending; stories++) {
+        assert.ok(stories < 2, 'at most two stories a year')
         const s = findStory(l.pending)
         assert.ok(s)
         assert.equal(advance(l), false)

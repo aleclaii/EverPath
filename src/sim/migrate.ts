@@ -56,6 +56,17 @@ const steps: Record<number, (save: Fields) => Fields> = {
     version: 8,
     lives: Array.isArray(save.lives) ? save.lives.map(recallMemories) : save.lives,
   }),
+  // Version 9 added the story tone, tension, the economy and yearly reviews. Past projects count as
+  // already reviewed, so no one is judged on the years before reviews existed.
+  8: save => ({
+    ...save,
+    version: 9,
+    lives: Array.isArray(save.lives) ? save.lives.map(life => {
+      if (!isObject(life)) return life
+      const job = isObject(life.job) ? {...life.job, reviewed: life.job.finished} : life.job
+      return {...life, job, tone: 'Standard', tension: 30, economy: {downturn: 0}}
+    }) : save.lives,
+  }),
   // Version 4 replaced the driving license flag with a list of licenses (car, motorcycle, boat, pilot).
   3: save => ({
     ...save,
@@ -88,7 +99,7 @@ function upgradeJobToV5(value: unknown) {
   const {performance, ...old} = value.job
   const life = {...value, family: Array.isArray(value.family) ? [...value.family] : value.family} as unknown as Life
   try {
-    const job = {...old, company: newCompany(old.track as string), points: Math.max(0, Math.round((performance as number) - 40)), misses: 0, warned: false, finished: 0} as Omit<Job, 'project'>
+    const job = {...old, company: newCompany(old.track as string), points: Math.max(0, Math.round((performance as number) - 40)), misses: 0, warned: false, finished: 0, reviewed: 0} as Omit<Job, 'project'>
     life.job = {...job, project: newProject(job)}
     formTeam(life)
   } catch {

@@ -2,6 +2,7 @@ import {useState} from 'react'
 import {useGame} from '../../app/GameContext.tsx'
 import {continents, countries, countriesIn, detailedCountries} from '../../data/countries.ts'
 import {genders} from '../../data/people.ts'
+import {toneKnobs, tones, type Tone} from '../../data/tones.ts'
 import {createLife} from '../../sim/life.ts'
 import {randomName} from '../../sim/people.ts'
 import {pick} from '../../sim/random.ts'
@@ -11,7 +12,7 @@ import {categoryTheme} from '../theme.ts'
 
 function randomCharacter() {
   const country = pick(detailedCountries)
-  return {name: randomName(), gender: pick(genders), country, city: pick(countries[country].cities)}
+  return {name: randomName(), gender: pick(genders), country, city: pick(countries[country].cities), tone: 'Standard' as Tone}
 }
 
 export function NewLifeDialog() {
@@ -24,7 +25,7 @@ export function NewLifeDialog() {
     e.preventDefault()
     if (!name) return
     const life = update((_, save) => {
-      const life = createLife(name, form.gender, form.country, form.city)
+      const life = createLife(name, form.gender, form.country, form.city, form.tone)
       save.lives.push(life)
       save.active = life.id
     })
@@ -36,7 +37,7 @@ export function NewLifeDialog() {
     <Modal title="Start a new life">
       <form className="creation" onSubmit={begin}>
         <p>Start at birth with a new family, personality, and set of possibilities. Your other lives stay saved.</p>
-        <button className="btn subtle" type="button" onClick={() => setForm(randomCharacter())}><Icon name="dice" size={17} /> Randomize character</button>
+        <button className="btn subtle" type="button" onClick={() => setForm({...randomCharacter(), tone: form.tone})}><Icon name="dice" size={17} /> Randomize character</button>
         <label>Character name<input maxLength={44} required value={form.name} onChange={e => set({name: e.target.value})} /></label>
         <label>Gender
           <select value={form.gender} onChange={e => set({gender: e.target.value})}>{genders.map(g => <option key={g}>{g}</option>)}</select>
@@ -57,6 +58,11 @@ export function NewLifeDialog() {
             </select>
           </label>
         </div>
+        <label>Story tone
+          <select value={form.tone} onChange={e => set({tone: e.target.value as Tone})}>
+            {tones.map(t => <option key={t} value={t}>{t}: {toneKnobs[t].description}</option>)}
+          </select>
+        </label>
         <button className="btn primary" disabled={!name}><Icon name="sprout" size={18} /> Begin life</button>
       </form>
     </Modal>

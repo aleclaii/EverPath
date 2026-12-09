@@ -1,3 +1,4 @@
+import type {Tone} from '../data/tones.ts'
 import {countries, detailedCountries} from '../data/countries.ts'
 import {genders, months, traits} from '../data/people.ts'
 import {findClub} from '../data/clubs.ts'
@@ -18,6 +19,7 @@ export function createLife(
   gender = pick(genders),
   country = pick(detailedCountries),
   city = pick(countries[country].cities),
+  tone: Tone = 'Standard',
 ): Life {
   const familyName = surname(name)
   const wealth = pick(['Modest', 'Comfortable', 'Affluent'])
@@ -52,6 +54,7 @@ export function createLife(
     licenses: [], drivingLessons: 0, parentsTogether: true, thisYear: [], goal: null,
     illness: '', fame: 0, record: 0, sentence: 0, trial: false,
     entries: [], pending: null, followups: [], seen: [], achievements: ['birth'],
+    tone, tension: 30, economy: {downturn: 0},
   }
   log(l, 'Milestone', 'A new beginning', `You were born in ${city}. ${mother.name} and ${father.name} welcomed you into the world.`)
   return l
@@ -87,7 +90,7 @@ export function starter(): Save {
     l.age = age
     log(l, category, title, text)
   }
-  return {version: 8, active: l.id, lives: [l], earned: ['birth']}
+  return {version: 9, active: l.id, lives: [l], earned: ['birth']}
 }
 
 /** How each relative's role changes when the story passes to one of the player's children. */
@@ -101,7 +104,8 @@ export function continueLife(parent: Life, childId: string): Life {
   const child = parent.family.find(p => p.id === childId && p.role === 'Child' && p.alive)
   if (parent.alive || parent.inherited || !child) throw Error('Choose a living child from a completed life.')
 
-  const l = createLife(child.name, undefined, parent.country, parent.city)
+  const l = createLife(child.name, undefined, parent.country, parent.city, parent.tone)
+  l.economy = {...parent.economy}
   l.age = child.age
   l.birthYear = parent.birthYear + parent.age - child.age
   l.trait = child.trait

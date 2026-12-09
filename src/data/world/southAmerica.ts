@@ -24,6 +24,6 @@ export const southAmerica: CountrySeed[] = [
   {name: 'Paraguay', iso: 'PY', currency: 'PYG', exchange: 7900, income: 17, tax: 0.08, medical: 15, cities: ['Asunción', 'Ciudad del Este', 'Encarnación', 'San Lorenzo', 'Luque']},
 
   // Scaffolds.
-  {name: 'Guyana', iso: 'GY', currency: 'GYD', exchange: 209, income: 25, cities: ['Georgetown', 'Linden']},
-  {name: 'Suriname', iso: 'SR', currency: 'SRD', exchange: 36, income: 18, cities: ['Paramaribo']},
+  {name: 'Guyana', iso: 'GY', currency: 'GYD', exchange: 209, income: 25, cities: ['Georgetown', 'Linden', 'New Amsterdam', 'Bartica', 'Anna Regina', 'Lethem', 'Rose Hall']},
+  {name: 'Suriname', iso: 'SR', currency: 'SRD', exchange: 36, income: 18, cities: ['Paramaribo', 'Lelydorp', 'Nieuw Nickerie', 'Moengo', 'Albina', 'Brokopondo', 'Wageningen']},
 ]
