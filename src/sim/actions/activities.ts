@@ -54,7 +54,7 @@ export const lifestyleActions: ActionSource = l => {
 
   const wellbeing = inGroup('Wellbeing', 'Health')
   out.push(wellbeing({
-    id: 'doctor', name: 'Visit a doctor', description: l.illness || 'Schedule a health checkup.', icon: 'medical',
+    id: 'doctor', emoji: '🩺', name: 'Visit a doctor', description: l.illness || 'Schedule a health checkup.', icon: 'medical',
     cost: isAdult(l) ? countries[l.country].medical : 0,
     run: () => {
       l.illness = ''
@@ -63,14 +63,14 @@ export const lifestyleActions: ActionSource = l => {
     },
   }))
   if (l.age >= 13 - upcomingYears) out.push(wellbeing({
-    id: 'publish', name: 'Share a creative project', description: 'Build an audience for your work.', icon: 'star', locked: l.age < 13 ? 'Opens at age 13.' : '',
+    id: 'publish', emoji: '🎨', name: 'Share a creative project', description: 'Build an audience for your work.', icon: 'star', locked: l.age < 13 ? 'Opens at age 13.' : '',
     run: () => {
       applyEffects(l, {fame: roll(2, 9), happiness: 2})
       return 'Your project found an audience and your public profile grew.'
     },
   }))
   if (l.fame >= 30) out.push(inGroup('Public life', 'Career')({
-    id: 'interview', name: 'Give an interview', description: 'Talk about your work in public.', icon: 'mic',
+    id: 'interview', emoji: '🎙️', name: 'Give an interview', description: 'Talk about your work in public.', icon: 'mic',
     run: () => {
       applyEffects(l, {fame: 5, stress: 3})
       transfer(l, 450, 'Interview fee')
@@ -81,7 +81,7 @@ export const lifestyleActions: ActionSource = l => {
 }
 
 export const leisureActions: ActionSource = l => !isAdult(l) ? [] : [inGroup('Leisure', 'Finances')({
-  id: 'raffle', name: 'Enter a charity raffle', description: `A ticket costs ${formatMoney(l, 5)}.`, icon: 'ticket', cost: 5,
+  id: 'raffle', emoji: '🎟️', name: 'Enter a charity raffle', description: `A ticket costs ${formatMoney(l, 5)}.`, icon: 'ticket', cost: 5,
   run: () => {
     const won = chance(0.09)
     if (won) transfer(l, 40, 'Raffle prize')

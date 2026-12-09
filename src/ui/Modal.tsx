@@ -1,6 +1,7 @@
 import {useEffect, useRef, type ReactNode} from 'react'
 import {useGame} from '../app/GameContext.tsx'
 import {Icon} from './Icon.tsx'
+import {Label} from './components.tsx'
 
 /** A native modal dialog that closes on Escape, the close button, or a click on the backdrop. */
 export function Modal({title, children, className = '', heading = true, onClose}: {title: string; children: ReactNode; className?: string; heading?: boolean; onClose?: () => void}) {
@@ -32,7 +33,7 @@ export function Modal({title, children, className = '', heading = true, onClose}
       onCancel={e => { e.preventDefault(); close() }} onClick={closeOnBackdrop}>
       {heading && (
         <div className="modal-head">
-          <h2>{title}</h2>
+          <h2><Label text={title} /></h2>
           <button aria-label="Close dialog" className="icon-btn" onClick={close}><Icon name="x" /></button>
         </div>
       )}

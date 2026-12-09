@@ -1,5 +1,7 @@
+import {stores} from '../../data/stores.ts'
 import {applyEffects, transfer} from '../effects.ts'
 import {formatMoney, isAdult} from '../queries.ts'
+import type {Holding} from '../types.ts'
 import {inGroup, unlimited, type ActionSource, type ActionSpec} from './action.ts'
 
 /** Money moves have no yearly limit; prices and credit limits keep them in check. */
@@ -13,7 +15,7 @@ const business = unlimitedIn('Business', 'Career')
 export const bankingActions: ActionSource = l => {
   if (!isAdult(l)) return []
   const out: ActionSpec[] = [banking({
-    id: 'loan', name: 'Take a small loan', description: `Borrow ${formatMoney(l, 2000)} at 4% annual interest.`, icon: 'wallet',
+    id: 'loan', emoji: '🏦', name: 'Take a small loan', description: `Borrow ${formatMoney(l, 2000)} at 4% annual interest.`, icon: 'wallet',
     locked: l.debt > 30000 ? 'Credit limit reached.' : '',
     run: () => {
       l.debt += 2000
@@ -24,7 +26,7 @@ export const bankingActions: ActionSource = l => {
   if (l.debt > 0) {
     const payment = Math.min(l.debt, 500)
     out.push(banking({
-      id: 'repay', name: 'Make a loan payment', description: 'Reduce your outstanding debt.', icon: 'wallet', cost: payment,
+      id: 'repay', emoji: '💳', name: 'Make a loan payment', description: 'Reduce your outstanding debt.', icon: 'wallet', cost: payment,
       run: () => {
         l.debt -= payment
         return `You paid ${formatMoney(l, payment)} toward outstanding debt.`
@@ -32,14 +34,14 @@ export const bankingActions: ActionSource = l => {
     }))
   }
   out.push(banking({
-    id: 'retirement', name: 'Save for retirement', description: `Set aside ${formatMoney(l, 250)} with annual growth.`, icon: 'bank', cost: 250,
+    id: 'retirement', emoji: '🐷', name: 'Save for retirement', description: `Set aside ${formatMoney(l, 250)} with annual growth.`, icon: 'bank', cost: 250,
     run: () => {
       l.retirement += 250
       return `Your retirement balance grew by ${formatMoney(l, 250)}.`
     },
   }))
   if (l.retirement > 0 && l.age >= 60) out.push(banking({
-    id: 'withdraw', name: 'Draw retirement savings', description: 'Move your savings into your bank balance.', icon: 'bank',
+    id: 'withdraw', emoji: '💰', name: 'Draw retirement savings', description: 'Move your savings into your bank balance.', icon: 'bank',
     run: () => {
       transfer(l, l.retirement, 'Retirement withdrawal')
       l.retirement = 0
@@ -47,7 +49,7 @@ export const bankingActions: ActionSource = l => {
     },
   }))
   if (l.debt > 20000) out.push(banking({
-    id: 'insolvency', name: 'File for bankruptcy', description: 'Give up your cash, savings and assets to discharge your debts.', icon: 'scale',
+    id: 'insolvency', emoji: '⚖️', name: 'File for bankruptcy', description: 'Give up your cash, savings and assets to discharge your debts.', icon: 'scale',
     run: () => {
       // Retirement savings go too, so borrowing into them before filing gains nothing.
       if (l.money > 0) transfer(l, -l.money, 'Bankruptcy')
@@ -59,9 +61,12 @@ export const bankingActions: ActionSource = l => {
   return out
 }
 
+/** A holding's emoji: the store item it was bought as, else one for its kind. */
+const holdingEmoji = (a: Holding) => stores.flatMap(s => s.items).find(i => i.name === a.name)?.emoji ?? (a.kind === 'Home' ? '🏠' : a.kind === 'Car' ? '🚗' : '📦')
+
 /** Selling what the player owns. Buying happens in the marketplace (market.ts). */
 export const holdingActions: ActionSource = l => l.assets.map(a => unlimitedIn('Your holdings', 'Finances')({
-  id: 'sell-' + a.id, name: 'Sell ' + a.name, description: 'Market value ' + formatMoney(l, a.value), icon: 'coins',
+  id: 'sell-' + a.id, emoji: holdingEmoji(a), name: 'Sell ' + a.name, description: 'Market value ' + formatMoney(l, a.value), icon: 'coins',
   run: () => {
     transfer(l, a.value, 'Asset sale')
     l.assets = l.assets.filter(h => h.id !== a.id)
@@ -75,7 +80,7 @@ export const businessActions: ActionSource = l => {
   if (!isAdult(l)) return []
   const shop = l.business
   if (!shop) return [business({
-    id: 'found', name: 'Open a neighborhood shop', description: 'Found a business and earn annual profits.', icon: 'shop', cost: 9000,
+    id: 'found', emoji: '🏪', name: 'Open a neighborhood shop', description: 'Found a business and earn annual profits.', icon: 'shop', cost: 9000,
     run: () => {
       l.business = {name: 'Corner Market', capital: 9000, staff: 1, price: 2}
       return 'You opened Corner Market with one employee.'
@@ -83,7 +88,7 @@ export const businessActions: ActionSource = l => {
   })]
   return [
     business({
-      id: 'hire', name: 'Hire an employee', description: 'More staff sell more, but each adds less than the last.', icon: 'people', cost: 1200,
+      id: 'hire', emoji: '🧑‍💼', name: 'Hire an employee', description: 'More staff sell more, but each adds less than the last.', icon: 'people', cost: 1200,
       run: () => {
         shop.staff++
         shop.capital += 800
@@ -91,14 +96,14 @@ export const businessActions: ActionSource = l => {
       },
     }),
     business({
-      id: 'price', name: 'Adjust shop prices', description: `Now ${priceTiers[shop.price]}. Budget is steady; premium is a gamble with a slight edge.`, icon: 'coins',
+      id: 'price', emoji: '🏷️', name: 'Adjust shop prices', description: `Now ${priceTiers[shop.price]}. Budget is steady; premium is a gamble with a slight edge.`, icon: 'coins',
       run: () => {
         shop.price = (shop.price % 3) + 1
         return `Your prices are now ${priceTiers[shop.price]}.`
       },
     }),
     business({
-      id: 'expand', name: 'Expand your shop', description: 'Add selling space and two employees. Building work adds only part of its cost to the shop’s value.', icon: 'shop', cost: 5000,
+      id: 'expand', emoji: '🏗️', name: 'Expand your shop', description: 'Add selling space and two employees. Building work adds only part of its cost to the shop’s value.', icon: 'shop', cost: 5000,
       run: () => {
         shop.capital += 3000
         shop.staff += 2
@@ -106,7 +111,7 @@ export const businessActions: ActionSource = l => {
       },
     }),
     business({
-      id: 'sellbiz', name: 'Sell the business', description: `Receive ${formatMoney(l, shop.capital)}.`, icon: 'wallet',
+      id: 'sellbiz', emoji: '🤝', name: 'Sell the business', description: `Receive ${formatMoney(l, shop.capital)}.`, icon: 'wallet',
       run: () => {
         transfer(l, shop.capital, 'Business sale')
         l.business = null

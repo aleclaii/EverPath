@@ -19,8 +19,8 @@ export function GameHeader({warning}: {warning: string}) {
           </button>
         </div>
         <div className="mast-tools">
-          <button className="mast-library" aria-label="Saved lives" onClick={() => open({kind: 'lives'})}><Icon name="folder" size={16} /><span>Saved lives</span></button>
-          <button className="mast-new" onClick={() => open({kind: 'new'})}><Icon name="plus" size={16} />New life</button>
+          <button className="mast-library" aria-label="Saved lives" onClick={() => open({kind: 'lives'})}><span className="mast-emoji" aria-hidden="true">📂</span><span>Saved lives</span></button>
+          <button className="mast-new" onClick={() => open({kind: 'new'})}><span className="mast-emoji" aria-hidden="true">🌱</span>New life</button>
         </div>
       </header>
 

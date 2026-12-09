@@ -1,3 +1,4 @@
+import {relationshipGroups, rolePlural} from './relationships.ts'
 import type {Stat} from '../sim/types.ts'
 
 /** What each stat does in the rules, shown in the character profile. Keep in step with sim/. */
@@ -38,6 +39,62 @@ const categoryThemes: Record<string, {emoji: string; tone: string}> = {
   World: {emoji: '🌍', tone: 'blue'},
 }
 export const categoryTheme = (category: string) => categoryThemes[category] ?? {emoji: '🌱', tone: 'green'}
+
+/**
+ * Emoji for headings, page and dialog titles, metric labels and menu items, by their text. A title
+ * like "Members · 4" is looked up by the part before " · ". Unknown text gets no emoji.
+ */
+const labelEmoji: Record<string, string> = {
+  // Sections, pages and dialogs
+  'Life overview': '📖', Relationships: '💞', Activities: '🧭', Career: '💼', School: '🎓', Assets: '💰', Achievements: '🏆',
+  'Your class': '🏫', 'Your team': '👥', 'Job board': '📋', Marketplace: '🏪', 'Move abroad': '🌍', Pets: '🐾', Remembered: '🕊️',
+  'Game menu': '🧭', 'How to play': '❓', 'Character profile': '🪪', 'Your complete journal': '📖', 'Saved lives': '📂',
+  'Story tone': '🎲', 'Family tree': '🌳', 'Start a new life': '🌱', 'New life': '🌱', 'A life remembered': '🕯️',
+  'Clubs and teams': '🏅', 'Choose a life goal': '🎯',
+  // Action groups
+  Leisure: '🎲', Creative: '🎨', Wellbeing: '🧘', Learning: '📚', 'Meet people': '👋', 'Social life': '🎉', 'Growing up': '🌱',
+  Community: '🤝', 'Home life': '🏠', Licenses: '🪪', Relocation: '✈️', 'Life goal': '🎯', Legal: '⚖️', 'Earn money': '💵',
+  Banking: '🏦', Business: '🏢', Education: '🎓', Clubs: '🏅', 'Part-time work': '⏰', Work: '💼', Interactions: '💬',
+  'Public life': '🎤', 'Your job': '🧑‍💼', 'Your holdings': '🗝️', Membership: '🎫', 'For sale': '🏷️', Countries: '🧳', Continents: '🗺️',
+  // Bands and lists
+  Family: '👪', Love: '💕', Friends: '🤝', 'In memory': '🕊️', 'Your workplace': '🏢', 'Find a job': '🔎', 'Class and clubs': '🏫',
+  'Open to you': '🔓', 'Not yet': '🔒', 'At home': '🏡', 'Teachers and classmates': '🧑‍🏫', 'Boss and coworkers': '👥', Members: '🧑‍🤝‍🧑',
+  // Panels
+  Promotion: '📈', 'Annual finances': '📊', Transactions: '🧾', 'Your week': '🗓️', 'Report card': '📝', Skills: '🛠️', Firsts: '⭐',
+  'Career history': '💼', 'Continue this family': '🌳', 'Milestones across your lives': '🏅',
+  // Metric labels
+  'Free time': '⏳', 'Energy left': '⚡', 'Current health': '🩺', Personality: '🎭', Generation: '🌳', Average: '📝',
+  Popularity: '🌟', Occupation: '💼', Employer: '🏢', Salary: '💵', 'Academic performance': '📚', 'Bank balance': '🏦',
+  'Net worth': '💎', 'Outstanding debt': '💳', Unlocked: '🏆', 'This life': '🌱', 'Lives lived': '🔁', Classmates: '🧒',
+  Teacher: '🧑‍🏫', Boss: '👔', Team: '👥', Finished: '✅', Fame: '🌟', Time: '⏰', Joined: '📅', Role: '🎖️',
+  Relationship: '💞', Health: '❤️', Bond: '💗', Status: '🏡', Smarts: '🧠', 'Stores open to you': '🏪', 'You live in': '📍',
+  Wages: '💵', Costs: '🧾', 'Family background': '🏠', All: '✨', 'Years lived': '⌛', 'Final net worth': '💎',
+  'Journal entries': '📖', Cost: '💵', 'Effect this year': '🔁', Energy: '⚡', Changes: '📊', 'After-tax income': '💵',
+  'Expenses and repayments': '🧾', 'Retirement savings': '🐷',
+  // School subjects and skills
+  Reading: '📖', English: '✏️', Math: '➗', Science: '🔬', History: '🏛️', Languages: '🗣️', Art: '🎨', Music: '🎵',
+  'Physical education': '⚽', Ancestors: '👴', 'Parents & extended family': '👪', 'Your generation': '🧑',
+  'Children & younger relatives': '🧒', Athletics: '🏃', Performance: '🎭', Technology: '💻', Writing: '✍️', Leadership: '📣', Crafts: '🧶',
+}
+for (const g of relationshipGroups) labelEmoji[g.title] ??= g.emoji
+for (const [role, plural] of Object.entries(rolePlural)) labelEmoji[plural] ??= relationshipGroups.find(g => g.roles.includes(role as never))?.emoji ?? '👤'
+
+/** The emoji for a heading or label, or '' when it has none. "3 people" gets a crowd. */
+export function emojiFor(text: string) {
+  const key = text.split(' · ')[0]
+  return labelEmoji[key] ?? (/^\d+ (person|people)$/.test(key) ? '👥' : '')
+}
+
+/** Emoji for action icon names, for any action whose spec has no emoji of its own. */
+const iconEmoji: Record<string, string> = {
+  people: '👥', heart: '💗', grad: '🎓', sun: '☀️', star: '⭐', book: '📚', music: '🎵', door: '🚪', tree: '🌳', game: '🎮',
+  coins: '🪙', wallet: '👛', shop: '🏪', fitness: '🏋️', briefcase: '💼', bag: '🛍️', scale: '⚖️', flower: '🌸', ticket: '🎟️',
+  target: '🎯', sprout: '🌱', mic: '🎙️', film: '🎬', bank: '🏦', medical: '🩺', travel: '🌍',
+}
+
+/** What an action's square shows: its own emoji, else one for its icon, else its group's. */
+export const actionEmoji = (a: {emoji?: string; icon: string; group: string}) =>
+  a.emoji ?? iconEmoji[a.icon] ?? (emojiFor(a.group) || categoryTheme(a.group).emoji)
 
 const groupTones: Record<string, string> = {
   Wellbeing: 'green', Education: 'blue', 'Meet people': 'coral', Clubs: 'blue', Creative: 'purple',

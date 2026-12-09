@@ -110,7 +110,7 @@ body {
 .mast-library {
   padding: 9px 14px;
   gap: 7px;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 13px;
   font-weight: 720;
   line-height: 1.4;
@@ -171,7 +171,7 @@ body {
 }
 
 .identity small {
-  color: #596c77;
+  color: #475861;
   margin-top: 2px;
   flex-wrap: wrap;
 }
@@ -192,12 +192,12 @@ body {
   font-family: var(--display);
   line-height: 1;
   font-weight: 780;
-  color: #23864e;
+  color: #1d7342;
   letter-spacing: -.035em;
 }
 
 .cash small {
-  color: #5a6b74;
+  color: #475861;
 }
 
 .year-band {
@@ -210,7 +210,7 @@ body {
 .age-pill {
   background: #134962;
   border: 1px solid #ffffff30;
-  border-radius: 6px;
+  border-radius: 0;
   gap: 4px;
   font-weight: 720;
 }
@@ -238,7 +238,7 @@ body {
 }
 
 .play-grid .panel {
-  border-radius: 13px;
+  border-radius: 0;
 }
 
 .play-grid .heading-icon {
@@ -256,7 +256,7 @@ body {
 }
 
 .event-icon {
-  border-radius: 11px;
+  border-radius: 0;
   font-size: 18px;
 }
 
@@ -265,7 +265,7 @@ body {
 }
 
 .event-meta {
-  color: #707e88;
+  color: #52606a;
 }
 
 .play-grid .timeline-entry h3 {
@@ -275,7 +275,7 @@ body {
 }
 
 .play-grid .timeline-entry p {
-  color: #5c6c75;
+  color: #47565f;
 }
 
 .system-title {
@@ -295,7 +295,7 @@ body {
 .menu-list button {
   padding: 10px 12px;
   gap: 11px;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 14px;
   text-align: left;
 }
@@ -348,7 +348,7 @@ body {
   height: 3px;
   width: 35px;
   background: #f7d675;
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .dock-icon {
@@ -432,7 +432,7 @@ body {
   flex: 1;
   min-width: 15px;
   background: #e1e8e9;
-  border-radius: 4px;
+  border-radius: 0;
   overflow: hidden;
 }
 
@@ -440,7 +440,7 @@ body {
   display: block;
   height: 100%;
   background: var(--tone);
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 .footer-stat.happiness {
@@ -485,7 +485,7 @@ body {
 .mast-menu {
   width: 33px;
   height: 33px;
-  border-radius: 9px;
+  border-radius: 0;
 }
 
 .mast-left {
@@ -522,7 +522,7 @@ body {
   padding: 0;
 }
 
-.mast-library span {
+.mast-library span:not(.mast-emoji) {
   display: none;
 }
 
@@ -545,7 +545,7 @@ body {
   width: 42px;
   height: 42px;
   font-size: 30px;
-  border-radius: 10px;
+  border-radius: 0;
 }
 
 .identity>b {
@@ -635,7 +635,7 @@ body {
 .play-grid .event-icon {
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: 0;
   font-size: 16px;
 }
 
@@ -691,43 +691,45 @@ body {
   font-size: 10px;
 }
 
+/* The stat bars under the dock: large enough to read at a glance. */
 .footer-stats {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 3px;
-  padding: 8px 20px max(9px,env(safe-area-inset-bottom));
+  gap: 8px;
+  padding: 14px 20px max(14px,env(safe-area-inset-bottom));
   background: #fffcf4;
 }
 
 .footer-stat {
   max-width: none;
+  min-height: 28px;
   flex-wrap: nowrap;
-  gap: 8px;
+  gap: 12px;
   padding: 0;
   line-height: 1.2;
 }
 
 .meter-label {
-  font-size: 11px;
-  width: 80px;
-  flex: 0 0 80px;
-  gap: 5px;
+  font-size: 15px;
+  width: 112px;
+  flex: 0 0 112px;
+  gap: 8px;
 }
 
 .meter-label>span {
-  font-size: 12px;
-  width: 16px;
+  font-size: 18px;
+  width: 22px;
 }
 
 .footer-stat .meter-track {
   order: 0;
   flex: 1;
-  height: 7px;
+  height: 14px;
 }
 
 .footer-stat b {
-  font-size: 11px;
-  width: 29px;
+  font-size: 15px;
+  width: 40px;
   text-align: right;
 }
 
@@ -764,7 +766,7 @@ body {
   padding: 9px 16px;
   font-size: 17px;
   background: #eef3ec;
-  border-block: 1px solid var(--line);
+  border-block: 2px solid #c9d3c3;
 }
 
 .system-content .actions-grid {

@@ -4,7 +4,7 @@ import type {Page} from '../app/navigation.ts'
 import {findSpecies} from '../data/pets.ts'
 import {givenOf} from '../sim/naming.ts'
 import type {Person, Pet} from '../sim/types.ts'
-import {Meter} from './components.tsx'
+import {Label, Meter} from './components.tsx'
 import {Icon} from './Icon.tsx'
 import {diedLabel} from './relationships.ts'
 import {personEmoji} from './theme.ts'
@@ -36,7 +36,7 @@ export function PetRow({pet}: {pet: Pet}) {
 export function PeopleList({title, children}: {title: string; children: ReactNode}) {
   return (
     <section className="action-section">
-      <h2>{title}</h2>
+      <h2><Label text={title} /></h2>
       <div className="actions-grid">{children}</div>
     </section>
   )
