@@ -1,6 +1,6 @@
 import {
   Activity, ArrowLeft, BookOpen, BookOpenText, Brain, BriefcaseBusiness, Check, ChevronDown, ChevronRight, CircleHelp,
-  Coins, Compass, Dices, DoorOpen, Dumbbell, Film, Flower2, FolderOpen, Gamepad2, GitBranch, Globe, GraduationCap, Heart,
+  Coins, Compass, Dices, DoorOpen, Dumbbell, Ellipsis, Film, Flower2, FolderOpen, Gamepad2, GitBranch, Globe, GraduationCap, Heart,
   HeartPulse, Landmark, Leaf, ListFilter, LockKeyhole, Menu, Mic, Music, PanelsTopLeft, Plus, Scale, ShieldCheck,
   ShoppingBag, Smile, Sparkles, Sprout, Star, Stethoscope, Store, Sun, Ticket, Trees, TriangleAlert, Trophy, Users, Wallet, X,
   type LucideIcon,
@@ -10,7 +10,7 @@ import {
 const icons: Record<string, LucideIcon> = {
   // Navigation and controls
   life: PanelsTopLeft, activities: Compass, menu: Menu, help: CircleHelp, folder: FolderOpen, journal: BookOpenText,
-  plus: Plus, right: ChevronRight, down: ChevronDown, back: ArrowLeft, x: X, check: Check, lock: LockKeyhole,
+  plus: Plus, right: ChevronRight, more: Ellipsis, down: ChevronDown, back: ArrowLeft, x: X, check: Check, lock: LockKeyhole,
   filter: ListFilter, dice: Dices, branch: GitBranch, trophy: Trophy, alert: TriangleAlert,
   // Stats
   happiness: Smile, health: HeartPulse, smarts: Brain, looks: Sparkles, discipline: ShieldCheck, karma: Leaf, stress: Activity,

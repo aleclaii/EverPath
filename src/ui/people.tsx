@@ -4,6 +4,7 @@ import type {Page} from '../app/navigation.ts'
 import {findSpecies} from '../data/pets.ts'
 import type {Person, Pet} from '../sim/types.ts'
 import {Icon} from './Icon.tsx'
+import {diedLabel} from './relationships.ts'
 import {personEmoji} from './theme.ts'
 
 function Row({emoji, title, detail, page}: {emoji: string; title: string; detail: ReactNode; page: Page}) {
@@ -17,13 +18,17 @@ function Row({emoji, title, detail, page}: {emoji: string; title: string; detail
   )
 }
 
-export const PersonRow = ({p, detail}: {p: Person; detail?: string}) =>
-  <Row emoji={personEmoji(p)} title={p.name} page={{kind: 'person', personId: p.id}}
-    detail={detail ?? `${p.role} · ${p.alive ? 'Age ' + p.age : 'Remembered'}`} />
+export function PersonRow({p, detail}: {p: Person; detail?: string}) {
+  const {life} = useGame()
+  return <Row emoji={personEmoji(p)} title={p.name} page={{kind: 'person', personId: p.id}}
+    detail={detail ?? `${p.role} · ${p.alive ? 'Age ' + p.age : diedLabel(life, p)}`} />
+}
 
-export const PetRow = ({pet}: {pet: Pet}) =>
-  <Row emoji={pet.alive ? findSpecies(pet.species).emoji : '🕊️'} title={pet.name} page={{kind: 'pet', petId: pet.id}}
-    detail={`${pet.species} · ${pet.alive ? `Age ${pet.age} · Bond ${pet.bond}%` : 'Remembered'}`} />
+export function PetRow({pet}: {pet: Pet}) {
+  const {life} = useGame()
+  return <Row emoji={pet.alive ? findSpecies(pet.species).emoji : '🕊️'} title={pet.name} page={{kind: 'pet', petId: pet.id}}
+    detail={`${pet.species} · ${pet.alive ? `Age ${pet.age} · Bond ${pet.bond}%` : diedLabel(life, pet)}`} />
+}
 
 /** A titled list of people, each opening their own page. */
 export function PeopleList({title, children}: {title: string; children: ReactNode}) {

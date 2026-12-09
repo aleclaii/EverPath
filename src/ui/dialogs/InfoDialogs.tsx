@@ -13,15 +13,16 @@ const menuPages: [Section, string][] = [
   ['Career', 'briefcase'], ['Assets', 'wallet'], ['Achievements', 'trophy'],
 ]
 
+/** Pages end in a chevron; Saved lives, Story tone and How to play open a dialog, so they end in "…". */
 export function MenuDialog() {
   const {go, open} = useGame()
   return (
     <Modal title="Game menu">
       <nav className="menu-list" aria-label="Game menu">
         {menuPages.map(([page, icon]) => <button key={page} onClick={() => go(page)}><Icon name={icon} />{page}<Icon name="right" size={15} /></button>)}
-        <button onClick={() => open({kind: 'lives'})}><Icon name="folder" />Saved lives</button>
-        <button onClick={() => open({kind: 'tone'})}><Icon name="dice" />Story tone</button>
-        <button onClick={() => open({kind: 'help'})}><Icon name="help" />How to play</button>
+        <button onClick={() => open({kind: 'lives'})}><Icon name="folder" />Saved lives<Icon name="more" size={15} /></button>
+        <button onClick={() => open({kind: 'tone'})}><Icon name="dice" />Story tone<Icon name="more" size={15} /></button>
+        <button onClick={() => open({kind: 'help'})}><Icon name="help" />How to play<Icon name="more" size={15} /></button>
       </nav>
     </Modal>
   )

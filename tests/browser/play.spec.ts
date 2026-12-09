@@ -49,8 +49,10 @@ test('play, navigate, restore a pending decision, and keep distinct lives', asyn
   await expect(dialog.getByText('2 more times')).toBeVisible()
   await button('Close dialog').click()
 
-  // Relationships are grouped behind buttons; each person has their own page.
+  // Relationships are grouped behind buttons, in bands; each person has their own page.
   await button('Relationships').click()
+  await expect(page.getByRole('heading', {name: 'Family', exact: true})).toBeVisible()
+  await expect(page.getByRole('heading', {name: 'Friends', exact: true})).toBeVisible()
   await expect(button(/^Parents/)).toBeVisible()
   await button(/^Friends/).click()
   await expect(page.getByRole('heading', {name: 'Friends', exact: true})).toBeVisible()
@@ -89,7 +91,8 @@ test('play, navigate, restore a pending decision, and keep distinct lives', asyn
   await button('Assets').click()
   await button(/^Visit the marketplace/).click()
   await expect(page.getByRole('heading', {name: 'Marketplace'})).toBeVisible()
-  await expect(button(/^Car dealership Requires a driving license/)).toBeVisible()
+  // Stores the player can't use yet stay listed, greyed out, with the reason.
+  await expect(button(/^Car dealership Requires a driving license/)).toHaveClass(/locked/)
   await button(/^Shopping mall/).click()
   await button(/^Graphic T-shirt/).click()
   await button('Graphic T-shirt', dialog).click()

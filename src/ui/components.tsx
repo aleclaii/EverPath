@@ -25,14 +25,27 @@ export function StatCard({name, value, help}: {name: Stat; value: number; help?:
   )
 }
 
+/** Actions that go to another page rather than opening the action card. */
+export const opensPage = (a: Action) => a.opens === 'market' || a.opens === 'world'
+
+/**
+ * What a row's right edge says it does: a chevron opens a page, "…" acts or opens options,
+ * a check means it's done for the year and a lock means it isn't available yet.
+ */
+const rowEnd = (a: Action) => a.reason ? 'lock' : !a.remaining ? 'check' : opensPage(a) ? 'right' : 'more'
+
+/**
+ * Full-width action rows. Actions the player can't take yet stay listed, greyed out, with the reason
+ * above their description; tapping one opens its card, which explains the same.
+ */
 export function ActionList({items, choose}: {items: Action[]; choose: (action: Action) => void}) {
   return (
     <div className="actions-grid">
       {items.map(a => (
-        <button className="action-tile" key={a.id} onClick={() => choose(a)}>
+        <button className={'action-tile' + (a.reason ? ' locked' : '')} key={a.id} onClick={() => choose(a)}>
           <span className={'square ' + groupTone(a.group)}>{a.emoji ? <span aria-hidden="true">{a.emoji}</span> : <Icon name={a.icon} />}</span>
-          <span className="tile-content"><b>{a.name}</b><small>{a.description}</small></span>
-          <Icon name={a.reason ? 'lock' : a.remaining ? 'right' : 'check'} size={15} />
+          <span className="tile-content"><b>{a.name}</b>{a.reason && <small className="row-reason">{a.reason}</small>}<small>{a.description}</small></span>
+          <Icon name={rowEnd(a)} size={15} />
         </button>
       ))}
     </div>
@@ -63,7 +76,7 @@ export function PageFrame({title, children}: {title: string; children: ReactNode
   )
 }
 
-/** A button to another page; `locked` explains why its contents aren't available yet. */
+/** A button to another page; `locked` explains why its contents aren't available yet, and greys the row out. */
 export interface NavItem {emoji: string; title: string; detail: string; page: Page; locked?: string}
 
 /** A titled list of buttons that open other pages; renders nothing when empty. */
@@ -75,9 +88,9 @@ export function NavSection({title, items}: {title: string; items: NavItem[]}) {
       <h2>{title}</h2>
       <div className="actions-grid">
         {items.map(item => (
-          <button className="action-tile" key={item.title} onClick={() => go(item.page)}>
+          <button className={'action-tile' + (item.locked ? ' locked' : '')} key={item.title} onClick={() => go(item.page)}>
             <span className="square sand"><span aria-hidden="true">{item.emoji}</span></span>
-            <span className="tile-content"><b>{item.title}</b><small>{item.locked || item.detail}</small></span>
+            <span className="tile-content"><b>{item.title}</b>{item.locked ? <small className="row-reason">{item.locked}</small> : <small>{item.detail}</small>}</span>
             <Icon name={item.locked ? 'lock' : 'right'} size={15} />
           </button>
         ))}

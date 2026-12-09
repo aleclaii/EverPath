@@ -535,6 +535,30 @@ main {
   margin-top: 4px;
 }
 
+/* Options the player can't use yet stay listed, greyed out, with the reason above the description. */
+.action-tile.locked .square {
+  filter: grayscale(.85);
+  opacity: .55;
+}
+
+.action-tile.locked b,
+.action-tile.locked small:not(.row-reason) {
+  opacity: .55;
+}
+
+.action-tile.locked:hover b {
+  color: inherit;
+}
+
+.action-tile small.row-reason {
+  color: #86652b;
+  font-weight: 650;
+}
+
+.action-tile small.row-reason+small {
+  margin-top: 1px;
+}
+
 .action-section {
   margin-top: 24px;
 }
