@@ -23,7 +23,7 @@ const friends = (l: Life) => l.family.filter(p => p.alive && p.contact && p.role
 export const socialActions: ActionSource = l => {
   const out: ActionSpec[] = []
   if (l.age >= 6) out.push(social({
-    id: 'hangout', name: 'Hang out with friends', description: 'Spend an afternoon together.', icon: 'people',
+    id: 'hangout', emoji: '🛹', name: 'Hang out with friends', description: 'Spend an afternoon together.', icon: 'people',
     locked: friends(l).length ? '' : 'Make a friend first.',
     run: () => {
       for (const f of friends(l)) f.bond = clamp(f.bond + 4)
@@ -32,7 +32,7 @@ export const socialActions: ActionSource = l => {
     },
   }))
   if (l.age >= 3 && l.age < 18) out.push(social({
-    id: 'party', name: 'Throw a birthday party', description: 'Invite your class and your friends.', icon: 'star', limit: 1,
+    id: 'party', emoji: '🎈', name: 'Throw a birthday party', description: 'Invite your class and your friends.', icon: 'star', limit: 1,
     run: () => {
       const guests = [...friends(l), ...groupMembers(l, 'class').filter(p => p.role === 'Classmate')]
       for (const g of guests) g.bond = clamp(g.bond + 4)
@@ -41,7 +41,7 @@ export const socialActions: ActionSource = l => {
     },
   }))
   if (l.age >= 7 && l.age <= 16) out.push(social({
-    id: 'camp', name: 'Go to summer camp', description: 'A week of cabins, canoes and campfire songs.', icon: 'tree', cost: 150, limit: 1,
+    id: 'camp', emoji: '🏕️', name: 'Go to summer camp', description: 'A week of cabins, canoes and campfire songs.', icon: 'tree', cost: 150, limit: 1,
     run: () => {
       const friend = newcomer(l, 'Friend', l.age)
       friend.bond = roll(60, 75)
@@ -53,7 +53,7 @@ export const socialActions: ActionSource = l => {
     },
   }))
   if (l.age >= 13 && l.age < 18) out.push(social({
-    id: 'dance', name: 'Go to the school dance', description: 'Music, nerves and a crowded gym.', icon: 'music', limit: 1,
+    id: 'dance', emoji: '🪩', name: 'Go to the school dance', description: 'Music, nerves and a crowded gym.', icon: 'music', limit: 1,
     run: () => {
       applyEffects(l, {happiness: 4, popularity: 3})
       if (l.age >= 14 && !partnerOf(l) && chance(0.25 + l.stats.looks / 400)) {
@@ -65,7 +65,7 @@ export const socialActions: ActionSource = l => {
     },
   }))
   if (l.age >= 14 && l.age < 18) out.push(social({
-    id: 'sneak', name: 'Sneak out at night', description: 'Meet friends after curfew. Your parents might notice.', icon: 'door',
+    id: 'sneak', emoji: '🌙', name: 'Sneak out at night', description: 'Meet friends after curfew. Your parents might notice.', icon: 'door',
     run: () => {
       if (chance(0.4)) {
         for (const p of parents(l)) p.bond = clamp(p.bond - 8)
@@ -83,7 +83,7 @@ export const socialActions: ActionSource = l => {
 export const homeActions: ActionSource = l => {
   const out: ActionSpec[] = []
   if (l.age >= 5 && l.age < 18) out.push(home({
-    id: 'chores', name: 'Do chores', description: 'Earn a little extra pocket money.', icon: 'coins',
+    id: 'chores', emoji: '🧹', name: 'Do chores', description: 'Earn a little extra pocket money.', icon: 'coins',
     run: () => {
       const pay = roll(5, 15)
       transfer(l, pay, 'Chores')
@@ -93,7 +93,7 @@ export const homeActions: ActionSource = l => {
     },
   }))
   if (l.age >= 8 && l.age < 18) out.push(home({
-    id: 'allowance', name: 'Ask for a bigger allowance', description: `You get ${formatMoney(l, l.allowance)} a year.`, icon: 'wallet', limit: 1,
+    id: 'allowance', emoji: '🪙', name: 'Ask for a bigger allowance', description: `You get ${formatMoney(l, l.allowance)} a year.`, icon: 'wallet', limit: 1,
     run: () => {
       if (averageParentBond(l) < 60 || chance(0.3)) return 'Your parents said they would think about it, which means no.'
       l.allowance = Math.round(l.allowance * 1.25)
@@ -101,7 +101,7 @@ export const homeActions: ActionSource = l => {
     },
   }))
   if (l.age >= 15 && !hasLicense(l, 'car')) out.push(home({
-    id: 'lessons', name: 'Take driving lessons', description: `${l.drivingLessons} lessons so far.`, icon: 'travel', cost: 60, limit: unlimited,
+    id: 'lessons', emoji: '🚗', name: 'Take driving lessons', description: `${l.drivingLessons} lessons so far.`, icon: 'travel', cost: 60, limit: unlimited,
     run: () => {
       l.drivingLessons++
       applyEffects(l, {discipline: 1})
@@ -109,7 +109,7 @@ export const homeActions: ActionSource = l => {
     },
   }))
   if (l.age >= 16 && !hasLicense(l, 'car')) out.push(home({
-    id: 'driving-test', name: 'Take the driving test', description: 'More lessons improve your chances.', icon: 'travel', cost: 25, limit: unlimited,
+    id: 'driving-test', emoji: '🪪', name: 'Take the driving test', description: 'More lessons improve your chances.', icon: 'travel', cost: 25, limit: unlimited,
     locked: l.drivingLessons < 2 ? 'Take at least two driving lessons first.' : '',
     run: () => {
       if (!chance(0.35 + l.drivingLessons * 0.08 + l.stats.discipline / 400)) {
@@ -122,7 +122,7 @@ export const homeActions: ActionSource = l => {
     },
   }))
   if (hasLicense(l, 'car') && l.age < 25) out.push(home({
-    id: 'borrow-car', name: 'Borrow the family car', description: 'Take your friends for a drive.', icon: 'travel',
+    id: 'borrow-car', emoji: '🚙', name: 'Borrow the family car', description: 'Take your friends for a drive.', icon: 'travel',
     run: () => {
       applyEffects(l, {happiness: 5, popularity: 2, stress: -2})
       return 'You drove your friends to the lake with the windows down.'
@@ -135,7 +135,7 @@ export const homeActions: ActionSource = l => {
 export const milestoneActions: ActionSource = l => milestones
   .filter(m => m.practice && !l.firsts.includes(m.id) && l.age >= m.practice.minAge && l.age <= m.practice.maxAge)
   .map(m => growing({
-    id: 'learn-' + m.id, name: m.practice!.name, description: m.practice!.description, icon: m.practice!.icon,
+    id: 'learn-' + m.id, name: m.practice!.name, description: m.practice!.description, icon: m.practice!.icon, emoji: m.practice!.emoji,
     run: () => {
       train(l, m.practice!.skill, 2)
       if (!chance(m.practice!.chance + (l.skills[m.practice!.skill] ?? 0) / 200)) {
@@ -153,7 +153,7 @@ export const petActions: ActionSource = l => {
   const living = l.pets.filter(p => p.alive)
   const full = living.length >= 3 ? 'Three pets is plenty for now.' : ''
   if (l.age >= 5 && l.age < 18) return [pets({
-    id: 'ask-pet', name: 'Ask for a pet', description: 'Promise to feed it every day.', icon: 'heart', limit: 1, locked: full,
+    id: 'ask-pet', emoji: '🐶', name: 'Ask for a pet', description: 'Promise to feed it every day.', icon: 'heart', limit: 1, locked: full,
     run: () => {
       if (averageParentBond(l) < 55 || chance(0.35)) return 'Your parents said maybe when you are older.'
       const pet = adopt(l, pick(species.filter(s => s.price <= 300)).name)
@@ -161,7 +161,7 @@ export const petActions: ActionSource = l => {
     },
   })]
   if (isAdult(l)) return [pets({
-    id: 'adopt-pet', name: 'Adopt a pet', description: 'Visit the animal shelter.', icon: 'heart', cost: 150, locked: full, limit: unlimited,
+    id: 'adopt-pet', emoji: '🐾', name: 'Adopt a pet', description: 'Visit the animal shelter.', icon: 'heart', cost: 150, locked: full, limit: unlimited,
     run: () => {
       const pet = adopt(l, pick(species).name)
       return `You adopted a ${pet.species.toLowerCase()} from the shelter and named them ${pet.name}.`
@@ -180,9 +180,10 @@ function adopt(l: Life, speciesName: string): Pet {
 export function petInteractions(l: Life, pet: Pet): Action[] {
   if (!pet.alive || l.sentence) return []
   const kind = findSpecies(pet.species)
+  const emoji: Record<string, string> = {play: '🎾', walk: '🦮', treat: '🦴'}
   const action = (id: string, name: string, description: string, bond: number, effects: Parameters<typeof applyEffects>[1], cost = 0): Action =>
     bind(l, {
-      id, name, description, icon: 'heart', group: 'Pets', category: 'Family', cost, key: pet.id + ':' + id,
+      id, name, description, icon: 'heart', emoji: emoji[id], group: 'Pets', category: 'Family', cost, key: pet.id + ':' + id,
       run: () => {
         pet.bond = clamp(pet.bond + bond)
         applyEffects(l, effects)
@@ -193,7 +194,7 @@ export function petInteractions(l: Life, pet: Pet): Action[] {
   if (kind.walks) list.push(action('walk', 'Go for a walk', 'A loop around the block.', 8, {health: 3, happiness: 2}))
   list.push(action('treat', 'Give a treat', 'Their favorite snack.', 6, {happiness: 1}, 5))
   list.push(bind(l, {
-    id: 'rehome', name: 'Find a new home', description: `Give ${pet.name} to a family with more time.`, icon: 'door', group: 'Pets', category: 'Family', limit: unlimited,
+    id: 'rehome', emoji: '🏡', name: 'Find a new home', description: `Give ${pet.name} to a family with more time.`, icon: 'door', group: 'Pets', category: 'Family', limit: unlimited,
     run: () => {
       l.pets = l.pets.filter(p => p.id !== pet.id)
       applyEffects(l, {happiness: -4})

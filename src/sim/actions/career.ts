@@ -44,7 +44,7 @@ export const careerActions: ActionSource = l => {
         },
       }),
       yourJob({
-        id: 'resign', name: 'Resign from your job', description: `Leave ${job.company}.`, icon: 'door', limit: unlimited,
+        id: 'resign', emoji: '📤', name: 'Resign from your job', description: `Leave ${job.company}.`, icon: 'door', limit: unlimited,
         run: () => {
           const title = jobTitle(l)
           const company = job.company
@@ -54,7 +54,7 @@ export const careerActions: ActionSource = l => {
       }),
     ]
     if (l.age >= 60) out.push(yourJob({
-      id: 'retire', name: 'Retire', description: 'Receive an annual pension.', icon: 'sun', limit: unlimited,
+      id: 'retire', emoji: '🏖️', name: 'Retire', description: 'Receive an annual pension.', icon: 'sun', limit: unlimited,
       run: () => {
         l.pension = Math.round(salary(l) * (currentTrack(l)!.pension ?? 0.4))
         leaveJob(l)

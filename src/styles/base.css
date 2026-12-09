@@ -259,6 +259,46 @@ main {
 }
 
 /* Text for screen readers only. */
+/* Emoji in front of headings, labels and menu items (`Label` in components.tsx). */
+.label-emoji {
+  margin-right: .4em;
+  font-weight: 400;
+}
+
+/* Four narrow metrics: the emoji goes above its label so long labels don't wrap. */
+.metrics:has(> :nth-child(4)) .label-emoji {
+  display: block;
+  margin-bottom: 3px;
+}
+
+.stat-icon {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.menu-emoji {
+  width: 24px;
+  font-size: 18px;
+  line-height: 1;
+  text-align: center;
+}
+
+.mast-emoji {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.summary-emoji {
+  display: block;
+  font-size: 30px;
+  line-height: 1;
+}
+
+.achievement:not(.earned) .square span {
+  filter: grayscale(1);
+  opacity: .6;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

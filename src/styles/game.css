@@ -522,7 +522,7 @@ body {
   padding: 0;
 }
 
-.mast-library span {
+.mast-library span:not(.mast-emoji) {
   display: none;
 }
 

@@ -12,7 +12,7 @@ import {schoolStage} from '../../sim/school.ts'
 import {boss, teamMood} from '../../sim/work.ts'
 import {fieldPools, findKit} from '../../data/workProjects.ts'
 import type {Action} from '../../sim/actions/index.ts'
-import {ActionList, Meter, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
+import {ActionList, Label, Meter, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
 import {PeopleList, PersonRow, PetRow} from '../people.tsx'
 import {bandOf, diedLabel, relationshipBands, relationshipGroups, rolePlural} from '../relationships.ts'
 import {capitalize, personEmoji} from '../theme.ts'
@@ -31,7 +31,7 @@ export function SubPageView({page}: {page: SubPage}) {
   }
 }
 
-const Gone = ({title}: {title: string}) => <PageFrame title={title}><p className="notice">This page is no longer available.</p></PageFrame>
+const Gone = ({title}: {title: string}) => <PageFrame title={title}><p className="notice"><span aria-hidden="true">🍂</span> This page is no longer available.</p></PageFrame>
 
 /** The player's class, or one of their clubs, with its members. */
 function GroupPage({group}: {group: string}) {
@@ -72,7 +72,7 @@ function GroupPage({group}: {group: string}) {
       <Metrics items={[['Time', club.hours + ' h/week'], ['Joined', years ? `${years} ${years === 1 ? 'year' : 'years'} ago` : 'This year'], ['Role', membership.captain ? 'Captain' : 'Member']]} />
       <PeopleList title={`Members · ${members.length}`}>{members.map(p => <PersonRow key={p.id} p={p} />)}</PeopleList>
       <section className="action-section">
-        <h2>Membership</h2>
+        <h2><Label text="Membership" /></h2>
         <ActionList items={available(l, 'Career').filter(a => a.id === 'leave-' + club.id)} choose={a => open({kind: 'action', actionId: a.id})} />
       </section>
     </PageFrame>
@@ -132,8 +132,8 @@ function PersonPage({personId}: {personId: string}) {
       </div>
       <Metrics items={[['Relationship', <Meter label="Relationship" value={p.bond} tone="bond" number />], ['Health', <Meter label="Health" value={p.health} tone="health" number />]]} />
       {p.alive
-        ? <section className="action-section"><h2>Interactions</h2><ActionList items={interactions(l, p)} choose={a => open({kind: 'interaction', personId, actionId: a.id})} /></section>
-        : <p className="notice">{diedLabel(l, p) === 'Remembered' ? '' : diedLabel(l, p) + '. '}Remembered in your family journal.</p>}
+        ? <section className="action-section"><h2><Label text="Interactions" /></h2><ActionList items={interactions(l, p)} choose={a => open({kind: 'interaction', personId, actionId: a.id})} /></section>
+        : <p className="notice"><span aria-hidden="true">🕊️</span> {diedLabel(l, p) === 'Remembered' ? '' : diedLabel(l, p) + '. '}Remembered in your family journal.</p>}
     </PageFrame>
   )
 }
@@ -149,7 +149,7 @@ function PetPage({petId}: {petId: string}) {
         <p className="profile-details">{pet.species} · Age {pet.age} · Usually lives about {kind.lifespan} years</p>
       </div>
       <Metrics items={[['Bond', <Meter label="Bond" value={pet.bond} tone="bond" number />], ['Status', pet.alive ? 'Happy at home' : diedLabel(l, pet)]]} />
-      {pet.alive && <section className="action-section"><h2>Interactions</h2><ActionList items={petInteractions(l, pet)} choose={a => open({kind: 'interaction', personId: pet.id, actionId: a.id})} /></section>}
+      {pet.alive && <section className="action-section"><h2><Label text="Interactions" /></h2><ActionList items={petInteractions(l, pet)} choose={a => open({kind: 'interaction', personId: pet.id, actionId: a.id})} /></section>}
     </PageFrame>
   )
 }
@@ -199,7 +199,7 @@ function StorePage({storeId}: {storeId: string}) {
     <PageFrame title={`${store.emoji} ${store.name}`}>
       <p className={locked ? 'notice' : 'profile-details'}>{locked || store.description} You have {formatMoney(l, l.money)}.</p>
       <section className="action-section">
-        <h2>For sale</h2>
+        <h2><Label text="For sale" /></h2>
         <ActionList items={storeItems(l, store.id)} choose={a => open({kind: 'action', actionId: a.id})} />
       </section>
     </PageFrame>
@@ -230,7 +230,7 @@ function ContinentPage({continent}: {continent: Continent}) {
   return (
     <PageFrame title={`${continentEmoji[continent]} ${continent}`}>
       <section className="action-section">
-        <h2>Countries</h2>
+        <h2><Label text="Countries" /></h2>
         <ActionList items={choices} choose={a => open({kind: 'action', actionId: a.id})} />
       </section>
     </PageFrame>

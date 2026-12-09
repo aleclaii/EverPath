@@ -4,12 +4,17 @@ import type {Page} from '../app/navigation.ts'
 import type {Action} from '../sim/actions/index.ts'
 import type {Stat} from '../sim/types.ts'
 import {Icon} from './Icon.tsx'
-import {capitalize, groupTone} from './theme.ts'
+import {actionEmoji, capitalize, emojiFor, groupTone, statEmoji} from './theme.ts'
+
+/** Text with its emoji in front (see `emojiFor` in theme.ts). The emoji is hidden from screen readers. */
+export function Label({text, emoji = emojiFor(text)}: {text: string; emoji?: string}) {
+  return <>{emoji && <span className="label-emoji" aria-hidden="true">{emoji}</span>}{text}</>
+}
 
 export function Metrics({items}: {items: [label: string, value: ReactNode][]}) {
   return (
     <div className="metrics">
-      {items.map(([label, value]) => <div key={label}><small>{label}</small><strong>{value}</strong></div>)}
+      {items.map(([label, value]) => <div key={label}><small><Label text={label} /></small><strong>{value}</strong></div>)}
     </div>
   )
 }
@@ -43,7 +48,7 @@ export function Meter({label, value, tone, number, mark, inButton}: {label: stri
 export function StatCard({name, value, help}: {name: Stat; value: number; help?: string}) {
   return (
     <div className={'stat-card ' + name}>
-      <div className="stat-label"><span className="stat-icon"><Icon name={name} size={17} /></span>{capitalize(name)}</div>
+      <div className="stat-label"><span className="stat-icon" aria-hidden="true">{statEmoji[name]}</span>{capitalize(name)}</div>
       <Meter label={capitalize(name)} value={value} number />
       {help && <p className="stat-help">{help}</p>}
     </div>
@@ -68,7 +73,7 @@ export function ActionList({items, choose}: {items: Action[]; choose: (action: A
     <div className="actions-grid">
       {items.map(a => (
         <button className={'action-tile' + (a.reason ? ' locked' : '')} key={a.id} onClick={() => choose(a)}>
-          <span className={'square ' + groupTone(a.group)}>{a.emoji ? <span aria-hidden="true">{a.emoji}</span> : <Icon name={a.icon} />}</span>
+          <span className={'square ' + groupTone(a.group)}><span aria-hidden="true">{actionEmoji(a)}</span></span>
           <span className="tile-content"><b>{a.name}</b>{a.reason && <small className="row-reason">{a.reason}</small>}<small>{a.description}</small></span>
           <Icon name={rowEnd(a)} size={15} />
         </button>
@@ -94,7 +99,7 @@ export function PageFrame({title, children}: {title: string; children: ReactNode
     <div className="system-content">
       <div className="system-title">
         <button className="btn subtle" onClick={back}><Icon name="back" size={15} />{canGoBack ? 'Back' : 'Journal'}</button>
-        <h1>{title}</h1>
+        <h1><Label text={title} /></h1>
       </div>
       {children}
     </div>
@@ -110,7 +115,7 @@ export function NavSection({title, items}: {title: string; items: NavItem[]}) {
   if (!items.length) return null
   return (
     <section className="action-section">
-      <h2>{title}</h2>
+      <h2><Label text={title} /></h2>
       <div className="actions-grid">
         {items.map(item => (
           <button className={'action-tile' + (item.locked ? ' locked' : '')} key={item.title} onClick={() => go(item.page)}>

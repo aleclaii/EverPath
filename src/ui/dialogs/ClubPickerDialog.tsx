@@ -1,9 +1,9 @@
 import {useGame} from '../../app/GameContext.tsx'
-import {clubs, clubsOfferedPerYear} from '../../data/clubs.ts'
+import {clubCategories, clubs, clubsOfferedPerYear} from '../../data/clubs.ts'
 import {clubChoices} from '../../sim/actions/index.ts'
 import {freeHours} from '../../sim/schedule.ts'
 import {clubOffer} from '../../sim/school.ts'
-import {ActionList} from '../components.tsx'
+import {ActionList, Label} from '../components.tsx'
 import {Modal} from '../Modal.tsx'
 
 /** This year's clubs, by category: a different selection of 20 from the full list each year. */
@@ -22,7 +22,7 @@ export function ClubPickerDialog() {
         const ids = new Set(offer.filter(c => c.category === category).map(c => 'join-' + c.id))
         return (
           <section className="action-section" key={category}>
-            <h2>{category}</h2>
+            <h2><Label emoji={clubCategories.find(c => c.name === category)?.emoji} text={category} /></h2>
             <ActionList items={choices.filter(a => ids.has(a.id))} choose={a => open({kind: 'action', actionId: a.id})} />
           </section>
         )

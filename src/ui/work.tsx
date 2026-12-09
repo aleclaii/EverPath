@@ -4,7 +4,7 @@ import {available} from '../sim/actions/index.ts'
 import {currentTrack, starPay} from '../sim/queries.ts'
 import type {Life} from '../sim/types.ts'
 import {bonusMet, boss, fameNeeded, pointsNeeded, progress, projectPoints, team, teamMood, workUnits} from '../sim/work.ts'
-import {Meter, type NavItem} from './components.tsx'
+import {Label, Meter, type NavItem} from './components.tsx'
 import {Icon} from './Icon.tsx'
 import {namePreview} from './people.tsx'
 import {capitalize} from './theme.ts'
@@ -21,24 +21,24 @@ export function PromotionPanel({l}: {l: Life}) {
   const needed = pointsNeeded(job)
   return (
     <section className="panel details-panel work-panel">
-      <h2>Promotion</h2>
+      <h2><Label text="Promotion" /></h2>
       <div className="work-meter">
         <span>{top ? 'Top of the ladder' : `Next: ${ranks[job.level + 1]}`}</span>
         <b>{top ? `${job.points} points` : `${Math.min(job.points, needed)} / ${needed} points`}</b>
       </div>
       <div className="track"><i style={{width: (top ? 100 : Math.min(100, job.points / needed * 100)) + '%'}} /></div>
-      {!top && fameNeeded(job) > l.fame && <p>{ranks[job.level + 1]} also needs more fame: reach the mark on the fame bar.</p>}
-      {!top && job.points >= needed && l.fame >= fameNeeded(job) && <p>Your promotion comes through at your next birthday.</p>}
+      {!top && fameNeeded(job) > l.fame && <p><span aria-hidden="true">🌟</span> {ranks[job.level + 1]} also needs more fame: reach the mark on the fame bar.</p>}
+      {!top && job.points >= needed && l.fame >= fameNeeded(job) && <p><span aria-hidden="true">🎉</span> Your promotion comes through at your next birthday.</p>}
       <div className="work-mood">
-        <div><small>Boss</small>{manager ? <Meter label="Boss" value={manager.bond} tone="bond" /> : <b>—</b>}</div>
-        <div><small>Team</small><Meter label="Team" value={teamMood(l)} tone="bond" /></div>
-        <div><small>Finished</small><b>{job.finished}</b></div>
+        <div><small><Label text="Boss" /></small>{manager ? <Meter label="Boss" value={manager.bond} tone="bond" /> : <b>—</b>}</div>
+        <div><small><Label text="Team" /></small><Meter label="Team" value={teamMood(l)} tone="bond" /></div>
+        <div><small><Label text="Finished" /></small><b>{job.finished}</b></div>
       </div>
       {(track.star || fameNeeded(job) > 0) && (
-        <div className="work-fame"><small>Fame</small><Meter label="Fame" value={l.fame} tone="fame" mark={!top && fameNeeded(job) > 0 ? fameNeeded(job) : undefined} /></div>
+        <div className="work-fame"><small><Label text="Fame" /></small><Meter label="Fame" value={l.fame} tone="fame" mark={!top && fameNeeded(job) > 0 ? fameNeeded(job) : undefined} /></div>
       )}
       <WorkFactors l={l} />
-      {finalWarning(l) && <p className="notice"><Icon name="alert" size={15} /> {finalWarning(l)}</p>}
+      {finalWarning(l) && <p className="notice"><span aria-hidden="true">⚠️</span> {finalWarning(l)}</p>}
     </section>
   )
 }
@@ -84,11 +84,11 @@ export function ProjectCard({l}: {l: Life}) {
       <div className="track"><i style={{width: done / total * 100 + '%'}} /></div>
       {project.bonus && (
         <p className={'project-bonus' + (bonusMet(l) ? ' met' : '')}>
-          <Icon name={bonusMet(l) ? 'check' : 'star'} size={14} /> Bonus: {project.bonus.text}
+          <span aria-hidden="true">{bonusMet(l) ? '✅' : '⭐'}</span> Bonus: {project.bonus.text}
           {project.bonus.kind === 'team' && ` (${new Set(project.helpers).size} of ${project.bonus.count ?? 2})`}
         </p>
       )}
-      <p>Worth about {projectPoints(l)} points if you finished it today.</p>
+      <p><span aria-hidden="true">📈</span> Worth about {projectPoints(l)} points if you finished it today.</p>
     </section>
   )
 }

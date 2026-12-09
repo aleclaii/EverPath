@@ -1,5 +1,6 @@
 import {useGame} from '../../app/GameContext.tsx'
 import type {Role} from '../../sim/types.ts'
+import {Label} from '../components.tsx'
 import {Modal} from '../Modal.tsx'
 import {personEmoji} from '../theme.ts'
 
@@ -21,7 +22,7 @@ export function FamilyTreeDialog() {
           if (!members.length) return null
           return (
             <section key={label}>
-              <h3>{label}</h3>
+              <h3><Label text={label} /></h3>
               {members.map(p => (
                 <button key={p.id} onClick={() => go({kind: 'person', personId: p.id})}>
                   <span aria-hidden="true">{personEmoji(p)}</span>{p.name}<small>{p.role} · {p.alive ? 'Age ' + p.age : 'Remembered'}</small>

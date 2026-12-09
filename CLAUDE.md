@@ -75,7 +75,7 @@ When `Life` or `Save` changes shape, do all of these together:
 - Every action ends with a result card: `show(outcome, true)` with `changes(before, after)` from `src/ui/outcome.ts`. Closing it goes to the journal, and the floating Back button returns to the previous page. Yearly stories use the same `EventCard`.
 - A full-width row's right edge says what it does (`Icon` names): `right` (chevron) opens a page, `more` ("…") acts or opens options, `check` is done for the year, `lock` isn't open yet. Long lists get section bands (`NavSection`/`PeopleList` titles). Show options the player can't use yet greyed out with their reason (`locked` on an action spec or `NavItem`), not hidden.
 - Show 0–100 values (bonds, stats, fame, popularity, grades) with `Meter` from `components.tsx`, not as a bare percentage; add `number` where the exact value matters and `inButton` inside a row button. Money, energy and points stay numbers.
-- Content uses emoji (activities, stores, earning, people); interface controls use lucide icons registered in `src/ui/Icon.tsx`. Write interface text in sentence case and plain words.
+- Everything gets an emoji: every action and interaction spec sets `emoji`, and headings, page and dialog titles, metric labels and menu items get theirs from `labelEmoji` in `src/ui/theme.ts`, drawn by `Label` from `components.tsx` (`aria-hidden`, so accessible names don't change). `tests/emoji.test.ts` checks actions and groups. Only controls use lucide icons from `src/ui/Icon.tsx`: row ends (`right`, `more`, `check`, `lock`), Back, close, the menu button, Age up and milestone markers. Write interface text in sentence case and plain words.
 
 ## Checking changes in a browser
 
