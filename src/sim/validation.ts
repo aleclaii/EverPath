@@ -1,3 +1,4 @@
+import {tones} from '../data/tones.ts'
 import {countries} from '../data/countries.ts'
 import {tracks} from '../data/careers.ts'
 import {findGoal} from '../data/goals.ts'
@@ -25,7 +26,7 @@ const isObjective = (o: unknown) => isObject(o) && ['team', 'solo', 'early', 'bo
 const isProject = (p: unknown) => isObject(p) && fields(p, ['name', 'emoji'], isString) && arrayOf(p.steps, isString) && arrayOf(p.helpers, isString)
   && fields(p, ['step', 'work', 'perStep', 'points', 'yearsLeft'], isNumber) && (p.bonus === null || isObjective(p.bonus))
 const isJob = (j: unknown) => isObject(j) && tracks.some(t => t.name === j.track) && isString(j.company) && isBoolean(j.warned)
-  && fields(j, ['level', 'years', 'points', 'misses', 'finished'], isNumber) && isProject(j.project)
+  && fields(j, ['level', 'years', 'points', 'misses', 'finished', 'reviewed'], isNumber) && isProject(j.project)
 const isBusiness = (b: unknown) => isObject(b) && isString(b.name) && fields(b, ['staff', 'price', 'capital'], isNumber)
 const isStat = (v: unknown) => isNumber(v) && (v as number) >= 0 && (v as number) <= 100
 const isClub = (c: unknown) => isObject(c) && isString(c.id) && isNumber(c.since) && isBoolean(c.captain)
@@ -54,11 +55,13 @@ function isLife(v: unknown): v is Life {
     && arrayOf(v.licenses, isString)
     && arrayOf(v.ledger, isLedgerEntry)
     && (v.goal === null || isGoal(v.goal))
+    && (tones as readonly unknown[]).includes(v.tone) && isNumber(v.tension)
+    && isObject(v.economy) && isNumber(v.economy.downturn)
 }
 
 /** Check data loaded from storage before it replaces the game state. */
 export function validSave(value: unknown): value is Save {
-  if (!isObject(value) || value.version !== 8 || !arrayOf(value.earned, isString)) return false
+  if (!isObject(value) || value.version !== 9 || !arrayOf(value.earned, isString)) return false
   const lives = value.lives
   if (!Array.isArray(lives) || !lives.length || !lives.every(isLife)) return false
   const ids = lives.map(l => l.id)

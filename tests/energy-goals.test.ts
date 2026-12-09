@@ -20,7 +20,7 @@ function adult(age = 30): Life {
   return l
 }
 
-const saveOf = (l: Life) => ({version: 8, active: l.id, lives: [l], earned: ['birth']})
+const saveOf = (l: Life) => ({version: 9, active: l.id, lives: [l], earned: ['birth']})
 const perform = (l: Life, id: string) => findAction(l, id)!.perform()
 
 test('adults get an energy budget from their free time; children have none', () => {
@@ -144,7 +144,7 @@ test('version 6 saves get an empty life goal; damaged goals are rejected', () =>
   const l = adult() as unknown as Record<string, unknown>
   const {goal: _goal, ...old} = l
   const upgraded = migrate({version: 6, active: l.id, lives: [old], earned: ['birth']}) as {version: number; lives: Life[]}
-  assert.equal(upgraded.version, 8)
+  assert.equal(upgraded.version, 9)
   assert.ok(validSave(upgraded))
   assert.equal(upgraded.lives[0].goal, null)
   const life = adult()

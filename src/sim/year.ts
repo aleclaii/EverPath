@@ -12,8 +12,11 @@ import {currentTrack, formatMoney, hasHome, isStudent, jobTitle, salary} from '.
 import {freeHours} from './schedule.ts'
 import {clubYear, gradeYear, leaveSchoolLife, reportCard, schoolStage, startClass, startSubjects} from './school.ts'
 import {selectStory} from './stories.ts'
+import {release, tensionYear} from './director.ts'
+import {economyYear, inDownturn, passOver, reviewYear} from './setbacks.ts'
+import {knobs} from './tone.ts'
 import type {Business, Life} from './types.ts'
-import {checkDeadline, fameNeeded, keepBossAhead, officeYear, pointsNeeded, workEvent} from './work.ts'
+import {boss, checkDeadline, fameNeeded, keepBossAhead, officeYear, pointsNeeded, talentNeeded, team, workEvent} from './work.ts'
 
 /**
  * A shop's yearly profit. Each employee adds less than the last, so profit peaks at about 14 staff.
@@ -24,12 +27,19 @@ export function businessProfit(shop: Business) {
   return Math.round((5000 + 3800 * shop.staff ** 0.8) * luck / 100 - shop.staff * 1800)
 }
 
+/** This year's shop profit; a downturn cuts a profit (not a loss) by 30%. */
+export function shopProfit(l: Life) {
+  if (!l.business) return 0
+  const profit = businessProfit(l.business)
+  return profit > 0 && inDownturn(l) ? Math.round(profit * 0.7) : profit
+}
+
 /** Income, taxes, living costs, debt and asset values for the year. */
 export function finances(l: Life) {
   const country = countries[l.country]
   const pay = salary(l)
   const pocketMoney = l.age >= 6 && l.age < 18 ? l.allowance : 0
-  const profit = l.business ? businessProfit(l.business) : 0
+  const profit = shopProfit(l)
   const income = Math.round((pay + partTimePay(l)) * (1 - country.tax)) + l.pension + pocketMoney + profit
 
   if (l.debt > 0) l.debt = Math.round(l.debt * 1.04)
@@ -125,22 +135,35 @@ function fameYear(l: Life) {
   l.fame = clamp(l.fame + gain)
 }
 
-/** Project deadlines, office changes, promotion once the points bar is full, a work event, fame and legal risk. */
+/**
+ * Promotion once the points bar is full, the fame and skill the next rank needs are there, and
+ * the boss doesn't pass the player over for a coworker.
+ */
+export function promotionYear(l: Life) {
+  const job = l.job
+  const track = currentTrack(l)
+  if (!job || !track || job.level >= track.ranks.length - 1) return
+  if (job.points < pointsNeeded(job) || l.fame < fameNeeded(job) || (l.skills[track.talent] ?? 0) < talentNeeded(job)) return
+  if ((boss(l)?.bond ?? 50) < 40 && team(l).length && chance(Math.min(0.9, 0.5 * knobs(l).setbacks))) return passOver(l)
+  job.points -= pointsNeeded(job)
+  Object.assign(job, {level: job.level + 1, years: 0})
+  keepBossAhead(l)
+  l.careers.push(jobTitle(l))
+  log(l, 'Career', 'A step up', `You were promoted to ${jobTitle(l)}. Your annual salary is now ${formatMoney(l, salary(l))}.`)
+}
+
+/** Project deadlines, a yearly review, office changes, promotion, a work event, fame and legal risk. */
 export function careerYear(l: Life) {
   checkDeadline(l)
   officeYear(l)
   const job = l.job
   const track = currentTrack(l)
   if (!job || !track) return
+  reviewYear(l)
+  if (!l.job) return
   job.years++
   if (track.fame) fameYear(l)
-  if (job.points >= pointsNeeded(job) && job.level < track.ranks.length - 1 && l.fame >= fameNeeded(job)) {
-    job.points -= pointsNeeded(job)
-    Object.assign(job, {level: job.level + 1, years: 0})
-    keepBossAhead(l)
-    l.careers.push(jobTitle(l))
-    log(l, 'Career', 'A step up', `You were promoted to ${jobTitle(l)}. Your annual salary is now ${formatMoney(l, salary(l))}.`)
-  }
+  promotionYear(l)
   workEvent(l)
   if (track.danger && chance(track.danger)) {
     l.illness ||= 'A work injury'
@@ -168,6 +191,7 @@ export function familyYear(l: Life) {
     if (p.age >= 105 || (p.age > 60 && chance(Math.max(0, p.age - 68) * 0.0017 + (100 - p.health) * 0.0004))) {
       p.alive = false
       log(l, 'Family', 'Remembering ' + p.name, `${p.name} passed away at age ${p.age}.`)
+      if (['Mother', 'Father', 'Parent', 'Spouse', 'Partner', 'Child', 'Sibling'].includes(p.role)) release(l)
       if (['Mother', 'Father', 'Grandparent'].includes(p.role) && p.bond >= 50) {
         const amount = roll(800, 5500)
         transfer(l, amount, 'Family inheritance')
@@ -217,6 +241,7 @@ export function advance(l: Life) {
   finances(l)
   educationYear(l)
   schoolLifeYear(l)
+  economyYear(l)
   careerYear(l)
   if (l.fame > 0 && !currentTrack(l)?.fame) l.fame = Math.max(0, l.fame - 2)
   familyYear(l)
@@ -229,6 +254,7 @@ export function advance(l: Life) {
     if (l.sentence) log(l, 'Legal', 'A year in custody', 'You completed another year of your sentence.')
     else log(l, 'Legal', 'Release day', 'Your sentence ended. You can begin rebuilding your life.')
   } else if (l.alive) {
+    tensionYear(l)
     l.pending = selectStory(l)?.id ?? null
   }
   if (l.alive && l.age === 18 && !l.goal) {

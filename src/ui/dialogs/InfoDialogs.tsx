@@ -20,6 +20,7 @@ export function MenuDialog() {
       <nav className="menu-list" aria-label="Game menu">
         {menuPages.map(([page, icon]) => <button key={page} onClick={() => go(page)}><Icon name={icon} />{page}<Icon name="right" size={15} /></button>)}
         <button onClick={() => open({kind: 'lives'})}><Icon name="folder" />Saved lives</button>
+        <button onClick={() => open({kind: 'tone'})}><Icon name="dice" />Story tone</button>
         <button onClick={() => open({kind: 'help'})}><Icon name="help" />How to play</button>
       </nav>
     </Modal>
@@ -43,7 +44,7 @@ export function ProfileDialog() {
   const {life: l} = useGame()
   return (
     <Modal title="Character profile">
-      <Metrics items={[['Personality', l.trait], ['Family background', l.wealth]]} />
+      <Metrics items={[['Personality', l.trait], ['Family background', l.wealth], ['Story tone', l.tone]]} />
       <div className="profile-details"><span>{l.gender}</span> · Born {l.birthday}, {l.birthYear} in {l.birthCountry}</div>
       <div className="all-stats">{statNames.map(s => <StatCard key={s} name={s} value={l.stats[s]} help={statHelp[s]} />)}</div>
       <p className="profile-details">{diminishingNote}</p>

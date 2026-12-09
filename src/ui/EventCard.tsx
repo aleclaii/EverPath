@@ -21,8 +21,13 @@ export function EventCard({tag, emoji, title, children, choices, onClose}: {tag:
 
 /** The result of an action, a decision or a year, with what changed. */
 export function ResultCard({outcome: o, toJournal}: {outcome: Outcome; toJournal?: boolean}) {
-  const {close: closeDialog, go} = useGame()
-  const close = toJournal ? () => go('Life overview') : closeDialog
+  const {close: closeDialog, go, life, open} = useGame()
+  const close = () => {
+    if (toJournal) go('Life overview')
+    else closeDialog()
+    // A year can bring a second story; it follows straight after this card.
+    if (life.alive && life.pending) open({kind: 'decision'})
+  }
   const lead = o.lines.filter(line => !line.title)
   const listed = o.lines.filter(line => line.title)
   return (

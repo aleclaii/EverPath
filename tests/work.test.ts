@@ -9,17 +9,17 @@ import type {Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
 import {changes} from '../src/ui/outcome.ts'
 import {findAction, interactions} from '../src/sim/actions/index.ts'
-import {salary} from '../src/sim/queries.ts'
+import {findTrack, salary} from '../src/sim/queries.ts'
 import {careerYear} from '../src/sim/year.ts'
 import {boss, checkDeadline, genericObjectives, leaveJob, newProject, officeYear, projectPoints, startJob, team, workOn} from '../src/sim/work.ts'
 
-const saveOf = (l: Life) => ({version: 8, active: l.id, lives: [l], earned: ['birth']})
+const saveOf = (l: Life) => ({version: 9, active: l.id, lives: [l], earned: ['birth']})
 
 /** An adult with a job record but no team, for generator tests. */
 function worker(track = 'Business', level = 0): Life {
   const l = createLife('Sam Rivera', 'Female', 'United States', 'Portland')
   l.age = 30
-  const job = {track, level, years: 0, company: 'Test Co', points: 0, misses: 0, warned: false, finished: 0}
+  const job = {track, level, years: 0, company: 'Test Co', points: 0, misses: 0, warned: false, finished: 0, reviewed: 0}
   l.job = {...job, project: newProject(job)}
   return l
 }
@@ -105,7 +105,7 @@ test('version 4 saves with a job get a company, a team and a project', () => {
   const old = {...l, age: 33, job: {track: 'Law', level: 1, years: 3, performance: 70}}
   const idle = {...structuredClone(l), id: 'second', age: 40, job: null}
   const upgraded = migrate({version: 4, active: l.id, lives: [old, idle], earned: ['birth']}) as {version: number; lives: Life[]}
-  assert.equal(upgraded.version, 8)
+  assert.equal(upgraded.version, 9)
   assert.ok(validSave(upgraded))
   const job = upgraded.lives[0].job!
   assert.equal(job.points, 30)
@@ -403,6 +403,7 @@ test('the boss stays a rank above you as you rise, and retires at 66', () => {
   withRandom(0.999, () => careerYear(l))
   assert.equal(boss(l)!.occupation, ranks[2])
   Object.assign(l.job!, {level: 4, points: 300})
+  l.skills[findTrack('Business').talent] = 100
   withRandom(0.999, () => careerYear(l))
   assert.equal(l.job!.level, 5)
   assert.equal(boss(l)!.occupation, 'Owner')
