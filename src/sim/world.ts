@@ -25,7 +25,8 @@ export function touches(l: Life, e: WorldEvent) {
   return e.region === own || e.region === findNaming(own).parent
 }
 
-const touching = (l: Life) => l.world.events.filter(e => active(l, e) && touches(l, e))
+/** World events going on now that reach the player. */
+export const touching = (l: Life) => l.world.events.filter(e => active(l, e) && touches(l, e))
 const signOf = (e: WorldEvent) => findWorldKind(e.kind).sign
 
 /** Living costs: 10% up for each harmful event touching the player, 10% down for each helpful one, within 20%. */

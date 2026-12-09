@@ -13,7 +13,8 @@ export interface Outcome {
   emoji: string
   title: string
   /** A line without a title is the lead text; titled lines are listed below it. */
-  lines: {emoji?: string; title?: string; text: string}[]
+  /** `group` puts a small heading (such as "Why") above the first line of its group. */
+  lines: {emoji?: string; title?: string; text: string; group?: string}[]
   changes: Change[]
 }
 

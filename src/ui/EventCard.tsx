@@ -1,4 +1,4 @@
-import type {ReactNode} from 'react'
+import {Fragment, type ReactNode} from 'react'
 import {useGame} from '../app/GameContext.tsx'
 import {Icon} from './Icon.tsx'
 import {Modal} from './Modal.tsx'
@@ -35,7 +35,10 @@ export function ResultCard({outcome: o, toJournal}: {outcome: Outcome; toJournal
       {lead.map((line, i) => <p key={i}>{line.text}</p>)}
       {listed.length > 0 && (
         <ul className="event-lines">
-          {listed.map((line, i) => <li key={i}><span aria-hidden="true">{line.emoji}</span><div><b>{line.title}</b><small>{line.text}</small></div></li>)}
+          {listed.map((line, i) => <Fragment key={i}>
+            {line.group && line.group !== listed[i - 1]?.group && <li className="line-group">{line.group}</li>}
+            <li><span aria-hidden="true">{line.emoji}</span><div><b>{line.title}</b><small>{line.text}</small></div></li>
+          </Fragment>)}
         </ul>
       )}
       {o.changes.length > 0 && (

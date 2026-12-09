@@ -1,3 +1,4 @@
+import {yearCauses} from '../sim/causes.ts'
 import {useCallback, useLayoutEffect, useState} from 'react'
 import {discover} from '../sim/achievements.ts'
 import type {Life, Save} from '../sim/types.ts'
@@ -64,7 +65,7 @@ export function App() {
     const next = update(l => { advance(l) })
     if (!next.alive) setDialog({kind: 'summary'})
     else if (next.pending) setDialog({kind: 'decision', before: life})
-    else show({tag: chapter(next.age), emoji: '🎂', title: `Age ${next.age}`, lines: newLines(life, next), changes: changes(life, next)})
+    else show({tag: chapter(next.age), emoji: '🎂', title: `Age ${next.age}`, lines: [...newLines(life, next), ...yearCauses(next)], changes: changes(life, next)})
   }
 
   const show = (outcome: Outcome, toJournal = false) => setDialog({kind: 'result', outcome, toJournal})
