@@ -3,7 +3,7 @@ import {findGoal} from '../data/goals.ts'
 import {energyLeft} from '../sim/energy.ts'
 import {currentTrack, formatMoney} from '../sim/queries.ts'
 import {boss, progress} from '../sim/work.ts'
-import {statNames, type Life} from '../sim/types.ts'
+import {visibleStats, type Life} from '../sim/types.ts'
 import {capitalize, categoryTheme, statEmoji} from './theme.ts'
 
 /** What a result card shows after an action, a decision or a year. */
@@ -21,14 +21,15 @@ export interface Change {emoji: string; label: string; amount: string; good: boo
 
 const signed = (n: number) => (n > 0 ? '+' : '−') + Math.abs(n)
 
-/** Stats, grades, popularity, money, energy, goal progress and achievements that changed between two copies of a life. */
+/** Visible stats, grades, popularity, money, energy, goal progress and achievements that changed between two copies of a life. */
 export function changes(before: Life, after: Life): Change[] {
   const out: Change[] = []
   const add = (emoji: string, label: string, delta: number, good = delta > 0) => {
     delta = Math.round(delta)
     if (delta) out.push({emoji, label, amount: signed(delta), good})
   }
-  for (const s of statNames) add(statEmoji[s], capitalize(s), after.stats[s] - before.stats[s], s === 'stress' ? after.stats[s] < before.stats[s] : undefined)
+  // Discipline, karma and stress change out of sight: the profile names them in words.
+  for (const s of visibleStats) add(statEmoji[s], capitalize(s), after.stats[s] - before.stats[s])
   add('📝', 'Grades', after.grade - before.grade)
   add('⭐', 'Popularity', after.popularity - before.popularity)
   const money = Math.round(after.money - before.money)

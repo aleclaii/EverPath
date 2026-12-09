@@ -35,7 +35,7 @@ export const serviceKits: ProjectKit[] = [
       {title: 'A tip pays off', text: 'An anonymous tip cracked {project} wide open.', work: 2, points: 4},
       {title: 'Paperwork mountain', text: 'For every hour on patrol, two hours of forms.', effects: {stress: 4}},
     ],
-    objectives: [{kind: 'stat', stat: 'karma', min: 55, text: 'By the book: karma 55% or more'}],
+    objectives: [{kind: 'stat', stat: 'karma', min: 60, text: 'By the book: stay kind or better'}],
   },
   {
     track: 'Military', fields: ['emergency', 'fitness', 'travel'], noun: 'operation',
@@ -52,7 +52,7 @@ export const serviceKits: ProjectKit[] = [
       {title: 'A medal', text: 'You were decorated for your part in {project}.', effects: {fame: 2, happiness: 5}, points: 7},
       {title: 'A long deployment', text: 'Months away from home. You wrote a lot of letters.', effects: {happiness: -4, stress: 4}, work: 1},
     ],
-    objectives: [{kind: 'stat', stat: 'discipline', min: 70, text: 'Discipline above all: discipline 70% or more'}],
+    objectives: [{kind: 'stat', stat: 'discipline', min: 66, text: 'Discipline above all: stay focused or better'}],
   },
   {
     track: 'Park ranger', fields: ['outdoors', 'public'], noun: 'project',

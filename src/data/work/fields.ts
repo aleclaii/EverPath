@@ -23,7 +23,7 @@ export const fieldPools: FieldPool[] = [
       {title: 'A spreadsheet hero', text: 'You found the formula error that had been haunting {project} for weeks.', work: 2, points: 4},
     ],
     objectives: [
-      {kind: 'stat', stat: 'discipline', min: 60, text: 'Stay organized: discipline 60% or more'},
+      {kind: 'stat', stat: 'discipline', min: 66, text: 'Stay organized: stay focused or better'},
       {kind: 'skill', skill: 'leadership', min: 20, text: 'Lead the room: leadership 20 or more'},
     ],
   },
@@ -82,8 +82,8 @@ export const fieldPools: FieldPool[] = [
       {title: 'A calm night', text: 'For once, nothing went wrong. The team shared stories over vending-machine snacks.', team: 3, effects: {stress: -4}},
     ],
     objectives: [
-      {kind: 'stat', stat: 'stress', max: 45, text: 'Keep your cool: stress 45% or less'},
-      {kind: 'stat', stat: 'karma', min: 60, text: 'Lead with kindness: karma 60% or more'},
+      {kind: 'stat', stat: 'stress', max: 49, text: 'Keep your cool: stay steady or calmer'},
+      {kind: 'stat', stat: 'karma', min: 60, text: 'Lead with kindness: stay kind or better'},
     ],
   },
   {
@@ -122,7 +122,7 @@ export const fieldPools: FieldPool[] = [
       {title: 'Budget approved', text: 'The money for {project} finally came through.', work: 2, effects: {happiness: 2}},
     ],
     objectives: [
-      {kind: 'stat', stat: 'karma', min: 55, text: 'Earn public trust: karma 55% or more'},
+      {kind: 'stat', stat: 'karma', min: 60, text: 'Earn public trust: stay kind or better'},
       {kind: 'boss', min: 75, text: 'Have leadership firmly behind you: boss 75% or more'},
     ],
   },
@@ -162,7 +162,7 @@ export const fieldPools: FieldPool[] = [
     ],
     objectives: [
       {kind: 'skill', skill: 'science', min: 30, text: 'Rigorous methods: science 30 or more'},
-      {kind: 'stat', stat: 'discipline', min: 65, text: 'Record everything: discipline 65% or more'},
+      {kind: 'stat', stat: 'discipline', min: 66, text: 'Record everything: stay focused or better'},
     ],
   },
   {
@@ -261,7 +261,7 @@ export const fieldPools: FieldPool[] = [
     ],
     objectives: [
       {kind: 'skill', skill: 'languages', min: 20, text: 'Speak the local tongue: languages 20 or more'},
-      {kind: 'stat', stat: 'stress', max: 40, text: 'Calm under pressure: stress 40% or less'},
+      {kind: 'stat', stat: 'stress', max: 49, text: 'Calm under pressure: stay steady or calmer'},
     ],
   },
   {
@@ -280,7 +280,7 @@ export const fieldPools: FieldPool[] = [
     ],
     objectives: [
       {kind: 'solo', text: 'Fewer witnesses: work alone'},
-      {kind: 'stat', stat: 'stress', max: 50, text: 'Nerves of steel: stress 50% or less'},
+      {kind: 'stat', stat: 'stress', max: 49, text: 'Nerves of steel: stay steady or calmer'},
     ],
   },
 ]

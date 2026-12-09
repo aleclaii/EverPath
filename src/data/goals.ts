@@ -1,3 +1,4 @@
+import {statWord} from './statWords.ts'
 import {skillNames, type Life} from '../sim/types.ts'
 import {currentTrack, degreeRank, education, formatMoney, jobTitle, netWorth} from '../sim/queries.ts'
 
@@ -27,7 +28,8 @@ const family = [1, 3, 6]
 const fame = [30, 60, 90]
 const mastery = [40, 70, 95]
 const friends = [2, 5, 10]
-const karma = [70, 85, 95]
+// At the edges of the karma words Kind, Well loved and Saintly (data/statWords.ts).
+const karma = [60, 75, 90]
 const longevity = [80, 90, 100]
 
 const closeFamily = (l: Life) => l.family.filter(p => p.alive && ['Partner', 'Spouse', 'Child', 'Grandchild'].includes(p.role) && p.bond >= 60).length
@@ -86,7 +88,7 @@ export const goals: LifeGoal[] = [
     id: 'kindness', name: 'A kind heart', emoji: '🕊️', description: 'Leave the world a little better.',
     stages: ['Thoughtful', 'Generous', 'A saint'],
     stage: l => reached(l.stats.karma, karma),
-    detail: l => `Karma ${l.stats.karma}% · ${next(l.stats.karma, karma, n => n + '%')}`,
+    detail: l => `${statWord('karma', l.stats.karma)} · ${next(l.stats.karma, karma, n => statWord('karma', n))}`,
   },
   {
     id: 'scholar', name: 'A life of learning', emoji: '📜', description: 'Go as far as school can take you.',

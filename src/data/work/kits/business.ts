@@ -82,7 +82,7 @@ export const businessKits: ProjectKit[] = [
       {title: 'Tax season', text: 'Every client needed something yesterday. You lived on coffee.', effects: {stress: 7}, work: 2},
       {title: 'A missing zero', text: 'You caught a missing zero that would have cost {company} dearly.', points: 6, boss: 5},
     ],
-    objectives: [{kind: 'stat', stat: 'discipline', min: 70, text: 'Not a cent out of place: discipline 70% or more'}],
+    objectives: [{kind: 'stat', stat: 'discipline', min: 66, text: 'Not a cent out of place: stay focused or better'}],
   },
   {
     track: 'Finance', fields: ['office'], noun: 'portfolio',
@@ -100,7 +100,7 @@ export const businessKits: ProjectKit[] = [
       {title: 'Market crash', text: 'Markets fell hard for a week. {project} took a beating.', work: -1, effects: {stress: 8}},
       {title: 'A great call', text: 'Your bet in {project} paid off. {boss} bought the team dinner.', points: 7, team: 2, pay: 0.03},
     ],
-    objectives: [{kind: 'stat', stat: 'stress', max: 50, text: 'Steady nerves: stress 50% or less'}],
+    objectives: [{kind: 'stat', stat: 'stress', max: 49, text: 'Steady nerves: stay steady or calmer'}],
   },
   {
     track: 'Marketing', fields: ['office', 'media', 'creative'], noun: 'campaign',

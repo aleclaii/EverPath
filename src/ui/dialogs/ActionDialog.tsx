@@ -2,15 +2,15 @@ import {useGame} from '../../app/GameContext.tsx'
 import {findAction, findInteraction} from '../../sim/actions/index.ts'
 import {energyLeft} from '../../sim/energy.ts'
 import {formatMoney} from '../../sim/queries.ts'
-import {statNames, type Effects, type Life} from '../../sim/types.ts'
+import {visibleStats, type Effects, type Life} from '../../sim/types.ts'
 import {Icon} from '../Icon.tsx'
 import {Modal} from '../Modal.tsx'
 import {changes} from '../outcome.ts'
 import {capitalize, categoryTheme, statEmoji} from '../theme.ts'
 
-/** "😊 +4 Happiness · 🌩️ −3 Stress" for an action's stat changes, or '' when it changes none. */
+/** "😊 +4 Happiness · 🧠 +2 Smarts" for an action's visible stat changes, or '' when it changes none. */
 function previewText(effects: Effects) {
-  return statNames.filter(s => effects[s]).map(s => `${statEmoji[s]} ${effects[s]! > 0 ? '+' : '−'}${Math.abs(effects[s]!)} ${capitalize(s)}`).join(' · ')
+  return visibleStats.filter(s => effects[s]).map(s => `${statEmoji[s]} ${effects[s]! > 0 ? '+' : '−'}${Math.abs(effects[s]!)} ${capitalize(s)}`).join(' · ')
 }
 
 /** Details and confirmation for one action, or for an interaction with a person when `personId` is set. */

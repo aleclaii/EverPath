@@ -1,6 +1,9 @@
 import type {Tone} from '../data/tones.ts'
 export const statNames = ['happiness', 'health', 'smarts', 'looks', 'discipline', 'karma', 'stress'] as const
 export type Stat = (typeof statNames)[number]
+/** The stats whose numbers the player sees; the rest show as words (data/statWords.ts). */
+export const visibleStats = ['happiness', 'health', 'smarts', 'looks'] as const satisfies readonly Stat[]
+export const hiddenStats = ['discipline', 'karma', 'stress'] as const satisfies readonly Stat[]
 export type Stats = Record<Stat, number>
 
 export const skillNames = ['athletics', 'performance', 'art', 'music', 'science', 'technology', 'languages', 'writing', 'leadership', 'crafts'] as const

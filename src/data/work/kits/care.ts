@@ -44,7 +44,7 @@ export const careKits: ProjectKit[] = [
       {title: 'A lightbulb moment', text: 'A student who had struggled all year finally got it.', effects: {happiness: 6, karma: 2}, points: 3},
       {title: 'Parent-teacher night', text: 'Three hours of parents, one of them very upset about a B-minus.', effects: {stress: 5}},
     ],
-    objectives: [{kind: 'stat', stat: 'stress', max: 45, text: 'Patience of a saint: stress 45% or less'}],
+    objectives: [{kind: 'stat', stat: 'stress', max: 49, text: 'Patience of a saint: stay steady or calmer'}],
   },
   {
     track: 'Nursing', fields: ['care'], noun: 'care plan',
@@ -82,7 +82,7 @@ export const careKits: ProjectKit[] = [
       {title: 'A nip on the hand', text: 'A frightened patient bit you. It happens.', effects: {health: -2, stress: 3}},
       {title: 'A miracle recovery', text: 'Nobody thought {project} would pull through. It did.', effects: {happiness: 6}, points: 5, boss: 3},
     ],
-    objectives: [{kind: 'stat', stat: 'karma', min: 60, text: 'Gentle hands: karma 60% or more'}],
+    objectives: [{kind: 'stat', stat: 'karma', min: 60, text: 'Gentle hands: stay kind or better'}],
   },
   {
     track: 'Psychology', fields: ['care', 'research'], noun: 'case',
@@ -99,7 +99,7 @@ export const careKits: ProjectKit[] = [
       {title: 'A breakthrough', text: 'A client in {project} made a big step forward.', effects: {happiness: 5}, work: 1, points: 3},
       {title: 'Taking it home', text: 'A hard week of sessions followed you home.', effects: {stress: 6, happiness: -2}},
     ],
-    objectives: [{kind: 'stat', stat: 'stress', max: 40, text: 'Look after yourself first: stress 40% or less'}],
+    objectives: [{kind: 'stat', stat: 'stress', max: 49, text: 'Look after yourself first: stay steady or calmer'}],
   },
   {
     track: 'Paramedic', fields: ['emergency', 'care'], noun: 'shift goal',
@@ -118,6 +118,6 @@ export const careKits: ProjectKit[] = [
       {title: 'A baby born in the ambulance', text: 'You delivered a baby on the way to the hospital.', effects: {happiness: 7, fame: 1}, points: 5},
       {title: 'Stuck in traffic', text: 'A call took forever because nobody moved over. {boss} filed a complaint.', effects: {stress: 5}},
     ],
-    objectives: [{kind: 'stat', stat: 'discipline', min: 60, text: 'Follow protocol: discipline 60% or more'}],
+    objectives: [{kind: 'stat', stat: 'discipline', min: 66, text: 'Follow protocol: stay focused or better'}],
   },
 ]

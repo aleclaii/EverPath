@@ -22,7 +22,7 @@ export const handsKits: ProjectKit[] = [
       {title: 'A small shock', text: 'Someone left a circuit live on {project}. You’re fine. Mostly.', effects: {health: -3, stress: 5}},
       {title: 'Lights on', text: 'You flipped the switch on {project} and the whole block lit up.', points: 4, effects: {happiness: 4}},
     ],
-    objectives: [{kind: 'stat', stat: 'discipline', min: 60, text: 'Safety first: discipline 60% or more'}],
+    objectives: [{kind: 'stat', stat: 'discipline', min: 66, text: 'Safety first: stay focused or better'}],
   },
   {
     track: 'Carpentry', fields: ['trades'], noun: 'build',
@@ -81,7 +81,7 @@ export const handsKits: ProjectKit[] = [
       {title: 'Kitchen burn', text: 'A pan handle got you during a rush.', effects: {health: -2, stress: 3}},
       {title: 'Sold out', text: '{project} sold out before 8 p.m.', points: 5, pay: 0.01, effects: {happiness: 4}},
     ],
-    objectives: [{kind: 'stat', stat: 'stress', max: 50, text: 'Calm in the weeds: stress 50% or less'}],
+    objectives: [{kind: 'stat', stat: 'stress', max: 49, text: 'Calm in the weeds: stay steady or calmer'}],
   },
   {
     track: 'Pastry', fields: ['food', 'creative'], noun: 'bake',
@@ -138,7 +138,7 @@ export const handsKits: ProjectKit[] = [
       {title: 'A bird strike', text: 'A goose hit the engine on takeoff. You landed safely.', effects: {stress: 7, fame: 1}, points: 6, boss: 4},
       {title: 'Delayed at the gate', text: 'Three hours waiting for a missing part.', effects: {stress: 3}, work: -1},
     ],
-    objectives: [{kind: 'stat', stat: 'stress', max: 40, text: 'Cool in the cockpit: stress 40% or less'}],
+    objectives: [{kind: 'stat', stat: 'stress', max: 49, text: 'Cool in the cockpit: stay steady or calmer'}],
   },
   {
     track: 'Underworld', fields: ['streets'], noun: 'job',

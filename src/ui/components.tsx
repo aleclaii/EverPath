@@ -1,3 +1,4 @@
+import {statBands, statWord, type HiddenStat} from '../data/statWords.ts'
 import type {ReactNode} from 'react'
 import {useGame} from '../app/GameContext.tsx'
 import type {Page} from '../app/navigation.ts'
@@ -44,7 +45,9 @@ export function StatCard({name, value, help}: {name: Stat; value: number; help?:
   return (
     <div className={'stat-card ' + name}>
       <div className="stat-label"><span className="stat-icon"><Icon name={name} size={17} /></span>{capitalize(name)}</div>
-      <Meter label={capitalize(name)} value={value} number />
+      {statBands[name as HiddenStat]
+        ? <p className="stat-word">{statWord(name, value)}</p>
+        : <Meter label={capitalize(name)} value={value} number />}
       {help && <p className="stat-help">{help}</p>}
     </div>
   )

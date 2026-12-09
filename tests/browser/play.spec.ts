@@ -135,6 +135,9 @@ test('play, navigate, restore a pending decision, and keep distinct lives', asyn
   await expect(page.getByText('🎂 Age 17', {exact: true})).toBeVisible()
   await button(/View Alex Morgan/).click()
   await expect(dialog.locator('.stat-card')).toHaveCount(7)
+  // Only happiness, health, smarts and looks show bars; discipline, karma and stress show a word.
+  await expect(dialog.locator('.all-stats [role="meter"]')).toHaveCount(4)
+  await expect(dialog.locator('.stat-card.karma .stat-word')).toHaveText(/^(Cold-hearted|Self-serving|Decent|Kind|Well loved|Saintly)$/)
 
   expect(errors).toEqual([])
 })

@@ -52,7 +52,7 @@ function WorkFactors({l}: {l: Life}) {
   return (
     <ul className="work-factors">
       <li><span aria-hidden="true">🛠️</span> {capitalize(track.talent)} skill {talent}{talent >= 60 ? ': +1 work per press' : ' (60 for +1 work per press)'}</li>
-      {l.stats.stress >= 80 && <li className="bad"><span aria-hidden="true">🔥</span> Burned out: −1 work per press until your stress drops below 80</li>}
+      {l.stats.stress >= 80 && <li className="bad"><span aria-hidden="true">🔥</span> Burning out: −1 work per press until your stress eases</li>}
       <li><span aria-hidden="true">⚙️</span> Each press of work does {units} {units === 1 ? 'unit' : 'units'}</li>
       {track.star && <li><span aria-hidden="true">🌟</span> Fame multiplies your pay ×{fame.toFixed(1)}</li>}
       {setbackNotes(l).map(n => <li className="bad" key={n.emoji}><span aria-hidden="true">{n.emoji}</span> {n.text}</li>)}

@@ -6,9 +6,9 @@ export const statHelp: Record<Stat, string> = {
   health: 'Below 40 costs an adult 2 energy. Low health shortens your life.',
   smarts: 'Opens schools and careers, and helps with pitches, exams and license tests.',
   looks: 'Raises popularity at school and the chance of a date at a dance. At 80 or more, fame grows faster in public careers.',
-  discipline: 'Over 65, grades improve each year and each press of work does an extra unit.',
-  karma: '75 or more makes people warm to you faster; 25 or less, slower. High karma also makes hopeful stories likelier, and low karma makes hard ones likelier. Fades toward 50 over time.',
-  stress: 'Over 70 costs an adult 2 energy, over 75 wears down health, and 80 or more burns you out at work. Eases toward 25 each year.',
+  discipline: 'Focused or better: grades improve each year and work goes further. Steady or better helps club training.',
+  karma: 'Well loved or better makes people warm to you faster; cold-hearted, slower. Kinder lives meet more hopeful stories, and harder ones more hard stories. Fades toward decent over time.',
+  stress: 'Frazzled costs an adult energy and can start to wear down your health; burning out hurts your work. Eases toward steady each year.',
 }
 
 /** Improvements count for half above 70 and a quarter above 85 (see statChange in sim/effects.ts). */
