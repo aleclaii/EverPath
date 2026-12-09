@@ -7,6 +7,7 @@ import {continents, countries, countriesIn, type Continent} from '../../data/cou
 import {available, interactions, moveChoices, petInteractions, storeItems} from '../../sim/actions/index.ts'
 import {storeBlocker} from '../../sim/actions/market.ts'
 import {education, formatMoney} from '../../sim/queries.ts'
+import {givenOf} from '../../sim/naming.ts'
 import {inGroup} from '../../sim/people.ts'
 import {schoolStage} from '../../sim/school.ts'
 import {boss, teamMood} from '../../sim/work.ts'
@@ -43,7 +44,7 @@ function GroupPage({group}: {group: string}) {
     const teachers = members.filter(p => p.role === 'Teacher')
     return (
       <PageFrame title="Your class">
-        <Metrics items={[['School', stage.name], ['Classmates', members.length - teachers.length], ['Teacher', teachers[0]?.name.split(' ')[0] ?? '—']]} />
+        <Metrics items={[['School', stage.name], ['Classmates', members.length - teachers.length], ['Teacher', teachers[0] ? givenOf(teachers[0]) : '—']]} />
         <PeopleList title="Teachers and classmates">
           {[...teachers, ...members.filter(p => p.role !== 'Teacher')].map(p => <PersonRow key={p.id} p={p} />)}
         </PeopleList>

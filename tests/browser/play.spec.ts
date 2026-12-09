@@ -38,6 +38,12 @@ test('play, navigate, restore a pending decision, and keep distinct lives', asyn
   await expect(page.locator('.timeline-entry').last()).toContainText('Age 17')
   await expect(page.locator('.timeline-entry').last()).toBeInViewport()
 
+  // World news shows as compact lines: a headline and a line of flavor, without an icon square.
+  await page.getByLabel('Filter journal events').selectOption('World')
+  await expect(page.locator('.timeline-entry.world').first()).toBeVisible()
+  await expect(page.locator('.timeline-entry.world .event-icon')).toHaveCount(0)
+  await page.getByLabel('Filter journal events').selectOption('All events')
+
   // Study and spend time with someone; repeated actions only count three times a year.
   await button('School').click()
   await button(/Study harder Improve/).click()

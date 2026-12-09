@@ -27,7 +27,7 @@ test('starter and new lives persist distinctly through serialization', () => {
 test('estate can pass to an eligible child once', () => {
   const l = createLife()
   Object.assign(l, {alive: false, age: 90, money: 12000})
-  const child = person('Child', 45)
+  const child = person('Child', 45, 'english-speaking')
   l.family.push(child)
   const heir = continueLife(l, child.id)
   assert.equal(heir.money, 12000)

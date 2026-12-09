@@ -7,7 +7,7 @@ export const statHelp: Record<Stat, string> = {
   smarts: 'Opens schools and careers, and helps with pitches, exams and license tests.',
   looks: 'Raises popularity at school and the chance of a date at a dance. At 80 or more, fame grows faster in public careers.',
   discipline: 'Over 65, grades improve each year and each press of work does an extra unit.',
-  karma: '75 or more makes people warm to you faster; 25 or less, slower. Fades toward 50 over time.',
+  karma: '75 or more makes people warm to you faster; 25 or less, slower. High karma also makes hopeful stories likelier, and low karma makes hard ones likelier. Fades toward 50 over time.',
   stress: 'Over 70 costs an adult 2 energy, over 75 wears down health, and 80 or more burns you out at work. Eases toward 25 each year.',
 }
 
@@ -35,6 +35,7 @@ const categoryThemes: Record<string, {emoji: string; tone: string}> = {
   Legal: {emoji: '⚖️', tone: 'coral'},
   Community: {emoji: '🤝', tone: 'green'},
   'Life goal': {emoji: '🎯', tone: 'gold'},
+  World: {emoji: '🌍', tone: 'blue'},
 }
 export const categoryTheme = (category: string) => categoryThemes[category] ?? {emoji: '🌱', tone: 'green'}
 

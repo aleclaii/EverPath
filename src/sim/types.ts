@@ -73,6 +73,10 @@ export interface Person {
   groups?: string[]
   /** What happened between this person and the player, such as 'covered' or 'rival' (see sim/cast.ts). */
   memories?: string[]
+  /** The naming region that named them (src/data/naming/). */
+  naming?: string
+  /** The family name their region's rule passes on ('' when none); the male form for gendered names. */
+  familyName?: string
 }
 
 export interface ClubMembership {id: string; since: number; captain: boolean}
@@ -225,6 +229,14 @@ export interface Life {
   tension: number
   /** Years left in a recession; 0 when the economy is calm. */
   economy: {downturn: number}
+  /** The naming region of the player's birth country; family and children follow its rules. */
+  naming: string
+  /** The family name the player passes on ('' when none). */
+  familyName: string
+  /** Events happening in the world (sim/world.ts). An heir inherits them. */
+  world: {events: WorldEvent[]}
+  /** A generated story waiting for the player's choice (its id starts with 'gen:'). */
+  generated: Story | null
   followups: string[]
   seen: string[]
   achievements: string[]
@@ -232,4 +244,17 @@ export interface Life {
 
 export type License = 'car' | 'motorcycle' | 'boat' | 'pilot'
 
-export interface Save {version: 9; active: string; lives: Life[]; earned: string[]}
+/** Something happening in the world: a war, a boom, a disaster (data/worldEvents.ts). */
+export interface WorldEvent {
+  id: string
+  kind: string
+  /** The countries involved; empty for a region-wide or worldwide event. */
+  countries: string[]
+  /** A naming region, for a region-wide event. */
+  region?: string
+  /** Calendar years. */
+  started: number
+  ends: number
+}
+
+export interface Save {version: 10; active: string; lives: Life[]; earned: string[]}

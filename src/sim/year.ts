@@ -6,13 +6,15 @@ import {discover} from './achievements.ts'
 import {checkGoal} from './goals.ts'
 import {applyEffects, log, transfer} from './effects.ts'
 import {firstsYear, householdYear, partTimePay, petsYear, popularityYear} from './growingUp.ts'
-import {person, surname} from './people.ts'
+import {person, takenNames} from './people.ts'
 import {chance, clamp, pick, roll} from './random.ts'
 import {currentTrack, formatMoney, hasHome, isStudent, jobTitle, salary} from './queries.ts'
 import {freeHours} from './schedule.ts'
 import {clubYear, gradeYear, leaveSchoolLife, reportCard, schoolStage, startClass, startSubjects} from './school.ts'
 import {selectStory} from './stories.ts'
 import {release, tensionYear} from './director.ts'
+import {worldCost, worldYear} from './world.ts'
+import {generateStory} from './generate.ts'
 import {economyYear, inDownturn, passOver, reviewYear} from './setbacks.ts'
 import {knobs} from './tone.ts'
 import type {Business, Life} from './types.ts'
@@ -45,7 +47,7 @@ export function finances(l: Life) {
   if (l.debt > 0) l.debt = Math.round(l.debt * 1.04)
 
   const housing = l.enrolled ? 2500 : hasHome(l) ? 4400 : 8300
-  let costs = l.age < 18 || l.sentence ? 0 : Math.round(country.cost * housing)
+  let costs = l.age < 18 || l.sentence ? 0 : Math.round(country.cost * housing * worldCost(l))
   costs += l.assets.reduce((sum, a) => sum + a.upkeep, 0)
   // Parents cover pets until the player is an adult.
   if (l.age >= 18) costs += l.pets.filter(p => p.alive).reduce((sum, p) => sum + findSpecies(p.species).upkeep, 0)
@@ -202,7 +204,8 @@ export function familyYear(l: Life) {
     }
   }
   if (newbornParent) {
-    const baby = person('Grandchild', 0, surname(l.name))
+    const child = l.family.find(p => p.id === newbornParent)!
+    const baby = person('Grandchild', 0, child.naming ?? l.naming, {parents: [child], taken: takenNames(l)})
     baby.parentId = newbornParent
     l.family.push(baby)
     log(l, 'Family', 'A new grandchild', `${baby.name} joined the family.`)
@@ -238,6 +241,7 @@ export function advance(l: Life) {
   if (!l.alive || l.pending || l.trial) return false
   l.age++
   l.thisYear = []
+  worldYear(l)
   finances(l)
   educationYear(l)
   schoolLifeYear(l)
@@ -255,7 +259,10 @@ export function advance(l: Life) {
     else log(l, 'Legal', 'Release day', 'Your sentence ended. You can begin rebuilding your life.')
   } else if (l.alive) {
     tensionYear(l)
-    l.pending = selectStory(l)?.id ?? null
+    const generated = generateStory(l)
+    const story = selectStory(l, {extra: generated ? [generated] : []})
+    l.pending = story?.id ?? null
+    l.generated = story && story === generated ? generated : null
   }
   if (l.alive && l.age === 18 && !l.goal) {
     log(l, 'Life goal', 'What do you want from life?', 'You’re an adult now. Choose a life goal in Activities to give these years a direction.')

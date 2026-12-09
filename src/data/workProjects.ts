@@ -1,4 +1,4 @@
-import {lastNames} from './people.ts'
+import {englishSpeaking} from './naming/englishSpeaking.ts'
 import {businessKits} from './work/kits/business.ts'
 import {careKits} from './work/kits/care.ts'
 import {creativeKits} from './work/kits/creative.ts'
@@ -20,7 +20,8 @@ export const projectKits: ProjectKit[] = [...businessKits, ...creativeKits, ...c
 
 /** Words any template can use. */
 export const sharedWords: Record<string, string[]> = {
-  surname: lastNames,
+  /** The default; companies take family names from where the player works (newCompany in sim/work.ts). */
+  surname: englishSpeaking.family,
   season: ['Spring', 'Summer', 'Autumn', 'Winter'],
   bright: ['Bright', 'North', 'Silver', 'Summit', 'Harbor', 'Cedar', 'Blue Lake', 'Evergreen', 'Copper', 'Lantern', 'Meadow', 'Ridge'],
 }

@@ -97,7 +97,7 @@ export function ProjectCard({l}: {l: Life}) {
 export function teamItems(l: Life): NavItem[] {
   if (!l.job) return []
   const people = [boss(l), ...team(l)].filter(p => !!p)
-  return [{emoji: '👥', title: 'Your team', page: {kind: 'group', group: 'work'}, detail: `${capitalize(l.job.company)} · ${namePreview(people.map(p => p.name))}`}]
+  return [{emoji: '👥', title: 'Your team', page: {kind: 'group', group: 'work'}, detail: `${capitalize(l.job.company)} · ${namePreview(people)}`}]
 }
 
 /** The button to the job board, while the player can look for a job. */

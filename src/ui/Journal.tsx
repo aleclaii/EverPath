@@ -6,6 +6,9 @@ import {categoryTheme} from './theme.ts'
 
 const ALL = 'All events'
 
+/** World headlines that touch the player end with this note (sim/world.ts); the journal shows it as a tag. */
+const yourCountry = / This (is|reaches) your country\.$/
+
 export function Journal({l}: {l: Life}) {
   const [filter, setFilter] = useState(ALL)
   // Entries are stored newest first; the journal reads oldest first, so the latest year is at the bottom.
@@ -27,6 +30,19 @@ export function Journal({l}: {l: Life}) {
       </PanelHead>
       <div className="timeline">
         {rows.map(e => {
+          if (e.category === 'World') {
+            // World news reads as a short running line: a headline and a line of flavor, no icon square.
+            const home = yourCountry.test(e.text)
+            return (
+              <article key={e.id} className="timeline-entry world">
+                <span className="world-mark" aria-hidden="true">🌍</span>
+                <div>
+                  <h3>{e.title}{home && <span className="world-tag">Your country</span>}</h3>
+                  <p>{e.text.replace(yourCountry, '')}</p>
+                </div>
+              </article>
+            )
+          }
           const {emoji, tone} = categoryTheme(e.category)
           return (
             <article key={e.id} className="timeline-entry">

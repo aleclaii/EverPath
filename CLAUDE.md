@@ -35,6 +35,9 @@ One file at a time: `node --experimental-strip-types --test tests/market.test.ts
 - `src/data/goals.ts` and `src/sim/goals.ts`: life goals (three stages each), chosen at 18 and checked after every action and age up.
 - `src/data/countries.ts` builds every country from `src/data/world/` (one file per continent). Detailed countries set `tax` and `medical`; scaffolds get them from `income`. `Life.city` is a plain name, so city names must be unique within a country. Moving abroad is `moveChoices()` in `src/sim/actions/activities.ts`, shown on the `world` and `continent` sub-pages.
 - `src/sim/director.ts` labels stories (theme, intensity, mood), keeps `Life.tension` and multiplies `selectStory`'s weights; `src/data/tones.ts` holds the five story tones, read through `knobs(l)` in `src/sim/tone.ts`. `src/sim/setbacks.ts` runs the economy, layoffs, being passed over and yearly reviews. Tests that call `decide` should expect a possible second story (a tone's `second` chance) or pin `Math.random`.
+- `src/data/naming/` (one file per naming region, listed in `index.ts`) and `src/sim/naming.ts`: names by region. A country's `naming` picks its region. `newcomer(l, role, age)` makes a mostly local stranger and takes no surname; family comes from `kin(l, role, age, parents)`, which passes family names on by the region's rule. Use `givenOf(p)` for a first name, since some regions put the family name first.
+- `src/sim/world.ts`: world events (kinds and headlines in `src/data/worldEvents.ts`). `worldYear()` runs first in `advance()`; `worldConditions()` feeds `storyConditions`, and `worldCost()` and `inBoom()` reach living costs and bonuses.
+- `src/sim/generate.ts`: stories made from `src/data/storyTemplates.ts`. A pending generated story (id `gen:…`) is kept in `Life.generated`, so read the pending story with `pendingStory(l)`, not `findStory(l.pending)`.
 - `src/sim/work.ts`: jobs, projects, points, deadlines and the team (boss and coworkers are people in the `work` group). Career content is data: one kit per career in `src/data/work/kits/` (listed in `src/data/workProjects.ts`), plus shared field pools in `src/data/work/fields.ts`. A new career needs both a track in `careers.ts` (with `top` pay and a `talent` skill; keep peers within about 20%) and a kit; tests check every template slot.
 
 ## Code layout and rules
@@ -49,7 +52,7 @@ One file at a time: `node --experimental-strip-types --test tests/market.test.ts
 - An action takes effect 3 times a year by default. Pressing it again does nothing and costs nothing until the player ages up. Use `limit: 1` for once-a-year events. Use `limit: unlimited` for purchases and one-off choices, such as buying, quitting, joining, moving or tests. Actions that share a `key` share one limit.
 - Stat gains have diminishing returns (`statChange` in `effects.ts`), and several rules read happiness, karma, stress and discipline. Tests that assert exact stat or bond changes should pin those stats first, since `createLife` randomizes them. When a rule starts reading a stat, update `statHelp` in `src/ui/theme.ts`.
 - Record money with `transfer(l, amount, label)`, which writes the ledger. `applyEffects` with `money` labels the entry "Story decision", so use it only in stories.
-- Create people with `newcomer(l, role, age)`. Plain `person()` can repeat the player's full name.
+- Create people with `newcomer(l, role, age)`, or `kin(l, role, age, parents)` for family. Plain `person()` needs a naming region and can repeat the player's full name.
 - `log()` stores journal entries newest first, so `l.entries[0]` is the latest. The journal displays them oldest first.
 
 ### Saves

@@ -3,7 +3,7 @@ import type {CountrySeed} from '../countries.ts'
 /** North America, Central America and the Caribbean. */
 export const northAmerica: CountrySeed[] = [
   // Detailed. US states get one to three cities by population and number of major cities.
-  {name: 'United States', iso: 'US', tag: 'usa', currency: 'USD', exchange: 1, income: 85, tax: 0.2, medical: 250, wages: 1, cost: 1, cities: {
+  {name: 'United States', iso: 'US', naming: 'english-speaking', diverse: true, tag: 'usa', currency: 'USD', exchange: 1, income: 85, tax: 0.2, medical: 250, wages: 1, cost: 1, cities: {
     'Alabama': ['Birmingham', 'Huntsville'],
     'Alaska': ['Anchorage'],
     'Arizona': ['Phoenix', 'Tucson', 'Mesa'],
@@ -56,7 +56,7 @@ export const northAmerica: CountrySeed[] = [
     'Wisconsin': ['Milwaukee', 'Madison'],
     'Wyoming': ['Cheyenne'],
   }},
-  {name: 'Canada', iso: 'CA', currency: 'CAD', exchange: 1.35, income: 62, tax: 0.23, medical: 35, wages: 0.96, cost: 0.94, cities: {
+  {name: 'Canada', iso: 'CA', naming: 'english-speaking', diverse: true, currency: 'CAD', exchange: 1.35, income: 62, tax: 0.23, medical: 35, wages: 0.96, cost: 0.94, cities: {
     'Ontario': ['Toronto', 'Ottawa', 'Hamilton'],
     'Quebec': ['Montreal', 'Quebec City'],
     'British Columbia': ['Vancouver', 'Victoria'],
@@ -71,7 +71,7 @@ export const northAmerica: CountrySeed[] = [
     'Northwest Territories': ['Yellowknife'],
     'Nunavut': ['Iqaluit'],
   }},
-  {name: 'Mexico', iso: 'MX', currency: 'MXN', exchange: 18.5, income: 24, tax: 0.16, medical: 25, cities: {
+  {name: 'Mexico', iso: 'MX', naming: 'hispanic', currency: 'MXN', exchange: 18.5, income: 24, tax: 0.16, medical: 25, cities: {
     'Mexico City': ['Mexico City'],
     'Jalisco': ['Guadalajara', 'Puerto Vallarta'],
     'Nuevo León': ['Monterrey'],
@@ -81,26 +81,26 @@ export const northAmerica: CountrySeed[] = [
     'Baja California': ['Tijuana'],
     'Oaxaca': ['Oaxaca'],
   }},
-  {name: 'Guatemala', iso: 'GT', currency: 'GTQ', exchange: 7.7, income: 11, tax: 0.08, medical: 15, cities: ['Guatemala City', 'Quetzaltenango', 'Antigua Guatemala', 'Escuintla', 'Cobán']},
-  {name: 'Honduras', iso: 'HN', currency: 'HNL', exchange: 26, income: 7, tax: 0.1, medical: 12, cities: ['Tegucigalpa', 'San Pedro Sula', 'La Ceiba', 'Choluteca', 'Comayagua', 'Roatán', 'Puerto Cortés']},
-  {name: 'El Salvador', iso: 'SV', currency: 'USD', exchange: 1, income: 12, tax: 0.1, medical: 15, cities: ['San Salvador', 'Santa Ana', 'San Miguel', 'Soyapango', 'La Libertad', 'Usulután', 'Sonsonate']},
-  {name: 'Nicaragua', iso: 'NI', currency: 'NIO', exchange: 36.8, income: 7.5, tax: 0.12, medical: 10, cities: ['Managua', 'León', 'Granada', 'Masaya', 'Matagalpa', 'Estelí', 'San Juan del Sur']},
-  {name: 'Costa Rica', iso: 'CR', currency: 'CRC', exchange: 505, income: 27, tax: 0.14, medical: 15, cities: ['San José', 'Alajuela', 'Cartago', 'Heredia', 'Liberia', 'Limón']},
-  {name: 'Panama', iso: 'PA', currency: 'PAB', exchange: 1, income: 40, tax: 0.13, medical: 30, cities: ['Panama City', 'Colón', 'David', 'Santiago', 'Chitré', 'Bocas del Toro', 'La Chorrera']},
-  {name: 'Cuba', iso: 'CU', currency: 'CUP', exchange: 120, income: 12, tax: 0.1, medical: 0, cities: ['Havana', 'Santiago de Cuba', 'Camagüey', 'Holguín', 'Santa Clara']},
-  {name: 'Jamaica', iso: 'JM', currency: 'JMD', exchange: 158, income: 12, tax: 0.2, medical: 20, cities: ['Kingston', 'Montego Bay', 'Spanish Town', 'Portmore', 'Ocho Rios']},
-  {name: 'Dominican Republic', iso: 'DO', currency: 'DOP', exchange: 62, income: 25, tax: 0.15, medical: 20, cities: ['Santo Domingo', 'Santiago', 'Puerto Plata', 'La Romana', 'Punta Cana']},
+  {name: 'Guatemala', iso: 'GT', naming: 'hispanic', currency: 'GTQ', exchange: 7.7, income: 11, tax: 0.08, medical: 15, cities: ['Guatemala City', 'Quetzaltenango', 'Antigua Guatemala', 'Escuintla', 'Cobán']},
+  {name: 'Honduras', iso: 'HN', naming: 'hispanic', currency: 'HNL', exchange: 26, income: 7, tax: 0.1, medical: 12, cities: ['Tegucigalpa', 'San Pedro Sula', 'La Ceiba', 'Choluteca', 'Comayagua', 'Roatán', 'Puerto Cortés']},
+  {name: 'El Salvador', iso: 'SV', naming: 'hispanic', currency: 'USD', exchange: 1, income: 12, tax: 0.1, medical: 15, cities: ['San Salvador', 'Santa Ana', 'San Miguel', 'Soyapango', 'La Libertad', 'Usulután', 'Sonsonate']},
+  {name: 'Nicaragua', iso: 'NI', naming: 'hispanic', currency: 'NIO', exchange: 36.8, income: 7.5, tax: 0.12, medical: 10, cities: ['Managua', 'León', 'Granada', 'Masaya', 'Matagalpa', 'Estelí', 'San Juan del Sur']},
+  {name: 'Costa Rica', iso: 'CR', naming: 'hispanic', currency: 'CRC', exchange: 505, income: 27, tax: 0.14, medical: 15, cities: ['San José', 'Alajuela', 'Cartago', 'Heredia', 'Liberia', 'Limón']},
+  {name: 'Panama', iso: 'PA', naming: 'hispanic', currency: 'PAB', exchange: 1, income: 40, tax: 0.13, medical: 30, cities: ['Panama City', 'Colón', 'David', 'Santiago', 'Chitré', 'Bocas del Toro', 'La Chorrera']},
+  {name: 'Cuba', iso: 'CU', naming: 'hispanic', currency: 'CUP', exchange: 120, income: 12, tax: 0.1, medical: 0, cities: ['Havana', 'Santiago de Cuba', 'Camagüey', 'Holguín', 'Santa Clara']},
+  {name: 'Jamaica', iso: 'JM', naming: 'english-speaking', currency: 'JMD', exchange: 158, income: 12, tax: 0.2, medical: 20, cities: ['Kingston', 'Montego Bay', 'Spanish Town', 'Portmore', 'Ocho Rios']},
+  {name: 'Dominican Republic', iso: 'DO', naming: 'hispanic', currency: 'DOP', exchange: 62, income: 25, tax: 0.15, medical: 20, cities: ['Santo Domingo', 'Santiago', 'Puerto Plata', 'La Romana', 'Punta Cana']},
 
   // Scaffolds.
-  {name: 'Antigua and Barbuda', iso: 'AG', currency: 'XCD', exchange: 2.7, income: 28, cities: ["St. John's", 'All Saints', 'Liberta', 'English Harbour', 'Codrington', 'Parham', 'Bolans']},
-  {name: 'Bahamas', iso: 'BS', currency: 'BSD', exchange: 1, income: 40, cities: ['Nassau', 'Freeport', 'Marsh Harbour', 'George Town', 'Alice Town', 'Dunmore Town', "Cooper's Town"]},
-  {name: 'Barbados', iso: 'BB', currency: 'BBD', exchange: 2, income: 18, cities: ['Bridgetown', 'Speightstown', 'Oistins', 'Holetown', 'Bathsheba', 'Crane']},
-  {name: 'Belize', iso: 'BZ', currency: 'BZD', exchange: 2, income: 11, cities: ['Belmopan', 'Belize City', 'San Ignacio', 'Orange Walk Town', 'Dangriga', 'San Pedro', 'Punta Gorda', 'Corozal']},
-  {name: 'Dominica', iso: 'DM', currency: 'XCD', exchange: 2.7, income: 15, cities: ['Roseau', 'Portsmouth', 'Marigot', 'Grand Bay', 'Castle Bruce', 'Soufrière', 'Wesley']},
-  {name: 'Grenada', iso: 'GD', currency: 'XCD', exchange: 2.7, income: 18, cities: ["St. George's", 'Gouyave', 'Grenville', 'Victoria', 'Sauteurs', 'Hillsborough']},
-  {name: 'Haiti', iso: 'HT', currency: 'HTG', exchange: 131, income: 3, cities: ['Port-au-Prince', 'Cap-Haïtien', 'Gonaïves', 'Les Cayes', 'Jacmel', 'Pétion-Ville', 'Saint-Marc', 'Jérémie']},
-  {name: 'Saint Kitts and Nevis', iso: 'KN', currency: 'XCD', exchange: 2.7, income: 30, cities: ['Basseterre', 'Charlestown', 'Sandy Point Town', 'Cayon', 'Dieppe Bay Town', 'Old Road Town']},
-  {name: 'Saint Lucia', iso: 'LC', currency: 'XCD', exchange: 2.7, income: 22, cities: ['Castries', 'Gros Islet', 'Vieux Fort', 'Soufrière', 'Dennery', 'Micoud', 'Anse La Raye']},
-  {name: 'Saint Vincent and the Grenadines', iso: 'VC', currency: 'XCD', exchange: 2.7, income: 18, cities: ['Kingstown', 'Georgetown', 'Barrouallie', 'Layou', 'Chateaubelair', 'Port Elizabeth']},
-  {name: 'Trinidad and Tobago', iso: 'TT', currency: 'TTD', exchange: 6.8, income: 30, cities: ['Port of Spain', 'San Fernando', 'Chaguanas', 'Arima', 'Point Fortin', 'Scarborough', 'Sangre Grande']},
+  {name: 'Antigua and Barbuda', iso: 'AG', naming: 'english-speaking', currency: 'XCD', exchange: 2.7, income: 28, cities: ["St. John's", 'All Saints', 'Liberta', 'English Harbour', 'Codrington', 'Parham', 'Bolans']},
+  {name: 'Bahamas', iso: 'BS', naming: 'english-speaking', currency: 'BSD', exchange: 1, income: 40, cities: ['Nassau', 'Freeport', 'Marsh Harbour', 'George Town', 'Alice Town', 'Dunmore Town', "Cooper's Town"]},
+  {name: 'Barbados', iso: 'BB', naming: 'english-speaking', currency: 'BBD', exchange: 2, income: 18, cities: ['Bridgetown', 'Speightstown', 'Oistins', 'Holetown', 'Bathsheba', 'Crane']},
+  {name: 'Belize', iso: 'BZ', naming: 'english-speaking', currency: 'BZD', exchange: 2, income: 11, cities: ['Belmopan', 'Belize City', 'San Ignacio', 'Orange Walk Town', 'Dangriga', 'San Pedro', 'Punta Gorda', 'Corozal']},
+  {name: 'Dominica', iso: 'DM', naming: 'english-speaking', currency: 'XCD', exchange: 2.7, income: 15, cities: ['Roseau', 'Portsmouth', 'Marigot', 'Grand Bay', 'Castle Bruce', 'Soufrière', 'Wesley']},
+  {name: 'Grenada', iso: 'GD', naming: 'english-speaking', currency: 'XCD', exchange: 2.7, income: 18, cities: ["St. George's", 'Gouyave', 'Grenville', 'Victoria', 'Sauteurs', 'Hillsborough']},
+  {name: 'Haiti', iso: 'HT', naming: 'french', currency: 'HTG', exchange: 131, income: 3, cities: ['Port-au-Prince', 'Cap-Haïtien', 'Gonaïves', 'Les Cayes', 'Jacmel', 'Pétion-Ville', 'Saint-Marc', 'Jérémie']},
+  {name: 'Saint Kitts and Nevis', iso: 'KN', naming: 'english-speaking', currency: 'XCD', exchange: 2.7, income: 30, cities: ['Basseterre', 'Charlestown', 'Sandy Point Town', 'Cayon', 'Dieppe Bay Town', 'Old Road Town']},
+  {name: 'Saint Lucia', iso: 'LC', naming: 'english-speaking', currency: 'XCD', exchange: 2.7, income: 22, cities: ['Castries', 'Gros Islet', 'Vieux Fort', 'Soufrière', 'Dennery', 'Micoud', 'Anse La Raye']},
+  {name: 'Saint Vincent and the Grenadines', iso: 'VC', naming: 'english-speaking', currency: 'XCD', exchange: 2.7, income: 18, cities: ['Kingstown', 'Georgetown', 'Barrouallie', 'Layou', 'Chateaubelair', 'Port Elizabeth']},
+  {name: 'Trinidad and Tobago', iso: 'TT', naming: 'english-speaking', currency: 'TTD', exchange: 6.8, income: 30, cities: ['Port of Spain', 'San Fernando', 'Chaguanas', 'Arima', 'Point Fortin', 'Scarborough', 'Sangre Grande']},
 ]

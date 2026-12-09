@@ -3,6 +3,7 @@ import {findSpecies, petNames, species} from '../../data/pets.ts'
 import {skillNames, type Life, type Pet} from '../types.ts'
 import {applyEffects, train, transfer} from '../effects.ts'
 import {reachFirst} from '../growingUp.ts'
+import {givenOf} from '../naming.ts'
 import {inGroup as groupMembers, parents, partnerOf, newcomer} from '../people.ts'
 import {formatMoney, hasLicense, isAdult} from '../queries.ts'
 import {chance, clamp, pick, roll, uid} from '../random.ts'
@@ -28,7 +29,7 @@ export const socialActions: ActionSource = l => {
     run: () => {
       for (const f of friends(l)) f.bond = clamp(f.bond + 4)
       applyEffects(l, {happiness: 5, stress: -3, popularity: 2})
-      return `You spent the afternoon with ${friends(l).slice(0, 3).map(f => f.name.split(' ')[0]).join(', ')}.`
+      return `You spent the afternoon with ${friends(l).slice(0, 3).map(givenOf).join(', ')}.`
     },
   }))
   if (l.age >= 3 && l.age < 18) out.push(social({
