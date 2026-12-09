@@ -76,8 +76,7 @@ p {
 
 h1,
 h2,
-h3,
-.stat-value {
+h3 {
   font-family: var(--display);
 }
 
@@ -241,19 +240,8 @@ main {
   border-radius: 8px;
 }
 
-.stat-value {
-  line-height: 1.12;
-  letter-spacing: -.04em;
-  font-weight: 720;
-}
-
-.stat-value span {
-  font-family: 'DM Sans',sans-serif;
-  color: #7a827b;
-  font-size: 14px;
-  letter-spacing: 0;
-  font-weight: 500;
-  margin-left: 2px;
+.stat-card .meter {
+  margin: 12px 0 4px;
 }
 
 .track {
@@ -268,6 +256,85 @@ main {
   display: block;
   background: var(--tone);
   border-radius: 5px;
+}
+
+/* Text for screen readers only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A 0–100 value as a bar (Meter in components.tsx). Colors come from the stat palette. */
+.meter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.meter.bond {
+  --tone: #438967;
+}
+
+.meter .track {
+  position: relative;
+  flex: 1;
+  height: 7px;
+}
+
+.meter small {
+  margin: 0;
+  min-width: 2ch;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--muted);
+  text-align: right;
+}
+
+.meter-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+  opacity: .55;
+}
+
+.meter.grade,
+.meter.smarts {
+  --tone: #5885be;
+}
+
+.meter.popularity {
+  --tone: #d39732;
+}
+
+.meter.fame {
+  --tone: #9b76bc;
+}
+
+.meter.health {
+  --tone: #ce706a;
+}
+
+.metrics .meter {
+  margin-top: 9px;
+}
+
+/* A bond bar under a person's or pet's row details. */
+.tile-content .meter {
+  width: 150px;
+  max-width: 100%;
+  margin-top: 7px;
+}
+
+.tile-content .meter .track {
+  height: 5px;
 }
 
 .panel,
@@ -892,11 +959,6 @@ dd {
 
 .stat-label {
   font-size: 12px;
-}
-
-.stat-value {
-  font-size: 26px;
-  margin: 6px 0 8px;
 }
 
 .panel-head {

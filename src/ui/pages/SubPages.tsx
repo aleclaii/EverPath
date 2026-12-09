@@ -12,7 +12,7 @@ import {schoolStage} from '../../sim/school.ts'
 import {boss, teamMood} from '../../sim/work.ts'
 import {fieldPools, findKit} from '../../data/workProjects.ts'
 import type {Action} from '../../sim/actions/index.ts'
-import {ActionList, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
+import {ActionList, Meter, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
 import {PeopleList, PersonRow, PetRow} from '../people.tsx'
 import {bandOf, diedLabel, relationshipBands, relationshipGroups, rolePlural} from '../relationships.ts'
 import {capitalize, personEmoji} from '../theme.ts'
@@ -55,7 +55,7 @@ function GroupPage({group}: {group: string}) {
     if (!l.job) return <Gone title="Your team" />
     return (
       <PageFrame title="Your team">
-        <Metrics items={[['Employer', capitalize(l.job.company)], ['Boss', manager ? manager.bond + '%' : '—'], ['Team', teamMood(l) + '%']]} />
+        <Metrics items={[['Employer', capitalize(l.job.company)], ['Boss', manager ? <Meter label="Boss" value={manager.bond} tone="bond" /> : '—'], ['Team', <Meter label="Team" value={teamMood(l)} tone="bond" />]]} />
         <p className="profile-details">Collaborate with coworkers to move your {findKit(l.job.track)!.noun} along. Bosses and teams who like you make every finished one worth more.</p>
         <PeopleList title={`Boss and coworkers · ${members.length}`}>
           {[...members.filter(p => p.role === 'Boss'), ...members.filter(p => p.role !== 'Boss')].map(p => <PersonRow key={p.id} p={p} />)}
@@ -130,7 +130,7 @@ function PersonPage({personId}: {personId: string}) {
       <div className="person-hero"><span className="avatar emoji large" aria-hidden="true">{personEmoji(p)}</span>
         <p className="profile-details">{p.role} · {p.alive ? `Age ${p.age}` : `Died at ${p.age}`} · {p.trait} · {p.occupation}{shared && <><br />{shared}</>}</p>
       </div>
-      <Metrics items={[['Relationship', p.bond + '%'], ['Health', p.health + '%']]} />
+      <Metrics items={[['Relationship', <Meter label="Relationship" value={p.bond} tone="bond" number />], ['Health', <Meter label="Health" value={p.health} tone="health" number />]]} />
       {p.alive
         ? <section className="action-section"><h2>Interactions</h2><ActionList items={interactions(l, p)} choose={a => open({kind: 'interaction', personId, actionId: a.id})} /></section>
         : <p className="notice">{diedLabel(l, p) === 'Remembered' ? '' : diedLabel(l, p) + '. '}Remembered in your family journal.</p>}
@@ -148,7 +148,7 @@ function PetPage({petId}: {petId: string}) {
       <div className="person-hero"><span className="avatar emoji large" aria-hidden="true">{pet.alive ? kind.emoji : '🕊️'}</span>
         <p className="profile-details">{pet.species} · Age {pet.age} · Usually lives about {kind.lifespan} years</p>
       </div>
-      <Metrics items={[['Bond', pet.bond + '%'], ['Status', pet.alive ? 'Happy at home' : diedLabel(l, pet)]]} />
+      <Metrics items={[['Bond', <Meter label="Bond" value={pet.bond} tone="bond" number />], ['Status', pet.alive ? 'Happy at home' : diedLabel(l, pet)]]} />
       {pet.alive && <section className="action-section"><h2>Interactions</h2><ActionList items={petInteractions(l, pet)} choose={a => open({kind: 'interaction', personId: pet.id, actionId: a.id})} /></section>}
     </PageFrame>
   )
@@ -162,7 +162,7 @@ function JobBoard() {
   const fieldOf = (a: Action) => findKit(a.id.slice('job-'.length))?.fields[0]
   return (
     <PageFrame title="Job board">
-      <Metrics items={[['Education', education(l)], ['Smarts', l.stats.smarts + '%'], ['Open to you', jobs.filter(a => !a.reason).length + ' of ' + jobs.length]]} />
+      <Metrics items={[['Education', education(l)], ['Smarts', <Meter label="Smarts" value={l.stats.smarts} tone="smarts" number />], ['Open to you', jobs.filter(a => !a.reason).length + ' of ' + jobs.length]]} />
       {fieldPools.map(f => {
         const items = jobs.filter(a => fieldOf(a) === f.id)
           .sort((a, b) => Number(!!a.reason) - Number(!!b.reason))

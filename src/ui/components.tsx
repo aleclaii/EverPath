@@ -14,12 +14,37 @@ export function Metrics({items}: {items: [label: string, value: ReactNode][]}) {
   )
 }
 
+/** Bar colors for 0–100 values (see `.meter` in base.css). Leave it out to use the surrounding `--tone`, as stat cards do. */
+export type MeterTone = 'bond' | 'grade' | 'popularity' | 'fame' | 'health' | 'smarts'
+
+/**
+ * A 0–100 value drawn as a bar instead of a bare percentage. Screen readers hear the label and the
+ * number. `number` adds a small visible number where the exact value matters; `mark` draws a tick
+ * at a target, such as the fame the next rank needs. Inside a button, whose contents screen readers
+ * read as plain text, pass `inButton` so the value is spoken as part of the button's name.
+ */
+export function Meter({label, value, tone, number, mark, inButton}: {label: string; value: number; tone?: MeterTone; number?: boolean; mark?: number; inButton?: boolean}) {
+  const v = Math.round(Math.max(0, Math.min(100, value)))
+  if (inButton) return (
+    <span className={'meter ' + (tone ?? '')}>
+      <span className="sr-only">{label} {v}%</span>
+      <span className="track" aria-hidden="true"><i style={{width: v + '%'}} /></span>
+    </span>
+  )
+  return (
+    <span className={'meter ' + (tone ?? '')} role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={v}
+      aria-valuetext={mark === undefined ? `${v}%` : `${v}%, needs ${mark}%`}>
+      <span className="track"><i style={{width: v + '%'}} />{mark !== undefined && <b className="meter-mark" style={{left: mark + '%'}} />}</span>
+      {number && <small aria-hidden="true">{v}</small>}
+    </span>
+  )
+}
+
 export function StatCard({name, value, help}: {name: Stat; value: number; help?: string}) {
   return (
     <div className={'stat-card ' + name}>
       <div className="stat-label"><span className="stat-icon"><Icon name={name} size={17} /></span>{capitalize(name)}</div>
-      <div className="stat-value">{value}<span>%</span></div>
-      <div className="track"><i style={{width: value + '%'}} /></div>
+      <Meter label={capitalize(name)} value={value} number />
       {help && <p className="stat-help">{help}</p>}
     </div>
   )

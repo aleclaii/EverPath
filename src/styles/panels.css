@@ -119,6 +119,10 @@
   margin: 0;
 }
 
+.report-card .meter {
+  margin-top: 6px;
+}
+
 .grade-A {
   color: #3f8a4c;
 }
@@ -352,9 +356,25 @@
   border-radius: 10px;
 }
 
-.work-mood small {
+.work-mood small,
+.work-fame small {
   display: block;
   margin: 0 0 2px;
+}
+
+.work-mood .meter {
+  margin-top: 8px;
+}
+
+.work-fame {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.work-fame .meter {
+  margin-top: 6px;
 }
 
 .work-panel .notice {

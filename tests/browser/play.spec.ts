@@ -171,6 +171,9 @@ test('work on a project, see it progress, and meet the team', async ({page}) => 
   await expect(page.getByRole('heading', {name: 'Promotion'})).toBeVisible()
   await expect(page.locator('.project-card')).toContainText('Current dish')
   await expect(page.locator('.milestones li.current')).toContainText('Plan the menu')
+  // How the boss and team feel shows as bars; screen readers hear the number.
+  await expect(page.getByRole('meter', {name: 'Boss'})).toHaveAttribute('aria-valuetext', /^\d+%$/)
+  await expect(page.getByRole('meter', {name: 'Team'})).toBeVisible()
 
   // Two units of work finish the first milestone.
   for (let i = 0; i < 2; i++) {
@@ -186,8 +189,10 @@ test('work on a project, see it progress, and meet the team', async ({page}) => 
   // The team page lists the boss first; the boss has work interactions.
   await button(/^Your team/).click()
   await expect(page.getByRole('heading', {name: 'Your team'})).toBeVisible()
+  await expect(page.locator('.person-row').first()).toHaveAccessibleName(/Relationship \d+%/)
   await page.locator('.person-row').first().click()
   await expect(page.locator('.profile-details')).toContainText('Boss')
+  await expect(page.getByRole('meter', {name: 'Relationship'})).toBeVisible()
   await button(/^Give a progress update/).click()
   await button('Give a progress update', dialog).click()
   await expect(page.locator('dialog.event-card')).toBeVisible()

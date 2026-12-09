@@ -74,6 +74,7 @@ When `Life` or `Save` changes shape, do all of these together:
 - Keep pages short. Put lists of people, rosters and interactions on their own page behind a button (`NavSection` → a `SubPage` in `src/app/navigation.ts` and `src/ui/pages/SubPages.tsx`), not inline and not in a dialog.
 - Every action ends with a result card: `show(outcome, true)` with `changes(before, after)` from `src/ui/outcome.ts`. Closing it goes to the journal, and the floating Back button returns to the previous page. Yearly stories use the same `EventCard`.
 - A full-width row's right edge says what it does (`Icon` names): `right` (chevron) opens a page, `more` ("…") acts or opens options, `check` is done for the year, `lock` isn't open yet. Long lists get section bands (`NavSection`/`PeopleList` titles). Show options the player can't use yet greyed out with their reason (`locked` on an action spec or `NavItem`), not hidden.
+- Show 0–100 values (bonds, stats, fame, popularity, grades) with `Meter` from `components.tsx`, not as a bare percentage; add `number` where the exact value matters and `inButton` inside a row button. Money, energy and points stay numbers.
 - Content uses emoji (activities, stores, earning, people); interface controls use lucide icons registered in `src/ui/Icon.tsx`. Write interface text in sentence case and plain words.
 
 ## Checking changes in a browser

@@ -8,7 +8,7 @@ import type {Action} from '../../sim/actions/index.ts'
 import {energyLeft, energyMax} from '../../sim/energy.ts'
 import {freeHours} from '../../sim/schedule.ts'
 import {schoolStage} from '../../sim/school.ts'
-import {ActionList, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
+import {ActionList, Meter, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
 import {GoalCard} from '../goals.tsx'
 import {Icon} from '../Icon.tsx'
 import {capitalize} from '../theme.ts'
@@ -116,8 +116,8 @@ function CareerSummary() {
     <>
       <Metrics items={[
         ['School', stage.name],
-        ['Average', `${letterGrade(l.grade)} · ${l.grade}%`],
-        ['Popularity', l.popularity + '%'],
+        ['Average', <>{letterGrade(l.grade)}<Meter label="Average grade" value={l.grade} tone="grade" /></>],
+        ['Popularity', <Meter label="Popularity" value={l.popularity} tone="popularity" />],
       ]} />
       <ReportCard l={l} />
       <WeeklySchedule l={l} />
@@ -132,7 +132,7 @@ function CareerSummary() {
       ] : [
         ['Occupation', jobTitle(l)],
         ['Education', education(l)],
-        ['Academic performance', l.grade + '%'],
+        ['Academic performance', <Meter label="Academic performance" value={l.grade} tone="grade" />],
       ]} />
       {l.job && <><PromotionPanel l={l} /><ProjectCard l={l} /></>}
       {l.enrolled && <p className="notice">{l.major} · {l.yearsLeft} years until graduation</p>}
