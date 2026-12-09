@@ -1,6 +1,6 @@
 import type {Life} from '../types.ts'
 import {bind, type Action, type ActionSource} from './action.ts'
-import {leisureActions, lifestyleActions, relocationActions} from './activities.ts'
+import {leisureActions, lifestyleActions, moveChoices, relocationActions} from './activities.ts'
 import {bankingActions, businessActions, holdingActions} from './assets.ts'
 import {careerActions} from './career.ts'
 import {allStoreItems, licenseActions, marketplaceActions, storeItems} from './market.ts'
@@ -12,7 +12,7 @@ import {clubActions, clubChoices, partTimeActions, schoolActions} from './school
 import {homeActions, milestoneActions, petActions, petInteractions, socialActions} from './social.ts'
 
 export type {Action} from './action.ts'
-export {clubChoices, goalChoices, interactions, petInteractions, storeItems}
+export {clubChoices, goalChoices, interactions, moveChoices, petInteractions, storeItems}
 
 export const actionSections = ['Activities', 'Career', 'Relationships', 'Assets'] as const
 export type ActionSection = (typeof actionSections)[number]
@@ -36,7 +36,7 @@ export function available(l: Life, section: string): Action[] {
 }
 
 export const findAction = (l: Life, id: string) =>
-  [...actionSections.flatMap(section => available(l, section)), ...clubChoices(l), ...goalChoices(l), ...(l.sentence ? [] : allStoreItems(l))].find(a => a.id === id)
+  [...actionSections.flatMap(section => available(l, section)), ...clubChoices(l), ...goalChoices(l), ...moveChoices(l), ...(l.sentence ? [] : allStoreItems(l))].find(a => a.id === id)
 
 export function findInteraction(l: Life, personId: string, actionId: string) {
   const p = l.family.find(p => p.id === personId)

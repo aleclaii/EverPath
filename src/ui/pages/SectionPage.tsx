@@ -37,7 +37,7 @@ function ActionsPage({section}: {section: Section}) {
   const actions = available(l, section).filter(a => !a.id.startsWith('leave-') && !a.id.startsWith('job-'))
   const groups = [...new Set(actions.map(a => a.group))]
   const shown = filter === 'All' ? groups : groups.filter(g => g === filter)
-  const choose = (a: Action) => a.opens === 'market' ? go({kind: 'market'}) : open(a.opens ? {kind: a.opens} : {kind: 'action', actionId: a.id})
+  const choose = (a: Action) => a.opens === 'market' || a.opens === 'world' ? go({kind: a.opens}) : open(a.opens ? {kind: a.opens} : {kind: 'action', actionId: a.id})
   return (
     <>
       {section === 'Relationships' && <RelationshipsSummary />}

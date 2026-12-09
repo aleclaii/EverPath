@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {useGame} from '../../app/GameContext.tsx'
-import {countries, countryNames} from '../../data/countries.ts'
+import {continents, countries, countriesIn, detailedCountries} from '../../data/countries.ts'
 import {genders} from '../../data/people.ts'
 import {createLife} from '../../sim/life.ts'
 import {randomName} from '../../sim/people.ts'
@@ -10,7 +10,7 @@ import {Modal} from '../Modal.tsx'
 import {categoryTheme} from '../theme.ts'
 
 function randomCharacter() {
-  const country = pick(countryNames)
+  const country = pick(detailedCountries)
   return {name: randomName(), gender: pick(genders), country, city: pick(countries[country].cities)}
 }
 
@@ -44,11 +44,17 @@ export function NewLifeDialog() {
         <div className="form-row">
           <label>Birth country
             <select value={form.country} onChange={e => set({country: e.target.value, city: countries[e.target.value].cities[0]})}>
-              {countryNames.map(c => <option key={c}>{c}</option>)}
+              {continents.map(continent => (
+                <optgroup key={continent} label={continent}>{countriesIn(continent).map(c => <option key={c.name} value={c.name}>{c.flag} {c.name}</option>)}</optgroup>
+              ))}
             </select>
           </label>
           <label>City
-            <select value={form.city} onChange={e => set({city: e.target.value})}>{countries[form.country].cities.map(c => <option key={c}>{c}</option>)}</select>
+            <select value={form.city} onChange={e => set({city: e.target.value})}>
+              {countries[form.country].regions.map(r => r.name
+                ? <optgroup key={r.name} label={r.name}>{r.cities.map(c => <option key={c}>{c}</option>)}</optgroup>
+                : r.cities.map(c => <option key={c}>{c}</option>))}
+            </select>
           </label>
         </div>
         <button className="btn primary" disabled={!name}><Icon name="sprout" size={18} /> Begin life</button>

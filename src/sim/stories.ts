@@ -1,5 +1,5 @@
 import content from '../data/events.json' with {type: 'json'}
-import {countries} from '../data/countries.ts'
+import {countries, tagOf} from '../data/countries.ts'
 import {hustles} from '../data/hustles.ts'
 import {fieldPools, findKit} from '../data/workProjects.ts'
 import {discover} from './achievements.ts'
@@ -49,7 +49,9 @@ export function storyConditions(l: Life, followup = false): Record<string, boole
     earner: !!l.partTime || l.ledger.some(t => t.amount > 0 && hustles.some(h => h.name === t.label)),
     // field_office, field_care, …: the player's job is in that field (data/work/fields.ts).
     ...Object.fromEntries(fieldPools.map(f => ['field_' + f.id, !!l.job && !!findKit(l.job.track)?.fields.includes(f.id)])),
+    // usa, japan, …: the country the player lives in; africa, north_america, …: its continent.
     [countries[l.country].tag]: true,
+    [tagOf(countries[l.country].continent)]: true,
   }
 }
 

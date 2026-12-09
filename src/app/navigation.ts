@@ -1,13 +1,16 @@
 import type {ActionSection} from '../sim/actions/index.ts'
+import type {Continent} from '../data/countries.ts'
 import type {Life} from '../sim/types.ts'
 import type {Outcome} from '../ui/outcome.ts'
 
 /** Top-level pages, reached from the dock and the game menu. */
 export type Section = 'Life overview' | 'Achievements' | ActionSection
 
-/** Pages below a section: a class, club or work roster, the job board, a group of relationships, one person or pet, or the marketplace and its stores. */
+/** Pages below a section: a class, club or work roster, the job board, a group of relationships, one person or pet, the marketplace and its stores, or the world and its continents. */
 export type SubPage =
   | {kind: 'market'}
+  | {kind: 'world'}
+  | {kind: 'continent'; continent: Continent}
   | {kind: 'jobs'}
   | {kind: 'store'; storeId: string}
   | {kind: 'group'; group: string}

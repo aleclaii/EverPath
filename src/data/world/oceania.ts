@@ -1,0 +1,30 @@
+import type {CountrySeed} from '../countries.ts'
+
+export const oceania: CountrySeed[] = [
+  // Detailed.
+  {name: 'Australia', iso: 'AU', currency: 'AUD', exchange: 1.53, income: 65, tax: 0.24, medical: 30, cities: {
+    'New South Wales': ['Sydney', 'Newcastle'],
+    'Victoria': ['Melbourne', 'Geelong'],
+    'Queensland': ['Brisbane', 'Gold Coast', 'Cairns'],
+    'Western Australia': ['Perth'],
+    'South Australia': ['Adelaide'],
+    'Tasmania': ['Hobart'],
+    'Australian Capital Territory': ['Canberra'],
+    'Northern Territory': ['Darwin'],
+  }},
+  {name: 'New Zealand', iso: 'NZ', currency: 'NZD', exchange: 1.68, income: 52, tax: 0.22, medical: 35, cities: ['Auckland', 'Wellington', 'Christchurch', 'Hamilton', 'Dunedin', 'Queenstown']},
+  {name: 'Fiji', iso: 'FJ', currency: 'FJD', exchange: 2.25, income: 14, tax: 0.15, medical: 10, cities: ['Suva', 'Lautoka', 'Nadi', 'Labasa']},
+  {name: 'Papua New Guinea', iso: 'PG', currency: 'PGK', exchange: 4.1, income: 4.5, tax: 0.15, medical: 8, cities: ['Port Moresby', 'Lae', 'Mount Hagen', 'Madang']},
+  {name: 'Samoa', iso: 'WS', currency: 'WST', exchange: 2.75, income: 7, tax: 0.15, medical: 8, cities: ['Apia', 'Vaitele', 'Faleasiu', 'Salelologa']},
+  {name: 'Tonga', iso: 'TO', currency: 'TOP', exchange: 2.35, income: 7.5, tax: 0.15, medical: 8, cities: ['Nukuʻalofa', 'Neiafu', 'Haveluloto', 'Pangai']},
+  {name: 'Vanuatu', iso: 'VU', currency: 'VUV', exchange: 120, income: 3.5, tax: 0, medical: 10, cities: ['Port Vila', 'Luganville', 'Isangel', 'Lakatoro']},
+  {name: 'Solomon Islands', iso: 'SB', currency: 'SBD', exchange: 8.4, income: 2.7, tax: 0.15, medical: 6, cities: ['Honiara', 'Auki', 'Gizo', 'Noro']},
+  {name: 'Kiribati', iso: 'KI', currency: 'AUD', exchange: 1.53, income: 2.5, tax: 0.15, medical: 5, cities: ['South Tarawa', 'Betio', 'Bikenibeu', 'Kiritimati']},
+  {name: 'Micronesia', iso: 'FM', currency: 'USD', exchange: 1, income: 4, tax: 0.1, medical: 10, cities: ['Palikir', 'Weno', 'Kolonia', 'Tofol']},
+
+  // Scaffolds.
+  {name: 'Marshall Islands', iso: 'MH', currency: 'USD', exchange: 1, income: 7, cities: ['Majuro', 'Ebeye']},
+  {name: 'Nauru', iso: 'NR', currency: 'AUD', exchange: 1.53, income: 13, cities: ['Yaren']},
+  {name: 'Palau', iso: 'PW', currency: 'USD', exchange: 1, income: 18, cities: ['Ngerulmud', 'Koror']},
+  {name: 'Tuvalu', iso: 'TV', currency: 'AUD', exchange: 1.53, income: 6, cities: ['Funafuti']},
+]

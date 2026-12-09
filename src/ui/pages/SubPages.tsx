@@ -3,7 +3,8 @@ import type {SubPage} from '../../app/navigation.ts'
 import {findClub} from '../../data/clubs.ts'
 import {findSpecies} from '../../data/pets.ts'
 import {findStore, stores} from '../../data/stores.ts'
-import {available, interactions, petInteractions, storeItems} from '../../sim/actions/index.ts'
+import {continents, countries, countriesIn, type Continent} from '../../data/countries.ts'
+import {available, interactions, moveChoices, petInteractions, storeItems} from '../../sim/actions/index.ts'
 import {storeBlocker} from '../../sim/actions/market.ts'
 import {education, formatMoney} from '../../sim/queries.ts'
 import {inGroup} from '../../sim/people.ts'
@@ -25,6 +26,8 @@ export function SubPageView({page}: {page: SubPage}) {
     case 'market': return <MarketPage />
     case 'jobs': return <JobBoard />
     case 'store': return <StorePage storeId={page.storeId} />
+    case 'world': return <WorldPage />
+    case 'continent': return <ContinentPage continent={page.continent} />
   }
 }
 
@@ -180,6 +183,37 @@ function StorePage({storeId}: {storeId: string}) {
       <section className="action-section">
         <h2>For sale</h2>
         <ActionList items={storeItems(l, store.id)} choose={a => open({kind: 'action', actionId: a.id})} />
+      </section>
+    </PageFrame>
+  )
+}
+
+const continentEmoji: Record<Continent, string> = {'Africa': '🌍', 'Asia': '🌏', 'Europe': '🏰', 'North America': '🗽', 'South America': '🌎', 'Oceania': '🏝️'}
+
+/** Where an adult can move: one button per continent. */
+function WorldPage() {
+  const {life: l} = useGame()
+  const here = countries[l.country]
+  const items: NavItem[] = continents.map(c => ({emoji: continentEmoji[c], title: c, detail: `${countriesIn(c).length} countries`, page: {kind: 'continent', continent: c}}))
+  return (
+    <PageFrame title="Move abroad">
+      <Metrics items={[['You live in', `${here.flag} ${l.city}`], ['Wages', '×' + here.wages.toFixed(2)], ['Costs', '×' + here.cost.toFixed(2)]]} />
+      <p className="profile-details">Moving costs {formatMoney(l, 1500)}. Wages, living costs, taxes and doctor visits follow the country you live in.</p>
+      <NavSection title="Continents" items={items} />
+    </PageFrame>
+  )
+}
+
+/** The countries of one continent, each a move the player can make. */
+function ContinentPage({continent}: {continent: Continent}) {
+  const {life: l, open} = useGame()
+  const choices = moveChoices(l, continent)
+  if (!choices.length) return <Gone title={continent} />
+  return (
+    <PageFrame title={`${continentEmoji[continent]} ${continent}`}>
+      <section className="action-section">
+        <h2>Countries</h2>
+        <ActionList items={choices} choose={a => open({kind: 'action', actionId: a.id})} />
       </section>
     </PageFrame>
   )

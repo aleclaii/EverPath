@@ -1,10 +1,11 @@
 import {activities} from '../../data/activities.ts'
-import {countries} from '../../data/countries.ts'
+import {countries, countryNames, type Continent} from '../../data/countries.ts'
 import {applyEffects, trainAll, transfer} from '../effects.ts'
 import {formatMoney, isAdult} from '../queries.ts'
 import {chance, pick, roll} from '../random.ts'
 import {shiftGrades} from '../school.ts'
-import {inGroup, unlimited, type ActionSpec, type ActionSource} from './action.ts'
+import type {Life} from '../types.ts'
+import {bind, inGroup, unlimited, type ActionSpec, type ActionSource} from './action.ts'
 
 /** Hobbies from data/activities.ts plus health, creative and public-life actions. */
 export const lifestyleActions: ActionSource = l => {
@@ -59,13 +60,24 @@ export const leisureActions: ActionSource = l => !isAdult(l) ? [] : [inGroup('Le
   },
 })]
 
-export const relocationActions: ActionSource = l => !isAdult(l) ? [] : Object.entries(countries)
-  .filter(([name]) => name !== l.country)
-  .map(([name, country]) => inGroup('Relocation', 'Travel')({
-    id: 'move-' + name, name: 'Move to ' + name, description: 'Settle in a new country.', icon: 'travel', cost: 1500, limit: unlimited,
-    run: () => {
-      l.country = name
-      l.city = pick(country.cities)
-      return `You settled in ${l.city}, ${name}. Local wages, prices, and taxes now apply.`
-    },
-  }))
+/** Opens the world page, where each continent lists the countries an adult can move to. */
+export const relocationActions: ActionSource = l => !isAdult(l) ? [] : [inGroup('Relocation', 'Travel')({
+  id: 'move-abroad', name: 'Move abroad', description: `Settle in one of ${countryNames.length - 1} other countries.`, icon: 'travel', emoji: '🌍',
+  limit: unlimited, opens: 'world', run: () => '',
+})]
+
+/** One action per country to move to, optionally only those of one continent. */
+export function moveChoices(l: Life, continent?: Continent) {
+  if (!isAdult(l) || l.sentence) return []
+  return countryNames.map(name => countries[name])
+    .filter(c => c.name !== l.country && (!continent || c.continent === continent))
+    .map(c => bind(l, inGroup('Relocation', 'Travel')({
+      id: 'move-' + c.tag, name: 'Move to ' + c.name, emoji: c.flag, icon: 'travel', cost: 1500, limit: unlimited,
+      description: `Wages ×${c.wages.toFixed(2)} · costs ×${c.cost.toFixed(2)} · tax ${Math.round(c.tax * 100)}%`,
+      run: () => {
+        l.country = c.name
+        l.city = pick(c.cities)
+        return `You settled in ${l.city}, ${c.name}. Local wages, prices, and taxes now apply.`
+      },
+    })))
+}

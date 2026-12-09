@@ -216,7 +216,7 @@ test('school dropout, fame, relocation, business and credit actions have consequ
   assert.equal(l.debt, 2000)
 
   l.country = 'United States'
-  act(l, 'Activities', 'move-Japan')
+  act(l, 'Activities', 'move-japan')
   assert.equal(l.country, 'Japan')
   l.fame = 72
   act(l, 'Activities', 'interview')

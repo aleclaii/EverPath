@@ -11,6 +11,7 @@ import {validSave} from '../src/sim/validation.ts'
 function lifeAt(age: number, money = 0): Life {
   const l = createLife('Robin Vale', 'Female', 'Canada', 'Halifax')
   Object.assign(l, {age, money})
+  l.stats.happiness = 50
   return l
 }
 

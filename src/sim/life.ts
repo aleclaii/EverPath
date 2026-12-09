@@ -1,4 +1,4 @@
-import {countries, countryNames} from '../data/countries.ts'
+import {countries, detailedCountries} from '../data/countries.ts'
 import {genders, months, traits} from '../data/people.ts'
 import {findClub} from '../data/clubs.ts'
 import {discover} from './achievements.ts'
@@ -16,7 +16,7 @@ const startingMoney: Record<string, number> = {Modest: 20, Comfortable: 75, Affl
 export function createLife(
   name = randomName(),
   gender = pick(genders),
-  country = pick(countryNames),
+  country = pick(detailedCountries),
   city = pick(countries[country].cities),
 ): Life {
   const familyName = surname(name)
