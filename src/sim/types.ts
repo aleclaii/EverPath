@@ -50,6 +50,8 @@ export interface Story {
   theme?: string
   intensity?: Intensity
   mood?: Mood
+  /** A pure good moment: every choice may be all upside. At most 15% of stories (tests/choices.test.ts). */
+  gift?: boolean
   choices: Choice[]
 }
 

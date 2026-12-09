@@ -27,19 +27,19 @@ export const storyTemplates: StoryTemplate[] = [
     {text: 'Get a ticket somehow', outcome: 'It cost far too much, and you’d pay it again.', effects: {happiness: 10, money: -300, stress: -3}},
   ]},
   {id: 'holiday_kindness', title: 'A surprise on {holiday}', description: 'On {holiday}, {local} from down the street knocks with an invitation to share {food}.', category: 'Community', minAge: 6, weight: 2, mood: 'hopeful', choices: [
-    {text: 'Go round for dinner', outcome: 'You stayed until midnight. You have a new friend in the neighbourhood.', effects: {happiness: 7, karma: 2, stress: -3}},
-    {text: 'Return the favour', outcome: 'You baked something the next week and took it round. It became a tradition.', effects: {happiness: 5, karma: 4}},
+    {text: 'Go round for dinner', outcome: 'You stayed until midnight. You have a new friend in the neighbourhood.', effects: {happiness: 7, karma: 2, stress: -3, discipline: -1}},
+    {text: 'Return the favour', outcome: 'You baked something the next week and took it round. It became a tradition.', effects: {happiness: 5, karma: 4, money: -20}},
   ]},
   {id: 'landmark_visit', title: 'A trip to see {landmark}', description: 'You finally have the chance to see {landmark}, which you have only seen in pictures.', category: 'Travel', minAge: 10, weight: 2, mood: 'hopeful', choices: [
     {text: 'Go at sunrise', outcome: 'You had it nearly to yourself as the light came up. You didn’t take a single photo for the first ten minutes.', effects: {happiness: 8, stress: -5, money: -200}},
     {text: 'Take the guided tour', outcome: 'The guide knew a hundred stories. You remember most of them.', effects: {happiness: 5, smarts: 3, money: -150}},
   ]},
   {id: 'local_mentor', title: 'Advice from {local}', description: '{local}, who has run a small shop in {city} for forty years, offers to teach you the trade on Saturdays.', category: 'Career', minAge: 14, weight: 2, mood: 'hopeful', choices: [
-    {text: 'Say yes', outcome: 'You learned to keep books, charm customers and spot a bargain.', effects: {smarts: 4, discipline: 3, happiness: 3}},
+    {text: 'Say yes', outcome: 'You learned to keep books, charm customers and spot a bargain.', effects: {smarts: 4, discipline: 3, happiness: 3, stress: 3}},
     {text: 'Take their best tip and go', outcome: 'One piece of advice, written on the back of a receipt. You still have it.', effects: {smarts: 2, happiness: 2}},
   ]},
   {id: 'sport_club', title: 'Try {sport} at a club', description: 'A club in {city} is looking for new members to take up {sport}. No experience needed, they say.', category: 'Lifestyle', minAge: 8, weight: 2, mood: 'hopeful', choices: [
-    {text: 'Sign up', outcome: 'You were terrible for a month and decent by spring. The team became your people.', effects: {health: 4, happiness: 5, discipline: 2}},
+    {text: 'Sign up', outcome: 'You were terrible for a month and decent by spring. The team became your people.', effects: {health: 4, happiness: 5, discipline: 2, money: -40}},
     {text: 'Just watch the matches', outcome: 'You became the club’s loudest supporter.', effects: {happiness: 4, stress: -3}},
   ]},
   {id: 'festival_volunteer_gen', title: 'Volunteering at {festival}', description: 'The organisers of {festival} need volunteers, and they’ll feed you.', category: 'Community', minAge: 14, weight: 2, mood: 'hopeful', choices: [
@@ -47,7 +47,7 @@ export const storyTemplates: StoryTemplate[] = [
     {text: 'Help on the last day', outcome: 'You packed up with the crew and got the leftover food.', effects: {happiness: 4, karma: 2}},
   ]},
   {id: 'found_wallet_local', title: 'A wallet on the pavement', description: 'You find a wallet outside a café in {city}. The card inside says it belongs to {local}.', category: 'Community', minAge: 10, weight: 2, mood: 'hopeful', choices: [
-    {text: 'Return it', outcome: 'They insisted on buying you lunch. It was a very good lunch.', effects: {karma: 6, happiness: 4}},
+    {text: 'Return it', outcome: 'They insisted on buying you lunch. It was a very good lunch.', effects: {karma: 6, happiness: 4, stress: 2}},
     {text: 'Hand it in at the station', outcome: 'You never heard what happened, but you know you did right.', effects: {karma: 4, happiness: 2}},
   ]},
   {id: 'holiday_reunion', title: '{holiday} with everyone', description: 'For once, the whole family has made it home for {holiday}.', category: 'Family', minAge: 5, weight: 2, mood: 'hopeful', choices: [
@@ -80,7 +80,7 @@ export const storyTemplates: StoryTemplate[] = [
     {text: 'Give up and explore elsewhere', outcome: 'You found a quiet café instead. Not the trip you planned.', effects: {happiness: -3, stress: 3, money: -100}},
   ]},
   {id: 'scam_city', title: 'Cheated in {city}', description: 'A friendly stranger in {city} offered to help you, and then your money was gone.', category: 'Finances', minAge: 16, weight: 2, mood: 'hard', choices: [
-    {text: 'Report it to the police', outcome: 'They took notes and shrugged. You never saw the money again.', effects: {money: -300, stress: 6, smarts: 1}},
+    {text: 'Report it to the police', outcome: 'They took notes and shrugged. You never saw the money again.', effects: {money: -300, stress: 6, smarts: 1, karma: 2}},
     {text: 'Learn from it', outcome: 'It stung, but you have never fallen for it since.', effects: {money: -300, stress: 4, smarts: 2}},
   ]},
   {id: 'noisy_neighbour', title: 'The neighbour’s music', description: 'Your new neighbour, {local}, plays loud music until three in the morning, every night.', category: 'Lifestyle', minAge: 16, weight: 2, mood: 'hard', choices: [
@@ -88,8 +88,8 @@ export const storyTemplates: StoryTemplate[] = [
     {text: 'Complain to the landlord', outcome: 'It worked, but the hallway is very frosty now.', effects: {stress: 4, happiness: -3}},
   ]},
   {id: 'team_loses', title: 'The heartbreak final', description: 'The {city} {sport} team lost the final in the last minute. The whole city is in mourning.', category: 'Community', minAge: 6, weight: 2, mood: 'hard', choices: [
-    {text: 'Mourn with everyone', outcome: 'The pubs and cafés were full of long faces. You felt it for a week.', effects: {happiness: -5, stress: 3}},
-    {text: 'Remind everyone there’s next year', outcome: 'You were not thanked for this.', effects: {happiness: -3, stress: 2, karma: 1}},
+    {text: 'Mourn with everyone', outcome: 'The pubs and cafés were full of long faces. You felt it for a week.', effects: {happiness: -5, stress: 1}},
+    {text: 'Remind everyone there’s next year', outcome: 'You were not thanked for this.', effects: {happiness: -3, stress: 2, karma: 1, popularity: -1}},
   ]},
   {id: 'festival_rain', title: 'Rain at {festival}', description: 'You finally made it to {festival}, and it has rained every single day.', category: 'Lifestyle', minAge: 14, weight: 2, mood: 'hard', choices: [
     {text: 'Stay and dance in the mud', outcome: 'Your shoes never recovered. Neither, quite, did your cold.', effects: {health: -3, happiness: -1, stress: 3}},

@@ -19,6 +19,9 @@ function net(e: Effects) {
   return total
 }
 
+/** The same measure, for the choice audit in tests. */
+export const choiceNet = net
+
 export const storySize = (s: Story) => Math.max(...s.choices.map(c => size(c.effects)))
 export const storyNet = (s: Story) => s.choices.reduce((sum, c) => sum + net(c.effects), 0) / s.choices.length
 

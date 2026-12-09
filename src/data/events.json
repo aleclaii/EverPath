@@ -7,6 +7,9 @@
   "minAge": 0,
   "maxAge": 2,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "mixed",
+  "gift": true,
   "choices": [
    {
     "text": "Reach for the glass",
@@ -61,6 +64,9 @@
   "minAge": 0,
   "maxAge": 2,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Pull down the napkin",
@@ -88,6 +94,9 @@
   "minAge": 0,
   "maxAge": 3,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Crawl after it",
@@ -115,6 +124,9 @@
   "minAge": 0,
   "maxAge": 3,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "mixed",
+  "gift": true,
   "choices": [
    {
     "text": "Lift the brim",
@@ -142,6 +154,9 @@
   "minAge": 1,
   "maxAge": 3,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "mixed",
+  "gift": true,
   "choices": [
    {
     "text": "Taste one",
@@ -169,6 +184,9 @@
   "minAge": 1,
   "maxAge": 2,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Take the step",
@@ -196,6 +214,9 @@
   "minAge": 2,
   "maxAge": 6,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Build a rocket",
@@ -250,6 +271,9 @@
   "minAge": 3,
   "maxAge": 8,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Race a leaf",
@@ -277,13 +301,16 @@
   "minAge": 4,
   "maxAge": 10,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Borrow the dinosaur book",
     "outcome": "You memorize a name longer than the width of the card.",
     "effects": {
      "smarts": 4,
-     "happiness": 1
+     "happiness": 1,
+     "stress": 2
     }
    },
    {
@@ -291,7 +318,8 @@
     "outcome": "The librarian saves you a place on the round rug.",
     "effects": {
      "bond": 2,
-     "happiness": 3
+     "happiness": 3,
+     "discipline": -1
     }
    }
   ]
@@ -304,21 +332,26 @@
   "minAge": 4,
   "maxAge": 10,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Take it to lost property",
     "outcome": "A child wearing its twin comes to claim it before lunch.",
     "effects": {
      "karma": 4,
-     "discipline": 1
+     "discipline": 1,
+     "stress": 1
     }
    },
    {
     "text": "Stand it up like a puppet",
     "outcome": "Your impromptu puppet show attracts a delighted audience, including the owner.",
     "effects": {
-     "happiness": 3,
-     "bond": 2
+     "happiness": 2,
+     "bond": 2,
+     "karma": -2,
+     "stress": -1
     }
    }
   ]
@@ -331,13 +364,17 @@
   "minAge": 4,
   "maxAge": 14,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Plant a seed",
     "outcome": "You press a seed into the soil and put your pot by the brightest window.",
     "effects": {
      "discipline": 3,
-     "karma": 1
+     "karma": 1,
+     "stress": 1,
+     "happiness": 2
     },
     "next": "sunflower_head"
    },
@@ -346,7 +383,8 @@
     "outcome": "The birds arrive before breakfast and leave only husks.",
     "effects": {
      "happiness": 3,
-     "karma": 2
+     "karma": 2,
+     "discipline": -1
     }
    }
   ]
@@ -361,21 +399,26 @@
   "requires": [
    "followup"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Save seeds for spring",
     "outcome": "You give the next gardener a little envelope with planting instructions.",
     "effects": {
      "karma": 4,
-     "smarts": 2
+     "smarts": 2,
+     "stress": 1
     }
    },
    {
     "text": "Draw it before it fades",
     "outcome": "You keep a bright yellow page to look at when the window goes bare.",
     "effects": {
-     "happiness": 4,
-     "discipline": 1
+     "happiness": 5,
+     "discipline": 1,
+     "karma": -1,
+     "stress": -1
     }
    }
   ]
@@ -388,13 +431,18 @@
   "minAge": 4,
   "maxAge": 11,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Invite new neighbors",
     "outcome": "By teatime your street has a bakery, a zoo and a very ambitious airport.",
     "effects": {
      "bond": 4,
-     "karma": 2
+     "karma": 2,
+     "discipline": -2,
+     "happiness": 1,
+     "stress": 1
     }
    },
    {
@@ -402,7 +450,8 @@
     "outcome": "You connect everybody's buildings with bridges and one extremely long slide.",
     "effects": {
      "smarts": 4,
-     "happiness": 1
+     "bond": -1,
+     "stress": -1
     }
    }
   ]
@@ -415,13 +464,16 @@
   "minAge": 3,
   "maxAge": 8,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Invent an ending",
     "outcome": "Your ending features a talking shoe. The family requests an encore.",
     "effects": {
      "happiness": 4,
-     "bond": 1
+     "bond": 1,
+     "discipline": -1
     }
    },
    {
@@ -429,7 +481,8 @@
     "outcome": "You find it behind the bed along with a pencil you thought had vanished forever.",
     "effects": {
      "discipline": 3,
-     "smarts": 1
+     "smarts": 1,
+     "stress": 2
     }
    }
   ]
@@ -445,13 +498,16 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Count every beat",
     "outcome": "Your single bright note arrives precisely on time.",
     "effects": {
      "discipline": 4,
-     "happiness": 2
+     "happiness": 2,
+     "stress": 3
     }
    },
    {
@@ -459,7 +515,8 @@
     "outcome": "You remember everybody's name, including the triangle player.",
     "effects": {
      "bond": 3,
-     "smarts": 2
+     "smarts": 2,
+     "discipline": -1
     }
    }
   ]
@@ -475,13 +532,17 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Fold an accordion",
     "outcome": "Your folded bridge holds the class pencil case.",
     "effects": {
      "smarts": 4,
-     "discipline": 2
+     "discipline": 2,
+     "stress": 1,
+     "happiness": -1
     }
    },
    {
@@ -489,7 +550,10 @@
     "outcome": "Your team tests four shapes and shares the credit for the strongest.",
     "effects": {
      "bond": 3,
-     "karma": 2
+     "karma": 2,
+     "discipline": -2,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -505,13 +569,18 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Share your lunch",
     "outcome": "Half a sandwich buys you a lunchtime conversation you'll remember.",
     "effects": {
      "karma": 4,
-     "bond": 2
+     "bond": 2,
+     "health": -2,
+     "happiness": 1,
+     "stress": 1
     }
    },
    {
@@ -519,7 +588,10 @@
     "outcome": "A spare meal appears, and nobody has to make a fuss about it.",
     "effects": {
      "smarts": 2,
-     "karma": 3
+     "karma": 3,
+     "popularity": -1,
+     "happiness": -1,
+     "stress": -1
     }
    }
   ]
@@ -535,13 +607,16 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Ask for its origin",
     "outcome": "A clue in the word's history gets you three letters further.",
     "effects": {
      "smarts": 4,
-     "discipline": 1
+     "discipline": 1,
+     "stress": 3
     }
    },
    {
@@ -549,7 +624,8 @@
     "outcome": "You hear the syllables fall into place and finish to warm applause.",
     "effects": {
      "happiness": 3,
-     "stress": -2
+     "stress": -2,
+     "discipline": -1
     }
    }
   ]
@@ -565,13 +641,16 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Practice handoffs together",
     "outcome": "By the final run, every runner reaches back at just the right moment.",
     "effects": {
      "bond": 3,
-     "health": 3
+     "health": 3,
+     "stress": 2
     }
    },
    {
@@ -579,7 +658,8 @@
     "outcome": "Your notes help the team spot the turn that slows everyone down.",
     "effects": {
      "smarts": 3,
-     "discipline": 2
+     "discipline": 2,
+     "bond": -1
     }
    }
   ]
@@ -595,13 +675,16 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Volunteer to care for it",
     "outcome": "You learn that lettuce can make more noise than you ever imagined.",
     "effects": {
      "discipline": 4,
-     "happiness": 2
+     "happiness": 3,
+     "stress": 2
     }
    },
    {
@@ -609,7 +692,8 @@
     "outcome": "The volunteer takes home a colorful chart and a list of approved snacks.",
     "effects": {
      "karma": 3,
-     "smarts": 2
+     "smarts": 2,
+     "stress": 1
     }
    }
   ]
@@ -625,13 +709,16 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Sketch what you see",
     "outcome": "A wriggling speck becomes a whole page of careful observations.",
     "effects": {
      "smarts": 5,
-     "discipline": 1
+     "discipline": 1,
+     "popularity": -1
     }
    },
    {
@@ -639,7 +726,8 @@
     "outcome": "You trade places at the eyepiece and invent names for the tiny swimmers.",
     "effects": {
      "bond": 3,
-     "happiness": 2
+     "happiness": 2,
+     "discipline": -1
     }
    }
   ]
@@ -686,13 +774,16 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Start a discussion",
     "outcome": "Your teacher turns the question into the liveliest lesson of the week.",
     "effects": {
      "smarts": 3,
-     "bond": 2
+     "bond": 2,
+     "stress": 2
     }
    },
    {
@@ -715,13 +806,17 @@
   "requires": [
    "club"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Paint the lettering",
     "outcome": "The bright sign draws a curious new member on its first afternoon.",
     "effects": {
-     "happiness": 3,
-     "bond": 3
+     "happiness": 2,
+     "bond": 3,
+     "money": -10,
+     "stress": -1
     }
    },
    {
@@ -729,7 +824,10 @@
     "outcome": "A newcomer tells you the note made it easier to walk in.",
     "effects": {
      "karma": 4,
-     "bond": 2
+     "bond": 2,
+     "discipline": -1,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -745,13 +843,17 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Introduce yourself",
     "outcome": "You discover the quietest person in class knows the funniest riddles.",
     "effects": {
      "bond": 4,
-     "happiness": 2
+     "happiness": 1,
+     "stress": 1,
+     "popularity": 2
     }
    },
    {
@@ -759,7 +861,10 @@
     "outcome": "You clear a space in the game and a new voice joins the room.",
     "effects": {
      "karma": 3,
-     "bond": 2
+     "bond": 2,
+     "popularity": -1,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -772,13 +877,16 @@
   "minAge": 10,
   "maxAge": 17,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Help with the sorting",
     "outcome": "Your hands turn gray with ink and you earn a few bills of your own.",
     "effects": {
      "money": 20,
-     "discipline": 2
+     "discipline": 2,
+     "stress": 2
     }
    },
    {
@@ -802,6 +910,8 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Put your name forward",
@@ -809,7 +919,8 @@
     "effects": {
      "fame": 2,
      "discipline": 3,
-     "stress": 1
+     "popularity": 2,
+     "happiness": -1
     }
    },
    {
@@ -817,7 +928,9 @@
     "outcome": "A clear proposal gets the idea onto the first meeting's agenda.",
     "effects": {
      "smarts": 3,
-     "karma": 2
+     "karma": 2,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -833,13 +946,16 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Speak up in class",
     "outcome": "You describe what you saw and the teacher corrects the record.",
     "effects": {
      "karma": 5,
-     "stress": 1
+     "stress": 2,
+     "happiness": 1
     }
    },
    {
@@ -847,7 +963,9 @@
     "outcome": "Your note clears the student's name before the next lesson.",
     "effects": {
      "discipline": 2,
-     "karma": 3
+     "karma": 3,
+     "happiness": -1,
+     "stress": -1
     }
    }
   ]
@@ -859,13 +977,16 @@
   "category": "Family",
   "minAge": 7,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Cook by taste",
     "outcome": "Your version tastes different, and somebody asks for seconds.",
     "effects": {
      "happiness": 3,
-     "bond": 2
+     "bond": 2,
+     "health": -1
     }
    },
    {
@@ -873,7 +994,8 @@
     "outcome": "You make a fresh card so the next cook can follow along.",
     "effects": {
      "discipline": 3,
-     "smarts": 2
+     "smarts": 2,
+     "happiness": -1
     }
    }
   ]
@@ -885,13 +1007,16 @@
   "category": "Travel",
   "minAge": 13,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Walk the extra distance",
     "outcome": "You get home later and discover a pocket park on the way.",
     "effects": {
      "health": 3,
-     "stress": -2
+     "stress": -2,
+     "happiness": -2
     }
    },
    {
@@ -899,7 +1024,8 @@
     "outcome": "You find a quicker connection for next time.",
     "effects": {
      "smarts": 3,
-     "discipline": 1
+     "discipline": 1,
+     "stress": 2
     }
    }
   ]
@@ -911,14 +1037,15 @@
   "category": "Lifestyle",
   "minAge": 13,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Try an original piece",
     "outcome": "Your hands shake at first. Then someone in the front row starts tapping along.",
     "effects": {
      "fame": 3,
-     "happiness": 2,
-     "stress": 1
+     "happiness": 2
     },
     "next": "mic_invitation"
    },
@@ -927,7 +1054,9 @@
     "outcome": "A nervous performer tells you your applause helped them finish.",
     "effects": {
      "karma": 3,
-     "bond": 2
+     "bond": 2,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -942,6 +1071,8 @@
   "requires": [
    "followup"
   ],
+  "intensity": "notable",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Prepare a new set",
@@ -949,7 +1080,7 @@
     "effects": {
      "discipline": 3,
      "fame": 4,
-     "stress": 2
+     "stress": 1
     }
    },
    {
@@ -957,7 +1088,9 @@
     "outcome": "Two first-time performers get a turn beside you.",
     "effects": {
      "karma": 4,
-     "bond": 3
+     "bond": 3,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -969,13 +1102,16 @@
   "category": "Lifestyle",
   "minAge": 13,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Film your neighborhood",
     "outcome": "The corner shop owner watches your film three times and shows it to a customer.",
     "effects": {
      "fame": 2,
-     "happiness": 3
+     "happiness": 3,
+     "stress": 2
     }
    },
    {
@@ -983,7 +1119,8 @@
     "outcome": "The hum of streetlights and a squeaky gate make a strange little score.",
     "effects": {
      "smarts": 3,
-     "discipline": 2
+     "discipline": 2,
+     "popularity": -1
     }
    }
   ]
@@ -999,13 +1136,17 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Collect signatures",
     "outcome": "You present a full page of names and secure one rehearsal a week.",
     "effects": {
      "bond": 3,
-     "discipline": 2
+     "discipline": 2,
+     "stress": 2,
+     "happiness": -1
     }
    },
    {
@@ -1013,7 +1154,10 @@
     "outcome": "The library offers a room if everyone helps stack chairs afterward.",
     "effects": {
      "smarts": 3,
-     "karma": 2
+     "karma": 2,
+     "money": -20,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -1059,13 +1203,18 @@
   "requires": [
    "friend"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Offer to mend it",
     "outcome": "The repair is visible, but so is the care you put into it.",
     "effects": {
      "discipline": 2,
-     "bond": 4
+     "bond": 4,
+     "money": -15,
+     "happiness": -1,
+     "stress": -1
     }
    },
    {
@@ -1073,7 +1222,9 @@
     "outcome": "Your friend appreciates hearing the story straight from you.",
     "effects": {
      "karma": 3,
-     "bond": 2
+     "bond": 2,
+     "stress": 3,
+     "happiness": 1
     }
    }
   ]
@@ -1089,21 +1240,26 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Write a proper letter",
     "outcome": "You put down one memory you hope will still make sense in twenty years.",
     "effects": {
      "bond": 4,
-     "happiness": 1
+     "happiness": 2,
+     "stress": 2
     }
    },
    {
     "text": "Draw a class cartoon",
     "outcome": "The page makes the rounds until everyone has signed their own caricature.",
     "effects": {
-     "happiness": 3,
-     "fame": 2
+     "happiness": 2,
+     "fame": 2,
+     "karma": -2,
+     "stress": -1
     }
    }
   ]
@@ -1145,13 +1301,16 @@
   "requires": [
    "friend"
   ],
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Change the subject",
     "outcome": "The conversation moves on. Your friend thanks you later.",
     "effects": {
      "bond": 4,
-     "karma": 2
+     "karma": 2,
+     "stress": 2
     }
    },
    {
@@ -1159,7 +1318,9 @@
     "outcome": "You spend the afternoon talking it through with them.",
     "effects": {
      "bond": 5,
-     "stress": -1
+     "stress": -1,
+     "happiness": -2,
+     "smarts": 1
     }
    }
   ]
@@ -1171,13 +1332,16 @@
   "category": "Health",
   "minAge": 8,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Take the long loop",
     "outcome": "You walk home tired enough for a good night's sleep.",
     "effects": {
      "health": 4,
-     "stress": -2
+     "stress": -2,
+     "happiness": -1
     }
    },
    {
@@ -1185,7 +1349,8 @@
     "outcome": "A patient ten minutes rewards you with a flash of blue wings.",
     "effects": {
      "happiness": 3,
-     "smarts": 2
+     "smarts": 2,
+     "discipline": -1
     }
    }
   ]
@@ -1232,6 +1397,8 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Submit an application",
@@ -1239,7 +1406,9 @@
     "effects": {
      "money": 250,
      "smarts": 2,
-     "discipline": 2
+     "discipline": 2,
+     "stress": 3,
+     "happiness": -1
     }
    },
    {
@@ -1247,7 +1416,9 @@
     "outcome": "Your classmate turns a muddled idea into a clear first draft.",
     "effects": {
      "karma": 4,
-     "bond": 2
+     "bond": 2,
+     "stress": 3,
+     "happiness": 1
     }
    }
   ]
@@ -1259,13 +1430,16 @@
   "category": "Community",
   "minAge": 7,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Draw your street",
     "outcome": "Your drawing goes into a public display beside the town map.",
     "effects": {
      "fame": 1,
-     "happiness": 3
+     "happiness": 4
     }
    },
    {
@@ -1315,13 +1489,16 @@
   "requires": [
    "job"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Travel together",
     "outcome": "The journey becomes a welcome part of the working day.",
     "effects": {
      "bond": 3,
-     "stress": -3
+     "stress": -3,
+     "discipline": -1
     }
    },
    {
@@ -1329,7 +1506,8 @@
     "outcome": "You build a morning routine that leaves you a little stronger.",
     "effects": {
      "health": 4,
-     "discipline": 1
+     "discipline": 1,
+     "happiness": -2
     }
    }
   ]
@@ -1344,13 +1522,17 @@
   "requires": [
    "job"
   ],
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Share it with the team",
     "outcome": "The note goes on the wall where everyone can see it.",
     "effects": {
      "bond": 3,
-     "performance": 3
+     "performance": 3,
+     "happiness": 1,
+     "stress": 1
     }
    },
    {
@@ -1358,7 +1540,10 @@
     "outcome": "Your manager gets a clear example of your work at its best.",
     "effects": {
      "performance": 5,
-     "discipline": 1
+     "discipline": 1,
+     "karma": -3,
+     "happiness": -1,
+     "stress": -1
     }
    }
   ]
@@ -1402,13 +1587,16 @@
   "requires": [
    "job"
   ],
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Bring your hardest question",
     "outcome": "You leave with a practical answer and an invitation to try it out.",
     "effects": {
      "performance": 4,
-     "smarts": 2
+     "smarts": 2,
+     "stress": 2
     },
     "next": "mentor_return"
    },
@@ -1417,7 +1605,8 @@
     "outcome": "A story about an early mistake makes your own feel less enormous.",
     "effects": {
      "bond": 3,
-     "stress": -3
+     "stress": -3,
+     "discipline": -1
     }
    }
   ]
@@ -1432,13 +1621,16 @@
   "requires": [
    "followup"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Make time to help",
     "outcome": "You pass on the lesson and discover how much you have learned.",
     "effects": {
      "karma": 4,
-     "smarts": 2
+     "smarts": 2,
+     "stress": 2
     }
    },
    {
@@ -1446,7 +1638,9 @@
     "outcome": "Your guide outlasts the conversation and finds another reader.",
     "effects": {
      "discipline": 3,
-     "karma": 2
+     "karma": 2,
+     "happiness": -1,
+     "smarts": 1
     }
    }
   ]
@@ -1461,13 +1655,18 @@
   "requires": [
    "job"
   ],
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Request a correction",
     "outcome": "The revised report names everyone who did the work.",
     "effects": {
      "karma": 4,
-     "bond": 3
+     "bond": 3,
+     "performance": -3,
+     "happiness": 1,
+     "stress": 1
     }
    },
    {
@@ -1475,7 +1674,8 @@
     "outcome": "Your teammate gets a round of applause and a word with the manager.",
     "effects": {
      "bond": 4,
-     "performance": 2
+     "performance": 2,
+     "happiness": -1
     }
    }
   ]
@@ -1490,6 +1690,8 @@
   "requires": [
    "job"
   ],
+  "intensity": "notable",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Swap one of your shifts",
@@ -1497,7 +1699,8 @@
     "effects": {
      "karma": 3,
      "bond": 3,
-     "stress": 2
+     "stress": 3,
+     "happiness": 1
     }
    },
    {
@@ -1505,7 +1708,9 @@
     "outcome": "Your spreadsheet spreads the unpopular shifts across the team.",
     "effects": {
      "smarts": 2,
-     "performance": 4
+     "performance": 4,
+     "happiness": -1,
+     "stress": -1
     }
    }
   ]
@@ -1551,13 +1756,17 @@
   "requires": [
    "job"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Take the course",
     "outcome": "A new technique solves a problem you had been working around for months.",
     "effects": {
      "smarts": 3,
-     "performance": 4
+     "performance": 4,
+     "stress": 1,
+     "happiness": -1
     }
    },
    {
@@ -1565,7 +1774,10 @@
     "outcome": "Your coworker shares their notes and remembers the favor.",
     "effects": {
      "karma": 3,
-     "bond": 3
+     "bond": 3,
+     "performance": -2,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -1580,13 +1792,16 @@
   "requires": [
    "job"
   ],
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Ask for a one-time bonus",
     "outcome": "You document the extra work and receive a modest recognition payment.",
     "effects": {
      "money": 350,
-     "discipline": 2
+     "discipline": 2,
+     "stress": 3
     }
    },
    {
@@ -1594,7 +1809,7 @@
     "outcome": "A quieter afternoon each week makes the job feel manageable again.",
     "effects": {
      "stress": -5,
-     "performance": 2
+     "performance": 1
     }
    }
   ]
@@ -1610,13 +1825,16 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Explain the failed attempts",
     "outcome": "The best question comes from someone who spotted the same dead end.",
     "effects": {
      "smarts": 4,
-     "discipline": 2
+     "discipline": 2,
+     "popularity": -1
     }
    },
    {
@@ -1624,7 +1842,8 @@
     "outcome": "A crowd gathers to try your demonstration for themselves.",
     "effects": {
      "fame": 2,
-     "bond": 3
+     "bond": 3,
+     "stress": 2
     }
    }
   ]
@@ -1636,13 +1855,16 @@
   "category": "Community",
   "minAge": 7,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Take it to the park office",
     "outcome": "The owner gets everything back, including the photograph.",
     "effects": {
      "karma": 5,
-     "discipline": 1
+     "discipline": 1,
+     "stress": 1
     }
    },
    {
@@ -1650,7 +1872,8 @@
     "outcome": "A breathless stranger returns and treats you to a drink in thanks.",
     "effects": {
      "karma": 3,
-     "happiness": 3
+     "happiness": 2,
+     "stress": 2
     }
    }
   ]
@@ -1662,13 +1885,18 @@
   "category": "Community",
   "minAge": 13,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Help wheel the bike",
     "outcome": "The two of you get soaked, but the long walk goes quickly.",
     "effects": {
      "karma": 4,
-     "bond": 2
+     "bond": 2,
+     "health": -2,
+     "happiness": 1,
+     "stress": 1
     }
    },
    {
@@ -1676,7 +1904,10 @@
     "outcome": "Your directions get the cyclist indoors just before the heaviest rain.",
     "effects": {
      "smarts": 2,
-     "karma": 3
+     "karma": 3,
+     "money": -20,
+     "happiness": -1,
+     "stress": -1
     }
    }
   ]
@@ -1714,13 +1945,16 @@
   "category": "Lifestyle",
   "minAge": 8,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Study the old tools",
     "outcome": "A plain-looking iron hook turns out to explain an entire vanished trade.",
     "effects": {
      "smarts": 4,
-     "happiness": 1
+     "happiness": 1,
+     "stress": 1
     }
    },
    {
@@ -1728,7 +1962,8 @@
     "outcome": "One painted expression stays with you for the rest of the afternoon.",
     "effects": {
      "happiness": 4,
-     "stress": -2
+     "stress": -2,
+     "discipline": -1
     }
    }
   ]
@@ -1740,13 +1975,17 @@
   "category": "Finances",
   "minAge": 16,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Ask for the correction",
     "outcome": "The cashier finds the error and refunds your overpayment.",
     "effects": {
      "money": 12,
-     "discipline": 2
+     "discipline": 2,
+     "stress": 1,
+     "happiness": -1
     }
    },
    {
@@ -1754,7 +1993,9 @@
     "outcome": "The staff correct a confusing label before someone else pays too much.",
     "effects": {
      "karma": 3,
-     "smarts": 2
+     "smarts": 2,
+     "happiness": -1,
+     "stress": 1
     }
    }
   ]
@@ -1766,13 +2007,18 @@
   "category": "Community",
   "minAge": 14,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Attend the workshop",
     "outcome": "You leave calmer about handling a stressful situation.",
     "effects": {
      "smarts": 3,
-     "discipline": 2
+     "discipline": 2,
+     "money": -25,
+     "happiness": -1,
+     "stress": -1
     }
    },
    {
@@ -1780,7 +2026,9 @@
     "outcome": "Your stack of neatly labeled supplies keeps the afternoon running smoothly.",
     "effects": {
      "karma": 4,
-     "bond": 2
+     "bond": 2,
+     "stress": 3,
+     "happiness": 1
     }
    }
   ]
@@ -1792,13 +2040,16 @@
   "category": "Travel",
   "minAge": 12,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Join the card game",
     "outcome": "By the time the train moves, you know three names and one new game.",
     "effects": {
      "happiness": 4,
-     "bond": 2
+     "bond": 2,
+     "discipline": -1
     }
    },
    {
@@ -1806,7 +2057,8 @@
     "outcome": "You read an entire chapter without checking the time.",
     "effects": {
      "smarts": 2,
-     "stress": -3
+     "stress": -3,
+     "happiness": -1
     }
    }
   ]
@@ -1818,13 +2070,17 @@
   "category": "Community",
   "minAge": 18,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Suggest a vegetable bed",
     "outcome": "You arrive the next weekend with a trowel and leave with muddy shoes.",
     "effects": {
      "health": 2,
-     "karma": 3
+     "karma": 3,
+     "stress": 1,
+     "happiness": -1
     }
    },
    {
@@ -1832,7 +2088,10 @@
     "outcome": "A new spot to rest brings more neighbors into the courtyard.",
     "effects": {
      "karma": 4,
-     "bond": 2
+     "bond": 2,
+     "money": -40,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -1871,14 +2130,17 @@
   "category": "Legal",
   "minAge": 18,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Attend and speak",
     "outcome": "Your account of life on the street becomes part of the public record.",
     "effects": {
      "karma": 3,
-     "stress": 2,
-     "fame": 1
+     "stress": 3,
+     "fame": 1,
+     "happiness": 1
     }
    },
    {
@@ -1886,7 +2148,9 @@
     "outcome": "A carefully dated account helps the panel understand the neighborhood.",
     "effects": {
      "smarts": 2,
-     "discipline": 3
+     "discipline": 3,
+     "happiness": -1,
+     "stress": -1
     }
    }
   ]
@@ -1931,13 +2195,15 @@
   "requires": [
    "partner"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Revisit your first walk",
     "outcome": "You remember a detail from that first walk your partner thought you'd forgotten.",
     "effects": {
      "bond": 5,
-     "happiness": 2
+     "happiness": 1
     }
    },
    {
@@ -1945,7 +2211,8 @@
     "outcome": "The unexpected evening becomes a favorite story.",
     "effects": {
      "happiness": 4,
-     "stress": -2
+     "stress": -2,
+     "bond": -2
     }
    }
   ]
@@ -1960,13 +2227,17 @@
   "requires": [
    "partner"
   ],
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Compare what matters",
     "outcome": "You find a compromise and put next month's dates on one calendar.",
     "effects": {
      "bond": 4,
-     "discipline": 2
+     "discipline": 2,
+     "happiness": -1,
+     "stress": -1
     }
    },
    {
@@ -1975,7 +2246,8 @@
     "effects": {
      "karma": 3,
      "bond": 3,
-     "stress": 1
+     "stress": 2,
+     "happiness": 1
     }
    }
   ]
@@ -1990,6 +2262,9 @@
   "requires": [
    "child"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Sit in the front row",
@@ -2020,13 +2295,16 @@
   "requires": [
    "child"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Tell the untold stories",
     "outcome": "The afternoon turns into an oral history of people usually outside the frame.",
     "effects": {
      "bond": 4,
-     "happiness": 2
+     "happiness": 2,
+     "stress": 2
     }
    },
    {
@@ -2034,7 +2312,8 @@
     "outcome": "Names, dates and places find their way onto the backs of the prints.",
     "effects": {
      "discipline": 3,
-     "bond": 3
+     "bond": 3,
+     "happiness": -1
     }
    }
   ]
@@ -2049,13 +2328,17 @@
   "requires": [
    "child"
   ],
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Talk about a time you did",
     "outcome": "An honest story opens a conversation both of you will remember.",
     "effects": {
      "bond": 4,
-     "karma": 2
+     "karma": 2,
+     "stress": 4,
+     "happiness": 1
     }
    },
    {
@@ -2063,7 +2346,9 @@
     "outcome": "A playground disagreement turns out to be at the heart of the question.",
     "effects": {
      "bond": 5,
-     "smarts": 1
+     "smarts": 1,
+     "happiness": -1,
+     "stress": -1
     }
    }
   ]
@@ -2108,6 +2393,8 @@
   "requires": [
    "friend"
   ],
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Carry the light boxes",
@@ -2115,7 +2402,7 @@
     "effects": {
      "health": 3,
      "bond": 4,
-     "stress": 1
+     "happiness": -1
     }
    },
    {
@@ -2124,7 +2411,9 @@
     "effects": {
      "money": -25,
      "bond": 4,
-     "karma": 2
+     "karma": 2,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -2139,13 +2428,18 @@
   "requires": [
    "friend"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Compare favorite pages",
     "outcome": "One conversation turns the book into two completely different stories.",
     "effects": {
      "smarts": 3,
-     "bond": 3
+     "bond": 3,
+     "discipline": -1,
+     "happiness": -1,
+     "stress": -1
     }
    },
    {
@@ -2153,7 +2447,8 @@
     "outcome": "Your friend's reading pile grows, and so does the list of things to discuss.",
     "effects": {
      "karma": 2,
-     "bond": 3
+     "bond": 3,
+     "stress": 1
     }
    }
   ]
@@ -2168,13 +2463,16 @@
   "requires": [
    "friend"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Sort the edge pieces",
     "outcome": "The missing corner was hiding in the middle of the box.",
     "effects": {
      "discipline": 3,
-     "bond": 2
+     "bond": 2,
+     "stress": 1
     }
    },
    {
@@ -2182,7 +2480,8 @@
     "outcome": "The puzzle hardly changes. You learn a lot about your friend's week.",
     "effects": {
      "bond": 4,
-     "stress": -3
+     "stress": -3,
+     "discipline": -2
     }
    }
   ]
@@ -2224,13 +2523,16 @@
   "category": "Lifestyle",
   "minAge": 8,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Learn to knead",
     "outcome": "You recognize the right texture long before you learn the recipe by heart.",
     "effects": {
      "discipline": 3,
-     "smarts": 2
+     "smarts": 2,
+     "stress": 1
     }
    },
    {
@@ -2238,7 +2540,8 @@
     "outcome": "The bread disappears over a long conversation at the kitchen table.",
     "effects": {
      "bond": 3,
-     "happiness": 3
+     "happiness": 3,
+     "money": -15
     }
    }
   ]
@@ -2250,13 +2553,16 @@
   "category": "Health",
   "minAge": 18,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Book the checkup",
     "outcome": "You leave with a better understanding of your health and a practical plan.",
     "effects": {
      "health": 4,
-     "discipline": 2
+     "discipline": 2,
+     "money": -60
     }
    },
    {
@@ -2264,7 +2570,8 @@
     "outcome": "You protect the free hour and finally catch up on sleep.",
     "effects": {
      "health": 2,
-     "stress": -3
+     "stress": -3,
+     "discipline": -2
     }
    }
   ]
@@ -2279,13 +2586,16 @@
   "requires": [
    "sick"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Keep a questions list",
     "outcome": "At the next visit you remember everything you wanted to discuss.",
     "effects": {
      "health": 3,
-     "discipline": 3
+     "discipline": 3,
+     "stress": 2
     }
    },
    {
@@ -2293,7 +2603,8 @@
     "outcome": "Saying your worries aloud makes the next appointment feel less daunting.",
     "effects": {
      "stress": -5,
-     "bond": 2
+     "bond": 2,
+     "discipline": -1
     }
    }
   ]
@@ -2305,13 +2616,16 @@
   "category": "Health",
   "minAge": 16,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Go for a gentle walk",
     "outcome": "The fresh air clears your head and loosens your shoulders.",
     "effects": {
      "health": 3,
-     "stress": -3
+     "stress": -3,
+     "discipline": -1
     }
    },
    {
@@ -2319,7 +2633,8 @@
     "outcome": "A better chair position makes the next long day more comfortable.",
     "effects": {
      "health": 2,
-     "discipline": 3
+     "discipline": 3,
+     "money": -40
     }
    }
   ]
@@ -2331,13 +2646,16 @@
   "category": "Health",
   "minAge": 13,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Leave your phone in the basket",
     "outcome": "Your coffee stays warm through an entire uninterrupted conversation.",
     "effects": {
      "stress": -4,
-     "bond": 2
+     "bond": 2,
+     "popularity": -1
     }
    },
    {
@@ -2345,7 +2663,8 @@
     "outcome": "A print story sends you down a much slower, happier rabbit hole.",
     "effects": {
      "smarts": 2,
-     "happiness": 3
+     "happiness": 3,
+     "stress": 2
     }
    }
   ]
@@ -2387,6 +2706,8 @@
   "requires": [
    "wealthy"
   ],
+  "intensity": "notable",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Sponsor the equipment",
@@ -2394,7 +2715,9 @@
     "effects": {
      "money": -1000,
      "karma": 6,
-     "fame": 2
+     "fame": 2,
+     "happiness": 1,
+     "stress": 1
     }
    },
    {
@@ -2402,7 +2725,10 @@
     "outcome": "Your careful questions help the group choose a project it can sustain.",
     "effects": {
      "discipline": 3,
-     "karma": 3
+     "karma": 3,
+     "smarts": 2,
+     "happiness": -1,
+     "stress": -1
     }
    }
   ]
@@ -2414,13 +2740,15 @@
   "category": "Finances",
   "minAge": 18,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Sell it to the dealer",
     "outcome": "An object you had forgotten pays for a comfortable week of groceries.",
     "effects": {
      "money": 180,
-     "happiness": 1
+     "happiness": -2
     }
    },
    {
@@ -2443,13 +2771,16 @@
   "requires": [
    "business"
   ],
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Test their suggestion",
     "outcome": "A small change to your offering brings several customers back.",
     "effects": {
      "money": 220,
-     "performance": 3
+     "performance": 3,
+     "stress": 3
     }
    },
    {
@@ -2457,7 +2788,8 @@
     "outcome": "You collect specific ideas from people who know your business best.",
     "effects": {
      "smarts": 3,
-     "bond": 2
+     "bond": 2,
+     "performance": -1
     }
    }
   ]
@@ -2472,13 +2804,16 @@
   "requires": [
    "business"
   ],
+  "intensity": "notable",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Sell the surplus",
     "outcome": "A nearby business takes the extras off your hands at a fair price.",
     "effects": {
      "money": 275,
-     "discipline": 2
+     "discipline": 2,
+     "happiness": -1
     }
    },
    {
@@ -2486,7 +2821,10 @@
     "outcome": "A community group puts your mistake to good use.",
     "effects": {
      "karma": 5,
-     "fame": 2
+     "fame": 2,
+     "money": -50,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -2501,6 +2839,8 @@
   "requires": [
    "business"
   ],
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Run a demonstration",
@@ -2508,7 +2848,8 @@
     "effects": {
      "fame": 3,
      "money": 130,
-     "stress": 2
+     "stress": 1,
+     "happiness": -1
     }
    },
    {
@@ -2517,7 +2858,9 @@
     "effects": {
      "money": -180,
      "karma": 4,
-     "bond": 2
+     "bond": 2,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -2532,13 +2875,17 @@
   "requires": [
    "canada"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Follow the sap buckets",
     "outcome": "You learn why a whole pan of sap only fills a small bottle.",
     "effects": {
      "smarts": 3,
-     "happiness": 2
+     "happiness": 1,
+     "money": -15,
+     "stress": -1
     }
    },
    {
@@ -2546,7 +2893,9 @@
     "outcome": "You greet a steady stream of visitors with warm samples.",
     "effects": {
      "bond": 3,
-     "karma": 2
+     "karma": 2,
+     "stress": 2,
+     "happiness": 1
     }
    }
   ]
@@ -2561,13 +2910,16 @@
   "requires": [
    "usa"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Enter a handmade piece",
     "outcome": "Your piece finds a place between a wooden duck and an enormous quilt.",
     "effects": {
-     "happiness": 3,
-     "fame": 1
+     "happiness": 4,
+     "fame": 1,
+     "stress": 1
     }
    },
    {
@@ -2575,7 +2927,10 @@
     "outcome": "A grateful exhibitor tells you the story behind every stitch.",
     "effects": {
      "karma": 3,
-     "bond": 2
+     "bond": 2,
+     "discipline": -1,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -2590,13 +2945,16 @@
   "requires": [
    "uk"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Have a go at the shy",
     "outcome": "The coconut stays put but the cheering makes the whole attempt worthwhile.",
     "effects": {
-     "happiness": 4,
-     "stress": -1
+     "happiness": 3,
+     "stress": -2,
+     "money": -5
     }
    },
    {
@@ -2604,7 +2962,9 @@
     "outcome": "You serve the last slice and know half the village by closing time.",
     "effects": {
      "bond": 3,
-     "karma": 2
+     "karma": 2,
+     "stress": 3,
+     "happiness": 1
     }
    }
   ]
@@ -2619,13 +2979,16 @@
   "requires": [
    "japan"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Watch the musicians",
     "outcome": "One drum pattern follows you all the way home.",
     "effects": {
-     "happiness": 4,
-     "smarts": 1
+     "happiness": 3,
+     "smarts": 1,
+     "stress": -1
     }
    },
    {
@@ -2633,7 +2996,9 @@
     "outcome": "You finish the evening among new acquaintances as the lanterns go dark.",
     "effects": {
      "karma": 4,
-     "bond": 2
+     "bond": 2,
+     "happiness": -1,
+     "stress": 1
     }
    }
   ]
@@ -2645,12 +3010,14 @@
   "category": "Community",
   "minAge": 10,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Help carry it out",
     "outcome": "The crew clears the bank, and the old sign goes to the local museum.",
     "effects": {
-     "health": 2,
+     "health": -1,
      "karma": 4
     }
    },
@@ -2659,7 +3026,8 @@
     "outcome": "An old directory tells you what the riverside used to look like.",
     "effects": {
      "smarts": 4,
-     "discipline": 1
+     "discipline": 1,
+     "happiness": -1
     }
    }
   ]
@@ -2671,13 +3039,16 @@
   "category": "Lifestyle",
   "minAge": 16,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Stay for the opening song",
     "outcome": "A strange first chord turns into the best surprise of the week.",
     "effects": {
      "happiness": 4,
-     "stress": -2
+     "stress": -2,
+     "discipline": -1
     }
    },
    {
@@ -2685,7 +3056,8 @@
     "outcome": "A patient ticket clerk helps you find the show you intended.",
     "effects": {
      "discipline": 3,
-     "happiness": 2
+     "happiness": 2,
+     "stress": 2
     }
    }
   ]
@@ -2697,6 +3069,9 @@
   "category": "Lifestyle",
   "minAge": 8,
   "weight": 2,
+  "intensity": "notable",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Find a darker patch of sky",
@@ -2723,13 +3098,17 @@
   "category": "Education",
   "minAge": 14,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Practice speaking",
     "outcome": "You make three mistakes and one very understandable joke.",
     "effects": {
      "smarts": 4,
-     "bond": 1
+     "bond": 1,
+     "stress": 2,
+     "happiness": -1
     }
    },
    {
@@ -2737,7 +3116,10 @@
     "outcome": "Pointing at pictures turns into a surprisingly rich conversation.",
     "effects": {
      "karma": 3,
-     "bond": 3
+     "bond": 3,
+     "discipline": -1,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -2749,13 +3131,16 @@
   "category": "Community",
   "minAge": 16,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Deliver it yourself",
     "outcome": "The recipient has been waiting all week and remembers your kindness.",
     "effects": {
      "karma": 4,
-     "health": 1
+     "health": 1,
+     "stress": 1
     }
    },
    {
@@ -2763,7 +3148,9 @@
     "outcome": "A driver corrects the address and the parcel makes its way home.",
     "effects": {
      "discipline": 2,
-     "karma": 3
+     "karma": 3,
+     "happiness": -1,
+     "stress": -1
     }
    }
   ]
@@ -2801,13 +3188,17 @@
   "category": "Community",
   "minAge": 18,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Volunteer as keyholder",
     "outcome": "The first Saturday, a family with an empty basket is waiting when you arrive.",
     "effects": {
      "discipline": 3,
-     "karma": 3
+     "karma": 3,
+     "stress": 3,
+     "happiness": 1
     },
     "next": "orchard_harvest"
    },
@@ -2816,7 +3207,8 @@
     "outcome": "You leave with muddy knees, a bag of apples and a recipe for crumble.",
     "effects": {
      "health": 2,
-     "happiness": 3
+     "happiness": 2,
+     "stress": -1
     }
    }
   ]
@@ -2831,21 +3223,27 @@
   "requires": [
    "followup"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Organize a donation",
     "outcome": "Boxes of fresh apples find their way onto dinner tables across the neighborhood.",
     "effects": {
      "karma": 5,
-     "bond": 2
+     "bond": 2,
+     "stress": 3,
+     "happiness": 1
     }
    },
    {
     "text": "Host a pressing day",
     "outcome": "Everyone goes home holding a bottle of juice they helped to make.",
     "effects": {
-     "happiness": 4,
-     "fame": 2
+     "happiness": 3,
+     "fame": 2,
+     "money": -60,
+     "stress": -1
     }
    }
   ]
@@ -2857,13 +3255,16 @@
   "category": "Lifestyle",
   "minAge": 12,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Go with a camera",
     "outcome": "Your favorite photograph turns out to be a single bird on a railing.",
     "effects": {
      "discipline": 2,
-     "happiness": 3
+     "happiness": 3,
+     "health": -1
     }
    },
    {
@@ -2871,7 +3272,8 @@
     "outcome": "You take home a page of small drawings and remarkably cold fingers.",
     "effects": {
      "smarts": 3,
-     "stress": -2
+     "stress": -2,
+     "happiness": -1
     }
    }
   ]
@@ -2886,13 +3288,16 @@
   "requires": [
    "retired"
   ],
+  "intensity": "notable",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Start a weekly ritual",
     "outcome": "A walk and a fresh notebook give Mondays a rhythm you look forward to.",
     "effects": {
      "health": 3,
-     "discipline": 2
+     "discipline": 2,
+     "happiness": -1
     }
    },
    {
@@ -2900,7 +3305,8 @@
     "outcome": "You spend the morning following your curiosity with no need to watch a clock.",
     "effects": {
      "happiness": 4,
-     "stress": -3
+     "stress": -3,
+     "discipline": -3
     }
    }
   ]
@@ -2915,13 +3321,16 @@
   "requires": [
    "retired"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Record an interview",
     "outcome": "Small details you thought unremarkable become the heart of the recording.",
     "effects": {
      "fame": 2,
-     "happiness": 3
+     "happiness": 4,
+     "stress": 1
     }
    },
    {
@@ -2929,7 +3338,8 @@
     "outcome": "Your introductions help the archive represent more than one working life.",
     "effects": {
      "karma": 4,
-     "bond": 2
+     "bond": 2,
+     "stress": 1
     }
    }
   ]
@@ -2944,21 +3354,27 @@
   "requires": [
    "retired"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Teach someone to use them",
     "outcome": "Your hands remember the motions, and a learner gets a careful first lesson.",
     "effects": {
      "karma": 4,
-     "smarts": 2
+     "smarts": 2,
+     "stress": 3,
+     "happiness": 1
     }
    },
    {
     "text": "Start a personal project",
     "outcome": "For the first time, you get to decide exactly when the work is finished.",
     "effects": {
-     "happiness": 4,
-     "discipline": 2
+     "happiness": 3,
+     "discipline": 2,
+     "money": -60,
+     "stress": -1
     }
    }
   ]
@@ -2970,13 +3386,16 @@
   "category": "Community",
   "minAge": 55,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Trace the old route",
     "outcome": "The route ends at a wall, but the journey brings back a vivid afternoon.",
     "effects": {
-     "health": 2,
-     "happiness": 3
+     "health": 4,
+     "happiness": 2,
+     "stress": 1
     }
    },
    {
@@ -2984,7 +3403,10 @@
     "outcome": "Your penciled landmarks add a personal layer to the town archive.",
     "effects": {
      "smarts": 2,
-     "karma": 3
+     "karma": 3,
+     "discipline": -1,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -2996,13 +3418,15 @@
   "category": "Family",
   "minAge": 45,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Listen all the way through",
     "outcome": "Your younger voice sounds strange at first and then completely familiar.",
     "effects": {
      "happiness": 4,
-     "stress": -2
+     "stress": 2
     }
    },
    {
@@ -3010,7 +3434,8 @@
     "outcome": "You save a clear copy and write down everything you remember about the day.",
     "effects": {
      "discipline": 3,
-     "smarts": 2
+     "smarts": 2,
+     "money": -30
     }
    }
   ]
@@ -3022,6 +3447,9 @@
   "category": "Lifestyle",
   "minAge": 55,
   "weight": 2,
+  "intensity": "notable",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Try the old steps",
@@ -3048,6 +3476,9 @@
   "category": "Lifestyle",
   "minAge": 45,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Write about a kitchen",
@@ -3078,20 +3509,23 @@
   "requires": [
    "followup"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Read it yourself",
     "outcome": "A stranger comes up afterward to describe a kitchen much like yours.",
     "effects": {
      "fame": 2,
-     "bond": 3
+     "bond": 3,
+     "stress": 4
     }
    },
    {
     "text": "Give them a printed copy",
     "outcome": "The page finds a quiet home in the circle's collection.",
     "effects": {
-     "happiness": 3,
+     "happiness": 2,
      "karma": 2
     }
    }
@@ -3104,13 +3538,16 @@
   "category": "Relationships",
   "minAge": 50,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Try writing a letter",
     "outcome": "Putting the old stories on paper makes the distance feel smaller.",
     "effects": {
      "happiness": 3,
-     "karma": 2
+     "karma": 2,
+     "stress": 2
     }
    },
    {
@@ -3118,7 +3555,7 @@
     "outcome": "A few names and dates become a small history of the people you once knew.",
     "effects": {
      "discipline": 3,
-     "happiness": 2
+     "happiness": 1
     }
    }
   ]
@@ -3130,13 +3567,16 @@
   "category": "Lifestyle",
   "minAge": 50,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Sew them into a sampler",
     "outcome": "The sampler turns a drawer's worth of small things into something worth displaying.",
     "effects": {
      "discipline": 3,
-     "happiness": 3
+     "happiness": 3,
+     "stress": 1
     }
    },
    {
@@ -3144,7 +3584,8 @@
     "outcome": "Each button brings back a memory you had never thought to put into words.",
     "effects": {
      "bond": 3,
-     "happiness": 2
+     "happiness": 2,
+     "discipline": -1
     }
    }
   ]
@@ -3156,13 +3597,17 @@
   "category": "Health",
   "minAge": 55,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Design the gentle route",
     "outcome": "Several walkers return to the group because their pace finally fits.",
     "effects": {
      "karma": 4,
-     "health": 2
+     "health": 2,
+     "stress": 3,
+     "happiness": 1
     }
    },
    {
@@ -3170,7 +3615,8 @@
     "outcome": "You help locate a shaded bench at just the right point.",
     "effects": {
      "health": 3,
-     "bond": 2
+     "bond": 2,
+     "stress": -1
     }
    }
   ]
@@ -3182,13 +3628,16 @@
   "category": "Community",
   "minAge": 55,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Keep the count",
     "outcome": "You submit a neat list and learn to tell two very similar birds apart.",
     "effects": {
      "smarts": 3,
-     "discipline": 3
+     "discipline": 3,
+     "happiness": -1
     }
    },
    {
@@ -3196,7 +3645,8 @@
     "outcome": "Four eyes spot a bird you would have missed on your own.",
     "effects": {
      "bond": 3,
-     "karma": 3
+     "karma": 3,
+     "stress": 1
     }
    }
   ]
@@ -3208,13 +3658,17 @@
   "category": "Community",
   "minAge": 60,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Judge the entries",
     "outcome": "You discover a surprisingly strong opinion about the perfect set of marmalade.",
     "effects": {
      "happiness": 4,
-     "fame": 1
+     "fame": 1,
+     "health": -1,
+     "stress": -1
     }
    },
    {
@@ -3222,7 +3676,9 @@
     "outcome": "Every jar goes home with a kind observation specific to its maker.",
     "effects": {
      "karma": 4,
-     "discipline": 2
+     "discipline": 2,
+     "stress": 3,
+     "happiness": 1
     }
    }
   ]
@@ -3234,6 +3690,9 @@
   "category": "Milestone",
   "minAge": 65,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Ask for stories",
@@ -3260,13 +3719,16 @@
   "category": "Education",
   "minAge": 60,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Take the beginner's lesson",
     "outcome": "The unfamiliar tool feels less awkward by the end of the morning.",
     "effects": {
      "smarts": 4,
-     "discipline": 2
+     "discipline": 2,
+     "stress": 2
     }
    },
    {
@@ -3274,7 +3736,8 @@
     "outcome": "The instructor listens as carefully to your experience as you do to theirs.",
     "effects": {
      "bond": 3,
-     "happiness": 2
+     "happiness": 2,
+     "discipline": -1
     }
    }
   ]
@@ -3287,6 +3750,9 @@
   "minAge": 1,
   "maxAge": 5,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Chase the biggest",
@@ -3314,6 +3780,9 @@
   "minAge": 2,
   "maxAge": 6,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Make a shadow rabbit",
@@ -3341,6 +3810,9 @@
   "minAge": 2,
   "maxAge": 6,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Dig a channel",
@@ -3368,6 +3840,9 @@
   "minAge": 0,
   "maxAge": 4,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "mixed",
+  "gift": true,
   "choices": [
    {
     "text": "Listen to the tune",
@@ -3395,21 +3870,27 @@
   "minAge": 6,
   "maxAge": 13,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Agree on rules together",
     "outcome": "The next round lasts twice as long and ends with everyone still playing.",
     "effects": {
      "karma": 4,
-     "bond": 3
+     "bond": 3,
+     "stress": 3,
+     "happiness": 1
     }
    },
    {
     "text": "Invent a cooperative round",
     "outcome": "The whole group tries to beat yesterday's score instead.",
     "effects": {
-     "happiness": 3,
-     "smarts": 2
+     "happiness": 2,
+     "smarts": 2,
+     "popularity": -1,
+     "stress": -1
     }
    }
   ]
@@ -3422,6 +3903,9 @@
   "minAge": 0,
   "maxAge": 4,
   "weight": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Nest them together",
@@ -3452,13 +3936,18 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Interview the caretaker",
     "outcome": "Listeners learn who keeps the building running before anyone else arrives.",
     "effects": {
      "karma": 3,
-     "fame": 2
+     "fame": 2,
+     "popularity": -1,
+     "happiness": 1,
+     "stress": 1
     }
    },
    {
@@ -3466,7 +3955,8 @@
     "outcome": "The mystery noise turns out to be a classroom window opening.",
     "effects": {
      "smarts": 3,
-     "happiness": 2
+     "happiness": 3,
+     "stress": 1
     }
    }
   ]
@@ -3482,13 +3972,17 @@
   "requires": [
    "student"
   ],
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Follow the unexpected subject",
     "outcome": "Two ideas from different shelves connect in a way your notes never suggested.",
     "effects": {
      "smarts": 4,
-     "happiness": 2
+     "happiness": 2,
+     "discipline": -2,
+     "stress": -1
     }
    },
    {
@@ -3496,7 +3990,8 @@
     "outcome": "The librarian finds the person who had been looking for it all morning.",
     "effects": {
      "karma": 3,
-     "discipline": 2
+     "discipline": 2,
+     "stress": 1
     }
    }
   ]
@@ -3508,13 +4003,16 @@
   "category": "Lifestyle",
   "minAge": 7,
   "weight": 2,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Try the sample piece",
     "outcome": "A few minutes at the bench give you a new respect for a simple object.",
     "effects": {
      "smarts": 3,
-     "discipline": 2
+     "discipline": 2,
+     "stress": 1
     }
    },
    {
@@ -3522,7 +4020,8 @@
     "outcome": "You hear about the people whose names never made it onto the front door.",
     "effects": {
      "bond": 2,
-     "happiness": 3
+     "happiness": 3,
+     "discipline": -1
     }
    }
   ]
@@ -3599,14 +4098,17 @@
   "requires": [
    "pet"
   ],
+  "intensity": "notable",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Search the neighborhood with a flashlight",
     "outcome": "You found your pet under a neighbor's porch, very pleased with itself.",
     "effects": {
-     "stress": 4,
-     "happiness": 3,
-     "discipline": 2
+     "stress": 3,
+     "happiness": 2,
+     "discipline": 2,
+     "health": 1
     }
    },
    {
@@ -3614,8 +4116,9 @@
     "outcome": "A neighbor called within the hour. Your pet had been eating their cat's dinner.",
     "effects": {
      "smarts": 2,
-     "stress": 2,
-     "karma": 1
+     "stress": 3,
+     "karma": 1,
+     "happiness": 1
     }
    }
   ]
@@ -3631,6 +4134,8 @@
    "pet",
    "student"
   ],
+  "intensity": "notable",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Bring photos and fun facts",
@@ -3645,7 +4150,8 @@
     "outcome": "Your pet visited for ten minutes. It was the best ten minutes of the school year.",
     "effects": {
      "happiness": 4,
-     "popularity": 4
+     "popularity": 4,
+     "stress": 4
     }
    }
   ]
@@ -3660,21 +4166,26 @@
   "requires": [
    "stepfamily"
   ],
+  "intensity": "notable",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Take a big bite and say thank you",
     "outcome": "It was strange and surprisingly good. The table relaxed a little.",
     "effects": {
      "karma": 3,
-     "bond": 8
+     "bond": 8,
+     "happiness": -1,
+     "stress": 1
     }
    },
    {
     "text": "Push it around your plate",
     "outcome": "Nobody said anything, but the silence was loud.",
     "effects": {
-     "happiness": -2,
-     "bond": -5
+     "happiness": -3,
+     "bond": -5,
+     "stress": -4
     }
    }
   ]
@@ -3689,23 +4200,28 @@
   "requires": [
    "divorced"
   ],
+  "intensity": "notable",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Ask to move one to the weekend",
     "outcome": "Both parents agreed. You ended up with two whole celebrations instead of two rushed ones.",
     "effects": {
-     "happiness": 4,
-     "stress": -2,
-     "bond": 3
+     "happiness": 3,
+     "stress": -3,
+     "bond": 3,
+     "karma": -1
     }
    },
    {
     "text": "Try to fit both in",
     "outcome": "You ate cake twice in three hours and felt every slice. Both parents looked relieved.",
     "effects": {
-     "happiness": 2,
+     "happiness": 3,
      "health": -1,
-     "stress": 3
+     "stress": 4,
+     "karma": 3,
+     "bond": 3
     }
    }
   ]
@@ -3809,6 +4325,8 @@
   "requires": [
    "license"
   ],
+  "intensity": "dramatic",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Plan the route and drive",
@@ -3816,7 +4334,7 @@
     "effects": {
      "happiness": 6,
      "popularity": 4,
-     "stress": -2
+     "stress": 2
     }
    },
    {
@@ -3824,7 +4342,8 @@
     "outcome": "Everyone grumbled, then slept the whole way there. You arrived rested.",
     "effects": {
      "happiness": 3,
-     "discipline": 2
+     "discipline": 2,
+     "money": -30
     }
    }
   ]
@@ -3836,10 +4355,12 @@
   "category": "Relationships",
   "minAge": 6,
   "maxAge": 17,
+  "weight": 2,
   "requires": [
    "student"
   ],
-  "weight": 2,
+  "intensity": "notable",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Wave them over",
@@ -3847,14 +4368,16 @@
     "effects": {
      "karma": 5,
      "popularity": 2,
-     "happiness": 2
+     "happiness": 2,
+     "stress": 2
     }
    },
    {
     "text": "Keep talking with your friends",
     "outcome": "They found a seat across the room. You thought about it later.",
     "effects": {
-     "karma": -2
+     "karma": -2,
+     "stress": -2
     }
    }
   ]
@@ -3869,14 +4392,17 @@
   "requires": [
    "student"
   ],
+  "intensity": "notable",
+  "mood": "hard",
   "choices": [
    {
     "text": "Do their part yourself",
     "outcome": "You stayed up late and the project got an A. You're still a little annoyed.",
     "effects": {
      "smarts": 2,
-     "stress": 5,
-     "discipline": 2
+     "stress": 4,
+     "discipline": 2,
+     "happiness": -1
     }
    },
    {
@@ -3885,7 +4411,8 @@
     "effects": {
      "karma": 4,
      "bond": 5,
-     "stress": 2
+     "stress": 3,
+     "happiness": 1
     }
    },
    {
@@ -3940,13 +4467,16 @@
   "requires": [
    "student"
   ],
+  "intensity": "notable",
+  "mood": "hard",
   "choices": [
    {
     "text": "Laugh it off in public",
     "outcome": "By the next week, everyone had moved on to something else.",
     "effects": {
      "popularity": 3,
-     "stress": 2
+     "stress": 3,
+     "happiness": 1
     }
    },
    {
@@ -3962,7 +4492,9 @@
     "outcome": "It worked, but you didn't feel good about it.",
     "effects": {
      "popularity": 2,
-     "karma": -6
+     "karma": -6,
+     "happiness": -1,
+     "stress": -1
     }
    }
   ]
@@ -3977,6 +4509,8 @@
   "requires": [
    "unpopular"
   ],
+  "intensity": "dramatic",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Go to the first meeting",
@@ -3984,7 +4518,7 @@
     "effects": {
      "happiness": 5,
      "popularity": 4,
-     "stress": -2
+     "stress": 2
     }
    },
    {
@@ -4007,6 +4541,8 @@
   "requires": [
    "student"
   ],
+  "intensity": "notable",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Build a working volcano",
@@ -4014,7 +4550,8 @@
     "effects": {
      "smarts": 2,
      "happiness": 3,
-     "popularity": 2
+     "popularity": 2,
+     "discipline": -1
     }
    },
    {
@@ -4022,7 +4559,8 @@
     "outcome": "Your careful charts won second place.",
     "effects": {
      "smarts": 4,
-     "discipline": 2
+     "discipline": 2,
+     "stress": 2
     }
    }
   ]
@@ -4034,6 +4572,8 @@
   "category": "Family",
   "minAge": 5,
   "maxAge": 8,
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Negotiate with your parents",
@@ -4041,14 +4581,16 @@
     "effects": {
      "smarts": 2,
      "money": 2,
-     "happiness": 3
+     "happiness": 2
     }
    },
    {
     "text": "Wait and see",
     "outcome": "The tooth fairy paid the standard rate. You suspect inflation.",
     "effects": {
-     "happiness": 2
+     "happiness": 3,
+     "karma": 1,
+     "stress": 1
     }
    }
   ]
@@ -4063,14 +4605,16 @@
   "requires": [
    "student"
   ],
+  "intensity": "dramatic",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Sign up",
     "outcome": "Your hands shook the whole time. The applause at the end was worth it.",
     "effects": {
      "popularity": 5,
-     "happiness": 4,
-     "stress": 3
+     "happiness": 3,
+     "stress": 2
     },
     "next": "talent_encore"
    },
@@ -4079,7 +4623,9 @@
     "outcome": "You ran the lights and nobody missed a single cue.",
     "effects": {
      "discipline": 3,
-     "karma": 2
+     "karma": 2,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -4094,13 +4640,16 @@
   "requires": [
    "followup"
   ],
+  "intensity": "dramatic",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Say yes",
     "outcome": "The whole school sang along at the end. You'll remember it forever.",
     "effects": {
      "popularity": 6,
-     "happiness": 5
+     "happiness": 4,
+     "stress": 3
     }
    },
    {
@@ -4108,7 +4657,10 @@
     "outcome": "Your friend was thrilled. You watched from the front row.",
     "effects": {
      "karma": 4,
-     "bond": 5
+     "bond": 5,
+     "popularity": -2,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -4123,6 +4675,8 @@
   "requires": [
    "club"
   ],
+  "intensity": "notable",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Pick the strongest team",
@@ -4130,7 +4684,9 @@
     "effects": {
      "discipline": 3,
      "popularity": 2,
-     "bond": -3
+     "bond": -3,
+     "happiness": -1,
+     "stress": -1
     }
    },
    {
@@ -4138,7 +4694,9 @@
     "outcome": "Your friend rose to the occasion. You didn't win, but the team got closer.",
     "effects": {
      "karma": 4,
-     "bond": 6
+     "bond": 6,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -4150,6 +4708,8 @@
   "category": "Family",
   "minAge": 13,
   "maxAge": 17,
+  "intensity": "notable",
+  "mood": "hard",
   "choices": [
    {
     "text": "Make a calm case",
@@ -4157,15 +4717,17 @@
     "effects": {
      "smarts": 2,
      "happiness": 3,
-     "bond": 3
+     "bond": 3,
+     "stress": 1
     }
    },
    {
     "text": "Complain loudly",
     "outcome": "Your curfew stayed the same. So did the mood for the rest of the evening.",
     "effects": {
-     "stress": 3,
-     "bond": -4
+     "stress": -2,
+     "bond": -4,
+     "popularity": 2
     }
    }
   ]
@@ -4177,13 +4739,16 @@
   "category": "Lifestyle",
   "minAge": 8,
   "maxAge": 17,
+  "intensity": "notable",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Read everything at the library",
     "outcome": "You read 23 books and won the library's summer challenge.",
     "effects": {
      "smarts": 4,
-     "happiness": 2
+     "happiness": 2,
+     "popularity": -1
     }
    },
    {
@@ -4191,7 +4756,8 @@
     "outcome": "You came back to school tanned, scraped and very happy.",
     "effects": {
      "health": 4,
-     "happiness": 4
+     "happiness": 4,
+     "discipline": -2
     }
    },
    {
@@ -4199,7 +4765,8 @@
     "outcome": "You earned enough to buy something you had wanted for a long time.",
     "effects": {
      "money": 200,
-     "discipline": 3
+     "discipline": 3,
+     "happiness": -2
     }
    }
   ]
@@ -4211,6 +4778,9 @@
   "category": "Milestone",
   "minAge": 0,
   "maxAge": 3,
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Catch a flake on your tongue",
@@ -4316,13 +4886,16 @@
   "category": "Milestone",
   "minAge": 1,
   "maxAge": 3,
+  "intensity": "everyday",
+  "mood": "hard",
   "choices": [
    {
     "text": "Sit perfectly still",
     "outcome": "A lollipop and a tidy haircut. A lock of hair goes in a baby book.",
     "effects": {
      "looks": 2,
-     "discipline": 1
+     "discipline": 1,
+     "stress": 1
     }
    },
    {
@@ -4330,7 +4903,7 @@
     "outcome": "The haircut is a little lopsided, but it grows back.",
     "effects": {
      "looks": -1,
-     "stress": 2
+     "stress": -1
     }
    }
   ]
@@ -4394,12 +4967,14 @@
   "category": "Family",
   "minAge": 1,
   "maxAge": 3,
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Grab the colorful box",
     "outcome": "It somehow ends up in the cart. Victory.",
     "effects": {
-     "happiness": 3,
+     "happiness": 4,
      "bond": -1
     }
    },
@@ -4420,13 +4995,16 @@
   "category": "Family",
   "minAge": 2,
   "maxAge": 3,
+  "intensity": "everyday",
+  "mood": "hard",
   "choices": [
    {
     "text": "Protest loudly",
     "outcome": "You fall asleep mid-protest on the floor.",
     "effects": {
      "health": -1,
-     "stress": 2
+     "stress": 2,
+     "happiness": 2
     }
    },
    {
@@ -4446,14 +5024,17 @@
   "category": "Relationships",
   "minAge": 2,
   "maxAge": 3,
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Share the toy",
     "outcome": "You play together for an hour. Your first friend!",
     "effects": {
      "karma": 3,
-     "happiness": 2,
-     "popularity": 1
+     "popularity": 1,
+     "happiness": 1,
+     "stress": 1
     }
    },
    {
@@ -4461,7 +5042,8 @@
     "outcome": "There were tears on both sides. Maybe next time.",
     "effects": {
      "karma": -1,
-     "stress": 2
+     "stress": 1,
+     "happiness": 2
     }
    }
   ]
@@ -4498,6 +5080,9 @@
   "category": "Family",
   "minAge": 2,
   "maxAge": 3,
+  "intensity": "everyday",
+  "mood": "mixed",
+  "gift": true,
   "choices": [
    {
     "text": "Ask very nicely",
@@ -4552,6 +5137,8 @@
   "category": "Education",
   "minAge": 5,
   "maxAge": 8,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Take great care of it",
@@ -4559,14 +5146,18 @@
     "effects": {
      "discipline": 2,
      "karma": 2,
-     "popularity": 1
+     "popularity": 1,
+     "stress": 3,
+     "happiness": 1
     }
    },
    {
     "text": "Teach it tricks",
     "outcome": "It learned nothing, but you had a wonderful time.",
     "effects": {
-     "happiness": 4
+     "happiness": 4,
+     "karma": -1,
+     "stress": -1
     }
    }
   ]
@@ -4578,13 +5169,16 @@
   "category": "Education",
   "minAge": 6,
   "maxAge": 8,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Build a baking-soda volcano",
     "outcome": "It erupts all over the judge's shoes. You still get a ribbon.",
     "effects": {
      "smarts": 3,
-     "happiness": 3
+     "happiness": 3,
+     "discipline": -1
     }
    },
    {
@@ -4592,7 +5186,8 @@
     "outcome": "Careful notes and a neat chart. Your teacher is impressed.",
     "effects": {
      "smarts": 4,
-     "discipline": 2
+     "discipline": 2,
+     "stress": 2
     }
    }
   ]
@@ -4604,6 +5199,8 @@
   "category": "Family",
   "minAge": 4,
   "maxAge": 7,
+  "intensity": "everyday",
+  "mood": "hard",
   "choices": [
    {
     "text": "Find a store worker",
@@ -4618,7 +5215,8 @@
     "outcome": "You find them in frozen foods, both of you looking worried.",
     "effects": {
      "stress": 4,
-     "bond": 1
+     "bond": 1,
+     "discipline": 2
     }
    }
   ]
@@ -4630,6 +5228,8 @@
   "category": "Relationships",
   "minAge": 5,
   "maxAge": 8,
+  "intensity": "notable",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Go and bounce all day",
@@ -4637,7 +5237,8 @@
     "effects": {
      "happiness": 5,
      "health": 2,
-     "popularity": 2
+     "popularity": 2,
+     "money": -20
     }
    },
    {
@@ -4645,7 +5246,8 @@
     "outcome": "You heard about it on Monday. It sounded fun.",
     "effects": {
      "popularity": -1,
-     "stress": 1
+     "stress": -2,
+     "smarts": 1
     }
    }
   ]
@@ -4657,6 +5259,8 @@
   "category": "Education",
   "minAge": 6,
   "maxAge": 8,
+  "intensity": "notable",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Sound it out slowly",
@@ -4664,7 +5268,8 @@
     "effects": {
      "smarts": 4,
      "happiness": 3,
-     "popularity": 1
+     "popularity": 1,
+     "stress": 2
     }
    },
    {
@@ -4672,7 +5277,8 @@
     "outcome": "One C, two S's. So close. Second place is still great.",
     "effects": {
      "smarts": 2,
-     "stress": 2
+     "stress": 2,
+     "popularity": 2
     }
    }
   ]
@@ -4684,13 +5290,16 @@
   "category": "Relationships",
   "minAge": 6,
   "maxAge": 8,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Ask to join",
     "outcome": "You're in. The password is \"pickles.\"",
     "effects": {
      "happiness": 3,
-     "popularity": 2
+     "popularity": 2,
+     "stress": 2
     }
    },
    {
@@ -4698,7 +5307,8 @@
     "outcome": "Your club has two members and much better snacks.",
     "effects": {
      "happiness": 2,
-     "discipline": 1
+     "discipline": 1,
+     "popularity": -1
     }
    }
   ]
@@ -4710,6 +5320,8 @@
   "category": "Family",
   "minAge": 5,
   "maxAge": 8,
+  "intensity": "notable",
+  "mood": "hard",
   "choices": [
    {
     "text": "Tell the truth",
@@ -4717,7 +5329,8 @@
     "effects": {
      "karma": 4,
      "bond": 2,
-     "stress": 2
+     "stress": 3,
+     "happiness": 1
     }
    },
    {
@@ -4725,7 +5338,8 @@
     "outcome": "The cat looked guilty. You felt terrible all week.",
     "effects": {
      "karma": -4,
-     "stress": 3
+     "stress": -2,
+     "happiness": -1
     }
    }
   ]
@@ -4737,13 +5351,16 @@
   "category": "Health",
   "minAge": 4,
   "maxAge": 8,
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Jump right in",
     "outcome": "You swallowed half the pool, then swam with your face in.",
     "effects": {
      "health": 3,
-     "happiness": 2
+     "happiness": 2,
+     "stress": 2
     }
    },
    {
@@ -4751,7 +5368,8 @@
     "outcome": "You kicked from the wall the whole lesson. Small steps.",
     "effects": {
      "health": 1,
-     "discipline": 1
+     "discipline": 1,
+     "happiness": -1
     }
    }
   ]
@@ -4763,13 +5381,16 @@
   "category": "Education",
   "minAge": 4,
   "maxAge": 7,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Bring the family pet",
     "outcome": "The whole class loved meeting them. You're very popular today.",
     "effects": {
      "popularity": 3,
-     "happiness": 3
+     "happiness": 3,
+     "stress": 3
     }
    },
    {
@@ -4789,13 +5410,16 @@
   "category": "Family",
   "minAge": 9,
   "maxAge": 13,
+  "intensity": "everyday",
+  "mood": "hard",
   "choices": [
    {
     "text": "Write a persuasive essay",
     "outcome": "Three pages with charts. Your parents agree to think about it.",
     "effects": {
      "smarts": 3,
-     "bond": 1
+     "bond": 1,
+     "stress": 1
     }
    },
    {
@@ -4803,7 +5427,7 @@
     "outcome": "They didn't cave. Your mood was not improved.",
     "effects": {
      "bond": -2,
-     "stress": 2
+     "stress": -2
     }
    }
   ]
@@ -4815,14 +5439,17 @@
   "category": "Education",
   "minAge": 10,
   "maxAge": 13,
+  "intensity": "notable",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Do their part yourself",
     "outcome": "You got an A, and you're exhausted.",
     "effects": {
      "smarts": 2,
-     "stress": 4,
-     "discipline": 2
+     "stress": 3,
+     "discipline": 2,
+     "happiness": -1
     }
    },
    {
@@ -4830,7 +5457,9 @@
     "outcome": "The teacher adjusted the grades. Fair is fair.",
     "effects": {
      "karma": 1,
-     "stress": 1
+     "stress": 1,
+     "discipline": 1,
+     "smarts": 1
     }
    },
    {
@@ -4838,7 +5467,9 @@
     "outcome": "They had a rough week. They finished their part on Thursday night.",
     "effects": {
      "karma": 3,
-     "popularity": 1
+     "popularity": 1,
+     "stress": 4,
+     "happiness": 1
     }
    }
   ]
@@ -4850,6 +5481,8 @@
   "category": "Family",
   "minAge": 9,
   "maxAge": 13,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Help set up the tent",
@@ -4857,7 +5490,8 @@
     "effects": {
      "discipline": 2,
      "bond": 3,
-     "health": 2
+     "health": 2,
+     "stress": 1
     }
    },
    {
@@ -4865,7 +5499,8 @@
     "outcome": "You found a stream, a frog and the best walking stick ever.",
     "effects": {
      "happiness": 4,
-     "health": 2
+     "health": 2,
+     "discipline": -1
     }
    }
   ]
@@ -4904,22 +5539,25 @@
   "category": "Education",
   "minAge": 9,
   "maxAge": 13,
+  "intensity": "notable",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Audition for the lead",
     "outcome": "You got the part and remembered every line on opening night.",
     "effects": {
-     "happiness": 4,
+     "happiness": 3,
      "popularity": 3,
-     "stress": 2
+     "stress": 1
     }
    },
    {
     "text": "Paint the scenery",
     "outcome": "Your painted castle got its own round of applause.",
     "effects": {
-     "happiness": 2,
-     "karma": 2
+     "happiness": 3,
+     "karma": 2,
+     "stress": 1
     }
    }
   ]
@@ -4931,13 +5569,17 @@
   "category": "Community",
   "minAge": 9,
   "maxAge": 13,
+  "intensity": "notable",
+  "mood": "hard",
   "choices": [
    {
     "text": "Return it",
     "outcome": "The owner was so grateful they gave you $10 as a thank-you.",
     "effects": {
      "karma": 6,
-     "money": 10
+     "money": 10,
+     "happiness": 1,
+     "stress": 1
     }
    },
    {
@@ -4946,7 +5588,8 @@
     "effects": {
      "karma": -6,
      "money": 40,
-     "stress": 3
+     "stress": 2,
+     "happiness": -1
     }
    }
   ]
@@ -4958,13 +5601,16 @@
   "category": "Education",
   "minAge": 11,
   "maxAge": 13,
+  "intensity": "notable",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Join the team",
     "outcome": "You built a bridge out of balsa wood that held 15 kilograms.",
     "effects": {
      "smarts": 5,
-     "discipline": 2
+     "discipline": 2,
+     "stress": 3
     }
    },
    {
@@ -4986,22 +5632,25 @@
   "requires": [
    "friend"
   ],
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Promise to video call",
     "outcome": "You call every Sunday. Distance doesn't matter as much as you feared.",
     "effects": {
-     "happiness": 1,
+     "happiness": 2,
      "karma": 2,
-     "stress": 2
+     "stress": 3
     }
    },
    {
     "text": "Throw a goodbye party",
     "outcome": "You threw the best goodbye party ever. It was sad, but special.",
     "effects": {
-     "happiness": 2,
-     "popularity": 2
+     "happiness": 1,
+     "popularity": 2,
+     "stress": -1
     }
    }
   ]
@@ -5038,13 +5687,17 @@
   "category": "Health",
   "minAge": 11,
   "maxAge": 13,
+  "intensity": "everyday",
+  "mood": "hard",
   "choices": [
    {
     "text": "Embrace it",
     "outcome": "You're taller than half the class now.",
     "effects": {
      "looks": 2,
-     "happiness": 2
+     "happiness": 2,
+     "money": -30,
+     "stress": 1
     }
    },
    {
@@ -5052,7 +5705,7 @@
     "outcome": "Your back hurts and you still look tall.",
     "effects": {
      "health": -1,
-     "stress": 2
+     "stress": -1
     }
    }
   ]
@@ -5064,20 +5717,24 @@
   "category": "Career",
   "minAge": 14,
   "maxAge": 17,
+  "intensity": "everyday",
+  "mood": "hard",
   "choices": [
    {
     "text": "Practice answers in the mirror",
     "outcome": "You were calm and prepared. They called you back.",
     "effects": {
      "discipline": 3,
-     "smarts": 1
+     "smarts": 1,
+     "stress": 1
     }
    },
    {
     "text": "Wing it",
     "outcome": "You forgot their name twice. Lesson learned.",
     "effects": {
-     "stress": 3
+     "stress": -1,
+     "happiness": 2
     }
    }
   ]
@@ -5116,6 +5773,8 @@
   "category": "Education",
   "minAge": 14,
   "maxAge": 17,
+  "intensity": "notable",
+  "mood": "hard",
   "choices": [
    {
     "text": "Study on your own",
@@ -5131,7 +5790,8 @@
     "outcome": "You got an A. The guilt lasted longer.",
     "effects": {
      "karma": -6,
-     "stress": 4
+     "stress": -3,
+     "happiness": 1
     }
    },
    {
@@ -5139,7 +5799,9 @@
     "outcome": "The exam was rewritten. Not everyone was happy with you.",
     "effects": {
      "karma": 5,
-     "popularity": -3
+     "popularity": -3,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -5207,20 +5869,24 @@
   "category": "Education",
   "minAge": 15,
   "maxAge": 17,
+  "intensity": "everyday",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Sit in on a lecture",
     "outcome": "You understood about half of it and loved every minute.",
     "effects": {
      "smarts": 3,
-     "happiness": 3
+     "happiness": 3,
+     "money": -30
     }
    },
    {
     "text": "Explore the campus",
     "outcome": "You found the library, the quad and the best pizza place.",
     "effects": {
-     "happiness": 4
+     "happiness": 4,
+     "discipline": -1
     }
    }
   ]
@@ -5265,13 +5931,17 @@
   "requires": [
    "sibling"
   ],
+  "intensity": "everyday",
+  "mood": "hard",
   "choices": [
    {
     "text": "Let it go",
     "outcome": "They felt bad and did your chores for a week.",
     "effects": {
      "karma": 3,
-     "bond": 2
+     "bond": 2,
+     "happiness": 1,
+     "stress": 1
     }
    },
    {
@@ -5280,7 +5950,7 @@
     "effects": {
      "karma": -2,
      "bond": -3,
-     "happiness": 1
+     "stress": -1
     }
    }
   ]
@@ -5434,13 +6104,16 @@
   "requires": [
    "aircraft"
   ],
+  "intensity": "dramatic",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Fly along the coast",
     "outcome": "The coastline from above took your breath away.",
     "effects": {
      "happiness": 7,
-     "stress": -5
+     "stress": -5,
+     "money": -150
     }
    },
    {
@@ -5448,7 +6121,9 @@
     "outcome": "They held on the whole time and called it the best day of their year.",
     "effects": {
      "happiness": 5,
-     "popularity": 3
+     "popularity": 3,
+     "money": -150,
+     "stress": 2
     }
    }
   ]
@@ -5489,20 +6164,25 @@
   "category": "Finances",
   "minAge": 14,
   "weight": 1,
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Buy it",
     "outcome": "An appraiser said it's worth $400. What a find.",
     "effects": {
      "money": 395,
-     "happiness": 4
+     "happiness": 4,
+     "karma": -2,
+     "stress": -1
     }
    },
    {
     "text": "Pass",
     "outcome": "Later you heard it was a minor masterpiece. Oh well.",
     "effects": {
-     "stress": 1
+     "karma": 2,
+     "happiness": 1
     }
    }
   ]
@@ -5521,14 +6201,17 @@
   "bondWith": [
    "Boss"
   ],
+  "intensity": "dramatic",
+  "mood": "hard",
   "choices": [
    {
     "text": "Refuse politely",
     "outcome": "Your boss is cold for a week, then quietly thanks you when the auditors call.",
     "effects": {
      "karma": 5,
-     "stress": 4,
-     "bond": -4
+     "stress": 5,
+     "bond": -4,
+     "happiness": 1
     }
    },
    {
@@ -5537,7 +6220,8 @@
     "effects": {
      "karma": -6,
      "performance": 4,
-     "stress": 5
+     "stress": 4,
+     "happiness": -1
     }
    }
   ]
@@ -5553,13 +6237,16 @@
    "job",
    "field_office"
   ],
+  "intensity": "notable",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Move in quietly",
     "outcome": "You get the view. A few coworkers get annoyed.",
     "effects": {
-     "happiness": 4,
-     "bond": -5
+     "happiness": 3,
+     "bond": -5,
+     "stress": -1
     }
    },
    {
@@ -5567,7 +6254,9 @@
     "outcome": "The team loves the idea. Lunch breaks get better.",
     "effects": {
      "bond": 6,
-     "karma": 2
+     "karma": 2,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -5673,13 +6362,17 @@
    "job",
    "field_media"
   ],
+  "intensity": "notable",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Keep your word",
     "outcome": "Your source trusts you, and comes back with even better tips.",
     "effects": {
      "karma": 5,
-     "performance": 3
+     "performance": 3,
+     "happiness": 1,
+     "stress": 1
     }
    },
    {
@@ -5687,7 +6380,9 @@
     "outcome": "The scoop makes waves. Nobody will tell you anything now.",
     "effects": {
      "fame": 4,
-     "karma": -6
+     "karma": -6,
+     "happiness": -1,
+     "stress": -1
     }
    }
   ]
@@ -5703,6 +6398,8 @@
    "job",
    "field_care"
   ],
+  "intensity": "dramatic",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Stay with them",
@@ -5718,7 +6415,8 @@
     "outcome": "Your colleague takes good care of them. You get some rest.",
     "effects": {
      "health": 2,
-     "stress": -3
+     "stress": -3,
+     "happiness": 1
     }
    }
   ]
@@ -5766,13 +6464,17 @@
    "job",
    "field_emergency"
   ],
+  "intensity": "notable",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Insist on a crew photo",
     "outcome": "The crew photo hangs in the station forever.",
     "effects": {
      "bond": 7,
-     "karma": 3
+     "karma": 3,
+     "happiness": 1,
+     "stress": 1
     }
    },
    {
@@ -5780,7 +6482,9 @@
     "outcome": "You look great on the front page. The crew notices.",
     "effects": {
      "fame": 4,
-     "bond": -6
+     "bond": -6,
+     "happiness": -1,
+     "stress": -1
     }
    }
   ]
@@ -5799,14 +6503,17 @@
   "bondWith": [
    "Boss"
   ],
+  "intensity": "notable",
+  "mood": "hard",
   "choices": [
    {
     "text": "Go in now",
     "outcome": "It works out, barely. Your boss is relieved and furious.",
     "effects": {
      "karma": 3,
-     "stress": 6,
-     "bond": -3
+     "stress": 7,
+     "bond": -3,
+     "happiness": 1
     }
    },
    {
@@ -5814,7 +6521,9 @@
     "outcome": "Backup arrives fast. Everyone gets out safely.",
     "effects": {
      "discipline": 3,
-     "performance": 3
+     "performance": 3,
+     "happiness": -1,
+     "stress": -1
     }
    }
   ]
@@ -5830,13 +6539,16 @@
    "job",
    "field_public"
   ],
+  "intensity": "notable",
+  "mood": "hard",
   "choices": [
    {
     "text": "Say no",
     "outcome": "Your friend sulks, but your record stays spotless.",
     "effects": {
      "karma": 4,
-     "happiness": -2
+     "happiness": -1,
+     "stress": 1
     }
    },
    {
@@ -5844,8 +6556,9 @@
     "outcome": "Your friend is grateful. Someone in the office noticed.",
     "effects": {
      "karma": -5,
-     "happiness": 2,
-     "performance": -3
+     "happiness": 1,
+     "performance": -3,
+     "stress": -1
     }
    }
   ]
@@ -5864,20 +6577,23 @@
   "bondWith": [
    "Boss"
   ],
+  "intensity": "everyday",
+  "mood": "hard",
   "choices": [
    {
     "text": "Listen patiently",
     "outcome": "By the end they are calm, and you have learned something.",
     "effects": {
      "karma": 3,
-     "stress": 3
+     "stress": 4,
+     "happiness": 1
     }
    },
    {
     "text": "Send them to your boss",
     "outcome": "Your boss deals with it and remembers who sent them.",
     "effects": {
-     "stress": -2,
+     "stress": -3,
      "bond": -4
     }
    }
@@ -5927,13 +6643,17 @@
   "bondWith": [
    "Boss"
   ],
+  "intensity": "everyday",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Use it to ask for a raise",
     "outcome": "Your boss bumps your bonus and gives you a long look.",
     "effects": {
      "money": 1500,
-     "bond": -3
+     "bond": -3,
+     "happiness": -1,
+     "stress": -1
     }
    },
    {
@@ -5941,7 +6661,9 @@
     "outcome": "Your boss hears about it and appreciates your loyalty.",
     "effects": {
      "bond": 6,
-     "karma": 2
+     "karma": 2,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -5957,6 +6679,8 @@
    "job",
    "field_research"
   ],
+  "intensity": "dramatic",
+  "mood": "hard",
   "choices": [
    {
     "text": "Tell the team",
@@ -5964,7 +6688,8 @@
     "effects": {
      "karma": 5,
      "smarts": 2,
-     "stress": 4
+     "stress": 5,
+     "happiness": 1
     }
    },
    {
@@ -5972,7 +6697,9 @@
     "outcome": "The paper is neat and tidy. Your conscience is not.",
     "effects": {
      "karma": -6,
-     "performance": 4
+     "performance": 4,
+     "happiness": -1,
+     "stress": -1
     }
    }
   ]
@@ -6019,13 +6746,17 @@
    "job",
    "field_trades"
   ],
+  "intensity": "notable",
+  "mood": "hard",
   "choices": [
    {
     "text": "Do it properly",
     "outcome": "It takes longer, and it will last fifty years.",
     "effects": {
      "karma": 4,
-     "discipline": 2
+     "discipline": 2,
+     "happiness": 1,
+     "stress": 1
     }
    },
    {
@@ -6034,7 +6765,8 @@
     "effects": {
      "karma": -4,
      "performance": 2,
-     "stress": 2
+     "stress": 1,
+     "happiness": -1
     }
    }
   ]
@@ -6081,22 +6813,26 @@
    "job",
    "field_food"
   ],
+  "intensity": "notable",
+  "mood": "hard",
   "choices": [
    {
     "text": "Remake it with a smile",
     "outcome": "They leave a huge tip and a terrible review.",
     "effects": {
      "karma": 3,
-     "stress": 4,
-     "money": 60
+     "stress": 5,
+     "money": 60,
+     "happiness": 1
     }
    },
    {
     "text": "Ask them to leave",
     "outcome": "The kitchen cheers. The owner is less sure.",
     "effects": {
-     "happiness": 3,
-     "bond": -2
+     "happiness": 2,
+     "bond": -2,
+     "stress": -1
     }
    }
   ]
@@ -6202,6 +6938,8 @@
    "job",
    "field_fitness"
   ],
+  "intensity": "notable",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Promote it",
@@ -6209,14 +6947,18 @@
     "effects": {
      "money": 1500,
      "karma": -5,
-     "fame": 2
+     "fame": 2,
+     "happiness": -1,
+     "stress": -1
     }
    },
    {
     "text": "Turn it down",
     "outcome": "You recommend water and sleep instead. Some fans respect it.",
     "effects": {
-     "karma": 4
+     "karma": 4,
+     "happiness": 1,
+     "stress": 1
     }
    }
   ]
@@ -6329,6 +7071,8 @@
   "bondWith": [
    "Boss"
   ],
+  "intensity": "notable",
+  "mood": "hard",
   "choices": [
    {
     "text": "Do it",
@@ -6336,7 +7080,9 @@
     "effects": {
      "karma": -6,
      "bond": 6,
-     "performance": 4
+     "performance": 4,
+     "happiness": -1,
+     "stress": -1
     }
    },
    {
@@ -6345,7 +7091,8 @@
     "effects": {
      "karma": 2,
      "bond": -6,
-     "stress": 4
+     "stress": 5,
+     "happiness": 1
     }
    }
   ]
@@ -6392,14 +7139,17 @@
    "job"
   ],
   "about": "rival",
+  "intensity": "dramatic",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Confront {first} in private",
     "outcome": "You told {first} you noticed. They went quiet, then pink. It won’t happen again, but the air between you is colder.",
     "effects": {
      "bond": -6,
-     "stress": 4,
-     "performance": 3
+     "stress": 3,
+     "performance": 3,
+     "happiness": -1
     }
    },
    {
@@ -6416,7 +7166,9 @@
     "outcome": "Over a long lunch you agreed there was room for both of you. {first} seemed relieved.",
     "effects": {
      "bond": 22,
-     "karma": 3
+     "karma": 3,
+     "happiness": 1,
+     "stress": 1
     },
     "forget": "rival",
     "remember": "ally",
@@ -6435,6 +7187,8 @@
    "job"
   ],
   "about": "rival",
+  "intensity": "dramatic",
+  "mood": "hard",
   "choices": [
    {
     "text": "Help quietly",
@@ -6442,7 +7196,8 @@
     "effects": {
      "bond": 25,
      "karma": 5,
-     "stress": 4
+     "stress": 5,
+     "happiness": 1
     },
     "forget": "rival",
     "remember": "ally",
@@ -6453,7 +7208,9 @@
     "outcome": "You kept your head down while {first} struggled. Your own numbers looked very good by comparison.",
     "effects": {
      "performance": 6,
-     "karma": -5
+     "karma": -5,
+     "happiness": -1,
+     "stress": -1
     }
    },
    {
@@ -6479,13 +7236,16 @@
    "job"
   ],
   "about": "ally",
+  "intensity": "notable",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Ask {first} to vouch for you",
     "outcome": "{first} spoke up for you without hesitating. The boss started looking at you differently.",
     "effects": {
      "performance": 10,
-     "bond": 4
+     "bond": 4,
+     "karma": -1
     }
    },
    {
@@ -6494,7 +7254,8 @@
     "effects": {
      "performance": 6,
      "bond": 8,
-     "happiness": 3
+     "happiness": 3,
+     "stress": 3
     }
    }
   ]
@@ -6510,6 +7271,8 @@
    "job"
   ],
   "about": "rival",
+  "intensity": "dramatic",
+  "mood": "hard",
   "choices": [
    {
     "text": "Congratulate them properly",
@@ -6517,7 +7280,8 @@
     "effects": {
      "karma": 4,
      "bond": 12,
-     "happiness": -2
+     "happiness": -1,
+     "stress": 1
     }
    },
    {
@@ -6526,7 +7290,8 @@
     "effects": {
      "performance": 5,
      "smarts": 2,
-     "stress": 3
+     "stress": 2,
+     "happiness": -1
     }
    },
    {
@@ -6534,7 +7299,7 @@
     "outcome": "You were short with everyone for days. Nobody said anything, which was worse.",
     "effects": {
      "happiness": -5,
-     "stress": 5,
+     "stress": -3,
      "bond": -5
     }
    }
@@ -6548,6 +7313,8 @@
   "minAge": 18,
   "weight": 2,
   "about": "covered",
+  "intensity": "dramatic",
+  "mood": "hard",
   "choices": [
    {
     "text": "Spend the weekend lifting boxes",
@@ -6555,8 +7322,9 @@
     "effects": {
      "bond": 12,
      "karma": 4,
-     "stress": 4,
-     "health": -1
+     "stress": 5,
+     "health": -1,
+     "happiness": 1
     },
     "remember": "ally"
    },
@@ -6573,7 +7341,9 @@
     "outcome": "You said you were busy. {first} said it was fine. It didn’t sound fine.",
     "effects": {
      "bond": -18,
-     "karma": -4
+     "karma": -4,
+     "happiness": -1,
+     "stress": -1
     },
     "forget": "covered"
    }
@@ -6587,6 +7357,8 @@
   "minAge": 18,
   "weight": 2,
   "about": "wronged",
+  "intensity": "dramatic",
+  "mood": "hard",
   "choices": [
    {
     "text": "Apologize and share the credit",
@@ -6594,7 +7366,9 @@
     "effects": {
      "bond": 22,
      "karma": 6,
-     "performance": -4
+     "performance": -4,
+     "happiness": 1,
+     "stress": 1
     },
     "remember": "mended"
    },
@@ -6604,7 +7378,9 @@
     "effects": {
      "bond": -15,
      "karma": -4,
-     "stress": 5
+     "stress": 4,
+     "performance": 4,
+     "happiness": -1
     },
     "next": "wronged_payback"
    },
@@ -6631,6 +7407,8 @@
    "job"
   ],
   "about": "wronged",
+  "intensity": "dramatic",
+  "mood": "hard",
   "choices": [
    {
     "text": "Let it go",
@@ -6638,7 +7416,8 @@
     "effects": {
      "performance": -6,
      "karma": 3,
-     "happiness": -2
+     "happiness": -1,
+     "stress": 1
     },
     "remember": "mended"
    },
@@ -6648,7 +7427,8 @@
     "effects": {
      "performance": 4,
      "bond": -10,
-     "stress": 6
+     "stress": 5,
+     "happiness": -1
     }
    }
   ]
@@ -6782,13 +7562,16 @@
    "followup"
   ],
   "about": "formerCoworker",
+  "intensity": "dramatic",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Cash out",
     "outcome": "You sold your share for more than twice what you put in. {first} bought the first round.",
     "effects": {
      "money": 11000,
-     "happiness": 5
+     "happiness": 5,
+     "bond": -4
     }
    },
    {
@@ -6797,7 +7580,8 @@
     "effects": {
      "money": 4000,
      "bond": 10,
-     "happiness": 4
+     "happiness": 4,
+     "stress": 2
     }
    }
   ]
@@ -6810,14 +7594,17 @@
   "minAge": 14,
   "weight": 2,
   "about": "closeFriend",
+  "intensity": "notable",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Help pack and plan visits",
     "outcome": "You filled their car with boxes and your calendar with visits. It still felt like a small ending.",
     "effects": {
      "bond": 8,
-     "happiness": -2,
-     "karma": 2
+     "happiness": -1,
+     "karma": 2,
+     "stress": 1
     }
    },
    {
@@ -6825,8 +7612,9 @@
     "outcome": "Everyone came. {first} cried during the toast and blamed the onions.",
     "effects": {
      "bond": 10,
-     "happiness": 4,
-     "money": -300
+     "happiness": 3,
+     "money": -300,
+     "stress": -1
     }
    },
    {
@@ -6834,7 +7622,8 @@
     "outcome": "You asked. {first} hugged you and went anyway.",
     "effects": {
      "bond": 2,
-     "happiness": -4
+     "happiness": -4,
+     "stress": -3
     }
    }
   ]
@@ -6847,14 +7636,16 @@
   "minAge": 21,
   "weight": 2,
   "about": "closeFriend",
+  "intensity": "dramatic",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Make them laugh",
     "outcome": "Your story about the camping trip brought the house down. {first} is still laughing.",
     "effects": {
      "bond": 10,
-     "happiness": 5,
-     "stress": 3
+     "happiness": 4,
+     "stress": 2
     }
    },
    {
@@ -6862,7 +7653,9 @@
     "outcome": "You kept it short and true. Half the room reached for tissues.",
     "effects": {
      "bond": 12,
-     "karma": 3
+     "karma": 3,
+     "happiness": 1,
+     "stress": 1
     }
    },
    {
@@ -6883,13 +7676,16 @@
   "minAge": 14,
   "weight": 2,
   "about": "fadingFriend",
+  "intensity": "dramatic",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Call them right away",
     "outcome": "You talked for two hours. It was like no time had passed at all.",
     "effects": {
      "bond": 22,
-     "happiness": 4
+     "happiness": 4,
+     "stress": 2
     },
     "remember": "mended"
    },
@@ -6898,7 +7694,7 @@
     "outcome": "You set a date. It took three tries, but you finally shared a meal and a lot of catching up.",
     "effects": {
      "bond": 16,
-     "happiness": 3,
+     "happiness": 5,
      "money": -40
     }
    },
@@ -6906,7 +7702,8 @@
     "text": "Leave it unanswered",
     "outcome": "You meant to reply. You didn’t.",
     "effects": {
-     "bond": -10
+     "bond": -10,
+     "stress": -2
     }
    }
   ]
@@ -6919,13 +7716,16 @@
   "minAge": 18,
   "weight": 2,
   "about": "ex",
+  "intensity": "notable",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Sit down for a coffee",
     "outcome": "You caught up for an hour. Whatever went wrong between you feels further away now.",
     "effects": {
      "happiness": 3,
-     "bond": 10
+     "bond": 10,
+     "stress": 2
     }
    },
    {
@@ -6934,7 +7734,8 @@
     "effects": {
      "smarts": 2,
      "stress": -3,
-     "bond": 5
+     "bond": 5,
+     "happiness": -2
     }
    },
    {
@@ -7020,14 +7821,17 @@
   "minAge": 25,
   "weight": 2,
   "about": "agingParent",
+  "intensity": "dramatic",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Move them in with you",
     "outcome": "It’s crowded and sometimes tense, but there’s someone humming in the kitchen in the morning now.",
     "effects": {
      "bond": 16,
-     "stress": 10,
-     "karma": 5
+     "stress": 11,
+     "karma": 5,
+     "happiness": 1
     }
    },
    {
@@ -7036,7 +7840,8 @@
     "effects": {
      "money": -6000,
      "bond": 6,
-     "stress": -2
+     "stress": -3,
+     "happiness": -1
     }
    },
    {
@@ -7185,6 +7990,8 @@
   "minAge": 18,
   "weight": 2,
   "about": "sibling",
+  "intensity": "notable",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Lend the money",
@@ -7200,7 +8007,8 @@
     "outcome": "You spent an evening with spreadsheets and takeout. It was more useful than money.",
     "effects": {
      "bond": 5,
-     "smarts": 2
+     "smarts": 2,
+     "stress": 3
     }
    },
    {
@@ -7223,13 +8031,16 @@
    "followup"
   ],
   "about": "sibling",
+  "intensity": "dramatic",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Take it, with thanks",
     "outcome": "You took the envelope and the hug that came with it.",
     "effects": {
      "money": 4300,
-     "bond": 5
+     "bond": 5,
+     "happiness": 2
     }
    },
    {
@@ -7238,7 +8049,8 @@
     "effects": {
      "bond": 15,
      "karma": 4,
-     "happiness": 3
+     "happiness": 3,
+     "stress": 3
     }
    }
   ]
@@ -7282,6 +8094,8 @@
   "minAge": 20,
   "weight": 2,
   "about": "covered",
+  "intensity": "dramatic",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Take them out for dinner",
@@ -7289,7 +8103,9 @@
     "effects": {
      "bond": 10,
      "money": -80,
-     "karma": 3
+     "karma": 3,
+     "happiness": -1,
+     "stress": -1
     }
    },
    {
@@ -7298,7 +8114,8 @@
     "effects": {
      "bond": 14,
      "karma": 5,
-     "stress": 3
+     "stress": 4,
+     "happiness": 1
     }
    }
   ]
@@ -7429,13 +8246,15 @@
    "laidoff",
    "jobless"
   ],
+  "intensity": "notable",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Unpack it and move on",
     "outcome": "The mug went in the cupboard and the plant went on the windowsill. Somehow the room feels lighter.",
     "effects": {
-     "happiness": 4,
-     "stress": -4,
+     "happiness": 3,
+     "stress": -5,
      "discipline": 2
     }
    },
@@ -7443,7 +8262,7 @@
     "text": "Throw it all out",
     "outcome": "Into the recycling it went, badge and all. It felt good for about a minute.",
     "effects": {
-     "stress": -2,
+     "stress": -6,
      "happiness": -2
     }
    },
@@ -7451,8 +8270,9 @@
     "text": "Call a friend from work",
     "outcome": "You called someone from the old team. You laughed about the coffee machine for an hour.",
     "effects": {
-     "happiness": 3,
-     "stress": -3
+     "happiness": 4,
+     "stress": -2,
+     "karma": 1
     }
    }
   ]
@@ -7506,6 +8326,8 @@
    "laidoff",
    "partner"
   ],
+  "intensity": "notable",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Say how you really feel",
@@ -7521,7 +8343,8 @@
     "outcome": "You said you were fine. Neither of you believed it, and the silence came back.",
     "effects": {
      "bond": -4,
-     "stress": 5
+     "stress": 5,
+     "happiness": 3
     }
    },
    {
@@ -7546,14 +8369,17 @@
    "job"
   ],
   "about": "rival",
+  "intensity": "notable",
+  "mood": "mixed",
   "choices": [
    {
     "text": "Raise a glass to {first}",
     "outcome": "You made a short toast and meant most of it. {first} looked surprised, then grateful.",
     "effects": {
      "karma": 4,
-     "happiness": -2,
-     "bond": 6
+     "happiness": -1,
+     "bond": 6,
+     "stress": 1
     }
    },
    {
@@ -7561,15 +8387,16 @@
     "outcome": "You stayed at your desk while the laughter carried down the hall. Your report is excellent.",
     "effects": {
      "performance": 5,
-     "stress": 4,
-     "discipline": 2
+     "stress": 3,
+     "discipline": 2,
+     "happiness": -1
     }
    },
    {
     "text": "Ask {first} for advice",
     "outcome": "You asked {first} what made the difference. The answer was useful, and the rivalry cooled.",
     "effects": {
-     "smarts": 2,
+     "smarts": 4,
      "bond": 4
     },
     "remember": "ally",
@@ -7587,6 +8414,8 @@
    "passedover",
    "job"
   ],
+  "intensity": "notable",
+  "mood": "hard",
   "choices": [
    {
     "text": "Ask for honest feedback",
@@ -7602,7 +8431,8 @@
     "outcome": "You said nothing and carried on. The question sits with you on the drive home.",
     "effects": {
      "stress": 2,
-     "happiness": -3
+     "happiness": -3,
+     "performance": 3
     }
    },
    {
@@ -7663,13 +8493,16 @@
   "requires": [
    "jobless"
   ],
+  "intensity": "notable",
+  "mood": "hopeful",
   "choices": [
    {
     "text": "Build a routine",
     "outcome": "Up at seven, a walk, then applications until lunch. The days have a shape again.",
     "effects": {
      "discipline": 5,
-     "happiness": 2
+     "happiness": 2,
+     "health": 1
     }
    },
    {
@@ -7678,7 +8511,8 @@
     "effects": {
      "happiness": 3,
      "health": -3,
-     "discipline": -3
+     "discipline": -3,
+     "stress": -5
     }
    },
    {
@@ -7687,7 +8521,8 @@
     "effects": {
      "karma": 5,
      "happiness": 3,
-     "smarts": 1
+     "smarts": 1,
+     "stress": 2
     }
    }
   ]
@@ -7738,6 +8573,8 @@
   "requires": [
    "jobless"
   ],
+  "intensity": "notable",
+  "mood": "hard",
   "choices": [
    {
     "text": "Answer honestly",
@@ -7752,7 +8589,7 @@
     "text": "Change the subject",
     "outcome": "You asked about their garden instead. It worked, but the question hung in the air.",
     "effects": {
-     "stress": 3
+     "stress": -2
     }
    },
    {
@@ -7772,6 +8609,7 @@
   "description": "A letter arrived with the national crest on it. With the war on, you have been called up to serve.",
   "category": "Community",
   "minAge": 18,
+  "maxAge": 50,
   "weight": 12,
   "requires": [
    "wartime",
@@ -7794,8 +8632,8 @@
     "text": "Refuse on principle",
     "outcome": "You stated your objection before a panel. They let you do community work instead, though not everyone forgave you.",
     "effects": {
-     "stress": 10,
-     "happiness": -6,
+     "stress": 11,
+     "happiness": -5,
      "karma": 5
     }
    },
@@ -7804,12 +8642,11 @@
     "outcome": "You spent your savings on a way out and kept your head down. The road abroad is open now, if you choose to take it (see Relocation).",
     "effects": {
      "money": -3000,
-     "stress": 12,
-     "happiness": -5
+     "stress": 8,
+     "happiness": -6
     }
    }
-  ],
-  "maxAge": 50
+  ]
  },
  {
   "id": "sibling_called_up",
@@ -7867,9 +8704,10 @@
     "outcome": "Weeks of weekends, borrowed tools and sore hands. It is not perfect, but it is yours again.",
     "effects": {
      "money": -3000,
-     "stress": 10,
+     "stress": 9,
      "discipline": 5,
-     "health": -3
+     "health": -3,
+     "happiness": -1
     }
    },
    {
@@ -7878,15 +8716,16 @@
     "effects": {
      "money": -1200,
      "stress": 14,
-     "happiness": -6
+     "happiness": -6,
+     "health": 2
     }
    },
    {
     "text": "Stay with family for a while",
     "outcome": "You slept on a fold-out bed and ate dinners you didn’t cook. It was cramped and kind.",
     "effects": {
-     "happiness": -5,
-     "stress": 6,
+     "happiness": -4,
+     "stress": 7,
      "karma": 2
     }
    }
@@ -7911,7 +8750,8 @@
     "effects": {
      "stress": 8,
      "discipline": 4,
-     "happiness": -4
+     "happiness": -4,
+     "smarts": 1
     }
    },
    {
@@ -8013,7 +8853,8 @@
      "stress": 6,
      "karma": 3,
      "happiness": 2,
-     "health": -2
+     "health": -2,
+     "fame": 1
     }
    }
   ]
@@ -8097,7 +8938,8 @@
     "effects": {
      "stress": 12,
      "happiness": -8,
-     "health": -3
+     "health": -3,
+     "discipline": 3
     }
    }
   ]
@@ -8145,6 +8987,7 @@
   "description": "With the war over, new businesses are opening everywhere. Someone wants to hire you.",
   "category": "Career",
   "minAge": 18,
+  "maxAge": 70,
   "weight": 12,
   "requires": [
    "peacetime",
@@ -8158,8 +9001,8 @@
     "outcome": "The pay is good and the office smells of fresh paint. Everything feels possible.",
     "effects": {
      "money": 2500,
-     "happiness": 6,
-     "stress": 2
+     "happiness": 5,
+     "stress": 1
     }
    },
    {
@@ -8168,11 +9011,11 @@
     "effects": {
      "money": 1000,
      "karma": 6,
-     "happiness": 6
+     "happiness": 7,
+     "stress": 1
     }
    }
-  ],
-  "maxAge": 70
+  ]
  },
  {
   "id": "boom_side_work",
@@ -8226,9 +9069,9 @@
     "text": "Volunteer",
     "outcome": "You handed out water to athletes from everywhere. One gave you a pin from their country.",
     "effects": {
-     "happiness": 10,
+     "happiness": 11,
      "karma": 5,
-     "stress": 2,
+     "stress": 3,
      "health": 2
     }
    },
@@ -8237,8 +9080,8 @@
     "outcome": "You saw a world record broken from the cheap seats. You’ll tell people about it for years.",
     "effects": {
      "money": -400,
-     "happiness": 14,
-     "stress": -4
+     "happiness": 13,
+     "stress": -5
     }
    },
    {
@@ -8268,17 +9111,18 @@
     "text": "Run a stall",
     "outcome": "You sold lemonade for twelve hours and made a dozen friends.",
     "effects": {
-     "happiness": 6,
+     "happiness": 7,
      "karma": 4,
-     "money": 200
+     "money": 200,
+     "stress": 4
     }
    },
    {
     "text": "Join the parade",
     "outcome": "You marched in a costume you did not choose and had the best day of the year.",
     "effects": {
-     "happiness": 8,
-     "stress": -4,
+     "happiness": 7,
+     "stress": -5,
      "looks": 1
     }
    }
@@ -8301,18 +9145,19 @@
     "text": "Dance until late",
     "outcome": "You danced with strangers under strings of lights until the band packed up.",
     "effects": {
-     "happiness": 8,
-     "stress": -5,
-     "health": 1
+     "happiness": 7,
+     "stress": -6,
+     "health": -1
     }
    },
    {
     "text": "Help cook",
     "outcome": "You stirred a pot the size of a bathtub with an old man who told terrible jokes.",
     "effects": {
-     "happiness": 6,
+     "happiness": 7,
      "karma": 4,
-     "smarts": 1
+     "smarts": 1,
+     "stress": 3
     }
    }
   ]
@@ -8336,7 +9181,8 @@
     "effects": {
      "happiness": 12,
      "stress": -8,
-     "karma": 3
+     "karma": 3,
+     "money": -200
     }
    },
    {
@@ -8394,7 +9240,9 @@
   "requires": [
    "region_english_speaking"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Write your name with a sparkler",
@@ -8457,6 +9305,7 @@
   "requires": [
    "region_hispanic"
   ],
+  "intensity": "dramatic",
   "mood": "hopeful",
   "choices": [
    {
@@ -8465,7 +9314,7 @@
     "effects": {
      "happiness": 6,
      "karma": 3,
-     "stress": -2
+     "stress": 1
     }
    },
    {
@@ -8521,6 +9370,7 @@
   "requires": [
    "region_lusophone"
   ],
+  "intensity": "dramatic",
   "mood": "hopeful",
   "choices": [
    {
@@ -8529,7 +9379,8 @@
     "effects": {
      "happiness": 8,
      "discipline": 3,
-     "stress": -4
+     "stress": -4,
+     "health": -1
     }
    },
    {
@@ -8538,7 +9389,8 @@
     "effects": {
      "happiness": 7,
      "health": 1,
-     "stress": -4
+     "stress": -4,
+     "money": -20
     }
    }
   ]
@@ -8553,6 +9405,7 @@
   "requires": [
    "region_lusophone"
   ],
+  "intensity": "notable",
   "mood": "hard",
   "choices": [
    {
@@ -8569,8 +9422,8 @@
     "outcome": "You cancelled your cards and laughed about it eventually. Eventually.",
     "effects": {
      "money": -150,
-     "stress": 5,
-     "happiness": -3
+     "stress": -2,
+     "happiness": -2
     }
    }
   ]
@@ -8585,6 +9438,7 @@
   "requires": [
    "region_french"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
   "choices": [
    {
@@ -8593,7 +9447,8 @@
     "effects": {
      "discipline": 4,
      "happiness": 5,
-     "smarts": 1
+     "smarts": 1,
+     "health": -1
     }
    },
    {
@@ -8601,7 +9456,8 @@
     "outcome": "You never learned to bake, but you never missed a fresh croissant either.",
     "effects": {
      "happiness": 4,
-     "stress": -2
+     "stress": -2,
+     "money": -15
     }
    }
   ]
@@ -8616,6 +9472,7 @@
   "requires": [
    "region_french"
   ],
+  "intensity": "notable",
   "mood": "hard",
   "choices": [
    {
@@ -8631,8 +9488,8 @@
     "text": "Stay home and grumble",
     "outcome": "You complained with everyone else, which was its own kind of national sport.",
     "effects": {
-     "stress": 6,
-     "happiness": -3
+     "stress": 2,
+     "happiness": 1
     }
    }
   ]
@@ -8647,23 +9504,25 @@
   "requires": [
    "region_germanic"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
   "choices": [
    {
     "text": "Ride the carousel",
     "outcome": "You rode it twice. The second time you waved at everyone like royalty.",
     "effects": {
-     "happiness": 6,
-     "stress": -3
+     "happiness": 5,
+     "stress": -4
     }
    },
    {
     "text": "Buy a gift for someone",
     "outcome": "You found a hand-carved ornament for someone you love. They still hang it every year.",
     "effects": {
-     "happiness": 5,
+     "happiness": 6,
      "karma": 3,
-     "money": -30
+     "money": -30,
+     "stress": 1
     }
    }
   ]
@@ -8709,7 +9568,9 @@
   "requires": [
    "region_nordic"
   ],
+  "intensity": "dramatic",
   "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Dance around the pole",
@@ -8772,23 +9633,26 @@
   "requires": [
    "region_icelandic"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
   "choices": [
    {
     "text": "Try the shark",
     "outcome": "You ate it and kept a straight face. The table cheered.",
     "effects": {
-     "happiness": 5,
+     "happiness": 6,
      "karma": 1,
-     "looks": 1
+     "looks": 1,
+     "health": -2,
+     "stress": 1
     }
    },
    {
     "text": "Lead a song",
     "outcome": "You don’t know all the words, but nobody else does either.",
     "effects": {
-     "happiness": 7,
-     "stress": -3
+     "happiness": 6,
+     "stress": -4
     }
    }
   ]
@@ -8803,6 +9667,7 @@
   "requires": [
    "region_icelandic"
   ],
+  "intensity": "notable",
   "mood": "mixed",
   "choices": [
    {
@@ -8810,7 +9675,8 @@
     "outcome": "From a safe distance, it was the most beautiful thing you have ever seen.",
     "effects": {
      "happiness": 5,
-     "stress": 2
+     "stress": 2,
+     "health": -1
     }
    },
    {
@@ -8818,7 +9684,8 @@
     "outcome": "You stayed home with the windows shut until the wind changed.",
     "effects": {
      "stress": 5,
-     "happiness": -3
+     "happiness": -3,
+     "health": 2
     }
    }
   ]
@@ -8834,23 +9701,27 @@
    "region_italian",
    "grandparent"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
   "choices": [
    {
     "text": "Ask for the recipe",
     "outcome": "Nonna said it couldn’t be written down, then wrote it down for you anyway.",
     "effects": {
-     "happiness": 6,
+     "happiness": 7,
      "smarts": 1,
-     "karma": 2
+     "karma": 2,
+     "health": -1,
+     "stress": 1
     }
    },
    {
     "text": "Take a nap on the sofa",
     "outcome": "You slept through the arguing about football. It was glorious.",
     "effects": {
-     "happiness": 4,
-     "stress": -5
+     "happiness": 5,
+     "stress": -6,
+     "discipline": -2
     }
    }
   ]
@@ -8896,6 +9767,7 @@
   "requires": [
    "region_greek"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
   "choices": [
    {
@@ -8912,7 +9784,8 @@
     "outcome": "Just your closest family and a cake. It was exactly enough.",
     "effects": {
      "happiness": 5,
-     "stress": -3
+     "stress": -3,
+     "health": 1
     }
    }
   ]
@@ -9023,7 +9896,9 @@
   "requires": [
    "region_west_slavic_baltic"
   ],
+  "intensity": "dramatic",
   "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Join the choir",
@@ -9054,6 +9929,7 @@
   "requires": [
    "region_west_slavic_baltic"
   ],
+  "intensity": "dramatic",
   "mood": "hard",
   "choices": [
    {
@@ -9061,17 +9937,19 @@
     "outcome": "You filled sandbags until midnight beside people you had never met.",
     "effects": {
      "karma": 6,
-     "stress": 6,
-     "health": -3
+     "stress": 7,
+     "health": -3,
+     "happiness": 1
     }
    },
    {
     "text": "Move things upstairs",
     "outcome": "You carried everything you could to the upper floor. The cellar was lost.",
     "effects": {
-     "stress": 7,
+     "stress": 6,
      "money": -200,
-     "discipline": 2
+     "discipline": 2,
+     "happiness": -1
     }
    }
   ]
@@ -9086,6 +9964,7 @@
   "requires": [
    "region_south_slavic"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
   "choices": [
    {
@@ -9094,7 +9973,8 @@
     "effects": {
      "happiness": 6,
      "karma": 2,
-     "smarts": 1
+     "smarts": 1,
+     "stress": 2
     }
    },
    {
@@ -9103,7 +9983,8 @@
     "effects": {
      "happiness": 5,
      "stress": -3,
-     "smarts": 1
+     "smarts": 1,
+     "health": -1
     }
    }
   ]
@@ -9118,6 +9999,7 @@
   "requires": [
    "region_south_slavic"
   ],
+  "intensity": "notable",
   "mood": "hard",
   "choices": [
    {
@@ -9134,7 +10016,8 @@
     "outcome": "You looked up jobs abroad every evening. Thinking about it was exhausting.",
     "effects": {
      "stress": 6,
-     "happiness": -4
+     "happiness": -4,
+     "smarts": 2
     }
    }
   ]
@@ -9149,7 +10032,9 @@
   "requires": [
    "region_albanian"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Bake ballokume",
@@ -9181,6 +10066,7 @@
   "requires": [
    "region_albanian"
   ],
+  "intensity": "notable",
   "mood": "mixed",
   "choices": [
    {
@@ -9189,7 +10075,8 @@
     "effects": {
      "happiness": -2,
      "karma": 3,
-     "stress": 2
+     "stress": 2,
+     "discipline": 2
     }
    },
    {
@@ -9277,7 +10164,9 @@
   "requires": [
    "region_romanian"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Make charms for your friends",
@@ -9308,6 +10197,7 @@
    "region_romanian",
    "grandparent"
   ],
+  "intensity": "notable",
   "mood": "mixed",
   "choices": [
    {
@@ -9316,15 +10206,16 @@
     "effects": {
      "discipline": 4,
      "karma": 2,
-     "stress": 3
+     "stress": 4,
+     "happiness": 1
     }
    },
    {
     "text": "Stay by the stove",
     "outcome": "Stories, soup and cards by the stove for four days.",
     "effects": {
-     "happiness": 3,
-     "stress": 2
+     "happiness": 2,
+     "stress": 1
     }
    }
   ]
@@ -9339,15 +10230,17 @@
   "requires": [
    "region_arabic"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
   "choices": [
    {
     "text": "Bring a dish of your own",
     "outcome": "Your dish was gone in minutes. The neighbours asked for the recipe.",
     "effects": {
-     "happiness": 6,
+     "happiness": 7,
      "karma": 4,
-     "money": -20
+     "money": -20,
+     "stress": 1
     }
    },
    {
@@ -9356,7 +10249,8 @@
     "effects": {
      "happiness": 5,
      "karma": 3,
-     "discipline": 1
+     "discipline": 2,
+     "stress": -1
     }
    }
   ]
@@ -9403,23 +10297,25 @@
   "requires": [
    "region_turkic"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
   "choices": [
    {
     "text": "Jump over the fire",
     "outcome": "You cleared it in one leap and left the old year behind you.",
     "effects": {
-     "happiness": 7,
-     "stress": -3
+     "happiness": 6,
+     "stress": -4
     }
    },
    {
     "text": "Visit every relative",
     "outcome": "Twelve houses, twelve plates of sweets. You couldn’t move by evening.",
     "effects": {
-     "happiness": 5,
+     "happiness": 6,
      "karma": 3,
-     "health": -1
+     "health": -1,
+     "stress": 1
     }
    }
   ]
@@ -9434,22 +10330,25 @@
   "requires": [
    "region_turkic"
   ],
+  "intensity": "notable",
   "mood": "hard",
   "choices": [
    {
     "text": "Sleep in the park",
     "outcome": "The whole neighbourhood slept outside under blankets for two nights.",
     "effects": {
-     "stress": 7,
-     "happiness": -3
+     "stress": 8,
+     "happiness": -2,
+     "karma": 2
     }
    },
    {
     "text": "Pack an emergency bag",
     "outcome": "You packed water, a torch and copies of everything. Being ready helped.",
     "effects": {
-     "stress": 3,
-     "discipline": 4
+     "stress": 2,
+     "discipline": 4,
+     "happiness": -1
     }
    }
   ]
@@ -9496,6 +10395,7 @@
   "requires": [
    "region_persian"
   ],
+  "intensity": "dramatic",
   "mood": "hard",
   "choices": [
    {
@@ -9503,7 +10403,9 @@
     "outcome": "You filled bottles at night and planned every wash. It became a routine.",
     "effects": {
      "discipline": 4,
-     "stress": 5
+     "stress": 4,
+     "smarts": 1,
+     "happiness": -1
     }
    },
    {
@@ -9511,8 +10413,7 @@
     "outcome": "You lent your big water barrel to the family next door.",
     "effects": {
      "karma": 5,
-     "stress": 5,
-     "happiness": -1
+     "stress": 6
     }
    }
   ]
@@ -9527,7 +10428,9 @@
   "requires": [
    "region_hebrew"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Decorate it",
@@ -9558,6 +10461,7 @@
   "requires": [
    "region_hebrew"
   ],
+  "intensity": "dramatic",
   "mood": "hard",
   "choices": [
    {
@@ -9573,7 +10477,8 @@
     "outcome": "You kept the windows shut and the fan on, and watched the news too much.",
     "effects": {
      "stress": 6,
-     "happiness": -3
+     "happiness": -3,
+     "health": 2
     }
    }
   ]
@@ -9588,13 +10493,14 @@
   "requires": [
    "region_south_asian"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
   "choices": [
    {
     "text": "Draw the rangoli",
     "outcome": "You drew a coloured-powder pattern by the door. Your aunt said it was the best on the street.",
     "effects": {
-     "happiness": 6,
+     "happiness": 7,
      "looks": 1,
      "stress": -2
     }
@@ -9603,8 +10509,10 @@
     "text": "Hand out sweets to the neighbours",
     "outcome": "You came home with an empty box and a full heart.",
     "effects": {
-     "happiness": 5,
-     "karma": 4
+     "happiness": 6,
+     "karma": 4,
+     "money": -20,
+     "stress": 1
     }
    }
   ]
@@ -9619,15 +10527,17 @@
   "requires": [
    "region_south_asian"
   ],
+  "intensity": "dramatic",
   "mood": "hard",
   "choices": [
    {
     "text": "Wade through anyway",
     "outcome": "You arrived soaked and proud. Half the street stayed home.",
     "effects": {
-     "discipline": 4,
+     "discipline": 6,
      "health": -2,
-     "stress": 3
+     "stress": 2,
+     "happiness": -1
     }
    },
    {
@@ -9635,8 +10545,9 @@
     "outcome": "You passed buckets with the shopkeeper’s family until dark.",
     "effects": {
      "karma": 6,
-     "stress": 4,
-     "health": -2
+     "stress": 5,
+     "health": -2,
+     "happiness": 1
     }
    }
   ]
@@ -9652,14 +10563,15 @@
    "region_chinese",
    "grandparent"
   ],
+  "intensity": "dramatic",
   "mood": "hopeful",
   "choices": [
    {
     "text": "Fold dumplings with Grandma",
     "outcome": "Yours were the ugliest, and you found the lucky coin in one of them.",
     "effects": {
-     "happiness": 7,
-     "stress": -3,
+     "happiness": 8,
+     "stress": -2,
      "karma": 1
     }
    },
@@ -9667,8 +10579,10 @@
     "text": "Watch the lion dance",
     "outcome": "The lion came right up to you and blinked. You laughed so hard you cried.",
     "effects": {
-     "happiness": 6,
-     "stress": -3
+     "happiness": 7,
+     "stress": -4,
+     "smarts": 1,
+     "money": -10
     }
    }
   ]
@@ -9717,6 +10631,7 @@
   "requires": [
    "region_japanese"
   ],
+  "intensity": "dramatic",
   "mood": "hopeful",
   "choices": [
    {
@@ -9725,7 +10640,8 @@
     "effects": {
      "happiness": 6,
      "discipline": 2,
-     "stress": -3
+     "stress": -3,
+     "health": -1
     }
    },
    {
@@ -9733,7 +10649,8 @@
     "outcome": "The lanterns lit the petals pink. It felt like walking through a painting.",
     "effects": {
      "happiness": 7,
-     "stress": -4
+     "stress": -4,
+     "discipline": -1
     }
    }
   ]
@@ -9748,14 +10665,16 @@
   "requires": [
    "region_japanese"
   ],
+  "intensity": "dramatic",
   "mood": "hard",
   "choices": [
    {
     "text": "Tape the windows and wait",
     "outcome": "You sat up listening to the wind with a torch and a bag of snacks.",
     "effects": {
-     "stress": 6,
-     "discipline": 2
+     "stress": 5,
+     "discipline": 2,
+     "happiness": -1
     }
    },
    {
@@ -9763,8 +10682,9 @@
     "outcome": "You held the ladder in the rain while he tied everything down.",
     "effects": {
      "karma": 5,
-     "stress": 5,
-     "health": -2
+     "stress": 6,
+     "health": -2,
+     "happiness": 1
     }
    }
   ]
@@ -9780,14 +10700,14 @@
    "region_korean",
    "grandparent"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
   "choices": [
    {
     "text": "Make songpyeon",
     "outcome": "Your half-moon rice cakes came out lopsided. Your grandmother said that means a pretty future.",
     "effects": {
-     "happiness": 6,
-     "stress": -2,
+     "happiness": 7,
      "looks": 1
     }
    },
@@ -9795,8 +10715,10 @@
     "text": "Play yut with the cousins",
     "outcome": "You won the stick game three times and gloated all evening.",
     "effects": {
-     "happiness": 6,
-     "stress": -3
+     "happiness": 5,
+     "stress": -4,
+     "karma": -1,
+     "health": 1
     }
    }
   ]
@@ -9845,7 +10767,9 @@
   "requires": [
    "region_vietnamese"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Wrap bánh chưng",
@@ -9911,22 +10835,25 @@
    "region_southeast_asian",
    "grandparent"
   ],
+  "intensity": "dramatic",
   "mood": "hopeful",
   "choices": [
    {
     "text": "Arm yourself with a water gun",
     "outcome": "You soaked strangers, and strangers soaked you. It was the best afternoon of the year.",
     "effects": {
-     "happiness": 8,
-     "stress": -4
+     "happiness": 7,
+     "stress": -5,
+     "health": -1
     }
    },
    {
     "text": "Pour water over the elders’ hands",
     "outcome": "You poured scented water gently over your grandparents’ hands for luck. They blessed you.",
     "effects": {
-     "happiness": 5,
-     "karma": 4
+     "happiness": 6,
+     "karma": 4,
+     "stress": 1
     }
    }
   ]
@@ -9973,7 +10900,9 @@
   "requires": [
    "region_west_african"
   ],
+  "intensity": "dramatic",
   "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Dance with the drummers",
@@ -10067,6 +10996,7 @@
   "requires": [
    "region_east_african"
   ],
+  "intensity": "dramatic",
   "mood": "hard",
   "choices": [
    {
@@ -10075,7 +11005,8 @@
     "effects": {
      "discipline": 5,
      "health": -2,
-     "stress": 4
+     "stress": 3,
+     "happiness": -1
     }
    },
    {
@@ -10083,8 +11014,9 @@
     "outcome": "You helped a church group buy tanks to catch the next rain.",
     "effects": {
      "karma": 6,
-     "stress": 3,
-     "smarts": 1
+     "stress": 4,
+     "smarts": 1,
+     "happiness": 1
     }
    }
   ]
@@ -10100,6 +11032,7 @@
    "region_horn_of_africa",
    "grandparent"
   ],
+  "intensity": "dramatic",
   "mood": "hopeful",
   "choices": [
    {
@@ -10108,7 +11041,8 @@
     "effects": {
      "happiness": 6,
      "stress": -4,
-     "karma": 1
+     "karma": 1,
+     "discipline": -1
     }
    },
    {
@@ -10117,7 +11051,8 @@
     "effects": {
      "happiness": 5,
      "smarts": 1,
-     "discipline": 2
+     "discipline": 2,
+     "stress": 1
     }
    }
   ]
@@ -10132,15 +11067,17 @@
   "requires": [
    "region_horn_of_africa"
   ],
+  "intensity": "dramatic",
   "mood": "hard",
   "choices": [
    {
     "text": "Bang pots to drive them off",
     "outcome": "You banged a saucepan in the fields for hours. It helped, a little.",
     "effects": {
-     "stress": 6,
+     "stress": 5,
      "karma": 2,
-     "discipline": 2
+     "discipline": 2,
+     "happiness": -1
     }
    },
    {
@@ -10149,7 +11086,8 @@
     "effects": {
      "karma": 6,
      "health": -2,
-     "stress": 4
+     "stress": 5,
+     "happiness": 1
     }
    }
   ]
@@ -10164,6 +11102,7 @@
   "requires": [
    "region_southern_african"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
   "choices": [
    {
@@ -10172,7 +11111,8 @@
     "effects": {
      "happiness": 6,
      "discipline": 2,
-     "stress": -2
+     "stress": -2,
+     "health": -1
     }
    },
    {
@@ -10227,23 +11167,24 @@
   "requires": [
    "region_pacific_islander"
   ],
+  "intensity": "dramatic",
   "mood": "hopeful",
   "choices": [
    {
     "text": "Help wrap the food",
     "outcome": "You wrapped taro and fish in leaves with the aunties, who teased you kindly.",
     "effects": {
-     "happiness": 6,
+     "happiness": 7,
      "karma": 3,
-     "stress": -2
+     "stress": 3
     }
    },
    {
     "text": "Join the dancing",
     "outcome": "You danced in front of everyone and forgot to be shy.",
     "effects": {
-     "happiness": 7,
-     "stress": -3,
+     "happiness": 6,
+     "stress": -4,
      "looks": 1
     }
    }
@@ -10292,6 +11233,7 @@
    "region_caucasus",
    "grandparent"
   ],
+  "intensity": "dramatic",
   "mood": "hopeful",
   "choices": [
    {
@@ -10300,7 +11242,7 @@
     "effects": {
      "happiness": 7,
      "karma": 2,
-     "stress": -2
+     "stress": 2
     }
    },
    {
@@ -10308,7 +11250,8 @@
     "outcome": "You joined the table songs. Your voice cracked and nobody minded.",
     "effects": {
      "happiness": 6,
-     "stress": -3
+     "stress": -3,
+     "health": -1
     }
    }
   ]
@@ -10324,6 +11267,7 @@
    "region_caucasus",
    "grandparent"
   ],
+  "intensity": "notable",
   "mood": "mixed",
   "choices": [
    {
@@ -10332,15 +11276,16 @@
     "effects": {
      "health": 2,
      "karma": 4,
-     "stress": 3
+     "stress": 4,
+     "happiness": 1
     }
    },
    {
     "text": "Call every day until it opens",
     "outcome": "You called every evening. Your grandfather told you the same story four times.",
     "effects": {
-     "happiness": 2,
-     "stress": 3,
+     "happiness": 1,
+     "stress": 2,
      "karma": 2
     }
    }
@@ -10356,7 +11301,9 @@
   "requires": [
    "region_mongolian"
   ],
+  "intensity": "notable",
   "mood": "hopeful",
+  "gift": true,
   "choices": [
    {
     "text": "Cheer the child jockeys",
@@ -10387,6 +11334,7 @@
   "requires": [
    "region_mongolian"
   ],
+  "intensity": "dramatic",
   "mood": "hard",
   "choices": [
    {
@@ -10395,7 +11343,8 @@
     "effects": {
      "karma": 6,
      "health": -3,
-     "stress": 5
+     "stress": 6,
+     "happiness": 1
     }
    },
    {
@@ -10403,7 +11352,8 @@
     "outcome": "You gathered coats and boots from the whole building.",
     "effects": {
      "karma": 5,
-     "stress": 2
+     "stress": 1,
+     "happiness": -1
     }
    }
   ]
