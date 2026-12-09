@@ -83,7 +83,8 @@ test('no generated second story', () => {
 
 test('generated stories read naturally: no article clashes', () => {
   // "A Independence Day surprise", "The the Day of the Dead dinner", "a plate of a Sunday roast".
-  const clash = /\b(?:[Aa]n?|[Tt]he|some|free) (?:the|a|an)\b|\b[Aa] [AEIOUaeiouÁÉÍÓÚÀÈÌÒÙáéíóúàèìòù]/
+  // Letters, not \b: in a name like "Graça Oliveira", \b would treat "ç" as a break and see "a O".
+  const clash = /(?<!\p{L})(?:[Aa]n?|[Tt]he|some|free) (?:the|a|an)(?!\p{L})|(?<!\p{L})[Aa] [AEIOUaeiouÁÉÍÓÚÀÈÌÒÙáéíóúàèìòù]/u
   for (const r of namingRegions.filter(r => !r.parent)) {
     const country = countryNames.find(c => countries[c].naming === r.id)!
     const l = createLife(undefined, 'Female', country)
