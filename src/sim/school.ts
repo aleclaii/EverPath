@@ -85,11 +85,23 @@ export function startClass(l: Life, teacherTitle?: string) {
   for (const friend of l.family.filter(p => p.role === 'Friend' && p.alive && Math.abs(p.age - l.age) <= 1)) {
     if (chance(0.5)) friend.groups = [...(friend.groups ?? []), 'class']
   }
+  hireTeacher(l, teacherTitle)
+}
+
+/** A new teacher for the player's class. `title` replaces the job title (Professor at university). */
+function hireTeacher(l: Life, title?: string) {
   const teacher = newcomer(l, 'Teacher', roll(26, 60))
   Object.assign(teacher, {bond: roll(45, 65), groups: ['class']})
   giveCareer(teacher, 'Education', 1)
-  if (teacherTitle) teacher.occupation = teacherTitle
+  if (title) teacher.occupation = title
   l.family.push(teacher)
+}
+
+/** A class whose teacher has died gets a new one, a professor at university. Runs after the year's deaths. */
+export function keepTeacher(l: Life) {
+  const members = inGroup(l, 'class')
+  if (!classLabel(l) || !members.length || members.some(p => p.role === 'Teacher')) return
+  hireTeacher(l, l.enrolled ? 'Professor' : undefined)
 }
 
 // ── Clubs ───────────────────────────────────────────────────────────────

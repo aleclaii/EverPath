@@ -112,7 +112,8 @@ export function personYear(l: Life, p: Person, news: News[]) {
   eventsYear(t)
   agendaYear(t, before)
   drift(t)
-  p.occupation = occupationOf(p)
+  // The teacher of the player's class keeps the title the class gave them (Professor at university).
+  if (!(p.role === 'Teacher' && p.groups?.includes('class'))) p.occupation = occupationOf(p)
   repayLoan(l, p)
   // Someone the player helped who reaches their dream this year remembers it. (reach() already reports a dream reached this year.)
   if (before < 3 && p.memories?.includes('helped') && !p.memories.includes('madeIt') && agendaStage(p, l) >= 3) {

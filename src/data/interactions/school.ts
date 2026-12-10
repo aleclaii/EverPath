@@ -1,11 +1,13 @@
 // What the player can do with classmates, clubmates and teachers.
 import {shiftGrades, weakestSubject} from '../../sim/school.ts'
 import {say} from '../../sim/actions/people.ts'
-import type {Life} from '../../sim/types.ts'
+import type {Life, Person} from '../../sim/types.ts'
 import type {InteractionEntry} from './types.ts'
 
 const inSchool = (l: Life) => Object.keys(l.subjects).length > 0
 const studying = (l: Life) => inSchool(l) || !!l.enrolled
+/** The teacher (or professor) of the player's current class, not one kept on from an old class. */
+const teaching = (l: Life, p: Person) => studying(l) && !!p.groups?.includes('class')
 
 export const school: InteractionEntry[] = [
   {id: 'befriend', emoji: '🍪', name: 'Make friends', description: 'Sit together, talk, trade snacks.', group: 'School',
@@ -26,15 +28,17 @@ export const school: InteractionEntry[] = [
       shiftGrades(c.l, Math.max(0, Math.round(2 * c.strength)))
       return `${say(studied, c)} Your grades are now ${c.l.grade}%.`
     }},
-  {id: 'extra-help', emoji: '🙋', name: 'Ask for extra help', description: 'Stay after class with your weakest subject.', group: 'School',
-    roles: ['Teacher'], when: inSchool, tone: 'warm', bond: 5,
+  {id: 'extra-help', emoji: '🙋', name: 'Ask for extra help', description: 'Stay after class with what you find hardest.', group: 'School',
+    roles: ['Teacher'], when: teaching, tone: 'warm', bond: 5,
     run: c => {
+      // At university there are no subjects, so the help lifts the overall grade.
       const subject = weakestSubject(c.l)
       shiftGrades(c.l, Math.max(1, Math.round(10 * c.strength)), subject)
-      return `${say(helped, c)} Your ${subject.toLowerCase()} grade is now ${c.l.subjects[subject]}%.`
+      const now = subject ? `Your ${subject.toLowerCase()} grade is now ${c.l.subjects[subject]}%.` : `Your grades are now ${c.l.grade}%.`
+      return `${say(helped, c)} ${now}`
     }},
   {id: 'clown', emoji: '🤡', name: 'Clown around in class', description: 'Get the room laughing. The teacher may not.', group: 'School',
-    roles: ['Teacher'], playerAge: [5, Infinity], when: studying, tone: 'hostile', bond: -8, effects: {popularity: 4},
+    roles: ['Teacher'], playerAge: [5, Infinity], when: teaching, tone: 'hostile', bond: -8, effects: {popularity: 4},
     texts: {
       low: 'You clowned around, but the joke fell flat and {first} sent you back to your seat.',
       middle: 'You clowned around and got a few laughs. {first} was not amused.',
@@ -44,7 +48,7 @@ export const school: InteractionEntry[] = [
       shiftGrades(l, -Math.round(3 * strength))
     }},
   {id: 'butter-up', emoji: '🍎', name: 'Butter them up', description: 'A little flattery goes a long way.', group: 'School',
-    roles: ['Teacher'], playerAge: [5, Infinity], when: studying, tone: 'warm', bond: 6, score: {smarts: 10},
+    roles: ['Teacher'], playerAge: [5, Infinity], when: teaching, tone: 'warm', bond: 6, score: {smarts: 10},
     texts: {
       low: 'You tried to flatter {first}, and it came out stiff and obvious.',
       middle: '{first} smiled at your kind words.',

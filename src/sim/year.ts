@@ -12,7 +12,7 @@ import {babyChance, passAway, personYear, reportNews, type News} from './peopleY
 import {chance, clamp, pick, roll} from './random.ts'
 import {currentTrack, formatMoney, hasHome, isStudent, jobTitle, salary} from './queries.ts'
 import {freeHours} from './schedule.ts'
-import {clubYear, gradeYear, leaveSchoolLife, reportCard, schoolStage, startClass, startSubjects} from './school.ts'
+import {clubYear, gradeYear, keepTeacher, leaveSchoolLife, reportCard, schoolStage, startClass, startSubjects} from './school.ts'
 import {selectStory} from './stories.ts'
 import {drawMoments, nextMoment} from './moments.ts'
 import {release, tensionYear} from './director.ts'
@@ -271,6 +271,8 @@ export function advance(l: Life) {
   careerYear(l)
   if (l.fame > 0 && !currentTrack(l)?.fame) l.fame = Math.max(0, l.fame - 2)
   familyYear(l)
+  // The school side of the year, after familyYear so a teacher who died this year is replaced at once.
+  keepTeacher(l)
   householdYear(l)
   petsYear(l)
   firstsYear(l)

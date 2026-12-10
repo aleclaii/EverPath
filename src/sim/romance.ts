@@ -14,8 +14,9 @@ export const familyRoles: Role[] = [
 export function romanceOk(l: Life, p: Person): boolean {
   if (!p.alive || !p.contact) return false
   if (familyRoles.includes(p.role) || partnerRoles.includes(p.role)) return false
-  // Only a university professor of the player's current class, never a school teacher.
-  if (p.role === 'Teacher' && !(l.age >= 18 && !!l.enrolled && p.occupation === 'Professor' && !!p.groups?.includes('class'))) return false
+  // Only a university professor of the player's current class, never a school teacher: leaving school
+  // (at 18, on graduating or dropping out) takes the class away, so a teacher still in it is a professor.
+  if (p.role === 'Teacher' && !(l.age >= 18 && !!l.enrolled && !!p.groups?.includes('class'))) return false
   if (l.age >= 18 && p.age >= 18) {
     const [youngest, oldest] = candidateAges(l.age)
     return p.age >= youngest && p.age <= oldest

@@ -4,8 +4,10 @@ import {interactions} from '../src/sim/actions/relationships.ts'
 import {takeBars} from '../src/sim/bars.ts'
 import {acceptCandidate, passCandidate} from '../src/sim/dating.ts'
 import {createLife} from '../src/sim/life.ts'
-import {newcomer} from '../src/sim/people.ts'
+import {inGroup, newcomer} from '../src/sim/people.ts'
 import {romanceOk} from '../src/sim/romance.ts'
+import {startClass} from '../src/sim/school.ts'
+import {advance} from '../src/sim/year.ts'
 import {startJob} from '../src/sim/work.ts'
 import {statNames, type Life, type Person, type Role} from '../src/sim/types.ts'
 
@@ -71,6 +73,42 @@ test('romance is offered for a professor, teens close in age, after a fight and 
   charged.l.charge = 'assault' as Life['charge']
   assert.ok(romanceOk(charged.l, charged.p))
   assert.deepEqual(offeredIds(charged.l, charged.p), ['flirt', 'seduce'])
+})
+
+test('a professor stays a professor, and open to romance, year after year at university', () => {
+  const l = createLife('Test Person', 'Female', 'United States', 'Portland')
+  Object.assign(l, {age: 19, enrolled: 'University', major: 'Science', yearsLeft: 4})
+  startClass(l, 'Professor')
+  const prof = inGroup(l, 'class').find(p => p.role === 'Teacher')!
+  Object.assign(prof, {age: 22, love: {status: 'single'}})
+  prof.stats.health = 100
+  for (let year = 0; year < 3; year++) {
+    assert.equal(prof.occupation, 'Professor', `after ${year} age-ups`)
+    assert.ok(romanceOk(l, prof), `romance at ${l.age} with ${prof.age}`)
+    advance(l)
+    l.pending = null
+    l.moments = []
+    l.alive = true
+    assert.ok(prof.alive && l.enrolled)
+  }
+})
+
+test('a former school teacher, or one kept from a past class, is never a romance and gets no class interactions', () => {
+  const {l, p} = setup(20, 24, 'Teacher')
+  Object.assign(p, {occupation: 'Professor', groups: ['club:chess']})
+  l.enrolled = 'University'
+  assert.equal(romanceOk(l, p), false)
+  const ids = interactions(l, p).map(a => a.id)
+  for (const id of ['flirt', 'seduce', 'clown', 'butter-up', 'extra-help']) assert.ok(!ids.includes(id), id)
+})
+
+test('romance is never offered to someone dead or out of contact', () => {
+  const dead = setup()
+  dead.p.alive = false
+  assert.equal(romanceOk(dead.l, dead.p), false)
+  const away = setup()
+  away.p.contact = false
+  assert.equal(romanceOk(away.l, away.p), false)
 })
 
 test('seduce is for adults only', () => {

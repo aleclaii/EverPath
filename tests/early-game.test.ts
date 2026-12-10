@@ -7,7 +7,7 @@ import {available, clubChoices, findAction, interactions} from '../src/sim/actio
 import {createLife, starter} from '../src/sim/life.ts'
 import {inGroup, newcomer} from '../src/sim/people.ts'
 import {freeHours, weeklySchedule} from '../src/sim/schedule.ts'
-import {clubOffer, joinClub} from '../src/sim/school.ts'
+import {clubOffer, joinClub, startClass} from '../src/sim/school.ts'
 import {statNames, type Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
 import {advance, educationYear, finances} from '../src/sim/year.ts'
@@ -98,6 +98,8 @@ test('graduation ends clubs and class', () => {
 
 test('classmates can become friends and teachers help the weakest subject', () => {
   const l = grownTo(9)
+  // A fresh class, so no one in it has died or left on the way to 9.
+  startClass(l)
   const classmate = inGroup(l, 'class').find(p => p.role === 'Classmate')!
   classmate.bond = 64
   // A middling talk (score 50, strength 0.72) still adds 5, enough to cross 65.
@@ -119,6 +121,39 @@ test('classmates can become friends and teachers help the weakest subject', () =
   withRandom(0.5, () => interactions(l, teacher).find(a => a.id === 'extra-help')!.perform())
   // Score 50 gives a strength of 0.72, so ten points of help become 7.
   assert.equal(l.subjects[weakest], before + 7)
+})
+
+test('a professor gives extra help at university, lifting the overall grade', () => {
+  const l = createLife('Sam Rivera', 'Female', 'Canada', 'Halifax')
+  Object.assign(l, {age: 19, enrolled: 'University', major: 'Science', yearsLeft: 4, grade: 60, trait: 'Curious', subjects: {}})
+  for (const s of statNames) l.stats[s] = 50
+  startClass(l, 'Professor')
+  const prof = inGroup(l, 'class').find(p => p.role === 'Teacher')!
+  Object.assign(prof, {bond: 50, trait: 'Patient', memories: []})
+  prof.stats.happiness = 50
+  const help = interactions(l, prof).find(a => a.id === 'extra-help')
+  assert.ok(help, 'offered at university')
+  // Score 50 gives a strength of 0.72, so ten points of help become 7.
+  const text = withRandom(0.5, () => help.perform())
+  assert.equal(l.grade, 67)
+  assert.match(text, /Your grades are now 67%\.$/)
+  assert.doesNotMatch(text, /undefined/)
+})
+
+test('a class whose teacher has died gets a new one at the next age-up', () => {
+  for (const [age, title] of [[7, 'Teacher'], [19, 'Professor']] as const) {
+    const l = createLife('Sam Rivera', 'Female', 'Canada', 'Halifax')
+    l.age = age
+    if (age === 19) Object.assign(l, {enrolled: 'University', major: 'Science', yearsLeft: 4, subjects: {}})
+    startClass(l, age === 19 ? 'Professor' : undefined)
+    const old = inGroup(l, 'class').find(p => p.role === 'Teacher')!
+    old.alive = false
+    advance(l)
+    const teachers = inGroup(l, 'class').filter(p => p.role === 'Teacher')
+    assert.equal(teachers.length, 1, `a living teacher at ${l.age}`)
+    assert.notEqual(teachers[0].id, old.id)
+    assert.equal(teachers[0].occupation, title)
+  }
 })
 
 test('part-time work pays yearly and once-a-year actions are limited', () => {
