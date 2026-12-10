@@ -14,8 +14,8 @@ import type {Choice, Life, Person, PersonChange, Role, Story} from './types.ts'
  * Memories (Person.memories) record what happened between the player and someone:
  * 'covered' (covered for you at work), 'credit' (you took credit for their work), 'rival'
  * (competed with you at work), 'coworker' (a former coworker), 'ally' and 'mended' (set by stories),
- * 'helped' and 'hindered' (their dream), 'madeIt' (reached it after you helped), 'fought' and
- * 'owes:<amount>' (a loan).
+ * 'helped' and 'hindered' (their dream), 'madeIt' (reached it after you helped), 'fought',
+ * 'owes:<amount>' (a loan) and 'askedToMove' (a partner who asked the player to move away with them).
  * The person types from brokeFriend on read the person's sheet; they are who comes to the player
  * in a moment of their own (sim/moments.ts).
  */
@@ -36,6 +36,15 @@ function onStage(p: Person) {
   return !!aim && (aim.id === 'fame' || !!aim.steer.tracks?.some(t => stageTracks.includes(t)))
 }
 const mostStressed = (people: Person[]) => [...people].sort((a, b) => b.stats.stress - a.stats.stress || a.id.localeCompare(b.id))[0]
+const elderRoles: Role[] = ['Mother', 'Father', 'Parent', 'Stepparent', 'Grandparent', 'Great-grandparent', 'Aunt', 'Uncle']
+const knownRoles: Role[] = [...elderRoles, 'Cousin', ...siblingRoles, 'Child', 'Grandchild', 'Niece or nephew', 'Friend']
+/** Someone the player knows well: family or a friend (not school or work, and not a partner, who has stories of their own), with a bond of 50 or more. */
+const knownWell = (p: Person) => knownRoles.includes(p.role) && p.bond >= 50
+/** One of them, taking turns by the player's age, so the same person isn't the one who comes every time. */
+function inTurn(l: Life, people: Person[]) {
+  if (!people.length) return undefined
+  return [...people].sort((a, b) => a.id.localeCompare(b.id))[l.age % people.length]
+}
 
 /** Where someone with a place aim longs to live: the country they named, or else another country or the countryside. */
 export function placeOf(p: Person) {
@@ -66,8 +75,8 @@ export const cast: Record<string, (l: Life, people: Person[]) => Person | undefi
   // A sibling old enough to be called up to a war, and one who was (sibling_called_up leaves the memory).
   adultSibling: (_, people) => closest(people.filter(p => siblingRoles.includes(p.role) && p.age >= 18 && p.age <= 45)),
   servingSibling: (_, people) => closest(people.filter(p => siblingRoles.includes(p.role) && remembers(p, 'serving'))),
-  // A grown friend or sibling who is broke or struggling (wealth 0 or 1) and doesn't already owe the player.
-  brokeFriend: (_, people) => closest(people.filter(p => (p.role === 'Friend' || siblingRoles.includes(p.role)) && p.age >= 18 && p.wealth <= 1 && !owed(p))),
+  // A grown friend, sibling or cousin who is broke or struggling (wealth 0 or 1) and doesn't already owe the player.
+  brokeFriend: (_, people) => closest(people.filter(p => ['Friend', 'Cousin', ...siblingRoles].includes(p.role) && p.age >= 18 && p.wealth <= 1 && !owed(p))),
   newlywed: (_, people) => closest(people.filter(newlyMarried)),
   siblingWed: (_, people) => closest(people.filter(p => siblingRoles.includes(p.role) && newlyMarried(p))),
   newParent: (_, people) => closest(people.filter(p => !partnerRoles.includes(p.role) && milestoneNow(p, 'Welcomed a baby'))),
@@ -77,11 +86,20 @@ export const cast: Record<string, (l: Life, people: Person[]) => Person | undefi
   madeIt: (_, people) => closest(people.filter(p => remembers(p, 'madeIt'))),
   helpedOne: (_, people) => closest(people.filter(p => remembers(p, 'helped') && !remembers(p, 'madeIt'))),
   foughtOne: (_, people) => closest(people.filter(p => remembers(p, 'fought') && !remembers(p, 'mended'))),
-  // A partner or spouse who longs to live somewhere else (a place aim, or a second wish for one), which means asking the player to come.
-  restlessPartner: (_, people) => people.find(p => partnerRoles.includes(p.role) && aimsOf(p).some(a => a?.family === 'place')),
-  performer: (l, people) => closest(people.filter(p => p.role === 'Friend' && p.age >= 14 && onStage(p) && agendaStage(p, l) < 3)),
+  // A partner or spouse who longs to live somewhere else (a place aim, or a second wish for one), which means asking the player
+  // to come. Once asked, they don't ask again.
+  restlessPartner: (_, people) => people.find(p => partnerRoles.includes(p.role) && aimsOf(p).some(a => a?.family === 'place') && !remembers(p, 'askedToMove')),
+  // A friend, sibling or cousin of 14 or more whose dream is the stage and who hasn't made it yet.
+  performer: (l, people) => closest(people.filter(p => ['Friend', 'Cousin', ...siblingRoles].includes(p.role) && p.age >= 14 && onStage(p) && agendaStage(p, l) < 3)),
   // A coworker on the player's team who is stretched thin: stress 36 or more (about the top seventh of coworkers), or a new baby this year.
   swampedCoworker: (l, people) => mostStressed(people.filter(p => atWork(l, p) && p.role === 'Colleague' && (p.stats.stress >= 36 || milestoneNow(p, 'Welcomed a baby')))),
+  // Anyone the player knows well, taking turns by year: closeOne from age 8, closeAdult once grown up, and closeElder a
+  // parent, grandparent, aunt or uncle. Most lives have someone, so their stories keep people coming all life long.
+  closeOne: (l, people) => inTurn(l, people.filter(p => knownWell(p) && p.age >= 8)),
+  closeAdult: (l, people) => inTurn(l, people.filter(p => knownWell(p) && p.age >= 18)),
+  closeElder: (l, people) => inTurn(l, people.filter(p => knownWell(p) && elderRoles.includes(p.role))),
+  // Grown family or a friend the player has drifted from (bond under 50), taking turns by year: someone who still gets in touch.
+  driftedOne: (l, people) => inTurn(l, people.filter(p => knownRoles.includes(p.role) && p.bond < 50 && p.age >= 18)),
 }
 
 /**

@@ -8,7 +8,7 @@ import {drawMoments, isMoment, nextMoment} from '../src/sim/moments.ts'
 import {givenOf} from '../src/sim/naming.ts'
 import {activePeople, newcomer} from '../src/sim/people.ts'
 import {addTimeline} from '../src/sim/sheet.ts'
-import {decide, findStory, stories} from '../src/sim/stories.ts'
+import {decide, findStory, pendingStory, stories} from '../src/sim/stories.ts'
 import type {Life, Person, Role, Save, Story} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
 import {startJob, team} from '../src/sim/work.ts'
@@ -44,7 +44,7 @@ function crowd(tone: Tone = 'Standard') {
   return l
 }
 
-const newTypes = ['brokeFriend', 'newlywed', 'siblingWed', 'newParent', 'stalledDreamer', 'madeIt', 'helpedOne', 'foughtOne', 'restlessPartner', 'performer', 'swampedCoworker']
+const newTypes = ['brokeFriend', 'newlywed', 'siblingWed', 'newParent', 'stalledDreamer', 'madeIt', 'helpedOne', 'foughtOne', 'restlessPartner', 'performer', 'swampedCoworker', 'closeOne', 'closeAdult', 'closeElder', 'driftedOne']
 const peopleStories = stories.filter(s => s.id.startsWith('people_'))
 
 test('tones set how often people come to you', () => {
@@ -68,6 +68,96 @@ test('about three moments every four years', () => {
   assert.ok(Math.abs(standard - 0.75) <= 0.05, `Standard ${standard}`)
   const quiet = mean('Quiet')
   assert.ok(Math.abs(quiet - 0.375) <= 0.05, `Quiet ${quiet}`)
+})
+
+/** Moments met per year from 18 to 64, over whole simulated lives that pick choices at random. */
+function lifeRate(tone: Tone, lives: number) {
+  let years = 0
+  let moments = 0
+  for (let i = 0; i < lives; i++) {
+    const l = createLife(undefined, undefined, undefined, undefined, tone)
+    while (l.alive && l.age < 65) {
+      l.charge = null
+      if (!advance(l)) break
+      const counted = l.age >= 18
+      if (counted) years++
+      while (l.alive && l.pending) {
+        if (counted && isMoment(l)) moments++
+        decide(l, Math.floor(Math.random() * pendingStory(l)!.choices.length))
+      }
+    }
+  }
+  return moments / years
+}
+
+test('over a whole life, people come about three times every four years', () => {
+  const standard = lifeRate('Standard', 40)
+  assert.ok(standard >= 0.6 && standard <= 0.9, `Standard ${standard.toFixed(3)} a year from 18 to 64`)
+  const quiet = lifeRate('Quiet', 30)
+  assert.ok(quiet / standard >= 0.35 && quiet / standard <= 0.65, `Quiet ${quiet.toFixed(3)} against Standard ${standard.toFixed(3)}`)
+})
+
+test('a draw takes whichever moment fits, not only the first it tries', () => {
+  const l = createLife('Sam Rivera', 'Female', 'United States', 'Austin')
+  l.age = 30
+  l.family = []
+  const foe = add(l, 'Colleague', {bond: 40, memories: ['fought']})
+  withRandom(0, () => drawMoments(l))
+  assert.equal(l.moments.length, 1)
+  assert.equal(findStory(l.moments[0].story)!.about, 'foughtOne')
+  assert.equal(l.moments[0].person, foe.id)
+})
+
+test('anyone the player knows well can come to them, taking turns by year', () => {
+  const l = createLife('Sam Rivera', 'Female', 'United States', 'Austin')
+  l.age = 30
+  l.family = []
+  const people = () => activePeople(l)
+  const mother = add(l, 'Mother', {bond: 70}, 58)
+  const brother = add(l, 'Sibling', {bond: 55}, 27)
+  const friend = add(l, 'Friend', {bond: 80}, 31)
+  add(l, 'Friend', {bond: 49}, 30)
+  add(l, 'Colleague', {bond: 90}, 40)
+  add(l, 'Spouse', {bond: 90}, 30)
+  const niece = add(l, 'Niece or nephew', {bond: 90}, 5)
+  const known = [mother, brother, friend].sort((a, b) => a.id.localeCompare(b.id))
+  const seen = new Set<Person | undefined>()
+  for (let age = 30; age < 33; age++) {
+    l.age = age
+    seen.add(cast.closeAdult(l, people()))
+    assert.equal(cast.closeAdult(l, people()), known[age % 3], 'the same person all year')
+  }
+  assert.equal(seen.size, 3, 'each takes a turn')
+  assert.equal(cast.closeAdult(l, [niece]), undefined, 'a grown-up only')
+  assert.equal(cast.closeOne(l, [niece]), undefined, 'not a small child')
+  niece.age = 9
+  assert.equal(cast.closeOne(l, [niece]), niece)
+  assert.equal(cast.closeElder(l, people()), mother, 'a parent, grandparent, aunt or uncle')
+  mother.bond = 40
+  assert.equal(cast.closeElder(l, people()), undefined)
+  assert.equal(cast.closeAdult(l, [mother]), undefined, 'bond 50 or more')
+  assert.equal(cast.driftedOne(l, [mother, brother, friend]), mother, 'someone the player has drifted from')
+  assert.equal(cast.driftedOne(l, people().filter(p => p.role === 'Colleague')), undefined, 'family or friends only')
+})
+
+test('a partner asked about moving abroad is not asked again', () => {
+  const move = findStory('people_partner_abroad')!
+  move.choices.forEach((_, i) => {
+    const l = createLife('Sam Rivera', 'Female', 'United States', 'Austin')
+    l.age = 30
+    const partner = add(l, 'Partner', {bond: 70})
+    partner.agenda = {aim: 'live-abroad', motive: 'prove-parents', progress: 0, drive: 60, since: 20, place: 'Portugal'}
+    assert.equal(cast.restlessPartner(l, activePeople(l)), partner)
+    l.pending = move.id
+    l.momentPerson = partner.id
+    withRandom(0.99, () => decide(l, i))
+    assert.equal(cast.restlessPartner(l, activePeople(l)), undefined, move.choices[i].text)
+  })
+})
+
+test('moments that cost $500 or more wait until 16', () => {
+  const young = peopleStories.filter(s => s.minAge < 16 && s.choices.some(c => (c.effects.money ?? 0) <= -500)).map(s => s.id)
+  assert.deepEqual(young, [])
 })
 
 test('no moments during a sentence or while a charge is pending', () => {
@@ -266,10 +356,14 @@ test('new person types read the sheet', () => {
   delete partner.agenda.place
   assert.equal(cast.restlessPartner(l, people()), partner, 'any place aim')
 
+  sibling.agenda = null
   friend.agenda.aim = 'career-music'
   assert.equal(cast.performer(l, people()), friend)
   friend.agenda.aim = 'fortune'
   assert.equal(cast.performer(l, people()), undefined)
+  sibling.agenda = {aim: 'fame', motive: friend.agenda.motive, progress: 0, drive: 60, since: 20}
+  assert.equal(cast.performer(l, people()), sibling, 'a sibling on stage too')
+  sibling.agenda = null
 
   assert.equal(cast.swampedCoworker(l, people()), undefined)
   startJob(l, 'Business')

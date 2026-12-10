@@ -11481,7 +11481,7 @@
   "title": "{first}’s wedding",
   "description": "Your sibling {name} got married this year, and planning the family party has turned into an argument about who pays and who gets invited.",
   "category": "Family",
-  "minAge": 12,
+  "minAge": 16,
   "weight": 2,
   "about": "siblingWed",
   "intensity": "notable",
@@ -12144,8 +12144,8 @@
   "mood": "mixed",
   "choices": [
    {
-    "text": "Start planning together",
-    "outcome": "You spread a map on the kitchen table and started a savings jar marked “moving”. {first} hasn’t stopped smiling.",
+    "text": "Go and take a look together",
+    "outcome": "You spent a week, and a good part of your savings, looking around {place} together. Whatever comes of it, {first} hasn’t stopped smiling.",
     "effects": {
      "bond": 10,
      "happiness": 2,
@@ -12154,7 +12154,8 @@
     },
     "person": {
      "drive": 15
-    }
+    },
+    "remember": "askedToMove"
    },
    {
     "text": "Ask for a few more years",
@@ -12165,7 +12166,8 @@
     },
     "person": {
      "drive": -5
-    }
+    },
+    "remember": "askedToMove"
    },
    {
     "text": "Say this is home",
@@ -12176,7 +12178,8 @@
     },
     "person": {
      "drive": -15
-    }
+    },
+    "remember": "askedToMove"
    }
   ]
  },
@@ -12389,6 +12392,562 @@
      "bond": -2,
      "karma": 2,
      "stress": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_big_change",
+  "title": "{first} weighs a big change",
+  "description": "{name} is thinking about a big change, the kind that is hard to undo, and wants to talk it through with you before deciding.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "closeAdult",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Ask what {first} really wants",
+    "outcome": "You asked questions instead of giving answers. {first} ended up saying more than expected.",
+    "effects": {
+     "bond": 3,
+     "karma": 1,
+     "stress": 1
+    },
+    "person": {
+     "clue": true
+    }
+   },
+   {
+    "text": "Say to go for it",
+    "outcome": "You said to go for it. {first} sounded braver by the end of the call.",
+    "effects": {
+     "bond": 4,
+     "stress": 1
+    },
+    "person": {
+     "drive": 10
+    }
+   },
+   {
+    "text": "Say it’s {their} call",
+    "outcome": "You said the choice was {first}’s to make. The thanks you got sounded a little flat.",
+    "effects": {
+     "bond": -2,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_just_talk",
+  "title": "{first} calls just to talk",
+  "description": "{name} calls on a weeknight with nothing much to say, and doesn’t seem to want to hang up.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "closeAdult",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Stay on as long as {first} likes",
+    "outcome": "You talked until late. Somewhere in the second hour, {first} brought up something that had clearly been on {their} mind.",
+    "effects": {
+     "bond": 5,
+     "stress": 1,
+     "discipline": -1
+    },
+    "person": {
+     "clue": true
+    }
+   },
+   {
+    "text": "Suggest meeting up instead",
+    "outcome": "You picked a café for the weekend. {first} was there early.",
+    "effects": {
+     "bond": 4,
+     "money": -50,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Keep it short",
+    "outcome": "You said you were tired and kept it short. {first} said that was fine.",
+    "effects": {
+     "bond": -2,
+     "stress": -1,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_birthday_dinner",
+  "title": "{first}’s birthday dinner",
+  "description": "{name} has a birthday coming up and would love to have you there, though the restaurant is pricey and your week is full.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "closeAdult",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Book the table and pay",
+    "outcome": "You booked the table and quietly paid the bill. {first} found out at the end and hugged you twice.",
+    "effects": {
+     "money": -250,
+     "bond": 6,
+     "happiness": 1
+    }
+   },
+   {
+    "text": "Go, and split the bill",
+    "outcome": "You went, split the bill and stayed for dessert, even with an early start the next day.",
+    "effects": {
+     "money": -60,
+     "bond": 3,
+     "happiness": 2,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Send a gift and your apologies",
+    "outcome": "You sent a gift and a long message. {first} wrote back a thank-you, short and polite.",
+    "effects": {
+     "money": -40,
+     "bond": -2,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_early_ride",
+  "title": "{first} needs a ride",
+  "description": "{name} has a flight at six in the morning and asks if you could do the airport run.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "closeAdult",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Set an alarm for four",
+    "outcome": "You drove through the dark with coffee and terrible radio. {first} waved from the doors, very grateful.",
+    "effects": {
+     "bond": 5,
+     "karma": 1,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Pay for a taxi",
+    "outcome": "You booked and paid for a taxi. {first} said thanks, and meant it.",
+    "effects": {
+     "money": -80,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Say mornings are impossible",
+    "outcome": "You said you couldn’t do it. {first} found another way, and you slept in.",
+    "effects": {
+     "bond": -2,
+     "stress": -2,
+     "happiness": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_house_sit",
+  "title": "{first} asks you to house-sit",
+  "description": "{name} is going away for two weeks and needs someone to water the plants and feed a very demanding cat.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "closeAdult",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Say yes and do it properly",
+    "outcome": "Two weeks of plants, litter and a cat who judged you. Everything was alive when {first} got home.",
+    "effects": {
+     "bond": 4,
+     "discipline": 1,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Say yes and have friends over",
+    "outcome": "The party was great. {first} found one small stain on the rug and asked about it.",
+    "effects": {
+     "happiness": 3,
+     "popularity": 1,
+     "bond": -2,
+     "karma": -1
+    }
+   },
+   {
+    "text": "Say you can’t",
+    "outcome": "You said you couldn’t. {first} asked a neighbor instead.",
+    "effects": {
+     "bond": -2,
+     "stress": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_secret",
+  "title": "{first} tells you a secret",
+  "description": "{name} tells you something big, then asks you not to tell anyone yet.",
+  "category": "Relationships",
+  "minAge": 8,
+  "weight": 2,
+  "about": "closeOne",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Keep it to yourself",
+    "outcome": "You kept it. It was harder than you expected, but {first} trusts you more for it.",
+    "effects": {
+     "bond": 5,
+     "karma": 1,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Help {first} tell everyone",
+    "outcome": "You talked it through until {first} felt ready to tell everyone. It went better than {first} feared.",
+    "effects": {
+     "bond": 1,
+     "karma": 2,
+     "smarts": 1
+    }
+   },
+   {
+    "text": "Let it slip",
+    "outcome": "You told one person, who told everyone. {first} found out where it started.",
+    "effects": {
+     "bond": -4,
+     "popularity": 1,
+     "stress": -2,
+     "karma": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_old_tools",
+  "title": "{first} wants to show you something",
+  "description": "{name} wants to show you how to fix things the old way, with a box of tools older than you are.",
+  "category": "Family",
+  "minAge": 6,
+  "weight": 2,
+  "about": "closeElder",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Spend the afternoon learning",
+    "outcome": "You fixed a chair, a lamp and a stuck drawer. {first} pretended not to be proud.",
+    "effects": {
+     "smarts": 2,
+     "bond": 4,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Film it to watch later",
+    "outcome": "You filmed the whole lesson. You haven’t watched it yet, but it’s there.",
+    "effects": {
+     "smarts": 1,
+     "bond": 1,
+     "happiness": 1
+    }
+   },
+   {
+    "text": "Say you’re busy",
+    "outcome": "You said another time. {first} put the toolbox back on the shelf.",
+    "effects": {
+     "bond": -3,
+     "happiness": 1,
+     "stress": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_quiz_me",
+  "title": "{first} needs a study partner",
+  "description": "{name} has a big test coming up and hands you a stack of flashcards.",
+  "category": "Relationships",
+  "minAge": 7,
+  "weight": 2,
+  "about": "closeOne",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Quiz until every card is right",
+    "outcome": "You went through the stack six times. {first} knew it cold by the end.",
+    "effects": {
+     "smarts": 1,
+     "bond": 4,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Make it a game",
+    "outcome": "You turned it into a game show with silly prizes. {first} laughed a lot and learned most of it.",
+    "effects": {
+     "happiness": 2,
+     "bond": 3,
+     "discipline": -1
+    }
+   },
+   {
+    "text": "Say you have your own work",
+    "outcome": "You had your own work to do. {first} found someone else to help.",
+    "effects": {
+     "bond": -2,
+     "stress": -1,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_worried_about_you",
+  "title": "{first} is worried about you",
+  "description": "{name} sits you down. You seem tired lately, and {first} wants to know what’s really going on.",
+  "category": "Relationships",
+  "minAge": 14,
+  "weight": 2,
+  "about": "closeAdult",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Open up",
+    "outcome": "You told {first} more than you had told anyone. It was hard to say, and a relief once it was out.",
+    "effects": {
+     "bond": 4,
+     "stress": -3,
+     "happiness": -1
+    }
+   },
+   {
+    "text": "Say you’re fine",
+    "outcome": "You said you were fine and changed the subject. {first} let it go, for now.",
+    "effects": {
+     "bond": -1,
+     "happiness": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_evening_class",
+  "title": "{first} saved you a seat",
+  "description": "{name} has signed up for an evening pottery class and saved you a seat, if you want it.",
+  "category": "Relationships",
+  "minAge": 16,
+  "weight": 2,
+  "about": "closeAdult",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Take the seat",
+    "outcome": "Eight weeks of lopsided bowls. {first} kept your worst one on display.",
+    "effects": {
+     "money": -150,
+     "smarts": 1,
+     "bond": 4,
+     "happiness": 1,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Go once, to cheer {first} on",
+    "outcome": "You went to the first class, made one wobbly cup and cheered from then on.",
+    "effects": {
+     "money": -20,
+     "bond": 2,
+     "happiness": 1
+    }
+   },
+   {
+    "text": "Pass",
+    "outcome": "You passed. {first} found a classmate who loved it.",
+    "effects": {
+     "bond": -2,
+     "stress": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_night_out",
+  "title": "{first} needs a night out",
+  "description": "{name} has had a rough month and wants to go somewhere loud. Tonight.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "closeAdult",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Take {first} out",
+    "outcome": "Dinner, music and too much dessert. {first} laughed for the first time in weeks.",
+    "effects": {
+     "money": -150,
+     "happiness": 2,
+     "bond": 4,
+     "health": -1
+    }
+   },
+   {
+    "text": "Cook together instead",
+    "outcome": "You cooked, {first} talked, and nobody had to shout over the music.",
+    "effects": {
+     "money": -30,
+     "bond": 3,
+     "happiness": 1
+    }
+   },
+   {
+    "text": "Not tonight",
+    "outcome": "You said not tonight. {first} said no problem, a little too quickly.",
+    "effects": {
+     "bond": -3,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_paint_job",
+  "title": "{first}’s weekend project",
+  "description": "{name} has decided to repaint the whole place in one weekend and could really use another pair of hands.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "closeAdult",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Grab a roller",
+    "outcome": "Two days of paint in your hair. The place looks new, and {first} bought the pizza.",
+    "effects": {
+     "bond": 5,
+     "happiness": 1,
+     "health": -1,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Pay a painter for the hardest wall",
+    "outcome": "You covered a painter for the tallest wall. {first} said it was far too generous.",
+    "effects": {
+     "money": -300,
+     "bond": 3
+    }
+   },
+   {
+    "text": "Bow out",
+    "outcome": "You had plans. {first} finished a week later, one wall at a time.",
+    "effects": {
+     "bond": -3,
+     "stress": -1,
+     "happiness": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_long_silence",
+  "title": "{first} gets in touch",
+  "description": "You and {name} haven’t really talked in a long time. Out of the blue, {first} writes to ask how you are.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "driftedOne",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Call that night",
+    "outcome": "You talked for an hour, and the old ease was still there under the dust.",
+    "effects": {
+     "bond": 8,
+     "happiness": 1,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Write back properly",
+    "outcome": "You took a week to write a real reply. {first} said it was the best letter in years.",
+    "effects": {
+     "bond": 5,
+     "discipline": 1
+    }
+   },
+   {
+    "text": "Leave it for now",
+    "outcome": "You meant to reply. The message is still sitting there.",
+    "effects": {
+     "bond": -3,
+     "stress": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_reference",
+  "title": "{first} asks for a reference",
+  "description": "{name}, who you rarely hear from these days, needs a character reference and asks if you would write one.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "driftedOne",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Make it glowing",
+    "outcome": "You praised {first} more than you strictly knew to be true. It did the trick, and {first} called to thank you.",
+    "effects": {
+     "bond": 6,
+     "happiness": 1,
+     "karma": -1
+    }
+   },
+   {
+    "text": "Keep it honest",
+    "outcome": "You wrote what you knew, which wasn’t much. It was fair, and {first} thanked you for it.",
+    "effects": {
+     "bond": 2,
+     "karma": 1,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Say you can’t vouch for {them}",
+    "outcome": "You said you didn’t know {first} well enough these days to vouch for anything. {first} understood.",
+    "effects": {
+     "bond": -2,
+     "stress": -1
     }
    }
   ]
