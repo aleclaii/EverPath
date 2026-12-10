@@ -395,10 +395,12 @@ test('a sentenced teenager leaves school life and pay behind, and goes back to s
   assert.equal(inGroup(l, 'class').length, 0)
   assert.equal(schoolStage(l), undefined)
   assert.equal(isStudent(l), false)
-  // A year inside: no part-time wages, no allowance, no school-life strain or popularity drift.
+  // A year inside: no part-time wages, no allowance, no school-life strain or popularity drift. A relative
+  // who dies that year may still leave an inheritance, which is not pay.
   serve(l)
   assert.equal(l.sentence, 1)
-  assert.ok(!l.ledger.some(e => e.age === 16 && e.amount > 0), JSON.stringify(l.ledger.filter(e => e.age === 16)))
+  const income = l.ledger.filter(e => e.age === 16 && e.amount > 0 && e.label !== 'Family inheritance')
+  assert.deepEqual(income, [], JSON.stringify(l.ledger.filter(e => e.age === 16)))
   assert.equal(l.popularity, popularity)
   assert.ok(!l.entries.some(e => e.title === 'A packed week'))
   // Released at 17: back in high school with subjects and a new class, and on to graduation.
