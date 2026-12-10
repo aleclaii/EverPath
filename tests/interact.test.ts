@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {traits} from '../src/data/people.ts'
 import type {InteractionEntry, Weights} from '../src/data/interactions/types.ts'
+import {clearBars, takeBars} from '../src/sim/bars.ts'
 import {bandOf, catalogActions, landing, strength} from '../src/sim/interact.ts'
 import {createLife} from '../src/sim/life.ts'
 import {newcomer} from '../src/sim/people.ts'
@@ -130,4 +131,76 @@ test('the catalog offers each id once on every page', () => {
       }
     }
   }
+})
+
+/** Presses one catalog action on the person, with a fresh yearly count. */
+function press(l: ReturnType<typeof neutral>['l'], p: ReturnType<typeof neutral>['p'], id: string, random: number) {
+  l.thisYear = []
+  clearBars()
+  const action = catalogActions(l, p).find(a => a.id === id)
+  assert.ok(action, id)
+  return withRandom(random, () => action.perform())
+}
+
+test('a warm interaction that lands badly costs a little bond and a great one gives more', () => {
+  // Score 2: 50, less 8 for a bond of 10, 10 for a gloomy friend, 10 for a stressed player and 20 for the spread.
+  // strength -0.2467, so 9 * -0.2467 rounds to -2.
+  const bad = neutral()
+  bad.p.bond = 10
+  bad.p.stats.happiness = 0
+  bad.l.stats.stress = 100
+  press(bad.l, bad.p, 'visit', 0)
+  assert.equal(takeBars()[0].value, 2)
+  assert.equal(bad.p.bond, 8)
+  // Score 96: 50 plus 6, 10 and 10 for the bond, mood and calm, and 20 for the spread. strength 1.252, so 9 * 1.252 rounds to 11.
+  const good = neutral()
+  good.p.bond = 80
+  good.p.stats.happiness = 100
+  good.l.stats.stress = 0
+  press(good.l, good.p, 'visit', 0.999)
+  assert.equal(takeBars()[0].value, 96)
+  assert.equal(good.p.bond, 91)
+})
+
+test('a hostile interaction hits harder with a higher bar', () => {
+  // Scores 30 and 70: strength 0.4 and 0.9333, so -12 becomes -5 (-4.8) and -11 (-11.2).
+  const low = neutral()
+  const high = neutral()
+  press(low.l, low.p, 'argue', 0)
+  press(high.l, high.p, 'argue', 0.999)
+  assert.equal(low.p.bond, 45)
+  assert.equal(high.p.bond, 39)
+  assert.ok(high.l.stats.stress < low.l.stats.stress)
+})
+
+test('an apology that lands well clears a fight', () => {
+  // A full bond leaves no sting: 50 plus 10 for the bond and 20 for the spread is 80, a high bar.
+  const {l, p} = neutral()
+  p.bond = 100
+  p.memories = ['fought']
+  press(l, p, 'apologize', 0)
+  assert.ok(p.memories.includes('fought'))
+  press(l, p, 'apologize', 0.999)
+  assert.ok(!p.memories.includes('fought'))
+})
+
+test('gossip reaches the other person only when it lands badly', () => {
+  const {l, p} = neutral()
+  const other = newcomer(l, 'Friend', 30)
+  other.bond = 99
+  for (const x of l.family) if (x !== p && x !== other) x.bond = 0
+  l.family.push(other)
+  press(l, p, 'gossip', 0.999)
+  assert.equal(other.bond, 99)
+  press(l, p, 'gossip', 0)
+  assert.equal(other.bond, 93)
+})
+
+test('the bar goes to the card', () => {
+  const {l, p} = neutral()
+  press(l, p, 'visit', 0.5)
+  assert.deepEqual(takeBars(), [{label: 'How it went', value: 50, tone: 'good'}])
+  const q = neutral()
+  press(q.l, q.p, 'argue', 0.5)
+  assert.deepEqual(takeBars(), [{label: 'How hard it hit', value: 50, tone: 'harm'}])
 })

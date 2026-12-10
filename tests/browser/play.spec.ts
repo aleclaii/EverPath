@@ -77,6 +77,7 @@ test('play, navigate, restore a pending decision, and keep distinct lives', asyn
   await expect(page.getByRole('heading', {name: 'Interactions'})).toBeVisible()
   await button(/Spend time together Share/).click()
   await button('Spend time together', dialog).click()
+  await expect(page.getByRole('meter', {name: 'How it went'})).toBeVisible()
 
   // An action ends on the journal; Back returns to the page it came from.
   await continueFromResult()

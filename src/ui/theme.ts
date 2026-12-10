@@ -55,7 +55,7 @@ const labelEmoji: Record<string, string> = {
   // Action groups
   Leisure: '🎲', Creative: '🎨', Wellbeing: '🧘', Learning: '📚', 'Meet people': '👋', 'Social life': '🎉', 'Growing up': '🌱',
   Community: '🤝', 'Home life': '🏠', Licenses: '🪪', Relocation: '✈️', Legal: '⚖️', 'Earn money': '💵',
-  Banking: '🏦', Business: '🏢', Education: '🎓', Clubs: '🏅', 'Part-time work': '⏰', Work: '💼', Interactions: '💬', 'Their life': '📜', 'Their story': '📖', 'Their dream': '🌠',
+  Banking: '🏦', Business: '🏢', Education: '🎓', Clubs: '🏅', 'Part-time work': '⏰', Work: '💼', Interactions: '💬', 'Their life': '📜', 'Their story': '📖', 'Their dream': '🌠', Conflict: '⚔️', 'Love life': '💕',
   'Public life': '🎤', 'Your job': '🧑‍💼', 'Your holdings': '🗝️', Membership: '🎫', 'For sale': '🏷️', Countries: '🧳', Continents: '🗺️',
   // Bands and lists
   Family: '👪', Love: '💕', Friends: '🤝', 'In memory': '🕊️', 'Your workplace': '🏢', 'Find a job': '🔎', 'Class and clubs': '🏫',

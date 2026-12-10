@@ -53,7 +53,8 @@ test('a physical fight leaves one red Damage bar', () => {
 test('every action clears stale bars before it runs', () => {
   const {l, p} = arena()
   putBars({label: 'Stale', value: 1, tone: 'good'})
-  interactions(l, p).find(a => a.id === 'visit')!.perform()
+  // A gift is a fixed effect with no bar of its own, so anything left over would show.
+  interactions(l, p).find(a => a.id === 'gift')!.perform()
   assert.deepEqual(takeBars(), [])
 })
 

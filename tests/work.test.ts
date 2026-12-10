@@ -5,7 +5,7 @@ import {findField, findKit, projectKits, sharedWords} from '../src/data/workProj
 import {applyEffects} from '../src/sim/effects.ts'
 import {createLife} from '../src/sim/life.ts'
 import {migrate} from '../src/sim/migrate.ts'
-import type {Life} from '../src/sim/types.ts'
+import {statNames, type Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
 import {changes} from '../src/ui/outcome.ts'
 import {findAction, interactions} from '../src/sim/actions/index.ts'
@@ -282,6 +282,12 @@ test('the work actions move the project forward', () => {
   assert.equal(findAction(l, 'work-special')!.name, 'Network at a mixer')
 })
 
+/** Every input at the middle, so a talk at Math.random 0.5 scores exactly 50 (a warm strength of 0.72, a hostile 0.67). */
+function calm(l: Life) {
+  for (const s of statNames) l.stats[s] = 50
+  for (const p of l.family) p.stats.happiness = 50
+}
+
 const ids = (l: Life, p: Life['family'][number]) => interactions(l, p).map(a => a.id)
 const interact = (l: Life, p: Life['family'][number], id: string) => interactions(l, p).find(a => a.id === id)!.perform()
 
@@ -301,35 +307,49 @@ test('coworkers and the boss have work interactions only while you work together
 test('collaborating moves the project forward and counts toward the team bonus', () => {
   const l = employed()
   const [a, b] = team(l)
-  interact(l, a, 'work-collab')
-  interact(l, a, 'work-collab')
-  interact(l, b, 'work-collab')
+  calm(l)
+  withRandom(0.5, () => {
+    // 5 * 0.72 rounds to 4; the second talk starts from a bond of 54, scores 51 and adds 4 again.
+    interact(l, a, 'work-collab')
+    interact(l, a, 'work-collab')
+    interact(l, b, 'work-collab')
+  })
   assert.deepEqual(l.job!.project.helpers, [a.id, b.id])
   assert.deepEqual([l.job!.project.step, l.job!.project.work], [1, 1])
-  assert.equal(a.bond, 60)
+  assert.equal(a.bond, 58)
+  assert.equal(b.bond, 54)
 })
 
 test('taking credit earns points but costs the friendship and karma', () => {
   const l = employed()
   const coworker = team(l)[0]
+  calm(l)
   const karma = l.stats.karma
-  interact(l, coworker, 'work-credit')
+  // Score 50 hits with a strength of 0.67, so -15 becomes -10.
+  withRandom(0.5, () => interact(l, coworker, 'work-credit'))
   assert.equal(l.job!.points, 8)
-  assert.equal(coworker.bond, 35)
+  assert.equal(coworker.bond, 40)
   assert.equal(l.stats.karma, Math.max(0, karma - 3))
 })
 
 test('pitching an idea to the boss can win points or fall flat', () => {
   const l = employed()
   const manager = boss(l)!
-  withRandom(0, () => interact(l, manager, 'boss-pitch'))
-  assert.equal(manager.bond, 58)
-  assert.equal(l.job!.points, 5)
+  calm(l)
+  // A brilliant player and a lucky pitch score 90 (strength 1.18, so 6 becomes 7) and earn the points.
+  l.stats.smarts = 100
   withRandom(0.999, () => interact(l, manager, 'boss-pitch'))
-  assert.equal(manager.bond, 54)
+  assert.equal(manager.bond, 57)
   assert.equal(l.job!.points, 5)
-  interact(l, manager, 'boss-update')
-  assert.equal(manager.bond, 60)
+  // A weak player and an unlucky pitch score 4 (strength -0.19, so 6 becomes -1) and the bond slips a little, with no points.
+  l.stats.smarts = 0
+  manager.bond = 20
+  withRandom(0, () => interact(l, manager, 'boss-pitch'))
+  assert.equal(manager.bond, 19)
+  assert.equal(l.job!.points, 5)
+  manager.bond = 50
+  withRandom(0.5, () => interact(l, manager, 'boss-update'))
+  assert.equal(manager.bond, 54)
 })
 
 test('the office changes each year but keeps a boss and 4 to 6 coworkers', () => {

@@ -3,6 +3,7 @@
 // or hindering a dream. Each entry in the catalog calls these; none of them builds a list.
 import type {HelpId} from '../../data/agendas/index.ts'
 import {aims, findMotive} from '../../data/agendas/index.ts'
+import type {Band, Ctx} from '../../data/interactions/types.ts'
 import {schools, tracks, type Track} from '../../data/careers.ts'
 import {agendaLine, agendaStage, aimOf, confirmAgenda, drawAgenda, fillPerson, giveClue, nudge, parentTracksFor, redraw} from '../agenda.ts'
 import {remember} from '../cast.ts'
@@ -14,6 +15,9 @@ import {formatMoney, isAdult} from '../queries.ts'
 import {chance, clamp, roll} from '../random.ts'
 import {addTimeline, giveCareer, pronouns} from '../sheet.ts'
 import type {Life, Person, Role, Skill} from '../types.ts'
+
+/** The card text for the band an interaction landed in. */
+export const say = (texts: Record<Band, string>, c: Ctx) => fillPerson(texts[c.band!], c.p)
 
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 /** Someone the player raised or helped raise, who may hear advice as a parent's pressure. */
@@ -49,12 +53,13 @@ export function interestLine(p: Person) {
     : `${givenOf(p)} talked about this and that, and nothing in particular stood out yet.`
 }
 
-export function askAboutPlans(l: Life, p: Person): string {
+/** What they say about their plans: a poor conversation (the low band) gets nothing, a good one a clue, and a very warm one the whole story. */
+export function askAboutPlans(l: Life, p: Person, band: Band): string {
   const first = givenOf(p)
   const open = p.bond >= 70
   if (!p.agenda) return p.age < 14 ? interestLine(p) : `${first} shrugged. There was nothing planned yet.`
   if (p.trait === 'Introverted' && !open) return `${first} kept quiet. Maybe when you know each other better.`
-  if (!chance(p.bond / 100)) return `${first} changed the subject. Maybe next time.`
+  if (band === 'low') return `${first} changed the subject. Maybe next time.`
   if (open) {
     const clue = giveClue(l, p)
     if (!p.confirmed) confirmAgenda(l, p)
@@ -65,24 +70,14 @@ export function askAboutPlans(l: Life, p: Person): string {
 }
 
 /** A dream they hold and are proud of, which makes a parent's advice sound like pressure. */
-const proudDream = (p: Person) => !!p.agenda && !!findMotive(p.agenda.motive)?.proudOf
-
-/** How advice lands: a patient listener takes it best; a proud child hears a parent's pressure. */
-export const adviceBond = (p: Person) => p.trait === 'Patient' ? 8 : parentFigure(p) && proudDream(p) ? -6 : 3
-
-export function adviceText(p: Person): string {
-  const first = givenOf(p)
-  if (p.trait === 'Patient') return `${first} listened carefully and thanked you for it.`
-  if (parentFigure(p) && proudDream(p)) return `${first} bristled. Your advice sounded like pressure from a parent.`
-  return `${first} nodded politely and took some of it in.`
-}
+export const proudDream = (p: Person) => !!p.agenda && !!findMotive(p.agenda.motive)?.proudOf
 
 /** A small loan: a twentieth of the player's money, at least 100. */
 export const loanAmount = (l: Life) => Math.max(100, Math.round(l.money * 0.05))
 
-export function askFavor(l: Life, p: Person): string {
+export function askFavor(l: Life, p: Person, band: Band): string {
   const first = givenOf(p)
-  if (!chance(p.bond / 110)) {
+  if (band === 'low') {
     p.bond = clamp(p.bond - 3)
     return `${first} couldn't help this time, and it felt a little awkward.`
   }
@@ -126,37 +121,30 @@ export function introduce(l: Life, p: Person): string {
 /** Whether a secret is safe with them. */
 export const trusted = (p: Person) => p.stats.karma >= 45
 
-export function confide(l: Life, p: Person): string {
+/** A poor moment leaks the secret if they can't keep one, else leaves it kept but awkward; a good one earns their trust back. */
+export function confide(l: Life, p: Person, band: Band): string {
   const first = givenOf(p)
   const pro = pronouns(p)
-  if (!trusted(p)) {
+  if (band === 'low') {
+    if (trusted(p)) return `You told ${first} something private. ${cap(pro.they)} kept it, but it felt awkward afterwards.`
     remember(p, 'leaked')
     applyEffects(l, {happiness: -3})
     return `You told ${first} something private. Later you heard it had spread.`
   }
-  if (p.bond < 60) return `You told ${first} something private. ${cap(pro.they)} kept it safe.`
+  if (band === 'middle' || p.bond < 60) return `You told ${first} something private. ${cap(pro.they)} kept it safe.`
   const clue = giveClue(l, p)
   const aim = aimOf(p)
   return `You told ${first} something private, and ${pro.they} opened up in return.${clue ? ` ${clue}` : ''}${p.confirmed && aim ? ` ${agendaLine(p)}` : ''}`
 }
 
-export function gossip(l: Life, p: Person): string {
+/** Talk that goes badly gets back to the one you talked about. */
+export function gossip(l: Life, p: Person, band: Band): string {
   const first = givenOf(p)
   const target = closestOther(l, p)
   if (!target) return `You and ${first} traded gossip. It felt good, and a little cheap.`
+  if (band !== 'low') return `You and ${first} traded gossip about ${givenOf(target)}. You grew closer, and it went no further.`
   target.bond = clamp(target.bond - 6)
-  return `You and ${first} traded gossip about ${givenOf(target)}. You grew closer, and ${givenOf(target)} would not be happy to hear of it.`
-}
-
-/** A smart idea impresses the boss and earns points; a weak one costs a little standing. */
-export function pitch(l: Life, p: Person): string {
-  if (chance(0.2 + l.stats.smarts / 150)) {
-    p.bond = clamp(p.bond + 8)
-    l.job!.points += 5
-    return `${p.name} loved your idea. You earned 5 points, and your bond is now ${p.bond}%.`
-  }
-  p.bond = clamp(p.bond - 4)
-  return `${p.name} wasn't convinced. Your bond is now ${p.bond}%.`
+  return `You and ${first} traded gossip about ${givenOf(target)}. It did not land well, and word got back to ${givenOf(target)}.`
 }
 
 // ── Helping and hindering a dream ───────────────────────────────────────

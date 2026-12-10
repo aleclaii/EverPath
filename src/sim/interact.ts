@@ -76,7 +76,7 @@ export function bindEntry(l: Life, p: Person, e: InteractionEntry): Action {
   // Charged by bind() before run, so run reads this rather than working the cost out again.
   const cost = e.cost === undefined ? 0 : valueOf(e.cost, l, p)
   return bind(l, {
-    id: e.id, name, description: valueOf(e.description, l, p), icon: 'people', emoji: e.emoji, group: e.group,
+    id: e.id, name, description: valueOf(e.description, l, p), icon: 'people', emoji: e.emoji, group: e.group, category: 'Relationships',
     cost: e.cost === undefined ? undefined : cost, limit: e.limit, key: e.key === undefined ? `${p.id}:${e.id}` : valueOf(e.key, l, p),
     locked: e.locked?.(l, p) || undefined,
     run: () => {
@@ -103,5 +103,6 @@ export function bindEntry(l: Life, p: Person, e: InteractionEntry): Action {
 /** Things the player can do with one person, in catalog order. */
 export function catalogActions(l: Life, p: Person): Action[] {
   if (!p.alive || l.sentence) return []
-  return catalog.filter(e => offered(l, p, e)).map(e => bindEntry(l, p, e))
+  const order = (e: InteractionEntry) => groupOrder.indexOf(e.group)
+  return catalog.filter(e => offered(l, p, e)).sort((a, b) => order(a) - order(b)).map(e => bindEntry(l, p, e))
 }

@@ -8,7 +8,7 @@ import {createLife, starter} from '../src/sim/life.ts'
 import {inGroup, newcomer} from '../src/sim/people.ts'
 import {freeHours, weeklySchedule} from '../src/sim/schedule.ts'
 import {clubOffer, joinClub} from '../src/sim/school.ts'
-import type {Life} from '../src/sim/types.ts'
+import {statNames, type Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
 import {advance, educationYear, finances} from '../src/sim/year.ts'
 import {petsYear} from '../src/sim/growingUp.ts'
@@ -21,6 +21,12 @@ function act(l: Life, section: string, id: string) {
 }
 
 /** A life aged up to `age` with every story resolved. */
+function withRandom<T>(value: number, run: () => T): T {
+  const real = Math.random
+  Math.random = () => value
+  try { return run() } finally { Math.random = real }
+}
+
 function grownTo(age: number) {
   const l = createLife('Sam Rivera', 'Female', 'Canada', 'Halifax')
   while (l.age < age) {
@@ -94,14 +100,25 @@ test('classmates can become friends and teachers help the weakest subject', () =
   const l = grownTo(9)
   const classmate = inGroup(l, 'class').find(p => p.role === 'Classmate')!
   classmate.bond = 64
-  interactions(l, classmate).find(a => a.id === 'befriend')!.perform()
+  // A middling talk (score 50, strength 0.72) still adds 5, enough to cross 65.
+  for (const s of statNames) l.stats[s] = 50
+  classmate.stats.happiness = 50
+  classmate.trait = l.trait === 'Curious' ? 'Patient' : 'Curious'
+  classmate.memories = []
+  withRandom(0.5, () => interactions(l, classmate).find(a => a.id === 'befriend')!.perform())
+  assert.equal(classmate.bond, 69)
   assert.equal(classmate.role, 'Friend')
   assert.ok(classmate.groups?.includes('class'), 'still in your class')
 
   const teacher = inGroup(l, 'class').find(p => p.role === 'Teacher')!
   const [weakest, before] = Object.entries(l.subjects).sort((a, b) => a[1] - b[1])[0]
-  interactions(l, teacher).find(a => a.id === 'extra-help')!.perform()
-  assert.ok(l.subjects[weakest] > before)
+  teacher.bond = 50
+  teacher.stats.happiness = 50
+  teacher.trait = classmate.trait
+  teacher.memories = []
+  withRandom(0.5, () => interactions(l, teacher).find(a => a.id === 'extra-help')!.perform())
+  // Score 50 gives a strength of 0.72, so ten points of help become 7.
+  assert.equal(l.subjects[weakest], before + 7)
 })
 
 test('part-time work pays yearly and once-a-year actions are limited', () => {

@@ -13,7 +13,7 @@ import {newcomer} from '../src/sim/people.ts'
 import {personYear, reportNews, type News} from '../src/sim/peopleYear.ts'
 import {giveCareer} from '../src/sim/sheet.ts'
 import {startJob, team} from '../src/sim/work.ts'
-import type {Agenda, Life, Person} from '../src/sim/types.ts'
+import {statNames, type Agenda, type Life, type Person} from '../src/sim/types.ts'
 
 function withRandom<T>(value: number, run: () => T): T {
   const original = Math.random
@@ -36,7 +36,7 @@ function liveTo(l: Life, p: Person, age: number) {
 function setup(age = 30) {
   const l = createLife('Test Person', 'Female', 'United States', 'Portland')
   l.age = 30
-  l.stats.karma = 50
+  for (const s of statNames) l.stats[s] = 50
   l.money = 10000
   const p = newcomer(l, 'Friend', age)
   p.bond = 60
@@ -77,7 +77,8 @@ test('asking about plans finds clues, then confirms', () => {
   withAim(p, 'fame')
   const aim = aimOf(p)!
   const seen = new Set<string>()
-  withRandom(0, () => {
+  // At 0.5 the talk lands in the middle: a bond of 60, a mood of 60 and a calm player give a score of 54.
+  withRandom(0.5, () => {
     for (let n = 0; n < 3; n++) seen.add(use(l, p, 'plans'))
   })
   assert.equal(seen.size, 3)
@@ -89,9 +90,10 @@ test('asking about plans finds clues, then confirms', () => {
   const q = newcomer(l, 'Friend', 30)
   q.bond = 75
   q.trait = 'Outgoing'
+  q.stats.happiness = 50
   l.family.push(q)
   withAim(q, 'fame')
-  withRandom(0, () => use(l, q, 'plans'))
+  withRandom(0.5, () => use(l, q, 'plans'))
   assert.ok(q.confirmed)
   // An introverted person needs a strong bond to open up at all.
   const r = newcomer(l, 'Friend', 30)
@@ -99,7 +101,7 @@ test('asking about plans finds clues, then confirms', () => {
   r.trait = 'Introverted'
   l.family.push(r)
   withAim(r, 'fame')
-  withRandom(0, () => use(l, r, 'plans'))
+  withRandom(0.5, () => use(l, r, 'plans'))
   assert.equal(r.known, 0)
 })
 
@@ -165,7 +167,9 @@ test('confiding and seeing their life give clues', () => {
   p.bond = 65
   p.stats.karma = 50
   withAim(p, 'fame')
-  use(l, p, 'confide')
+  // A calm player and a warm talk (random 0.999) land in the high band, where they open up.
+  l.stats.stress = 0
+  withRandom(0.999, () => use(l, p, 'confide'))
   assert.equal(p.known, 1)
   // Starting a job on the aim's track gives one clue, once.
   const q = newcomer(l, 'Friend', 30)
@@ -576,7 +580,11 @@ test('no interaction text carries an unfilled slot, whatever the age or aim', ()
       p.interests = [aim.id]
       p.confirmed = age >= 14
       l.skills.art = l.skills.writing = 70
-      for (const a of interactions(l, p)) {
+      for (const first of interactions(l, p)) {
+        // An earlier press can change who they are (a new job, a new role), so offer it again first.
+        l.thisYear = []
+        const a = find(l, p, first.id)
+        if (!a) continue
         assert.ok(!/[{}]/.test(a.name + a.description), `${aim.id} ${a.id} description`)
         const text = withRandom(0.3, () => {
           l.thisYear = []
