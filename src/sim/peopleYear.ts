@@ -4,7 +4,9 @@
 // news to the journal through reportNews. Each person's year takes constant time.
 import {findAim, type Aim, type AimFamily, type Steer} from '../data/agendas/index.ts'
 import {schools, tracks, type Track} from '../data/careers.ts'
-import {agendaStage, aimOf, parentTracksFor, redraw, startAgenda} from './agenda.ts'
+import {agendaStage, aimOf, giveClue, parentTracksFor, redraw, startAgenda} from './agenda.ts'
+import {remember} from './cast.ts'
+import {repayLoan} from './loans.ts'
 import {log, statChange} from './effects.ts'
 import {childName, givenOf, randomName} from './naming.ts'
 import {parentRoles, partnerRoles, takenNames} from './people.ts'
@@ -105,6 +107,7 @@ export function personYear(l: Life, p: Person, news: News[]) {
   agendaYear(t, before)
   drift(t)
   p.occupation = occupationOf(p)
+  repayLoan(l, p)
 }
 
 // ── Small helpers ───────────────────────────────────────────────────────
@@ -263,6 +266,11 @@ function lookForWork(t: Turn) {
 function startWork(t: Turn, track: Track, change: boolean) {
   const p = t.p
   giveCareer(p, track.name, 0)
+  // Seeing them take a job their dream points to gives away a clue, once per agenda, with no journal entry of its own.
+  if (aimOf(p)?.steer.tracks?.includes(track.name) && !p.memories?.includes('clued')) {
+    giveClue(t.l, p)
+    remember(p, 'clued')
+  }
   if (change) {
     note(t, '💼', `Changed careers to start as ${p.occupation}`)
     hear(t, '💼', `${givenOf(p)} changed careers`, `${p.name} left ${pronouns(p).their} old line of work to start as ${p.occupation}.`, 1)

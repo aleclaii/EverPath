@@ -1,5 +1,6 @@
 import {countryNames} from '../data/countries.ts'
 import {aims, findAim, findMotive, motives, type Aim, type AimFamily} from '../data/agendas/index.ts'
+import {log} from './effects.ts'
 import {chance, pick, roll, weighted} from './random.ts'
 import {givenOf, type Parent} from './naming.ts'
 import {addTimeline, pronouns} from './sheet.ts'
@@ -115,9 +116,29 @@ export function redraw(l: Life, p: Person, reason: string) {
   p.agenda = drawAgenda(p, parentTracksFor(l, p))
   p.known = 0
   p.confirmed = false
+  // A new aim can be hinted at by a new job again.
+  if (p.memories) p.memories = p.memories.filter(m => m !== 'clued')
 }
 
 /** Change how hard they are driving at their aim, 0–100. */
 export function nudge(p: Person, amount: number) {
   if (p.agenda) p.agenda.drive = Math.max(0, Math.min(100, p.agenda.drive + amount))
+}
+
+/** They tell the player what they really want. */
+export function confirmAgenda(l: Life, p: Person) {
+  if (!p.agenda || p.confirmed) return
+  p.confirmed = true
+  p.known = 3
+  log(l, 'Relationships', `${givenOf(p)} opened up`, `${givenOf(p)} told you what ${pronouns(p).they} really want. ${agendaLine(p)}`)
+}
+
+/** The next clue about their aim, or null when there is nothing more to learn. The third clue confirms the aim. */
+export function giveClue(l: Life, p: Person): string | null {
+  const aim = aimOf(p)
+  if (!aim || p.confirmed || p.known >= 3) return null
+  const text = fillPerson(aim.clues[p.known], p)
+  p.known++
+  if (p.known >= 3) confirmAgenda(l, p)
+  return text
 }

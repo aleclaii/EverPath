@@ -7,6 +7,7 @@ import {findKit} from '../../data/workProjects.ts'
 import {workOn} from '../work.ts'
 import {shiftGrades, weakestSubject} from '../school.ts'
 import type {Life, Person} from '../types.ts'
+import {personInteractions} from './people.ts'
 import {bind, inGroup, unlimited, type Action, type ActionSource, type ActionSpec} from './action.ts'
 
 const meetPeople = inGroup('Meet people', 'Relationships')
@@ -52,10 +53,12 @@ export const relationshipActions: ActionSource = l => {
   return out
 }
 
-interface Interaction {
+export interface Interaction {
   id: string
   name: string
   emoji?: string
+  /** Heading it is listed under; defaults to Relationships. */
+  group?: string
   description: string
   /** Bond change; positive changes get `warmth()` added. */
   bond: number
@@ -200,7 +203,7 @@ function interactionList(l: Life, p: Person): Interaction[] {
       return `You chose to cut contact with ${p.name}.`
     },
   })
-  return list
+  return [...list, ...personInteractions(l, p)]
 }
 
 /**
@@ -215,7 +218,7 @@ export function warmth(l: Life, p: Person) {
 export function interactions(l: Life, p: Person): Action[] {
   if (!p.alive || l.sentence) return []
   return interactionList(l, p).map(i => bind(l, {
-    id: i.id, name: i.name, description: i.description, icon: 'people', emoji: i.emoji, group: 'Relationships', cost: i.cost,
+    id: i.id, name: i.name, description: i.description, icon: 'people', emoji: i.emoji, group: i.group ?? 'Relationships', cost: i.cost,
     limit: i.limit, key: i.key ?? p.id + ':' + i.id,
     run: () => {
       p.bond = clamp(p.bond + i.bond + (i.bond > 0 ? warmth(l, p) : 0))
