@@ -4,11 +4,12 @@ import {findSpecies} from '../data/pets.ts'
 import {week} from '../data/school.ts'
 import {discover} from './achievements.ts'
 import {checkGoal} from './goals.ts'
+import {bringCharge} from './charges.ts'
 import {applyEffects, log, transfer} from './effects.ts'
 import {firstsYear, householdYear, partTimePay, petsYear, popularityYear} from './growingUp.ts'
 import {person, takenNames} from './people.ts'
 import {addTimeline} from './sheet.ts'
-import {babyChance, partnerDied, personYear, reportNews, type News} from './peopleYear.ts'
+import {babyChance, passAway, personYear, reportNews, type News} from './peopleYear.ts'
 import {chance, clamp, pick, roll} from './random.ts'
 import {currentTrack, formatMoney, hasHome, isStudent, jobTitle, salary} from './queries.ts'
 import {freeHours} from './schedule.ts'
@@ -174,8 +175,8 @@ export function careerYear(l: Life) {
     applyEffects(l, {health: -roll(10, 22), stress: 8})
     log(l, 'Health', 'Hurt on the job', `You were injured at work as ${jobTitle(l)}. A doctor's visit in Activities can help you recover.`)
   }
-  if (track.legalRisk && chance(track.legalRisk) && !l.trial) {
-    l.trial = true
+  if (track.legalRisk && chance(track.legalRisk) && !l.charge) {
+    bringCharge(l, 'organized')
     log(l, 'Legal', 'A court summons', 'Your work brought legal scrutiny. Your hearing is ready in Activities.')
   }
 }
@@ -199,10 +200,7 @@ export function familyYear(l: Life) {
 
     // Poor health makes an older person likelier to pass away.
     if (p.age >= 105 || (p.age > 60 && chance(Math.max(0, p.age - 68) * 0.0017 + (100 - p.stats.health) * 0.0004))) {
-      p.alive = false
-      p.died = l.birthYear + l.age
-      addTimeline(p, {age: p.age, emoji: '🕊️', text: 'Passed away', milestone: true})
-      partnerDied(l, p)
+      passAway(l, p)
       news.push({person: p, emoji: '🕊️', title: 'Remembering ' + p.name, text: `${p.name} passed away at age ${p.age}.`, weight: 4})
       if (closeFamily.includes(p.role)) release(l)
       if (['Mother', 'Father', 'Grandparent'].includes(p.role) && p.bond >= 50) bequests.push(p)
@@ -255,7 +253,7 @@ export function healthYear(l: Life) {
 
 /** Age up one year. Returns false when the player must first resolve a decision or hearing. */
 export function advance(l: Life) {
-  if (!l.alive || l.pending || l.trial) return false
+  if (!l.alive || l.pending || l.charge) return false
   l.age++
   l.thisYear = []
   worldYear(l)

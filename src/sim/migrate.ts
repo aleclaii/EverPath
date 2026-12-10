@@ -94,7 +94,8 @@ const steps: Record<number, (save: Fields) => Fields> = {
       return {...life, job: {...life.job, project: {...life.job.project, bonus}}}
     }) : save.lives,
   }),
-  // Version 12 gave every person the player's sheet: stats (with health), skills, schooling, career, wealth and love.
+  // Version 12 gave every person the player's sheet: stats (with health), skills, schooling, career, wealth and love,
+  // and turned the court's single kind of case (trial) into charges.
   11: save => ({
     ...save,
     version: 12,
@@ -202,7 +203,10 @@ export function upgradeLifeToV12(life: unknown) {
     const p = person as unknown as Person
     startAgenda(p, parentTracksFor({...life, family} as unknown as Life, p))
   }
-  const upgraded = {...life, family} as unknown as Life
+  // The court used to hear one kind of case: a pending summons becomes a fraud charge, the
+  // courier offer's crime, with the same range of years.
+  const {trial, ...rest} = life
+  const upgraded = {...rest, family, charge: trial === true ? 'fraud' : null} as unknown as Life
   const entries = Array.isArray(life.entries) ? life.entries : []
   const birthYear = typeof life.birthYear === 'number' ? life.birthYear : 0
   for (const p of upgraded.family) {

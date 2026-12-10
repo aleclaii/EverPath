@@ -1,5 +1,6 @@
 import {Fragment, type ReactNode} from 'react'
 import {useGame} from '../app/GameContext.tsx'
+import {Label, Meter} from './components.tsx'
 import {Icon} from './Icon.tsx'
 import {Modal} from './Modal.tsx'
 import type {Outcome} from './outcome.ts'
@@ -40,6 +41,9 @@ export function ResultCard({outcome: o, toJournal}: {outcome: Outcome; toJournal
             <li><span aria-hidden="true">{line.emoji}</span><div><b>{line.title}</b><small>{line.text}</small></div></li>
           </Fragment>)}
         </ul>
+      )}
+      {o.damage !== undefined && (
+        <div className="event-damage"><span><Label text="Damage" /></span><Meter label="Damage" value={o.damage} tone="damage" number /></div>
       )}
       {o.changes.length > 0 && (
         <ul className="event-changes" aria-label="What changed">

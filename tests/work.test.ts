@@ -372,7 +372,7 @@ test('a prison sentence ends the job and its team, so the next job starts fresh'
   const l = employed()
   const old = [boss(l)!, ...team(l)]
   old[1].bond = 90
-  l.trial = true
+  l.charge = 'fraud'
   withRandom(0.999, () => findAction(l, 'legal-aid')!.perform())
   assert.ok(l.sentence > 0)
   assert.equal(l.job, null)

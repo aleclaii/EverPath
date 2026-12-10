@@ -1,3 +1,4 @@
+import type {ChargeId} from '../data/charges.ts'
 import type {Tone} from '../data/tones.ts'
 export const statNames = ['happiness', 'health', 'smarts', 'looks', 'discipline', 'karma', 'stress'] as const
 export type Stat = (typeof statNames)[number]
@@ -253,7 +254,8 @@ export interface Life {
   fame: number
   record: number
   sentence: number
-  trial: boolean
+  /** A pending court charge (data/charges.ts): the year can't move on until the hearing. */
+  charge: ChargeId | null
 
   // Turn state and history
   entries: Entry[]

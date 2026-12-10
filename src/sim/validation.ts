@@ -1,5 +1,6 @@
 import {findAim, findMotive} from '../data/agendas/index.ts'
 import {tones} from '../data/tones.ts'
+import {charges} from '../data/charges.ts'
 import {countries} from '../data/countries.ts'
 import {tracks} from '../data/careers.ts'
 import {findGoal} from '../data/goals.ts'
@@ -59,7 +60,8 @@ function isLife(v: unknown): v is Life {
   return isObject(v)
     && fields(v, ['id', 'name', 'gender', 'city', 'birthCountry', 'birthday', 'ending', 'trait', 'wealth', 'degree', 'major', 'enrolled', 'illness'], isString)
     && fields(v, ['age', 'birthYear', 'generation', 'money', 'debt', 'retirement', 'pension', 'lastIncome', 'lastExpense', 'yearsLeft', 'grade', 'fame', 'record', 'sentence', 'popularity', 'detentions', 'allowance', 'drivingLessons'], isNumber)
-    && fields(v, ['alive', 'retired', 'scholarship', 'dropped', 'trial', 'inherited', 'parentsTogether'], isBoolean)
+    && fields(v, ['alive', 'retired', 'scholarship', 'dropped', 'inherited', 'parentsTogether'], isBoolean)
+    && (v.charge === null || (isString(v.charge) && Object.hasOwn(charges, v.charge as string)))
     && fields(v, ['careers', 'followups', 'seen', 'achievements', 'firsts', 'thisYear'], value => arrayOf(value, isString))
     && isString(v.college) && recordOf(v.subjects, isStat) && recordOf(v.skills, isStat)
     && arrayOf(v.clubs, isClub) && arrayOf(v.pets, isPet)

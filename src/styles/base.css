@@ -378,6 +378,11 @@ main {
   --tone: #ce706a;
 }
 
+/* A fight's damage on its result card: a deeper red than health, so a full bar reads as heavy harm. */
+.meter.damage {
+  --tone: #b3261e;
+}
+
 .metrics .meter {
   margin-top: 9px;
 }

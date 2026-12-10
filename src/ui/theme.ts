@@ -8,8 +8,8 @@ export const statHelp: Record<Stat, string> = {
   smarts: 'Opens schools and careers, and helps with pitches, exams and license tests.',
   looks: 'Raises popularity at school and the chance of a date at a dance. At 80 or more, fame grows faster in public careers.',
   discipline: 'Focused or better: grades improve each year and work goes further. Steady or better helps club training.',
-  karma: 'Well loved or better makes people warm to you faster; cold-hearted, slower. Kinder lives meet more hopeful stories, and harder ones more hard stories. Fades toward decent over time.',
-  stress: 'Frazzled costs an adult energy and can start to wear down your health; burning out hurts your work. Eases toward steady each year.',
+  karma: 'Well loved or better makes people warm to you faster; cold-hearted, slower. Kinder lives meet more hopeful stories, and harder ones more hard stories. Below decent, squabbles come to blows more often. Fades toward decent over time.',
+  stress: 'Frazzled costs an adult energy and can start to wear down your health; burning out hurts your work. The more stressed you are, the likelier a squabble turns physical. Eases toward steady each year.',
 }
 
 /** Improvements count for half above 70 and a quarter above 85 (see statChange in sim/effects.ts). */
@@ -70,7 +70,7 @@ const labelEmoji: Record<string, string> = {
   Relationship: '💞', Health: '❤️', Bond: '💗', Status: '🏡', Smarts: '🧠', 'Stores open to you': '🏪', 'You live in': '📍',
   Wages: '💵', Costs: '🧾', 'Family background': '🏠', All: '✨', 'Years lived': '⌛', 'Final net worth': '💎',
   'Journal entries': '📖', Cost: '💵', 'Effect this year': '🔁', Energy: '⚡', Changes: '📊', 'After-tax income': '💵',
-  'Expenses and repayments': '🧾', 'Retirement savings': '🐷',
+  'Expenses and repayments': '🧾', 'Retirement savings': '🐷', Damage: '💥',
   // School subjects and skills
   Reading: '📖', English: '✏️', Math: '➗', Science: '🔬', History: '🏛️', Languages: '🗣️', Art: '🎨', Music: '🎵',
   'Physical education': '⚽', Ancestors: '👴', 'Parents & extended family': '👪', 'Your generation': '🧑',

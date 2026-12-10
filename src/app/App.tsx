@@ -61,7 +61,7 @@ export function App() {
   function ageUp() {
     if (!life.alive) return setDialog({kind: 'summary'})
     if (life.pending) return setDialog({kind: 'decision'})
-    if (life.trial) return go('Activities')
+    if (life.charge) return go('Activities')
     const next = update(l => { advance(l) })
     if (!next.alive) setDialog({kind: 'summary'})
     else if (next.pending) setDialog({kind: 'decision', before: life})

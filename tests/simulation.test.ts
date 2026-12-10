@@ -193,10 +193,10 @@ test('relationship choices, death, grandchild lineage, treatment, and achievemen
 
 test('legal proceedings resolve, and custody limits what the player can do', () => {
   const l = createLife()
-  Object.assign(l, {age: 24, trial: true})
+  Object.assign(l, {age: 24, charge: 'fraud'})
   assert.equal(advance(l), false)
   act(l, 'Activities', 'legal-aid')
-  assert.equal(l.trial, false)
+  assert.equal(l.charge, null)
   assert.equal(l.record, 1)
 
   l.sentence = 2

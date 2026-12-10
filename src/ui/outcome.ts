@@ -16,6 +16,8 @@ export interface Outcome {
   /** `group` puts a small heading (such as "Why") above the first line of its group. */
   lines: {emoji?: string; title?: string; text: string; group?: string}[]
   changes: Change[]
+  /** How badly a physical fight hurt the other person, 0–100 (sim/fights.ts), drawn as a red bar. */
+  damage?: number
 }
 
 export interface Change {emoji: string; label: string; amount: string; good: boolean}

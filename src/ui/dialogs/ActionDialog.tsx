@@ -1,6 +1,7 @@
 import {useGame} from '../../app/GameContext.tsx'
 import {findAction, findInteraction} from '../../sim/actions/index.ts'
 import {energyLeft} from '../../sim/energy.ts'
+import {takeDamage} from '../../sim/fights.ts'
 import {formatMoney} from '../../sim/queries.ts'
 import {visibleStats, type Effects, type Life} from '../../sim/types.ts'
 import {Label} from '../components.tsx'
@@ -25,7 +26,9 @@ export function ActionDialog({actionId, personId}: {actionId: string; personId?:
     // Look the action up again on the copy of the save that update() changes.
     let message = ''
     const next = update(life => { message = resolve(life)?.perform() ?? '' })
-    show({tag: action.group, emoji: actionEmoji(action), title: action.name, lines: [{text: message}], changes: changes(l, next)}, true)
+    // A physical fight leaves its damage for the card; anything else leaves none.
+    const damage = takeDamage() ?? undefined
+    show({tag: action.group, emoji: actionEmoji(action), title: action.name, lines: [{text: message}], changes: changes(l, next), damage}, true)
   }
 
   return (

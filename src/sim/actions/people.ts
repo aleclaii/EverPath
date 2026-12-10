@@ -1,10 +1,11 @@
 // Interactions that depend on who a person is and what is happening in their life: comforting,
-// celebrating, asking about their plans, lending, favors, introductions, confiding and gossip.
+// celebrating, asking about their plans, lending, favors, introductions, confiding, gossip and squabbles.
 import {aims, findMotive, type HelpId} from '../../data/agendas/index.ts'
 import {schools, tracks} from '../../data/careers.ts'
 import {agendaLine, aimOf, confirmAgenda, drawAgenda, giveClue, nudge, parentTracksFor, redraw} from '../agenda.ts'
 import {remember} from '../cast.ts'
 import {applyEffects, transfer} from '../effects.ts'
+import {physicalChance, squabble} from '../fights.ts'
 import {owed} from '../loans.ts'
 import {givenOf} from '../naming.ts'
 import {activePeople, partnerRoles} from '../people.ts'
@@ -172,6 +173,13 @@ export function personInteractions(l: Life, p: Person): Interaction[] {
       },
     })
   }
+  // Picking a fight is harsher on the bond than Argue and may turn physical (fights.ts). Two a year, whoever with.
+  if (l.age >= 5) list.push({
+    id: 'squabble', emoji: '🥊', name: 'Squabble',
+    description: `Pick a fight with ${first}. ${physicalChance(l, p) ? 'It could come to blows.' : 'It will stay a war of words.'}`,
+    bond: -18, limit: 2, key: 'squabble',
+    run: () => squabble(l, p).text,
+  })
   return list
 }
 

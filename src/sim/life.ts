@@ -68,7 +68,7 @@ export function createLife(
     subjects: {}, clubs: [], popularity: 50, detentions: 0, college: '',
     skills: {}, firsts: [], pets: [], partTime: null, allowance: allowanceByWealth[wealth] ?? 80,
     licenses: [], drivingLessons: 0, parentsTogether: true, thisYear: [], goal: null,
-    illness: '', fame: 0, record: 0, sentence: 0, trial: false,
+    illness: '', fame: 0, record: 0, sentence: 0, charge: null,
     entries: [], pending: null, followups: [], seen: [], achievements: ['birth'],
     tone, tension: 30, economy: {downturn: 0},
   }

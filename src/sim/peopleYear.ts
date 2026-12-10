@@ -26,8 +26,8 @@ import {inBoom} from './world.ts'
  */
 export interface News {person: Person; emoji: string; title: string; text: string; weight: number}
 
-/** People whose news always reaches the player. */
-const closeRoles: Role[] = [
+/** Relatives and partners: the people whose news always reaches the player, and who hear about the player's fights. */
+export const closeRoles: Role[] = [
   'Mother', 'Father', 'Parent', 'Stepparent', 'Grandparent', 'Great-grandparent', 'Sibling', 'Half-sibling', 'Stepsibling',
   'Aunt', 'Uncle', 'Cousin', 'Niece or nephew', 'Child', 'Grandchild', 'Partner', 'Spouse',
 ]
@@ -410,8 +410,19 @@ export function settleHousehold(l: Life) {
   }
 }
 
+/**
+ * Someone in the player's life dies, of old age or in a fight: the year is noted, their timeline
+ * closes, and whoever was with them is widowed. Callers tell the journal and handle any inheritance.
+ */
+export function passAway(l: Life, p: Person, how = 'Passed away') {
+  p.alive = false
+  p.died = l.birthYear + l.age
+  addTimeline(p, {age: p.age, emoji: '🕊️', text: how, milestone: true})
+  partnerDied(l, p)
+}
+
 /** Whoever was with someone who has just died is widowed (or single, if they were dating). */
-export function partnerDied(l: Life, dead: Person) {
+function partnerDied(l: Life, dead: Person) {
   for (const f of l.family) {
     if (!f.alive || f.love.partner !== dead.name || (f.love.status !== 'married' && f.love.status !== 'dating')) continue
     f.love = {status: f.love.status === 'married' ? 'widowed' : 'single'}

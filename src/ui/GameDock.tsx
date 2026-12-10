@@ -13,7 +13,7 @@ export function GameDock({page}: {page: Page}) {
     {page: 'Relationships', label: 'Relationships', emoji: '💞', color: 'pink'},
     {page: 'Activities', label: 'Activities', emoji: '🧭', color: 'violet'},
   ]
-  const ageLabel = !l.alive ? 'Legacy' : l.pending ? 'Decide' : l.trial ? 'Hearing' : 'Age up'
+  const ageLabel = !l.alive ? 'Legacy' : l.pending ? 'Decide' : l.charge ? 'Hearing' : 'Age up'
 
   const dockItem = (d: (typeof destinations)[number]) => (
     <button key={d.page} className={'dock-item ' + (section === d.page ? 'selected' : '')}
