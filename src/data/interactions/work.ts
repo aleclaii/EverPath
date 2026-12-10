@@ -1,8 +1,10 @@
 // What the player can do with the people at their job. Listed first on a coworker's or boss's page.
 import {remember} from '../../sim/cast.ts'
-import {applyEffects} from '../../sim/effects.ts'
+import {applyEffects, transfer} from '../../sim/effects.ts'
+import {clamp} from '../../sim/random.ts'
+import {formatMoney, salary} from '../../sim/queries.ts'
 import {say} from '../../sim/actions/people.ts'
-import {workOn} from '../../sim/work.ts'
+import {boss, workOn} from '../../sim/work.ts'
 import type {Life, Person} from '../../sim/types.ts'
 import {findKit} from '../workProjects.ts'
 import type {InteractionEntry} from './types.ts'
@@ -60,6 +62,53 @@ export const work: InteractionEntry[] = [
     },
     run: ({l, band}) => {
       if (band === 'high') l.job!.points += 5
+    }},
+  {id: 'flatter-boss', emoji: '🙇', name: 'Flatter your boss', description: 'Say what they like to hear.', group: 'Work',
+    roles: ['Boss'], when: atWork, tone: 'warm', bond: 6, score: {smarts: 10, traits: {Outgoing: 6, Ambitious: -6}}, effects: {karma: -1},
+    texts: {
+      low: 'You laid the praise on thick, and {first} saw straight through it.',
+      middle: '{first} accepted your compliments with a small smile.',
+      high: '{first} glowed at your praise and said you had a good eye for talent.',
+    }},
+  {id: 'raise', emoji: '💰', name: 'Ask for a raise', description: 'Make your case once a year.', group: 'Work',
+    roles: ['Boss'], when: atWork, tone: 'warm', bond: 0, limit: 1, score: {bond: 25, discipline: 10},
+    texts: {
+      low: '{first} said there was no room in the budget and seemed put out that you asked.',
+      middle: '{first} could not promise a raise, but said your work had been noticed. You earned 3 points.',
+      high: '{first} agreed you had earned it and approved a bonus.',
+    },
+    run: ({l, p, score, band}) => {
+      const job = l.job!
+      if (band === 'high') {
+        const bonus = Math.round(salary(l) * (0.05 + 0.05 * (score! - 75) / 25))
+        transfer(l, bonus, 'Bonus')
+        return `${p.name} agreed you had earned it and approved a bonus of ${formatMoney(l, bonus)}.`
+      }
+      if (band === 'middle') job.points += 3
+      else {
+        p.bond = clamp(p.bond - 6)
+        job.points = Math.max(0, job.points - 3)
+      }
+    }},
+  {id: 'complain', emoji: '😤', name: 'Complain about the workload', description: 'Get it off your chest.', group: 'Work',
+    roles: ['Boss'], when: atWork, tone: 'hostile', bond: -6, effects: {stress: -6},
+    texts: {
+      low: 'You complained about the workload, but {first} barely listened.',
+      middle: 'You told {first} the workload was too much. {They} did not enjoy hearing it.',
+      high: 'You told {first} exactly how heavy the workload had become. {They} could not miss the point.',
+    }},
+  {id: 'vent', emoji: '🗯️', name: 'Vent about the boss', description: 'Let off steam with someone who gets it.', group: 'Work',
+    roles: ['Colleague'], when: atWork, tone: 'warm', bond: 7, effects: {stress: -4},
+    texts: {
+      low: 'You vented to {first}, and the grumbling got louder than you meant.',
+      middle: 'You and {first} traded grumbles about the boss.',
+      high: 'You and {first} had a good laugh about the boss and felt much lighter.',
+    },
+    run: ({l, band}) => {
+      const manager = boss(l)
+      if (band !== 'low' || !manager) return
+      manager.bond = clamp(manager.bond - 5)
+      return 'You vented about the boss, but word got back. Your boss is not happy.'
     }},
 ]
 

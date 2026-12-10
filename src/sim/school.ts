@@ -68,8 +68,13 @@ export function leaveClass(l: Life) {
   l.family = l.family.filter(p => !(['Classmate', 'Teacher'].includes(p.role) && !p.groups?.length))
 }
 
+/** The name shown for the player's class: their school, or their college while enrolled. */
+export function classLabel(l: Life): string | undefined {
+  return schoolStage(l)?.name ?? (l.enrolled ? l.college || l.enrolled : undefined)
+}
+
 /** A new class with a teacher, for a new school stage. Friends of the same age may end up in it too. */
-export function startClass(l: Life) {
+export function startClass(l: Life, teacherTitle?: string) {
   leaveClass(l)
   for (let i = 0; i < classSize; i++) {
     const classmate = newcomer(l, 'Classmate', l.age)
@@ -83,6 +88,7 @@ export function startClass(l: Life) {
   const teacher = newcomer(l, 'Teacher', roll(26, 60))
   Object.assign(teacher, {bond: roll(45, 65), groups: ['class']})
   giveCareer(teacher, 'Education', 1)
+  if (teacherTitle) teacher.occupation = teacherTitle
   l.family.push(teacher)
 }
 

@@ -3,7 +3,7 @@ import {milestones} from '../data/milestones.ts'
 import {letterGrade, week} from '../data/school.ts'
 import {inGroup} from '../sim/people.ts'
 import {weeklySchedule} from '../sim/schedule.ts'
-import {schoolStage} from '../sim/school.ts'
+import {classLabel} from '../sim/school.ts'
 import {skillNames, type Life} from '../sim/types.ts'
 import {Label, Meter, type NavItem} from './components.tsx'
 import {capitalize} from './theme.ts'
@@ -43,7 +43,7 @@ export function ReportCard({l}: {l: Life}) {
 
 /** The player's class and each of their clubs, as buttons to their roster pages. */
 export function schoolGroups(l: Life): NavItem[] {
-  const stage = schoolStage(l)
+  const label = classLabel(l)
   const items: NavItem[] = l.clubs.flatMap(membership => {
     const club = findClub(membership.id)
     if (!club) return []
@@ -51,8 +51,8 @@ export function schoolGroups(l: Life): NavItem[] {
     return [{emoji: club.emoji, title: club.name, page: {kind: 'group', group: 'club:' + club.id},
       detail: `${club.hours} h/week · ${years ? years + (years === 1 ? ' year' : ' years') : 'New'}${membership.captain ? ' · Captain' : ''} · ${inGroup(l, 'club:' + club.id).length} members`}]
   })
-  if (stage) items.unshift({emoji: '🏫', title: 'Your class', page: {kind: 'group', group: 'class'},
-    detail: `${stage.name} · ${inGroup(l, 'class').length} classmates and teachers`})
+  if (label) items.unshift({emoji: '🏫', title: 'Your class', page: {kind: 'group', group: 'class'},
+    detail: `${label} · ${inGroup(l, 'class').length} classmates and teachers`})
   return items
 }
 

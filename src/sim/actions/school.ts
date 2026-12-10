@@ -6,7 +6,7 @@ import {parents} from '../people.ts'
 import {formatMoney, isAdult, isStudent, nextSchool} from '../queries.ts'
 import {chance, clamp} from '../random.ts'
 import {scheduleBlocker} from '../schedule.ts'
-import {clubOffer, joinClub, leaveClub, leaveSchoolLife, memberOf, schoolStage, shiftGrades} from '../school.ts'
+import {clubOffer, joinClub, leaveClub, leaveSchoolLife, memberOf, schoolStage, shiftGrades, startClass} from '../school.ts'
 import type {Life} from '../types.ts'
 import {bind, inGroup, unlimited, usesThisYear, type Action, type ActionSource, type ActionSpec} from './action.ts'
 
@@ -85,6 +85,7 @@ export const schoolActions: ActionSource = l => {
       locked: l.grade < 50 ? 'Requires 50% academic performance.' : '',
       run: () => {
         Object.assign(l, {enrolled: next.stage, major, yearsLeft: next.years})
+        startClass(l, 'Professor')
         const fee = next.scholarship && l.scholarship ? 0 : Math.round(next.tuition * (college?.tuition ?? 1))
         l.debt += fee
         if (college) applyEffects(l, {smarts: college.smarts})

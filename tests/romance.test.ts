@@ -56,6 +56,7 @@ test('romance is never offered across the age line, in the family, or with a sch
 test('romance is offered for a professor, teens close in age, after a fight and during a charge', () => {
   const prof = setup(20, 24, 'Teacher')
   prof.l.enrolled = 'University'
+  Object.assign(prof.p, {occupation: 'Professor', groups: ['class']})
   assert.deepEqual(offeredIds(prof.l, prof.p), ['flirt', 'seduce'])
   const teens = setup(15, 16)
   assert.deepEqual(offeredIds(teens.l, teens.p), ['flirt'])

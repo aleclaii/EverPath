@@ -9,7 +9,7 @@ import {storeBlocker} from '../../sim/actions/market.ts'
 import {education, formatMoney} from '../../sim/queries.ts'
 import {givenOf} from '../../sim/naming.ts'
 import {inGroup} from '../../sim/people.ts'
-import {schoolStage} from '../../sim/school.ts'
+import {classLabel} from '../../sim/school.ts'
 import {agendaExtras, agendaLine} from '../../sim/agenda.ts'
 import {occupationOf, wealthWord} from '../../sim/sheet.ts'
 import {statWord} from '../../data/statWords.ts'
@@ -45,12 +45,12 @@ function GroupPage({group}: {group: string}) {
   const {life: l, open} = useGame()
   const members = inGroup(l, group)
   if (group === 'class') {
-    const stage = schoolStage(l)
-    if (!stage) return <Gone title="Your class" />
+    const label = classLabel(l)
+    if (!label) return <Gone title="Your class" />
     const teachers = members.filter(p => p.role === 'Teacher')
     return (
       <PageFrame title="Your class">
-        <Metrics items={[['School', stage.name], ['Classmates', members.length - teachers.length], ['Teacher', teachers[0] ? givenOf(teachers[0]) : '—']]} />
+        <Metrics items={[['School', label], ['Classmates', members.length - teachers.length], ['Teacher', teachers[0] ? givenOf(teachers[0]) : '—']]} />
         <PeopleList title="Teachers and classmates">
           {[...teachers, ...members.filter(p => p.role !== 'Teacher')].map(p => <PersonRow key={p.id} p={p} />)}
         </PeopleList>

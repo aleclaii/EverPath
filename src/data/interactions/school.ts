@@ -5,6 +5,7 @@ import type {Life} from '../../sim/types.ts'
 import type {InteractionEntry} from './types.ts'
 
 const inSchool = (l: Life) => Object.keys(l.subjects).length > 0
+const studying = (l: Life) => inSchool(l) || !!l.enrolled
 
 export const school: InteractionEntry[] = [
   {id: 'befriend', emoji: '🍪', name: 'Make friends', description: 'Sit together, talk, trade snacks.', group: 'School',
@@ -31,6 +32,26 @@ export const school: InteractionEntry[] = [
       const subject = weakestSubject(c.l)
       shiftGrades(c.l, Math.max(1, Math.round(10 * c.strength)), subject)
       return `${say(helped, c)} Your ${subject.toLowerCase()} grade is now ${c.l.subjects[subject]}%.`
+    }},
+  {id: 'clown', emoji: '🤡', name: 'Clown around in class', description: 'Get the room laughing. The teacher may not.', group: 'School',
+    roles: ['Teacher'], playerAge: [5, Infinity], when: studying, tone: 'hostile', bond: -8, effects: {popularity: 4},
+    texts: {
+      low: 'You clowned around, but the joke fell flat and {first} sent you back to your seat.',
+      middle: 'You clowned around and got a few laughs. {first} was not amused.',
+      high: 'You had the whole room in stitches. {first} could only wait for it to end.',
+    },
+    run: ({l, strength}) => {
+      shiftGrades(l, -Math.round(3 * strength))
+    }},
+  {id: 'butter-up', emoji: '🍎', name: 'Butter them up', description: 'A little flattery goes a long way.', group: 'School',
+    roles: ['Teacher'], playerAge: [5, Infinity], when: studying, tone: 'warm', bond: 6, score: {smarts: 10},
+    texts: {
+      low: 'You tried to flatter {first}, and it came out stiff and obvious.',
+      middle: '{first} smiled at your kind words.',
+      high: '{first} lit up at your kind words and promised to keep an eye on your work.',
+    },
+    run: ({l, band}) => {
+      if (band === 'high') shiftGrades(l, 2)
     }},
 ]
 
