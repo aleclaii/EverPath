@@ -108,8 +108,12 @@ test("nothing names the agenda before it's confirmed", () => {
       withRandom(roll, () => {
         for (const a of interactions(l, p)) {
           if (p.confirmed) break
+          // Each interaction starts from the same person: still in touch, same bond, same mood.
           l.thisYear = []
           l.money = 10000
+          p.contact = true
+          p.bond = bond
+          p.stats.happiness = 30
           const again = find(l, p, a.id)
           if (!again) continue
           const text = again.perform()
