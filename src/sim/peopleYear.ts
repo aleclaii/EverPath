@@ -114,8 +114,8 @@ export function personYear(l: Life, p: Person, news: News[]) {
   drift(t)
   p.occupation = occupationOf(p)
   repayLoan(l, p)
-  // Someone the player helped who has reached their dream remembers it. (reach() already reports a dream reached this year.)
-  if (p.memories?.includes('helped') && !p.memories.includes('madeIt') && agendaStage(p, l) >= 3) {
+  // Someone the player helped who reaches their dream this year remembers it. (reach() already reports a dream reached this year.)
+  if (before < 3 && p.memories?.includes('helped') && !p.memories.includes('madeIt') && agendaStage(p, l) >= 3) {
     remember(p, 'madeIt')
     if (!news.some(n => n.person === p && n.weight >= 3)) hear(t, '🌟', `${givenOf(p)} made it`, `${p.name} got what ${pronouns(p).they} wanted most, and still remembers who helped.`, 3)
   }
@@ -369,6 +369,9 @@ const householdRoles: Role[] = [...parentRoles, 'Stepparent']
  * with them until one dies, which leaves the other widowed (partnerDied). A separated parent stays
  * apart while the player is young (householdYear decides). Null when their love life is their own.
  */
+/** Two people the player introduced who are still together. */
+const matchedPair = (p: Person, q: Person) => !!p.memories?.includes('matched') && !!q.memories?.includes('matched') && q.love.partner === p.name
+
 function followedLove(l: Life, p: Person): Person['love'] | null {
   if (p.role === 'Spouse') return {status: 'married', partner: l.name}
   if (p.role === 'Partner') return {status: 'dating', partner: l.name}
@@ -379,7 +382,9 @@ function followedLove(l: Life, p: Person): Person['love'] | null {
   if (partner) {
     if (!partner.alive) return {status: p.love.status === 'married' ? 'widowed' : 'single'}
     // Separated parents are no longer together.
-    return parent && parentRoles.includes(partner.role) ? {status: 'divorced'} : p.love
+    if (parent && parentRoles.includes(partner.role)) return {status: 'divorced'}
+    // A couple the player matched live one love life: the lower id rolls it (loveYear) and the other copies the result.
+    return matchedPair(p, partner) && p.id < partner.id ? null : p.love
   }
   const together = p.love.status === 'married' || p.love.status === 'dating'
   // A stepparent whose partner is gone outlived the parent they wed.
@@ -453,21 +458,33 @@ function loveYear(t: Turn) {
   if (p.age < 18) return
   if ((p.love.status === 'dating' || p.love.status === 'married') && !p.love.partner) p.love.partner = someone(l, p)
   const partner = p.love.partner ?? ''
+  // The other half of a couple the player matched: what happens to one happens to both.
+  const mate = l.family.find(f => f !== p && f.alive && matchedPair(p, f))
+  const both = (emoji: string, text: string, mateText: string, milestone = false) => {
+    note(t, emoji, text, milestone)
+    if (mate) addTimeline(mate, milestone ? {age: mate.age, emoji, text: mateText, milestone} : {age: mate.age, emoji, text: mateText})
+  }
   const {their} = pronouns(p)
   const keen = (steer.marryBy && p.age <= steer.marryBy + 5 ? 1.5 : 1) * (p.trait === 'Outgoing' ? 1.3 : p.trait === 'Introverted' ? 0.7 : 1)
   if (p.love.status === 'dating') {
     if (chance(p.trait === 'Impulsive' ? 0.2 : 0.12)) {
       p.love = {status: 'single'}
-      note(t, '💔', `Broke up with ${partner}`)
+      if (mate) mate.love = {status: 'single'}
+      both('💔', `Broke up with ${partner}`, `Broke up with ${p.name}`)
       t.mood -= 4
-    } else if (p.age >= 20 && chance(0.15 * keen * (steer.marryBy && p.age >= steer.marryBy - 3 ? 1.5 : 1))) {
+    } else if (p.age >= 20 && (!mate || mate.age >= 20) && chance(0.15 * keen * (steer.marryBy && p.age >= steer.marryBy - 3 ? 1.5 : 1))) {
       p.love = {status: 'married', partner}
-      note(t, '💍', `Married ${partner}`, true)
+      if (mate) {
+        mate.love = {status: 'married', partner: p.name}
+        mate.news = t.year
+      }
+      both('💍', `Married ${partner}`, `Married ${p.name}`, true)
       hear(t, '💍', `${givenOf(p)} got married`, `${p.name} married ${partner}.`, 2)
       cheer(t, 6)
     }
   } else if (p.love.status === 'married') {
-    if (chance(p.age > 60 ? (p.age - 55) * 0.004 : 0.002)) {
+    // A matched pair are both real people, so one cannot be widowed by chance: only by a death (partnerDied).
+    if (!mate && chance(p.age > 60 ? (p.age - 55) * 0.004 : 0.002)) {
       p.love = {status: 'widowed'}
       note(t, '🕊️', `Lost ${their} partner, ${partner}`, true)
       hear(t, '🕊️', `A loss for ${givenOf(p)}`, `${p.name} lost ${their} partner, ${partner}.`, 2)
@@ -475,7 +492,8 @@ function loveYear(t: Turn) {
       t.strain += 12
     } else if (chance(0.015 + (p.stats.happiness < 35 ? 0.03 : 0))) {
       p.love = {status: 'divorced'}
-      note(t, '💔', `Divorced ${partner}`)
+      if (mate) mate.love = {status: 'divorced'}
+      both('💔', `Divorced ${partner}`, `Divorced ${p.name}`)
       hear(t, '💔', `${givenOf(p)} divorced`, `${p.name} and ${partner} divorced.`, 1)
       t.mood -= 8
       t.strain += 8
@@ -489,7 +507,8 @@ function loveYear(t: Turn) {
   if (p.role === 'Child' || householdRoles.includes(p.role) || !chance(babyChance(p))) return
   const baby = childName(p.naming ?? l.naming, pick(['Female', 'Male']), [p]).name
   p.children.push(baby)
-  note(t, '👶', `Welcomed a baby, ${baby}`, true)
+  if (mate) mate.children.push(baby)
+  both('👶', `Welcomed a baby, ${baby}`, `Welcomed a baby, ${baby}`, true)
   hear(t, '👶', `A baby for ${givenOf(p)}`, `${p.name} welcomed a baby, ${baby}.`, 2)
   cheer(t, 5)
   t.strain += 4

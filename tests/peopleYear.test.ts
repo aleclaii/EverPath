@@ -18,6 +18,7 @@ import {advance, familyYear} from '../src/sim/year.ts'
 import {householdYear} from '../src/sim/growingUp.ts'
 import {migrate} from '../src/sim/migrate.ts'
 import {deathNotice, diedLabel, loveLine} from '../src/ui/relationships.ts'
+import {discover} from '../src/sim/achievements.ts'
 import {acceptCandidate, meetCandidate} from '../src/sim/dating.ts'
 
 function withRandom<T>(value: number, run: () => T): T {
@@ -371,4 +372,39 @@ test('a person\'s page names their partner', () => {
   assert.deepEqual(loveLine(l, friend), {words: 'Single'})
   friend.love = {status: 'widowed'}
   assert.deepEqual(loveLine(l, friend), {words: 'Widowed'})
+})
+
+test('couples the player matched move on together: they marry, split or have babies as one', () => {
+  const l = fresh()
+  l.age = 30
+  l.family = l.family.filter(p => p.role === 'Mother' || p.role === 'Father')
+  const pairs: [Person, Person][] = []
+  for (let n = 0; n < 30; n++) {
+    const a = newcomer(l, 'Friend', 24)
+    const b = newcomer(l, 'Colleague', 24)
+    a.stats.happiness = b.stats.happiness = 70
+    a.stats.health = b.stats.health = 95
+    a.love = {status: 'dating', partner: b.name}
+    b.love = {status: 'dating', partner: a.name}
+    a.memories = ['matched']
+    b.memories = ['matched']
+    l.family.push(a, b)
+    pairs.push([a, b])
+  }
+  for (let year = 0; year < 20; year++) {
+    familyYear(l)
+    // While they are together, both halves always tell the same story.
+    for (const [a, b] of pairs) {
+      if (a.love.partner !== b.name && b.love.partner !== a.name) continue
+      assert.equal(a.love.status, b.love.status)
+      assert.equal(a.love.partner, b.name)
+      assert.equal(b.love.partner, a.name)
+      assert.deepEqual(a.children, b.children)
+    }
+  }
+  const married = pairs.filter(([a]) => a.love.status === 'married').length
+  assert.ok(married >= 6, `${married} of 30 matched pairs married in 20 years`)
+  // So the Matchmaker achievement can be earned by play.
+  discover(l)
+  assert.ok(l.achievements.includes('matchmaker'))
 })
