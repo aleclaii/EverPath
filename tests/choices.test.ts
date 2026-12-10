@@ -55,3 +55,9 @@ test('moods and intensities hold', () => {
   assert.equal(tally.notable, 114)
   assert.equal(tally.dramatic, 72)
 })
+
+test('an outcome that says it felt bad does not relieve stress', () => {
+  const distress = /felt terrible|guilt lasted|not improved|which was worse|lesson learned|still look tall|hung in the air/i
+  const bad = all.flatMap(s => s.choices.filter(c => distress.test(c.outcome ?? '') && (c.effects.stress ?? 0) < 0).map(c => `${s.id}: ${c.text}`))
+  assert.deepEqual(bad, [])
+})

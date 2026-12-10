@@ -195,7 +195,7 @@ test('version 7 saves recover rivals and coworkers who covered from the journal'
     {id: 'c', age: 29, category: 'Career', title: 'A friend at work', text: `${friend.name} covered for you with your boss. You kept your job, for now.`},
   )
   const upgraded = migrate({version: 7, active: l.id, lives: [l], earned: ['birth']}) as {version: number; lives: Life[]}
-  assert.equal(upgraded.version, 10)
+  assert.equal(upgraded.version, 11)
   assert.ok(validSave(upgraded))
   const people = upgraded.lives[0].family
   assert.deepEqual(people.find(p => p.id === rival.id)!.memories, ['rival'])
@@ -203,7 +203,7 @@ test('version 7 saves recover rivals and coworkers who covered from the journal'
   const sibling = newcomer(l, 'Sibling', 30)
   sibling.memories = [7 as unknown as string]
   l.family.push(sibling)
-  assert.equal(validSave({version: 10, active: l.id, lives: [l], earned: ['birth']}), false)
+  assert.equal(validSave({version: 11, active: l.id, lives: [l], earned: ['birth']}), false)
 })
 
 test('buying and reselling cannot farm money or stats', () => {

@@ -63,3 +63,11 @@ test('at most five lines, no hidden numbers', () => {
   assert.ok(causes.length <= 5, `${causes.length} lines`)
   for (const c of causes) assert.doesNotMatch(c.title + ' ' + c.text, /(stress|karma|discipline)\D{0,3}\d/i, c.text)
 })
+
+test('a boom during a downturn still means smaller bonuses', () => {
+  const l = life()
+  startEvent(l, 'boom', [l.country])
+  l.economy.downturn = 2
+  assert.match(text(l), /Smaller bonuses: A recession, even with a boom in Canada/)
+  assert.doesNotMatch(text(l), /Bigger bonuses/)
+})

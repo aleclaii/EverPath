@@ -105,7 +105,7 @@ export function starter(): Save {
     l.age = age
     log(l, category, title, text)
   }
-  return {version: 10, active: l.id, lives: [l], earned: ['birth']}
+  return {version: 11, active: l.id, lives: [l], earned: ['birth']}
 }
 
 /** How each relative's role changes when the story passes to one of the player's children. */

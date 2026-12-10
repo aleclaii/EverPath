@@ -1,7 +1,8 @@
 import {countries} from '../data/countries.ts'
+import {fieldPools, projectKits} from '../data/workProjects.ts'
 import {allowanceByWealth, catchUp} from './growingUp.ts'
 import {findStory} from './stories.ts'
-import type {Job, Life} from './types.ts'
+import type {Job, Life, Objective} from './types.ts'
 import {formTeam, genericObjectives, newCompany, newProject} from './work.ts'
 
 type Fields = Record<string, unknown>
@@ -77,6 +78,17 @@ const steps: Record<number, (save: Fields) => Fields> = {
     version: 10,
     lives: Array.isArray(save.lives) ? save.lives.map(upgradeLifeToV10) : save.lives,
   }),
+  // Version 11 hid the numbers for discipline, karma and stress. A project bonus on one of them
+  // moves to the new word band's edge and text.
+  10: save => ({
+    ...save,
+    version: 11,
+    lives: Array.isArray(save.lives) ? save.lives.map(life => {
+      if (!isObject(life) || !isObject(life.job) || !isObject(life.job.project) || !isObject(life.job.project.bonus)) return life
+      const bonus = quietObjective(life.job.project.bonus as unknown as Objective)
+      return {...life, job: {...life.job, project: {...life.job.project, bonus}}}
+    }) : save.lives,
+  }),
   // Version 4 replaced the driving license flag with a list of licenses (car, motorcycle, boat, pilot).
   3: save => ({
     ...save,
@@ -87,6 +99,25 @@ const steps: Record<number, (save: Fields) => Fields> = {
       return {...rest, licenses: license ? ['car'] : []}
     }) : save.lives,
   }),
+}
+
+/** The word-band edge and wording for each hidden stat's objective. */
+const quietEdges = {
+  stress: {max: 49, words: 'stay steady or calmer'},
+  discipline: {min: 66, words: 'stay focused or better'},
+  karma: {min: 60, words: 'stay kind or better'},
+} as const
+const currentObjectives = [...projectKits, ...fieldPools].flatMap(k => k.objectives)
+
+/** An objective on a hidden stat, rewritten as today's matching objective (same stat and name), or with the band's words. */
+function quietObjective(o: Objective): Objective {
+  const edge = o.kind === 'stat' && o.stat && o.stat in quietEdges ? quietEdges[o.stat as keyof typeof quietEdges] : undefined
+  if (!edge) return o
+  const name = o.text.split(':')[0]
+  const now = currentObjectives.find(c => c.kind === 'stat' && c.stat === o.stat && c.text.split(':')[0] === name)
+  if (now) return {...now}
+  const {words, ...limit} = edge
+  return {kind: 'stat', stat: o.stat, ...limit, text: `${name}: ${words}`}
 }
 
 /** Journal entries that show what happened between the player and a named person. */

@@ -38,8 +38,10 @@ export function yearCauses(l: Life): Cause[] {
     out.push(cause(up ? '💸' : '🏷️', `Prices ${up ? 'up' : 'down'} ${percent}%`, `${nouns[e.kind as WorldKind]}${where(e)}`))
   }
   const boom = events.find(e => e.kind === 'boom')
-  if (boom && inBoom(l)) out.push(cause('📈', 'Bigger bonuses', `a boom${where(boom) || ' in ' + l.country}`))
-  else if (inDownturn(l)) out.push(cause('📉', 'Smaller bonuses', 'a recession'))
+  const boomWhere = boom && inBoom(l) ? `a boom${where(boom) || ' in ' + l.country}` : ''
+  // A downturn cuts bonuses by more than a boom adds (bonusFactor), so it wins.
+  if (inDownturn(l)) out.push(cause('📉', 'Smaller bonuses', boomWhere ? `a recession, even with ${boomWhere}` : 'a recession'))
+  else if (boomWhere) out.push(cause('📈', 'Bigger bonuses', boomWhere))
   if (l.job && l.stats.stress >= 80) out.push(cause('🔥', 'Less done at work', 'you’re burning out'))
   return out.slice(0, 5)
 }

@@ -350,7 +350,6 @@
     "effects": {
      "happiness": 2,
      "bond": 2,
-     "karma": -2,
      "stress": -1
     }
    }
@@ -417,7 +416,6 @@
     "effects": {
      "happiness": 5,
      "discipline": 1,
-     "karma": -1,
      "stress": -1
     }
    }
@@ -1012,7 +1010,7 @@
   "choices": [
    {
     "text": "Walk the extra distance",
-    "outcome": "You get home later and discover a pocket park on the way.",
+    "outcome": "You get home later and footsore, though you discover a pocket park on the way.",
     "effects": {
      "health": 3,
      "stress": -2,
@@ -1258,7 +1256,6 @@
     "effects": {
      "happiness": 2,
      "fame": 2,
-     "karma": -2,
      "stress": -1
     }
    }
@@ -1503,7 +1500,7 @@
    },
    {
     "text": "Try cycling the detour",
-    "outcome": "You build a morning routine that leaves you a little stronger.",
+    "outcome": "The first weeks are miserable, but you build a morning routine that leaves you a little stronger.",
     "effects": {
      "health": 4,
      "discipline": 1,
@@ -2054,7 +2051,7 @@
    },
    {
     "text": "Use the unexpected quiet",
-    "outcome": "You read an entire chapter without checking the time.",
+    "outcome": "You read an entire chapter, though you'd rather have been home.",
     "effects": {
      "smarts": 2,
      "stress": -3,
@@ -2745,7 +2742,7 @@
   "choices": [
    {
     "text": "Sell it to the dealer",
-    "outcome": "An object you had forgotten pays for a comfortable week of groceries.",
+    "outcome": "An object you had forgotten pays for a comfortable week of groceries. You miss it more than you expected.",
     "effects": {
      "money": 180,
      "happiness": -2
@@ -3293,7 +3290,7 @@
   "choices": [
    {
     "text": "Start a weekly ritual",
-    "outcome": "A walk and a fresh notebook give Mondays a rhythm you look forward to.",
+    "outcome": "It takes a few dull Mondays, but a walk and a fresh notebook give them a rhythm you look forward to.",
     "effects": {
      "health": 3,
      "discipline": 2,
@@ -4762,7 +4759,7 @@
    },
    {
     "text": "Find a summer job",
-    "outcome": "You earned enough to buy something you had wanted for a long time.",
+    "outcome": "You worked while your friends were at the lake, but you earned enough to buy something you had wanted for a long time.",
     "effects": {
      "money": 200,
      "discipline": 3,
@@ -5156,7 +5153,6 @@
     "outcome": "It learned nothing, but you had a wonderful time.",
     "effects": {
      "happiness": 4,
-     "karma": -1,
      "stress": -1
     }
    }
@@ -5335,7 +5331,7 @@
    },
    {
     "text": "Blame the cat",
-    "outcome": "The cat looked guilty. You felt terrible all week.",
+    "outcome": "The cat looked guilty, and nobody asked you twice. You got away with it, which somehow made it worse to remember.",
     "effects": {
      "karma": -4,
      "stress": -2,
@@ -5424,7 +5420,7 @@
    },
    {
     "text": "Sulk until they cave",
-    "outcome": "They didn't cave. Your mood was not improved.",
+    "outcome": "They didn't cave, but an afternoon of sulking felt oddly good.",
     "effects": {
      "bond": -2,
      "stress": -2
@@ -5702,7 +5698,7 @@
    },
    {
     "text": "Hunch over",
-    "outcome": "Your back hurts and you still look tall.",
+    "outcome": "Your back aches, but you feel a little less on show.",
     "effects": {
      "health": -1,
      "stress": -1
@@ -5731,7 +5727,7 @@
    },
    {
     "text": "Wing it",
-    "outcome": "You forgot their name twice. Lesson learned.",
+    "outcome": "You forgot their name twice, but you were relaxed, and it was almost fun.",
     "effects": {
      "stress": -1,
      "happiness": 2
@@ -5787,7 +5783,7 @@
    },
    {
     "text": "Look at the answers",
-    "outcome": "You got an A. The guilt lasted longer.",
+    "outcome": "You got an A and a weight off your mind. The guilt came later, quietly.",
     "effects": {
      "karma": -6,
      "stress": -3,
@@ -7296,7 +7292,7 @@
    },
    {
     "text": "Sulk for a week",
-    "outcome": "You were short with everyone for days. Nobody said anything, which was worse.",
+    "outcome": "You were short with everyone for days. Letting it out did more for you than for them.",
     "effects": {
      "happiness": -5,
      "stress": -3,
@@ -7836,7 +7832,7 @@
    },
    {
     "text": "Arrange good care",
-    "outcome": "You found a place with a garden and kind staff, and you pay for it gladly.",
+    "outcome": "You found a place with a garden and kind staff. You pay for it gladly, though leaving them there is hard.",
     "effects": {
      "money": -6000,
      "bond": 6,
@@ -8099,7 +8095,7 @@
   "choices": [
    {
     "text": "Take them out for dinner",
-    "outcome": "You listened more than you talked. {first} said it was the best evening they’d had in months.",
+    "outcome": "You listened more than you talked, and heard how hard things have been. {first} said it was the best evening they’d had in months.",
     "effects": {
      "bond": 10,
      "money": -80,
@@ -8587,7 +8583,7 @@
    },
    {
     "text": "Change the subject",
-    "outcome": "You asked about their garden instead. It worked, but the question hung in the air.",
+    "outcome": "You asked about their garden instead. It worked, for tonight.",
     "effects": {
      "stress": -2
     }

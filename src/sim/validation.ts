@@ -69,7 +69,7 @@ function isLife(v: unknown): v is Life {
 
 /** Check data loaded from storage before it replaces the game state. */
 export function validSave(value: unknown): value is Save {
-  if (!isObject(value) || value.version !== 10 || !arrayOf(value.earned, isString)) return false
+  if (!isObject(value) || value.version !== 11 || !arrayOf(value.earned, isString)) return false
   const lives = value.lives
   if (!Array.isArray(lives) || !lives.length || !lives.every(isLife)) return false
   const ids = lives.map(l => l.id)

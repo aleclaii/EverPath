@@ -262,4 +262,4 @@ export interface WorldEvent {
   ends: number
 }
 
-export interface Save {version: 10; active: string; lives: Life[]; earned: string[]}
+export interface Save {version: 11; active: string; lives: Life[]; earned: string[]}

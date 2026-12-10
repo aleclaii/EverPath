@@ -4,6 +4,10 @@ import {findGoal} from '../src/data/goals.ts'
 import {statBands, statWord} from '../src/data/statWords.ts'
 import {fieldPools, projectKits} from '../src/data/workProjects.ts'
 import {createLife} from '../src/sim/life.ts'
+import {migrate} from '../src/sim/migrate.ts'
+import {validSave} from '../src/sim/validation.ts'
+import {startJob} from '../src/sim/work.ts'
+import type {Life} from '../src/sim/types.ts'
 import {hiddenStats, visibleStats} from '../src/sim/types.ts'
 import {changes} from '../src/ui/outcome.ts'
 
@@ -59,4 +63,26 @@ test('a kind heart counts by karma words', () => {
   assert.equal(goal.detail(l), 'Kind · Next: Well loved')
   l.stats.karma = 95
   assert.doesNotMatch(goal.detail(l), /\d/)
+})
+
+test('an old save’s project bonus on a hidden stat moves to words', () => {
+  const l = createLife('Sam Rivera', 'Female', 'Canada')
+  l.age = 30
+  startJob(l, 'Business')
+  const old = structuredClone(l)
+  const cases = [
+    [{kind: 'stat', stat: 'stress', max: 45, text: 'Keep your cool: stress 45% or less'}, {stat: 'stress', max: 49, text: 'Keep your cool: stay steady or calmer'}],
+    [{kind: 'stat', stat: 'discipline', min: 70, text: 'Not a cent out of place: discipline 70% or more'}, {stat: 'discipline', min: 66, text: 'Not a cent out of place: stay focused or better'}],
+    [{kind: 'stat', stat: 'karma', min: 65, text: 'Unknown old line: karma 65% or more'}, {stat: 'karma', min: 60, text: 'Unknown old line: stay kind or better'}],
+  ] as const
+  for (const [before, after] of cases) {
+    old.job!.project.bonus = {...before}
+    const up = migrate({version: 10, active: l.id, lives: [structuredClone(old)], earned: ['birth']}) as {version: number; lives: Life[]}
+    assert.equal(up.version, 11)
+    assert.deepEqual(up.lives[0].job!.project.bonus, {kind: 'stat', ...after})
+    assert.ok(validSave(up))
+  }
+  old.job!.project.bonus = {kind: 'stat', stat: 'smarts', min: 75, text: 'Out-think the other side: smarts 75% or more'}
+  const up = migrate({version: 10, active: l.id, lives: [structuredClone(old)], earned: ['birth']}) as {lives: Life[]}
+  assert.deepEqual(up.lives[0].job!.project.bonus, old.job!.project.bonus)
 })
