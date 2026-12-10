@@ -190,7 +190,7 @@ function PersonActionsPage({personId}: {personId: string}) {
   const groups = [...new Set(list.map(a => a.group))]
   return (
     <PageFrame title="Interactions">
-      <p className="profile-details">With {p.name}. Your bond is {p.bond}%.</p>
+      <p className="profile-details">With {p.name}.</p>
       {groups.map(g => (
         <section className="action-section" key={g}>
           <h2><Label text={g} /></h2>
