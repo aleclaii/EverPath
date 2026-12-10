@@ -29,7 +29,7 @@ function render(d: Dialog) {
     case 'action': return <ActionDialog actionId={d.actionId} />
     case 'interaction': return <ActionDialog actionId={d.actionId} personId={d.personId} />
     case 'gift': return <GiftDialog personId={d.personId} />
-    case 'candidate': return <CandidateDialog before={d.before} from={d.from} />
+    case 'candidate': return <CandidateDialog before={d.before} from={d.from} bars={d.bars} />
     case 'result': return <ResultCard outcome={d.outcome} toJournal={d.toJournal} />
   }
 }

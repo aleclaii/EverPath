@@ -58,11 +58,8 @@ export function acceptCandidate(l: Life): string {
   const c = l.candidate
   if (!c) return ''
   l.candidate = null
-  // Someone the player knew is found again by id: the candidate only holds a copy.
-  const known = c.via ? l.family.find(q => q.id === c.person.id && q.alive && q.contact) : undefined
-  if (c.via && !known) {
-    return tellAnswer(l, 'Gone by morning', `${c.person.name} is no longer around, so nothing came of it.`)
-  }
+  const known = knownNow(l, c)
+  if (c.via && !known) return goneBy(l, c)
   const p = known ?? c.person
   if (c.kind === 'date') {
     startDating(l, p)
@@ -86,15 +83,20 @@ export function passCandidate(l: Life): string {
   if (!c) return ''
   l.candidate = null
   const p = c.person
+  const known = knownNow(l, c)
+  if (c.via && !known) return goneBy(l, c)
   // Turning down a seduction stings a little.
-  if (c.via === 'seduce') {
-    const known = l.family.find(q => q.id === p.id)
-    if (known) known.bond = clamp(known.bond - 3)
-  }
+  if (known && c.via === 'seduce') known.bond = clamp(known.bond - 3)
   return c.kind === 'date'
     ? tellAnswer(l, 'No second date', `You and ${p.name} decided not to see each other again.`)
     : tellAnswer(l, 'Not tonight', `You said goodnight to ${p.name} and went home alone.`)
 }
+
+/** Someone the player knew, found again by id (the candidate only holds a copy), if they are still alive and in contact. */
+const knownNow = (l: Life, c: Candidate) => c.via ? l.family.find(q => q.id === c.person.id && q.alive && q.contact) : undefined
+
+/** The answer to an offer from someone who has died or gone out of the player's life since making it. */
+const goneBy = (l: Life, c: Candidate) => tellAnswer(l, 'Gone by morning', `${c.person.name} is no longer around, so nothing came of it.`)
 
 /** The answer goes in the journal after the meeting itself. */
 function tellAnswer(l: Life, title: string, text: string) {

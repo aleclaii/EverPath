@@ -2,6 +2,7 @@
 // When it lands well the person makes an offer, which the player answers in the candidate popup.
 import {remember} from '../../sim/cast.ts'
 import {taken} from '../../sim/interact.ts'
+import {givenOf} from '../../sim/naming.ts'
 import {chance, clamp} from '../../sim/random.ts'
 import {offerTo, romanceOk} from '../../sim/romance.ts'
 import {partnerOf} from '../../sim/people.ts'
@@ -33,15 +34,15 @@ export const romance: InteractionEntry[] = [
       let text = band === 'high'
         ? `You and ${p.name} traded a long look and a laugh that said more than words.`
         : band === 'middle'
-          ? `You flirted with ${p.name}, and ${p.name} smiled and played along for a moment.`
+          ? `You flirted with ${p.name}, and ${givenOf(p)} smiled and played along for a moment.`
           : `You tried to flirt with ${p.name}, and it fell a little flat. You both laughed it off.`
       if (score !== null && score >= 90) {
         if (l.age >= 18) {
           offerTo(l, p, 'hookup', 'flirt')
-          text += ` ${p.name} leaned in and suggested the two of you slip away.`
+          text += ` ${givenOf(p)} leaned in and suggested the two of you slip away.`
         } else if (!partnerOf(l) && !taken(l, p)) {
           offerTo(l, p, 'date', 'flirt')
-          text += ` ${p.name} asked if you would like to go out sometime.`
+          text += ` ${givenOf(p)} asked if you would like to go out sometime.`
         }
       }
       return text + fallout(c)

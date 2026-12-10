@@ -325,3 +325,59 @@ test('spend energy as an adult', async ({page}) => {
   await expect(page.locator('.metrics').first()).toHaveText(people!)
   expect(errors).toEqual([])
 })
+
+test('an offer after a flirt shows its bar, and the card after a night shows the night', async ({page}) => {
+  const errors: string[] = []
+  page.on('pageerror', e => errors.push(e.message))
+  const dialog = page.getByRole('dialog')
+  const button = (name: string | RegExp, scope = page) => scope.getByRole('button', {name, exact: typeof name === 'string'})
+  await page.goto('/')
+  // Two single friends who adore a striking, calm player: any flirt scores 90 or more, so each makes an offer.
+  const names = await page.evaluate(async () => {
+    const {createLife} = await import('/src/sim/life.ts')
+    const {newcomer} = await import('/src/sim/people.ts')
+    const {givenOf} = await import('/src/sim/naming.ts')
+    const l = createLife('Sam Rivera', 'Female', 'United States', 'Portland')
+    Object.assign(l, {age: 30, trait: 'Curious', money: 10_000})
+    Object.assign(l.stats, {looks: 100, stress: 0, health: 80, happiness: 60})
+    const friends = [0, 1].map(() => {
+      const p = newcomer(l, 'Friend', 30)
+      Object.assign(p, {bond: 100, trait: 'Outgoing', love: {status: 'single'}, memories: [], groups: []})
+      p.stats.happiness = 100
+      l.family.push(p)
+      return {name: p.name, first: givenOf(p)}
+    })
+    localStorage.setItem('everpath.lives.v1', JSON.stringify({version: 12, active: l.id, lives: [l], earned: ['birth']}))
+    return friends
+  })
+  await page.reload()
+
+  const flirt = async (name: string) => {
+    await button('Relationships').click()
+    await button(/^Friends/).click()
+    await page.locator('.person-row', {hasText: name}).click()
+    await button(/^Interactions/).click()
+    await button(/^Flirt/).click()
+    await button('Flirt', dialog).click()
+    // The offer popup carries the flirt's bar at its top.
+    await expect(dialog.getByRole('heading', {name: 'A spark'})).toBeVisible()
+    await expect(dialog.getByRole('meter', {name: 'How it went'})).toBeVisible()
+  }
+
+  // Saying no keeps the flirt's bar on the card.
+  await flirt(names[0].name)
+  await button('Not tonight', dialog).click()
+  await expect(page.locator('dialog.event-card')).toContainText('went home alone')
+  await expect(dialog.getByRole('meter', {name: 'How it went'})).toBeVisible()
+  await button('Continue', dialog).click()
+
+  // Saying yes ends on the night's two bars only.
+  await flirt(names[1].name)
+  await button('Go with it', dialog).click()
+  await expect(page.locator('dialog.event-card')).toContainText('You spent the night with')
+  await expect(dialog.getByRole('meter', {name: 'You', exact: true})).toBeVisible()
+  await expect(dialog.getByRole('meter', {name: names[1].first, exact: true})).toBeVisible()
+  await expect(dialog.getByRole('meter', {name: 'How it went'})).toHaveCount(0)
+  await button('Continue', dialog).click()
+  expect(errors).toEqual([])
+})

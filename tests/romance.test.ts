@@ -4,6 +4,7 @@ import {interactions} from '../src/sim/actions/relationships.ts'
 import {takeBars} from '../src/sim/bars.ts'
 import {acceptCandidate, passCandidate} from '../src/sim/dating.ts'
 import {createLife} from '../src/sim/life.ts'
+import {givenOf} from '../src/sim/naming.ts'
 import {inGroup, newcomer} from '../src/sim/people.ts'
 import {romanceOk} from '../src/sim/romance.ts'
 import {startClass} from '../src/sim/school.ts'
@@ -255,6 +256,45 @@ test('an offer from someone who is gone by the answer passes quietly', () => {
     assert.ok(text.length > 0)
     assert.equal(l.candidate, null)
     assert.equal(l.family.length, size)
+  }
+})
+
+test('flirt and seduce cards name the person in full once, then by first name', () => {
+  const count = (text: string, p: Person) => text.split(p.name).length - 1
+  const middle = setup()
+  const text = use(middle.l, middle.p, 'flirt')
+  assert.equal(text, `You flirted with ${middle.p.name}, and ${givenOf(middle.p)} smiled and played along for a moment.`)
+  const hot = setup()
+  Object.assign(hot.p, {bond: 100, trait: 'Outgoing'})
+  hot.l.stats.looks = 100
+  const offer = use(hot.l, hot.p, 'flirt')
+  assert.equal(count(offer, hot.p), 1, offer)
+  assert.match(offer, new RegExp(` ${givenOf(hot.p)} leaned in`))
+  const teen = setup(16, 16)
+  Object.assign(teen.p, {bond: 100, trait: 'Outgoing'})
+  teen.l.stats.looks = 100
+  const asked = use(teen.l, teen.p, 'flirt')
+  assert.equal(count(asked, teen.p), 1, asked)
+})
+
+test('saying no to someone who has gone since the offer says they are no longer around', () => {
+  for (const how of ['dead', 'out of contact', 'removed']) {
+    for (const id of ['seduce', 'flirt']) {
+      const {l, p} = setup()
+      Object.assign(p, {bond: 100, trait: id === 'flirt' ? 'Outgoing' : 'Impulsive'})
+      l.stats.looks = 100
+      use(l, p, id)
+      assert.ok(l.candidate, `${id} brought an offer`)
+      const person = l.family.find(q => q.id === p.id)!
+      if (how === 'dead') person.alive = false
+      else if (how === 'out of contact') person.contact = false
+      else l.family = l.family.filter(q => q.id !== p.id)
+      const bond = person.bond
+      const text = passCandidate(l)
+      assert.equal(text, `${p.name} is no longer around, so nothing came of it.`, `${how} ${id}`)
+      assert.equal(l.candidate, null)
+      assert.equal(person.bond, bond)
+    }
   }
 })
 

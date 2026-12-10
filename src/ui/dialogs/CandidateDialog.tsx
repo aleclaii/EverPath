@@ -37,10 +37,10 @@ export function CandidateDialog({before, from, bars}: {before?: Life; from?: {ta
   const answer = (yes: boolean) => {
     let message = ''
     const next = update(life => { message = yes ? acceptCandidate(life) : passCandidate(life) })
-    // An accepted hookup leaves the night's bars; the offer's own bar (from a flirt) comes first.
+    // An accepted hookup ends on the night's two bars alone; any other answer keeps the offer's own bar (from a flirt or seduction).
     const night = takeBars()
     const heading = from ?? {tag: 'Meet people', title: words.action, emoji: words.emoji}
-    show({...heading, lines: [{text: message}], changes: changes(before ?? l, next), bars: [...(bars ?? []), ...night]}, true)
+    show({...heading, lines: [{text: message}], changes: changes(before ?? l, next), bars: night.length ? night : bars ?? []}, true)
   }
 
   return (
