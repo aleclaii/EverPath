@@ -202,7 +202,7 @@ test('a version 9 save upgrades to 10', () => {
   for (const p of old.family) delete p.naming, delete p.familyName
   const names = [old.name, ...old.family.map((p: {name: string}) => p.name)]
   const up = migrate({version: 9, active: l.id, lives: [old], earned: ['birth']}) as {version: number; lives: Life[]}
-  assert.equal(up.version, 11)
+  assert.equal(up.version, 12)
   const life = up.lives[0]
   assert.equal(life.naming, 'hispanic')
   assert.equal(life.family.find(p => p.role === 'Mother')!.naming, 'hispanic')
@@ -218,7 +218,7 @@ test('a version 9 save upgrades to 10', () => {
 
 test('validation rejects an unknown naming region', () => {
   const l = createLife()
-  const save = {version: 11, active: l.id, lives: [l], earned: ['birth']}
+  const save = {version: 12, active: l.id, lives: [l], earned: ['birth']}
   assert.ok(validSave(save))
   assert.equal(validSave({...save, lives: [{...l, naming: 'atlantis'}]}), false)
   assert.equal(validSave({...save, lives: [{...l, world: {events: [{kind: 'war'}]}}]}), false)

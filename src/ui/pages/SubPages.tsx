@@ -131,7 +131,7 @@ function PersonPage({personId}: {personId: string}) {
       <div className="person-hero"><span className="avatar emoji large" aria-hidden="true">{personEmoji(p)}</span>
         <p className="profile-details">{p.role} · {p.alive ? `Age ${p.age}` : `Died at ${p.age}`} · {p.trait} · {p.occupation}{shared && <><br />{shared}</>}</p>
       </div>
-      <Metrics items={[['Relationship', <Meter label="Relationship" value={p.bond} tone="bond" number />], ['Health', <Meter label="Health" value={p.health} tone="health" number />]]} />
+      <Metrics items={[['Relationship', <Meter label="Relationship" value={p.bond} tone="bond" number />], ['Health', <Meter label="Health" value={p.stats.health} tone="health" number />]]} />
       {p.alive
         ? <section className="action-section"><h2><Label text="Interactions" /></h2><ActionList items={interactions(l, p)} choose={a => open({kind: 'interaction', personId, actionId: a.id})} /></section>
         : <p className="notice"><span aria-hidden="true">🕊️</span> {diedLabel(l, p) === 'Remembered' ? '' : diedLabel(l, p) + '. '}Remembered in your family journal.</p>}

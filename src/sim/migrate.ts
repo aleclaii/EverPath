@@ -1,9 +1,13 @@
+import {schools, tracks} from '../data/careers.ts'
 import {countries} from '../data/countries.ts'
 import {fieldPools, projectKits} from '../data/workProjects.ts'
 import {allowanceByWealth, catchUp} from './growingUp.ts'
 import {findStory} from './stories.ts'
-import type {Job, Life, Objective} from './types.ts'
+import type {Job, Life, Objective, Person, Role} from './types.ts'
+import {newSheet, occupationOf} from './sheet.ts'
 import {formTeam, genericObjectives, newCompany, newProject} from './work.ts'
+
+const stageRank = (stage: string) => schools.findIndex(s => s.stage === stage)
 
 type Fields = Record<string, unknown>
 const isObject = (v: unknown): v is Fields => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -89,6 +93,12 @@ const steps: Record<number, (save: Fields) => Fields> = {
       return {...life, job: {...life.job, project: {...life.job.project, bonus}}}
     }) : save.lives,
   }),
+  // Version 12 gave every person the player's sheet: stats (with health), skills, schooling, career, wealth and love.
+  11: save => ({
+    ...save,
+    version: 12,
+    lives: Array.isArray(save.lives) ? save.lives.map(upgradeLifeToV12) : save.lives,
+  }),
   // Version 4 replaced the driving license flag with a list of licenses (car, motorcycle, boat, pilot).
   3: save => ({
     ...save,
@@ -149,6 +159,45 @@ function upgradeLifeToV10(life: unknown) {
     : p) : life.family
   const pending = typeof life.pending === 'string' && !findStory(life.pending) ? null : life.pending
   return {...life, family, pending, naming: birth, familyName: lastWord(life.name), world: {events: []}, generated: null}
+}
+
+const oldOccupationTracks: Record<string, string> = {
+  Teacher: 'Education', Baker: 'Pastry', Mechanic: 'Auto repair', Nurse: 'Nursing', Designer: 'Graphic design', Shopkeeper: 'Business',
+}
+
+/** Version 12: each relative gets a full sheet built for their age; their health, job and school status carry over. Later versions extend this. */
+export function upgradeLifeToV12(life: unknown) {
+  if (!isObject(life) || !Array.isArray(life.family)) return life
+  const jobTrack = isObject(life.job) && typeof life.job.track === 'string' ? life.job.track : ''
+  const jobLevel = isObject(life.job) && typeof life.job.level === 'number' ? life.job.level : 0
+  const family = life.family.map(old => {
+    if (!isObject(old)) return old
+    const {health, ...rest} = old
+    const age = typeof old.age === 'number' ? old.age : 30
+    const sheet = newSheet(old.role as Role, age, typeof old.gender === 'string' ? old.gender : '')
+    const person = {...rest, ...sheet, stats: {...sheet.stats, health: typeof health === 'number' ? health : sheet.stats.health}} as unknown as Person
+    const occupation = typeof old.occupation === 'string' ? old.occupation : ''
+    const atWork = Array.isArray(old.groups) && old.groups.includes('work') && !!jobTrack
+    const track = atWork ? jobTrack : oldOccupationTracks[occupation]
+    // What the old occupation said they did wins over the new random sheet.
+    Object.assign(person, {studying: '', career: null})
+    if (age < 18) person.status = 'child'
+    else if (occupation === 'Retired' || age >= 66) person.status = 'retired'
+    else if (occupation === 'Exploring careers') person.status = 'looking'
+    else if (track) person.status = 'working'
+    else if (person.status === 'student') person.status = 'looking'
+    if (person.status !== 'working' && person.career) person.career = null
+    if (track && person.status === 'working') {
+      const found = tracks.find(t => t.name === track)
+      const level = atWork ? jobLevel + (old.role === 'Boss' ? 1 : 0) : 1
+      person.career = {track, level: Math.max(0, Math.min(level, (found?.ranks.length ?? 1) - 1))}
+      if (found?.degree && stageRank(person.degree) < stageRank(found.degree)) person.degree = found.degree
+    }
+    if (person.status !== 'working' && age < 18) person.degree = ''
+    person.occupation = atWork ? occupation : occupationOf(person)
+    return person
+  })
+  return {...life, family}
 }
 
 function upgradeJobToV5(value: unknown) {

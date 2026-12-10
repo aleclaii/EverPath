@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {tracks} from '../src/data/careers.ts'
+import {createLife} from '../src/sim/life.ts'
+import {migrate} from '../src/sim/migrate.ts'
+import {newcomer} from '../src/sim/people.ts'
+import {addTimeline, occupationOf, pronouns, wealthWord} from '../src/sim/sheet.ts'
+import {statNames, type Life} from '../src/sim/types.ts'
+import {validSave} from '../src/sim/validation.ts'
+
+test('new people get a full sheet consistent with their age', () => {
+  const l = createLife('Test Person', 'Female', 'United States', 'Portland')
+  for (const age of [0, 10, 20, 35, 70]) {
+    for (let i = 0; i < 20; i++) {
+      const p = newcomer(l, 'Friend', age)
+      for (const stat of statNames) assert.ok(p.stats[stat] >= 0 && p.stats[stat] <= 100, `${stat} at ${age}`)
+      if (age < 18) assert.equal(p.status, 'child')
+      if (age >= 66) assert.equal(p.status, 'retired')
+      if (age === 35) assert.ok((p.career && tracks.some(t => t.name === p.career!.track)) || ['looking', 'homemaker'].includes(p.status))
+      if (p.status === 'student') assert.ok(p.studying)
+      assert.equal(p.occupation, occupationOf(p))
+      assert.ok(Array.isArray(p.timeline))
+      assert.equal(p.known, 0)
+      assert.equal(p.confirmed, false)
+    }
+  }
+})
+
+test('wealth and pronouns read as words', () => {
+  assert.equal(wealthWord(0), 'Broke')
+  assert.equal(wealthWord(5), 'Rich')
+  assert.equal(pronouns({gender: 'Female'}).their, 'her')
+  assert.equal(pronouns({gender: 'Male'}).their, 'his')
+  assert.equal(pronouns({gender: 'Nonbinary'}).their, 'their')
+})
+
+test('the timeline keeps the latest fifteen and every milestone', () => {
+  const l = createLife('Test Person', 'Female', 'United States', 'Portland')
+  const p = newcomer(l, 'Friend', 30)
+  addTimeline(p, {age: 20, emoji: '🎓', text: 'Graduated', milestone: true})
+  for (let i = 0; i < 20; i++) addTimeline(p, {age: 21 + i, emoji: '📅', text: `Year ${i}`})
+  assert.equal(p.timeline.length, 16)
+  assert.ok(p.timeline.some(e => e.milestone))
+})
+
+test('a version 11 person upgrades to a sheet', () => {
+  const l = createLife('Test Person', 'Female', 'United States', 'Portland')
+  l.age = 30
+  const jobTrack = 'Technology'
+  const old = (occupation: string, role: 'Friend' | 'Boss' | 'Colleague' | 'Grandparent', age: number, extra: object = {}) => {
+    const p = newcomer(l, role, age) as unknown as Record<string, unknown>
+    for (const key of ['stats', 'skills', 'degree', 'studying', 'career', 'status', 'wealth', 'love', 'children', 'agenda', 'interests', 'known', 'confirmed', 'timeline', 'news']) delete p[key]
+    return Object.assign(p, {health: 77, occupation}, extra)
+  }
+  const named = ['Teacher', 'Baker', 'Mechanic', 'Nurse', 'Designer', 'Shopkeeper'].map(o => old(o, 'Friend', 40))
+  const student = old('Student', 'Friend', 12)
+  const retired = old('Retired', 'Friend', 70)
+  const exploring = old('Exploring careers', 'Friend', 19)
+  const boss = old('Director', 'Boss', 50, {groups: ['work']})
+  const colleague = old('Developer', 'Colleague', 30, {groups: ['work']})
+  const dead = old('Retired', 'Grandparent', 88, {alive: false})
+  const save = {
+    version: 11, active: l.id, earned: ['birth'],
+    lives: [{...l, job: {...createJob(jobTrack)}, family: [...named, student, retired, exploring, boss, colleague, dead]}],
+  }
+  const up = migrate(save) as {version: number; lives: Life[]}
+  assert.equal(up.version, 12)
+  assert.ok(validSave(up))
+  const family = up.lives[0].family
+  const tracksOf = family.slice(0, 6).map(p => p.career?.track)
+  assert.deepEqual(tracksOf, ['Education', 'Pastry', 'Auto repair', 'Nursing', 'Graphic design', 'Business'])
+  for (const p of family) assert.equal(p.stats.health, 77)
+  assert.equal(family[6].status, 'child')
+  assert.equal(family[7].status, 'retired')
+  assert.equal(family[8].status, 'looking')
+  assert.equal(family[9].career?.track, jobTrack)
+  assert.equal(family[10].career?.track, jobTrack)
+  assert.equal(family[11].alive, false)
+})
+
+function createJob(track: string) {
+  return {track, level: 1, years: 2, points: 0, misses: 0, finished: 0, reviewed: 0, warned: false, company: 'Acme', project: {name: 'P', emoji: '📁', steps: ['a'], helpers: [], step: 0, work: 0, perStep: 3, points: 5, yearsLeft: 1, bonus: null}}
+}

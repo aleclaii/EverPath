@@ -7,6 +7,7 @@ import {checkGoal} from './goals.ts'
 import {applyEffects, log, transfer} from './effects.ts'
 import {firstsYear, householdYear, partTimePay, petsYear, popularityYear} from './growingUp.ts'
 import {person, takenNames} from './people.ts'
+import {occupationOf} from './sheet.ts'
 import {chance, clamp, pick, roll} from './random.ts'
 import {currentTrack, formatMoney, hasHome, isStudent, jobTitle, salary} from './queries.ts'
 import {freeHours} from './schedule.ts'
@@ -184,13 +185,14 @@ export function familyYear(l: Life) {
   for (const p of l.family) {
     if (!p.alive) continue
     p.age++
-    if (p.age === 18) p.occupation = 'Exploring careers'
-    if (p.age === 66) p.occupation = 'Retired'
-    p.health = clamp(p.health + (p.age > 60 ? -roll(0, 3) : roll(-1, 1)))
+    if (p.age === 18 && p.status === 'child') p.status = 'looking'
+    if (p.age === 66) Object.assign(p, {status: 'retired', career: null, studying: ''})
+    if (p.age === 18 || p.age === 66) p.occupation = occupationOf(p)
+    p.stats.health = clamp(p.stats.health + (p.age > 60 ? -roll(0, 3) : roll(-1, 1)))
     p.bond = clamp(p.bond + roll(-2, 1))
 
     // Poor health makes an older relative likelier to pass away.
-    if (p.age >= 105 || (p.age > 60 && chance(Math.max(0, p.age - 68) * 0.0017 + (100 - p.health) * 0.0004))) {
+    if (p.age >= 105 || (p.age > 60 && chance(Math.max(0, p.age - 68) * 0.0017 + (100 - p.stats.health) * 0.0004))) {
       p.alive = false
       log(l, 'Family', 'Remembering ' + p.name, `${p.name} passed away at age ${p.age}.`)
       if (['Mother', 'Father', 'Parent', 'Spouse', 'Partner', 'Child', 'Sibling'].includes(p.role)) release(l)

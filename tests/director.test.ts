@@ -64,7 +64,7 @@ test('a version 8 save upgrades to version 9 with tone, tension, economy and rev
   delete (raw.job as Record<string, unknown>).reviewed
   save.version = 8
   const up = migrate(structuredClone(save)) as Save
-  assert.equal(up.version, 11)
+  assert.equal(up.version, 12)
   assert.ok(validSave(up))
   const l = up.lives[0]
   assert.deepEqual({tone: l.tone, tension: l.tension, economy: l.economy, reviewed: l.job!.reviewed}, {tone: 'Standard', tension: 30, economy: {downturn: 0}, reviewed: 3})

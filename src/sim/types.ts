@@ -65,7 +65,6 @@ export interface Person {
   gender?: string
   age: number
   bond: number
-  health: number
   trait: string
   occupation: string
   alive: boolean
@@ -82,7 +81,36 @@ export interface Person {
   naming?: string
   /** The family name their region's rule passes on ('' when none); the male form for gendered names. */
   familyName?: string
+  stats: Stats
+  skills: Partial<Record<Skill, number>>
+  /** '' or a school stage from `schools` in data/careers.ts, like Life.degree. */
+  degree: string
+  /** The school stage they are enrolled in now, '' if none. */
+  studying: string
+  career: {track: string; level: number} | null
+  status: PersonStatus
+  /** 0 broke … 5 rich. */
+  wealth: number
+  love: {status: LoveStatus; partner?: string}
+  /** Names; real people only when they enter the player's life. */
+  children: string[]
+  /** Null under 14. */
+  agenda: Agenda | null
+  /** Aim ids hinted before 14. */
+  interests: string[]
+  /** Clues found, 0–3. */
+  known: number
+  confirmed: boolean
+  timeline: TimelineEntry[]
+  /** Calendar year of their latest good news, 0 if none. */
+  news: number
 }
+
+export type PersonStatus = 'child' | 'student' | 'working' | 'looking' | 'homemaker' | 'retired'
+export type LoveStatus = 'single' | 'dating' | 'married' | 'divorced' | 'widowed'
+export interface TimelineEntry {age: number; emoji: string; text: string; milestone?: boolean}
+/** deadline is an age; place is a country name for place aims; drive is commitment, 0–100. */
+export interface Agenda {aim: string; motive: string; deadline?: number; second?: string; place?: string; progress: number; drive: number; since: number}
 
 export interface ClubMembership {id: string; since: number; captain: boolean}
 export interface Pet {id: string; name: string; species: string; age: number; bond: number; alive: boolean}
@@ -262,4 +290,4 @@ export interface WorldEvent {
   ends: number
 }
 
-export interface Save {version: 11; active: string; lives: Life[]; earned: string[]}
+export interface Save {version: 12; active: string; lives: Life[]; earned: string[]}

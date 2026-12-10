@@ -1,0 +1,98 @@
+import {schools, tracks} from '../data/careers.ts'
+import {chance, clamp, pick, roll} from './random.ts'
+import {skillNames, type LoveStatus, type Person, type PersonStatus, type Role, type Skill, type TimelineEntry} from './types.ts'
+
+type Sheet = Omit<Person, 'id' | 'name' | 'naming' | 'familyName' | 'role' | 'gender' | 'age' | 'bond' | 'trait' | 'alive' | 'contact' | 'occupation'>
+
+const stageRank = (stage: string) => schools.findIndex(s => s.stage === stage)
+
+/** Tracks a person with this degree could hold. Underworld is never anyone's quiet day job. */
+const openTracks = (degree: string) => tracks.filter(t => t.name !== 'Underworld' && (!t.degree || stageRank(degree) >= stageRank(t.degree)))
+
+function loveFor(role: Role, age: number): Sheet['love'] {
+  if (role === 'Spouse') return {status: 'married'}
+  if (role === 'Partner') return {status: 'dating'}
+  if (role === 'Former partner') return {status: 'divorced'}
+  if (age < 18) return {status: 'single'}
+  const odds = roll(1, 100)
+  const old = age > 60
+  let status: LoveStatus = 'single'
+  if (age >= 25 && odds <= 50) status = 'married'
+  else if (odds <= 65) status = 'dating'
+  else if (age >= 30 && odds <= 75) status = 'divorced'
+  else if (old && odds <= 90) status = 'widowed'
+  return {status}
+}
+
+/** A full sheet for someone new: the same fields the player has, consistent with their age. */
+export function newSheet(role: Role, age: number, _gender: string): Sheet {
+  const stats = {
+    happiness: roll(55, 95), health: roll(64, 98), smarts: roll(42, 85), looks: roll(45, 90),
+    discipline: roll(35, 75), karma: roll(40, 85), stress: roll(1, 18),
+  }
+  let degree = ''
+  let studying = ''
+  let career: Sheet['career'] = null
+  let status: PersonStatus = 'child'
+  if (age >= 18) {
+    if (age >= 22 && chance(0.4)) degree = 'University'
+    if (degree && age >= 26 && chance(0.25)) degree = 'Graduate school'
+    if (age < 22 && chance(0.4)) {
+      studying = 'University'
+      status = 'student'
+    } else if (age >= 66) status = 'retired'
+    else {
+      const odds = roll(1, 100)
+      status = odds <= 80 ? 'working' : odds <= 90 ? 'looking' : 'homemaker'
+    }
+    if (status === 'working') {
+      const track = pick(openTracks(degree))
+      career = {track: track.name, level: roll(0, Math.min(track.ranks.length - 1, Math.floor((age - 18) / 9)))}
+    }
+  }
+  const skills: Sheet['skills'] = {}
+  if (age >= 5) {
+    const learned = new Set<Skill>([pick(skillNames), pick(skillNames)])
+    if (career) learned.add(tracks.find(t => t.name === career!.track)!.talent)
+    for (const skill of learned) skills[skill] = clamp(roll(8, 30) + Math.min(age, 40), 0, 90)
+  }
+  const wealth = status === 'child' || status === 'student' ? roll(1, 3)
+    : status === 'looking' ? roll(0, 2)
+    : clamp(roll(1, 3) + (career && career.level >= 2 ? 1 : 0) + (status === 'retired' && chance(0.3) ? 1 : 0), 0, 5)
+  return {
+    stats, skills, degree, studying, career, status, wealth, love: loveFor(role, age), children: [],
+    agenda: null, interests: [], known: 0, confirmed: false, timeline: [], news: 0,
+  }
+}
+
+/** The rank title, or what they are doing when they have no career. */
+export function occupationOf(p: Pick<Person, 'age' | 'career' | 'status'>): string {
+  if (p.career) {
+    const ranks = tracks.find(t => t.name === p.career!.track)?.ranks ?? []
+    return ranks[Math.min(p.career.level, ranks.length - 1)] ?? 'Looking for work'
+  }
+  switch (p.status) {
+    case 'child': return p.age < 5 ? 'Child' : 'Student'
+    case 'student': return 'Student'
+    case 'homemaker': return 'Homemaker'
+    case 'retired': return 'Retired'
+    default: return 'Looking for work'
+  }
+}
+
+const wealthWords = ['Broke', 'Struggling', 'Getting by', 'Comfortable', 'Well off', 'Rich']
+export const wealthWord = (level: number) => wealthWords[clamp(level, 0, 5)]
+
+export function pronouns(p: Pick<Person, 'gender'>) {
+  if (p.gender === 'Female') return {they: 'she', them: 'her', their: 'her'}
+  if (p.gender === 'Male') return {they: 'he', them: 'him', their: 'his'}
+  return {they: 'they', them: 'them', their: 'their'}
+}
+
+/** Add to a person's timeline, keeping the latest 15 entries and every milestone. */
+export function addTimeline(p: Person, entry: TimelineEntry) {
+  p.timeline.push(entry)
+  const plain = p.timeline.filter(e => !e.milestone)
+  const drop = new Set(plain.slice(0, Math.max(0, plain.length - 15)))
+  p.timeline = p.timeline.filter(e => !drop.has(e))
+}

@@ -3,7 +3,7 @@ import {countries} from '../data/countries.ts'
 import {tracks} from '../data/careers.ts'
 import {findGoal} from '../data/goals.ts'
 import {isNaming} from '../data/naming/index.ts'
-import {skillNames, statNames, type Life, type Save, type Skill, type Stat} from './types.ts'
+import {skillNames, statNames, type Life, type LoveStatus, type PersonStatus, type Save, type Skill, type Stat} from './types.ts'
 
 type Fields = Record<string, unknown>
 
@@ -16,8 +16,18 @@ const arrayOf = (v: unknown, check: (item: unknown) => boolean) => Array.isArray
 const fields = (v: Fields, keys: string[], check: (value: unknown) => boolean) => keys.every(k => check(v[k]))
 
 const isEntry = (e: unknown) => isObject(e) && fields(e, ['id', 'title', 'text', 'category'], isString) && isNumber(e.age)
+const personStatuses: string[] = ['child', 'student', 'working', 'looking', 'homemaker', 'retired']
+const loveStatuses: string[] = ['single', 'dating', 'married', 'divorced', 'widowed']
+const isTimelineEntry = (e: unknown) => isObject(e) && isNumber(e.age) && fields(e, ['emoji', 'text'], isString)
 const isPerson = (p: unknown) => isObject(p) && fields(p, ['id', 'name', 'role', 'trait', 'occupation'], isString) &&
-  fields(p, ['age', 'health', 'bond'], isNumber) && fields(p, ['alive', 'contact'], isBoolean)
+  fields(p, ['age', 'bond', 'known', 'news'], isNumber) && fields(p, ['alive', 'contact'], isBoolean)
+  && isObject(p.stats) && fields(p.stats, [...statNames], isStat) && recordOf(p.skills, isStat)
+  && fields(p, ['degree', 'studying'], isString) && fields(p, ['confirmed'], isBoolean)
+  && (p.career === null || (isObject(p.career) && tracks.some(t => t.name === (p.career as Fields).track) && isNumber((p.career as Fields).level)))
+  && personStatuses.includes(p.status as PersonStatus) && Number.isInteger(p.wealth) && (p.wealth as number) >= 0 && (p.wealth as number) <= 5
+  && isObject(p.love) && loveStatuses.includes(p.love.status as LoveStatus) && (p.love.partner === undefined || isString(p.love.partner))
+  && arrayOf(p.children, isString) && arrayOf(p.interests, isString)
+  && arrayOf(p.timeline, isTimelineEntry) && (p.agenda === null || isObject(p.agenda))
   && (p.memories === undefined || arrayOf(p.memories, isString))
   && (p.naming === undefined || isNaming(p.naming)) && (p.familyName === undefined || isString(p.familyName))
 const isHolding = (a: unknown) => isObject(a) && fields(a, ['id', 'kind', 'name'], isString) && fields(a, ['value', 'upkeep'], isNumber)
@@ -69,7 +79,7 @@ function isLife(v: unknown): v is Life {
 
 /** Check data loaded from storage before it replaces the game state. */
 export function validSave(value: unknown): value is Save {
-  if (!isObject(value) || value.version !== 11 || !arrayOf(value.earned, isString)) return false
+  if (!isObject(value) || value.version !== 12 || !arrayOf(value.earned, isString)) return false
   const lives = value.lives
   if (!Array.isArray(lives) || !lives.length || !lives.every(isLife)) return false
   const ids = lives.map(l => l.id)

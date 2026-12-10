@@ -1,6 +1,7 @@
-import {occupations, traits} from '../data/people.ts'
+import {traits} from '../data/people.ts'
 import {childName, pickNaming, randomName, sameLine, type Parent} from './naming.ts'
 import {pick, roll, uid} from './random.ts'
+import {newSheet, occupationOf} from './sheet.ts'
 import type {Life, Person, Role} from './types.ts'
 
 export const parentRoles: Role[] = ['Mother', 'Father', 'Parent']
@@ -21,16 +22,17 @@ export function person(role: Role, age: number, naming: string, opts: {parents?:
   const make = () => opts.parents ? childName(naming, gender, opts.parents) : opts.line ? sameLine(naming, gender, opts.line) : randomName(naming, gender)
   let named = make()
   for (let tries = 0; tries < 20 && taken.includes(named.name); tries++) named = make()
-  const occupation = age < 18 ? 'Student' : age >= 66 ? 'Retired' : ''
-  return {
+  const p: Person = {
     id: uid(), name: named.name, naming, familyName: named.familyName, role, gender, age,
     bond: roll(52, 87),
-    health: roll(64, 98),
     trait: pick(traits),
-    occupation: occupation || pick(occupations),
+    occupation: '',
     alive: true,
     contact: true,
+    ...newSheet(role, age, gender),
   }
+  p.occupation = occupationOf(p)
+  return p
 }
 
 /** Names already in use around the player. */

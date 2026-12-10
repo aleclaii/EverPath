@@ -105,7 +105,7 @@ export function starter(): Save {
     l.age = age
     log(l, category, title, text)
   }
-  return {version: 11, active: l.id, lives: [l], earned: ['birth']}
+  return {version: 12, active: l.id, lives: [l], earned: ['birth']}
 }
 
 /** How each relative's role changes when the story passes to one of the player's children. */
@@ -129,7 +129,7 @@ export function continueLife(parent: Life, childId: string): Life {
   l.trait = child.trait
   l.generation = parent.generation + 1
   l.parentLife = parent.id
-  l.stats.health = child.health
+  l.stats.health = child.stats.health
 
   const ancestor = person(parent.gender === 'Female' ? 'Mother' : parent.gender === 'Male' ? 'Father' : 'Parent', parent.age, parent.naming)
   Object.assign(ancestor, {id: parent.id, name: parent.name, familyName: parent.familyName, alive: false, trait: parent.trait})

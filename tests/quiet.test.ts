@@ -78,7 +78,7 @@ test('an old save’s project bonus on a hidden stat moves to words', () => {
   for (const [before, after] of cases) {
     old.job!.project.bonus = {...before}
     const up = migrate({version: 10, active: l.id, lives: [structuredClone(old)], earned: ['birth']}) as {version: number; lives: Life[]}
-    assert.equal(up.version, 11)
+    assert.equal(up.version, 12)
     assert.deepEqual(up.lives[0].job!.project.bonus, {kind: 'stat', ...after})
     assert.ok(validSave(up))
   }

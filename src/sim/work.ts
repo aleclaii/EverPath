@@ -115,7 +115,8 @@ export function hireCoworker(l: Life) {
   const job = l.job!
   const ranks = findTrack(job.track).ranks
   const coworker = newcomer(l, 'Colleague', clamp(l.age + roll(-8, 10), 18, 64))
-  Object.assign(coworker, {bond: roll(40, 70), occupation: ranks[roll(0, Math.min(job.level, ranks.length - 1))], groups: ['work']})
+  const level = roll(0, Math.min(job.level, ranks.length - 1))
+  Object.assign(coworker, {bond: roll(40, 70), occupation: ranks[level], groups: ['work'], status: 'working', studying: '', career: {track: job.track, level}})
   l.family.push(coworker)
   return coworker
 }
@@ -133,7 +134,7 @@ export function keepBossAhead(l: Life) {
 function hireBoss(l: Life) {
   const job = l.job!
   const manager = newcomer(l, 'Boss', clamp(l.age + roll(6, 20), 28, 70))
-  Object.assign(manager, {bond: roll(45, 60), occupation: bossTitle(job), groups: ['work']})
+  Object.assign(manager, {bond: roll(45, 60), occupation: bossTitle(job), groups: ['work'], status: 'working', studying: '', career: {track: job.track, level: Math.min(job.level + 1, findTrack(job.track).ranks.length - 1)}})
   l.family.push(manager)
   return manager
 }
