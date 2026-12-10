@@ -1,4 +1,5 @@
 import {traits} from '../data/people.ts'
+import {parentTracksOf, startAgenda} from './agenda.ts'
 import {childName, pickNaming, randomName, sameLine, type Parent} from './naming.ts'
 import {pick, roll, uid} from './random.ts'
 import {newSheet, occupationOf} from './sheet.ts'
@@ -16,7 +17,7 @@ const maleRoles: Role[] = ['Father', 'Uncle']
  * A new person named by the `naming` region: a child of `parents`, a relative on `line`'s side
  * (sharing their family name), or a stranger. Their full name is never one of `taken`.
  */
-export function person(role: Role, age: number, naming: string, opts: {parents?: Parent[]; line?: Parent; taken?: string[]} = {}): Person {
+export function person(role: Role, age: number, naming: string, opts: {parents?: Parent[]; line?: Parent; taken?: string[]; parentTracks?: string[]} = {}): Person {
   const gender = femaleRoles.includes(role) ? 'Female' : maleRoles.includes(role) ? 'Male' : pick(['Female', 'Male'])
   const taken = opts.taken ?? []
   const make = () => opts.parents ? childName(naming, gender, opts.parents) : opts.line ? sameLine(naming, gender, opts.line) : randomName(naming, gender)
@@ -32,6 +33,7 @@ export function person(role: Role, age: number, naming: string, opts: {parents?:
     ...newSheet(role, age, gender),
   }
   p.occupation = occupationOf(p)
+  startAgenda(p, opts.parentTracks)
   return p
 }
 
@@ -42,7 +44,7 @@ export const takenNames = (l: Life) => [l.name, ...l.family.map(p => p.name)]
 export const newcomer = (l: Life, role: Role, age: number) => person(role, age, pickNaming(l), {taken: takenNames(l)})
 
 /** A blood relative of the player born later (a sibling, a child), named by the player's birth region. */
-export const kin = (l: Life, role: Role, age: number, parents: Parent[]) => person(role, age, l.naming, {parents, taken: takenNames(l)})
+export const kin = (l: Life, role: Role, age: number, parents: Parent[]) => person(role, age, l.naming, {parents, taken: takenNames(l), parentTracks: parentTracksOf(l, parents)})
 
 /** The player as a parent, for naming their children. */
 export const asParent = (l: Life): Parent => ({name: l.name, familyName: l.familyName, gender: l.gender, naming: l.naming})

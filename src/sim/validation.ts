@@ -1,3 +1,4 @@
+import {findAim, findMotive} from '../data/agendas/index.ts'
 import {tones} from '../data/tones.ts'
 import {countries} from '../data/countries.ts'
 import {tracks} from '../data/careers.ts'
@@ -19,6 +20,10 @@ const isEntry = (e: unknown) => isObject(e) && fields(e, ['id', 'title', 'text',
 const personStatuses: string[] = ['child', 'student', 'working', 'looking', 'homemaker', 'retired']
 const loveStatuses: string[] = ['single', 'dating', 'married', 'divorced', 'widowed']
 const isTimelineEntry = (e: unknown) => isObject(e) && isNumber(e.age) && fields(e, ['emoji', 'text'], isString)
+const isAimId = (id: unknown) => isString(id) && !!findAim(id)
+const isAgenda = (a: unknown) => isObject(a) && isAimId(a.aim) && isString(a.motive) && !!findMotive(a.motive)
+  && fields(a, ['drive', 'progress', 'since'], isNumber) && (a.drive as number) >= 0 && (a.drive as number) <= 100
+  && (a.deadline === undefined || isNumber(a.deadline)) && (a.second === undefined || isAimId(a.second)) && (a.place === undefined || isString(a.place))
 const isPerson = (p: unknown) => isObject(p) && fields(p, ['id', 'name', 'role', 'trait', 'occupation'], isString) &&
   fields(p, ['age', 'bond', 'known', 'news'], isNumber) && fields(p, ['alive', 'contact'], isBoolean)
   && isObject(p.stats) && fields(p.stats, [...statNames], isStat) && recordOf(p.skills, isStat)
@@ -27,7 +32,7 @@ const isPerson = (p: unknown) => isObject(p) && fields(p, ['id', 'name', 'role',
   && personStatuses.includes(p.status as PersonStatus) && Number.isInteger(p.wealth) && (p.wealth as number) >= 0 && (p.wealth as number) <= 5
   && isObject(p.love) && loveStatuses.includes(p.love.status as LoveStatus) && (p.love.partner === undefined || isString(p.love.partner))
   && arrayOf(p.children, isString) && arrayOf(p.interests, isString)
-  && arrayOf(p.timeline, isTimelineEntry) && (p.agenda === null || isObject(p.agenda))
+  && arrayOf(p.timeline, isTimelineEntry) && (p.agenda === null || isAgenda(p.agenda)) && arrayOf(p.interests, isAimId)
   && (p.memories === undefined || arrayOf(p.memories, isString))
   && (p.naming === undefined || isNaming(p.naming)) && (p.familyName === undefined || isString(p.familyName))
 const isHolding = (a: unknown) => isObject(a) && fields(a, ['id', 'kind', 'name'], isString) && fields(a, ['value', 'upkeep'], isNumber)

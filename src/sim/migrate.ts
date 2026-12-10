@@ -1,5 +1,6 @@
 import {countries} from '../data/countries.ts'
 import {fieldPools, projectKits} from '../data/workProjects.ts'
+import {parentTracksFor, startAgenda} from './agenda.ts'
 import {allowanceByWealth, catchUp} from './growingUp.ts'
 import {findStory} from './stories.ts'
 import type {Job, Life, Objective, Person, Role} from './types.ts'
@@ -193,6 +194,12 @@ export function upgradeLifeToV12(life: unknown) {
     person.occupation = occupationOf(person)
     return person
   })
+  // Agendas come last, once every parent's trade is known.
+  for (const person of family) {
+    if (!isObject(person) || (person as unknown as Person).agenda || ((person as unknown as Person).interests?.length)) continue
+    const p = person as unknown as Person
+    startAgenda(p, parentTracksFor({...life, family} as unknown as Life, p))
+  }
   return {...life, family}
 }
 
