@@ -42,6 +42,14 @@ export function cheatOn(l: Life, partner: Person, thrill = 8) {
   return true
 }
 
+/** Someone becomes the player's partner, in place: a yes to a date, or an ex won back. */
+export function startDating(l: Life, p: Person): void {
+  p.role = 'Partner'
+  p.love = {status: 'dating', partner: l.name}
+  addTimeline(p, {age: p.age, emoji: '💞', text: 'Started dating you'})
+  applyEffects(l, {happiness: 4})
+}
+
 /**
  * Yes to the waiting candidate. A date becomes the player's partner. A hookup is a night scored on two bars (see
  * intimacy.ts), and leaves no one behind; with a partner at home it is an affair instead.
@@ -57,11 +65,8 @@ export function acceptCandidate(l: Life): string {
   }
   const p = known ?? c.person
   if (c.kind === 'date') {
-    p.role = 'Partner'
-    p.love = {status: 'dating', partner: l.name}
-    addTimeline(p, {age: p.age, emoji: '💞', text: 'Started dating you'})
+    startDating(l, p)
     if (!known) l.family.push(p)
-    applyEffects(l, {happiness: 4})
     return tellAnswer(l, 'A second date', `You and ${p.name} decided to keep seeing each other.`)
   }
   if (known) remember(p, 'hookedUp')

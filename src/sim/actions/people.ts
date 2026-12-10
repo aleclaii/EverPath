@@ -6,10 +6,11 @@ import {aims, findMotive} from '../../data/agendas/index.ts'
 import type {Band, Ctx} from '../../data/interactions/types.ts'
 import {schools, tracks, type Track} from '../../data/careers.ts'
 import {agendaLine, agendaStage, aimOf, confirmAgenda, drawAgenda, fillPerson, giveClue, nudge, parentTracksFor, redraw} from '../agenda.ts'
-import {remember} from '../cast.ts'
+import {forget, remember} from '../cast.ts'
+import {startDating} from '../dating.ts'
 import {applyEffects, transfer} from '../effects.ts'
 import {givenOf} from '../naming.ts'
-import {activePeople, partnerRoles} from '../people.ts'
+import {activePeople, asParent, kin, partnerRoles} from '../people.ts'
 import {closeRoles, qualifies} from '../peopleYear.ts'
 import {formatMoney, isAdult} from '../queries.ts'
 import {chance, clamp, roll} from '../random.ts'
@@ -317,4 +318,96 @@ export function sabotage(l: Life, p: Person): string {
   remember(p, 'betrayed')
   p.bond = clamp(p.bond - 30)
   return fillPerson('You quietly made things harder for {first}, but {they} found out it was you. {They} will not forget.', p)
+}
+
+/** The wedding: a partner becomes a spouse, today. */
+function wed(l: Life, p: Person) {
+  p.role = 'Spouse'
+  p.marriedAt = l.age
+  p.love = {status: 'married', partner: l.name}
+}
+
+export const weddingCost = 100
+export const babyCost = 200
+
+/** Asking someone to marry you. The wedding is paid for only when they say yes. */
+export function propose(c: Ctx): string {
+  const {l, p, band} = c
+  const first = givenOf(p)
+  if (band === 'high') {
+    wed(l, p)
+    transfer(l, -weddingCost, 'Wedding')
+    return `${first} said yes before you finished asking. You were married, and the wedding cost ${formatMoney(l, weddingCost)}.`
+  }
+  if (band === 'middle') return `${first} was touched, but not yet. ${cap(pronouns(p).they)} asked for a little more time.`
+  p.bond = clamp(p.bond - 8)
+  remember(p, 'turnedDown')
+  return `${first} turned you down gently, and it hurt you both. ${cap(pronouns(p).they)} will remember it.`
+}
+
+/** Running off to marry: no cost, and only for the bold. */
+export function elope(c: Ctx): string {
+  const {l, p, band} = c
+  const first = givenOf(p)
+  if (band === 'high') {
+    wed(l, p)
+    return `You and ${first} slipped away and married on the spot, with no guests and no bill.`
+  }
+  if (band === 'middle') return `${first} laughed, and said ${pronouns(p).they} would rather not run off just yet.`
+  p.bond = clamp(p.bond - 5)
+  return `${first} thought you were not serious, and was a little stung.`
+}
+
+/** Talking about children: a baby on a yes. */
+export function talkBabies(c: Ctx): string {
+  const {l, p, band} = c
+  const first = givenOf(p)
+  if (band === 'high') {
+    transfer(l, -babyCost, 'A new baby')
+    const baby = kin(l, 'Child', 0, [asParent(l), p])
+    l.family.push(baby)
+    applyEffects(l, {happiness: 9, stress: 5})
+    return `You and ${first} welcomed ${baby.name} into the family.`
+  }
+  if (band === 'middle') return `You and ${first} talked it over. You both want the same thing, but not yet.`
+  p.bond = clamp(p.bond - 6)
+  return `You and ${first} saw the idea of children differently, and the talk ended in a long silence.`
+}
+
+/** Looking through their phone: a clue about what they want, or trouble. */
+export function snoop(c: Ctx): string {
+  const {l, p, band} = c
+  const first = givenOf(p)
+  if (band === 'high') {
+    const clue = giveClue(l, p)
+    return clue
+      ? `You looked through ${first}'s phone and were not caught. ${clue}`
+      : `You looked through ${first}'s phone and were not caught. Nothing there explained it, but ${pronouns(p).they} keeps a few things private.`
+  }
+  if (band === 'middle') return `You picked up ${first}'s phone, then put it back. There was nothing to find.`
+  p.bond = clamp(p.bond - 15)
+  remember(p, 'snooped')
+  return `${first} caught you with ${pronouns(p).their} phone. The trust between you took a hit, and ${pronouns(p).they} will remember it.`
+}
+
+/** Trying to win an ex back. */
+export function winBack(c: Ctx): string {
+  const {l, p, band} = c
+  const first = givenOf(p)
+  if (band === 'high') {
+    startDating(l, p)
+    return `${first} said yes. You are together again.`
+  }
+  if (band === 'middle') {
+    p.bond = clamp(p.bond + 5)
+    return `${first} listened and softened a little, but gave no answer.`
+  }
+  p.bond = clamp(p.bond - 6)
+  remember(p, 'rebuffed')
+  return `${first} said it was over, and meant it. ${cap(pronouns(p).they)} will remember the ask.`
+}
+
+/** A good talk can end an old fight. */
+export function airCleared(c: Ctx): void {
+  if (c.band === 'high') forget(c.p, 'fought')
 }

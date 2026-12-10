@@ -26,3 +26,13 @@ export function romanceOk(l: Life, p: Person): boolean {
 export function offerTo(l: Life, p: Person, kind: Candidate['kind'], via: 'flirt' | 'seduce'): void {
   l.candidate = {kind, person: structuredClone(p), via}
 }
+
+/**
+ * Years together: since the wedding for a spouse, since "Started dating you" for a partner. Null
+ * when neither is on record, which counts as a year or more.
+ */
+export function togetherSince(l: Life, p: Person): number | null {
+  if (p.role === 'Spouse' && p.marriedAt !== undefined) return l.age - p.marriedAt
+  const start = p.timeline.find(e => e.text === 'Started dating you')
+  return start ? p.age - start.age : null
+}

@@ -6,6 +6,7 @@ import {forget, remember} from '../../sim/cast.ts'
 import {physicalChance, squabble} from '../../sim/fights.ts'
 import {owed} from '../../sim/loans.ts'
 import {givenOf} from '../../sim/naming.ts'
+import {partnerRoles} from '../../sim/people.ts'
 import {formatMoney} from '../../sim/queries.ts'
 import {clamp} from '../../sim/random.ts'
 import {unlimited} from '../../sim/actions/action.ts'
@@ -18,7 +19,8 @@ import type {InteractionEntry} from './types.ts'
 export const from = (age: number) => [age, Infinity] as const
 
 export const everyday: InteractionEntry[] = [
-  {id: 'visit', emoji: '🕰️', name: 'Spend time together', description: 'Share a little of your day.', group: 'Relationships', tone: 'warm', bond: 9,
+  {id: 'visit', emoji: '🕰️', name: (_, p) => partnerRoles.includes(p.role) ? 'Spend the evening together' : 'Spend time together',
+    description: (_, p) => partnerRoles.includes(p.role) ? 'Just the two of you, and nowhere to be.' : 'Share a little of your day.', group: 'Relationships', tone: 'warm', bond: 9,
     texts: {
       low: 'You and {first} were out of step today. The time together felt a little forced.',
       middle: 'You spent a quiet while with {first}. Nothing special, but it was good to be near each other.',

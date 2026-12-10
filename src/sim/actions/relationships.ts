@@ -1,5 +1,4 @@
 import {meetCandidate} from '../dating.ts'
-import {applyEffects} from '../effects.ts'
 import {catalogActions} from '../interact.ts'
 import {asParent, kin, partnerOf, newcomer} from '../people.ts'
 import {isAdult} from '../queries.ts'
@@ -36,15 +35,6 @@ export const relationshipActions: ActionSource = l => {
       const child = kin(l, 'Child', roll(0, 4), [asParent(l)])
       l.family.push(child)
       return `You welcomed ${child.name} into your family.`
-    },
-  }))
-  if (isAdult(l) && partner) out.push(meetPeople({
-    id: 'baby', emoji: '🍼', name: 'Plan for a child', description: `Grow your family with ${partner.name}.`, icon: 'sprout', cost: 200, limit: 1,
-    run: () => {
-      const baby = kin(l, 'Child', 0, [asParent(l), partner])
-      l.family.push(baby)
-      applyEffects(l, {happiness: 9, stress: 5})
-      return `You and ${partner.name} welcomed ${baby.name} into the family.`
     },
   }))
   return out

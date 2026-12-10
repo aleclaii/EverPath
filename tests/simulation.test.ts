@@ -173,10 +173,21 @@ test('relationship choices, death, grandchild lineage, treatment, and achievemen
   act(l, 'Relationships', 'date')
   acceptCandidate(l)
   const partner = l.family.find(p => p.role === 'Partner')!
-  partner.bond = 85
-  interactions(l, partner).find(a => a.id === 'marry')!.perform()
-  assert.equal(partner.role, 'Spouse')
-  act(l, 'Relationships', 'baby')
+  // A proposal and a talk about children are scored: pin the stats and the roll so both land.
+  partner.bond = 100
+  Object.assign(partner, {trait: 'Patient', memories: []})
+  Object.assign(l, {trait: 'Curious'})
+  for (const s of ['looks', 'smarts', 'karma', 'discipline', 'stress', 'health'] as const) l.stats[s] = 50
+  partner.stats.happiness = 50
+  const realRandom = Math.random
+  Math.random = () => 0.5
+  try {
+    interactions(l, partner).find(a => a.id === 'marry')!.perform()
+    assert.equal(partner.role, 'Spouse')
+    interactions(l, partner).find(a => a.id === 'baby')!.perform()
+  } finally {
+    Math.random = realRandom
+  }
   assert.ok(l.achievements.includes('parent'))
 
   const kid = l.family.find(p => p.role === 'Child')!

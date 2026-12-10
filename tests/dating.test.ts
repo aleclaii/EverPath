@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {available} from '../src/sim/actions/index.ts'
+import {interactions} from '../src/sim/actions/relationships.ts'
 import {acceptCandidate, meetCandidate, passCandidate} from '../src/sim/dating.ts'
 import {createLife} from '../src/sim/life.ts'
 import {migrate} from '../src/sim/migrate.ts'
@@ -154,7 +155,9 @@ test('meeting people lives on Relationships', () => {
   l.family.push(newcomer(l, 'Partner', 30))
   assert.ok(!ids('Relationships').includes('date'))
   assert.ok(ids('Relationships').includes('hookup'))
-  assert.ok(ids('Relationships').includes('baby'))
+  // Starting a family is a conversation on the partner's page, not a section action.
+  assert.ok(!ids('Relationships').includes('baby'))
+  assert.ok(interactions(l, l.family.at(-1)!).some(a => a.id === 'baby'))
 })
 
 test('candidates are single and close to the player\'s age, and never an adult for a minor', () => {

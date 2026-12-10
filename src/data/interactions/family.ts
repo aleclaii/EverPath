@@ -22,7 +22,7 @@ export const family: InteractionEntry[] = [
       high: 'You hid a rubber spider in {first}\'s cereal, then another in the shoes. The screaming went on for a week.',
     }},
   {id: 'ask', emoji: '💸', name: 'Ask for money', description: 'A close relative may help.', group: 'Family',
-    roles: ['Mother', 'Father', 'Grandparent', 'Stepparent'], playerAge: from(5), tone: 'warm', bond: -3,
+    roles: ['Mother', 'Father', 'Grandparent', 'Stepparent', 'Partner', 'Spouse'], playerAge: from(5), tone: 'warm', bond: -3,
     run: ({l, p, score}) => {
       // Nothing below a score of 40; up to 30 for each step of their wealth at 100.
       const gift = score! < 40 ? 0 : Math.round(30 * (p.wealth + 1) * (score! - 40) / 60)
