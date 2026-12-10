@@ -17,6 +17,9 @@ export interface Gift {
 
 export const giftTiers: GiftTier[] = ['free', 'small', 'medium', 'big', 'splurge']
 
+/** The bond a gift of each tier is worth at full strength (a score of 75). */
+export const tierBond: Record<GiftTier, number> = {free: 6, small: 8, medium: 10, big: 12, splurge: 14}
+
 export const gifts: Gift[] = [
   // Free: your time and your hands.
   {id: 'hug', name: 'A big, long hug', emoji: '🤗', tier: 'free', price: 0, likes: ['family', 'Compassionate']},

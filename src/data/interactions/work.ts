@@ -10,6 +10,13 @@ import {findKit} from '../workProjects.ts'
 import type {InteractionEntry} from './types.ts'
 
 const atWork = (l: Life, p: Person) => !!l.job && !!p.groups?.includes('work')
+/** What taking credit earns at full strength (a score of 75). The card adds the points to its band text. */
+const creditPoints = 8
+const credited = {
+  low: 'You presented {first}\'s idea as your own. Few seemed to believe you.',
+  middle: 'You presented {first}\'s idea as your own. {They} noticed.',
+  high: 'You presented {first}\'s idea as your own. {They} saw it all, and will not let it go.',
+}
 
 export const work: InteractionEntry[] = [
   {id: 'work-help', emoji: '🙌', name: 'Help with their work', description: 'Lend a hand when they are swamped.', group: 'Work',
@@ -36,15 +43,14 @@ export const work: InteractionEntry[] = [
     }},
   {id: 'work-credit', emoji: '😈', name: 'Take credit for their work', description: 'Good for you. Bad for them.', group: 'Work',
     roles: ['Colleague'], when: atWork, tone: 'hostile', bond: -15, key: 'work-credit',
-    texts: {
-      low: 'You presented {first}\'s idea as your own and earned 8 points. Few seemed to believe you.',
-      middle: 'You presented {first}\'s idea as your own and earned 8 points. {They} noticed.',
-      high: 'You presented {first}\'s idea as your own and earned 8 points. {They} saw it all, and will not let it go.',
-    },
-    run: ({l, p}) => {
-      l.job!.points += 8
-      applyEffects(l, {karma: -3})
-      remember(p, 'credit')
+    texts: credited,
+    run: c => {
+      // Points scale with how hard it hit, like the bond it costs; a weak grab earns little.
+      const points = Math.max(1, Math.round(creditPoints * c.strength))
+      c.l.job!.points += points
+      applyEffects(c.l, {karma: -3})
+      remember(c.p, 'credit')
+      return `${say(credited, c)} You earned ${points} point${points === 1 ? '' : 's'}.`
     }},
   {id: 'boss-update', emoji: '📊', name: 'Give a progress update', description: 'Keep them in the loop.', group: 'Work',
     roles: ['Boss'], when: atWork, tone: 'warm', bond: 6,

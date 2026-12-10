@@ -10,7 +10,7 @@ import type {Effects, Life, Person} from './types.ts'
 import {bind, type Action} from './actions/action.ts'
 
 /** The headings on a person's page, top to bottom. */
-export const groupOrder: Group[] = ['Work', 'Love life', 'Romance', 'Family', 'School', 'Relationships', 'Their dream', 'Conflict']
+export const groupOrder: Group[] = ['Work', 'Love life', 'Family', 'School', 'Relationships', 'Romance', 'Their dream', 'Conflict']
 
 /** Whether they are with someone other than the player. */
 export const taken = (l: Life, p: Person) => (p.love.status === 'dating' || p.love.status === 'married') && p.love.partner !== l.name

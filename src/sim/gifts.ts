@@ -1,5 +1,5 @@
 // Gifts: what a person likes, which six the picker offers, and the actions that give them.
-import {gifts, type Gift, type GiftTier} from '../data/gifts.ts'
+import {gifts, tierBond, type Gift, type GiftTier} from '../data/gifts.ts'
 import {catalog} from '../data/interactions/index.ts'
 import type {InteractionEntry} from '../data/interactions/types.ts'
 import {findAim} from '../data/agendas/index.ts'
@@ -36,13 +36,16 @@ export function giftChoices(l: Life, p: Person): Gift[] {
 
 const lower = (name: string) => name[0].toLowerCase() + name.slice(1)
 
-/** One gift as an action, built from the catalog's gift entry: a liked or costly gift lands better. */
+/**
+ * One gift as an action, built from the catalog's gift entry: a costlier tier is worth more bond, and a
+ * liked gift (and, a little, a costly one) lands better.
+ */
 export function giftAction(l: Life, p: Person, g: Gift): Action {
   const base = catalog.find(e => e.id === 'gift')!
   const fond = g.likes.some(x => likesOf(p).has(x))
   const what = lower(g.name)
   const entry: InteractionEntry = {
-    ...base, id: 'gift:' + g.id, name: g.name, emoji: g.emoji, opens: undefined,
+    ...base, id: 'gift:' + g.id, name: g.name, emoji: g.emoji, opens: undefined, bond: tierBond[g.tier],
     description: g.price ? formatMoney(l, g.price) : 'Free', cost: g.price || undefined, key: `${p.id}:gift`,
     score: {...base.score, extra: () => (fond ? 15 : 0) + Math.min(10, Math.round(g.price / 100))},
     texts: {

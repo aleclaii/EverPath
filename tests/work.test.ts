@@ -325,11 +325,32 @@ test('taking credit earns points but costs the friendship and karma', () => {
   const coworker = team(l)[0]
   calm(l)
   const karma = l.stats.karma
-  // Score 50 hits with a strength of 0.67, so -15 becomes -10.
+  // Score 50 hits with a strength of 0.67, so -15 becomes -10, and 8 points become 5.
   withRandom(0.5, () => interact(l, coworker, 'work-credit'))
-  assert.equal(l.job!.points, 8)
+  assert.equal(l.job!.points, 5)
   assert.equal(coworker.bond, 40)
   assert.equal(l.stats.karma, Math.max(0, karma - 3))
+})
+
+test('taking credit earns more points the harder it hits, and the card says how many', () => {
+  const credit = (random: number, bond = 50, mood = 50) => {
+    const l = employed()
+    calm(l)
+    const coworker = team(l)[0]
+    Object.assign(coworker, {bond, memories: []})
+    coworker.stats.happiness = mood
+    const text = withRandom(random, () => interact(l, coworker, 'work-credit'))
+    return {points: l.job!.points, text}
+  }
+  // Scores 30 (low), 50 (middle) and 90 (high: bond 100 and mood 0 add 20) give 8 times 0.4, 0.667 and 1.2.
+  const low = credit(0)
+  const middle = credit(0.5)
+  const high = credit(0.999, 100, 0)
+  assert.deepEqual([low.points, middle.points, high.points], [3, 5, 10])
+  assert.match(low.text, /Few seemed to believe you\. You earned 3 points\.$/)
+  assert.match(middle.text, /noticed\. You earned 5 points\.$/)
+  assert.match(high.text, /will not let it go\. You earned 10 points\.$/)
+  for (const {text} of [low, middle, high]) assert.doesNotMatch(text, /8 points/)
 })
 
 test('pitching an idea to the boss can win points or fall flat', () => {
@@ -407,13 +428,18 @@ test('a prison sentence ends the job and its team, so the next job starts fresh'
 
 test('collaborating and taking credit count toward one yearly limit, not one per coworker', () => {
   const l = employed()
-  for (const p of team(l)) {
-    interact(l, p, 'work-collab')
-    interact(l, p, 'work-credit')
-  }
+  calm(l)
+  for (const p of team(l)) p.memories = []
+  withRandom(0.5, () => {
+    for (const p of team(l)) {
+      interact(l, p, 'work-collab')
+      interact(l, p, 'work-credit')
+    }
+  })
   const project = l.job!.project
   assert.equal(project.step * project.perStep + project.work, 3)
-  assert.equal(l.job!.points, 24)
+  // Three credits at score 50 earn 5 points each.
+  assert.equal(l.job!.points, 15)
 })
 
 test('the boss stays a rank above you as you rise, and retires at 66', () => {

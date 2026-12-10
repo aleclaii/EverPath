@@ -4,6 +4,7 @@ import {remember} from '../../sim/cast.ts'
 import {formatMoney} from '../../sim/queries.ts'
 import {clamp} from '../../sim/random.ts'
 import {bestSkill, oldStory, teachSkill} from '../../sim/actions/people.ts'
+import {partnerRoles} from '../../sim/people.ts'
 import {from} from './everyone.ts'
 import type {Person, Role} from '../../sim/types.ts'
 import type {InteractionEntry} from './types.ts'
@@ -23,7 +24,7 @@ export const family: InteractionEntry[] = [
       high: 'You and {first} invented a game so good you argued only about whose turn it was to play it again.',
     }},
   {id: 'prank', emoji: '😜', name: 'Prank them', description: 'Harmless. Probably.', group: 'Family',
-    roles: siblings, playerAge: from(3), tone: 'hostile', bond: -4, effects: {happiness: 4},
+    roles: siblings, playerAge: from(3), personAge: from(5), tone: 'hostile', bond: -4, effects: {happiness: 4},
     texts: {
       low: 'You hid a rubber spider in {first}\'s cereal. {They} spotted it at once and was not fooled.',
       middle: 'You hid a rubber spider in {first}\'s cereal. The scream was worth it.',
@@ -31,6 +32,8 @@ export const family: InteractionEntry[] = [
     }},
   {id: 'ask', emoji: '💸', name: l => l.age < 18 ? 'Ask for pocket money' : 'Ask for money', description: 'A close relative may help.', group: 'Family',
     roles: ['Mother', 'Father', 'Grandparent', 'Stepparent', 'Partner', 'Spouse'], playerAge: from(5), tone: 'warm', bond: -3,
+    // A partner is asked only between adults; pocket money comes from parents and grandparents.
+    when: (l, p) => !partnerRoles.includes(p.role) || (l.age >= 18 && p.age >= 18),
     run: ({l, p, score}) => {
       // Nothing below a score of 40; up to 30 for each step of their wealth at 100.
       // Children get 30% of that.
@@ -96,14 +99,14 @@ export const family: InteractionEntry[] = [
       p.stats.discipline = clamp(p.stats.discipline + Math.round(4 * strength))
     }},
   {id: 'tease', emoji: '😝', name: 'Tease them', description: 'A little too much, but it is funny.', group: 'Family',
-    roles: siblings, playerAge: from(5), tone: 'hostile', bond: -5, effects: {happiness: 3},
+    roles: siblings, playerAge: from(5), personAge: from(5), tone: 'hostile', bond: -5, effects: {happiness: 3},
     texts: {
       low: 'You teased {first}, and {they} just shrugged. The joke died on the spot.',
       middle: 'You teased {first} until {they} was cross. You could not stop laughing.',
       high: 'You teased {first} about everything you could think of. You laughed until it hurt, and {they} stomped off.',
     }},
   {id: 'share-secret', emoji: '🤐', name: 'Share a secret', description: 'Just between the two of you.', group: 'Family',
-    roles: siblings, playerAge: from(8), tone: 'warm', bond: 8,
+    roles: siblings, playerAge: from(8), personAge: from(5), tone: 'warm', bond: 8,
     texts: {
       low: 'You told {first} a secret, and by dinner {they} had told someone else.',
       middle: 'You told {first} a secret, and {they} promised to keep it.',
@@ -119,7 +122,7 @@ export const family: InteractionEntry[] = [
       middle: '{first} told you a few stories about the old days. They were pleasant, if a little long.',
       high: '{first} told you the best of the old days, and you listened for hours.',
     },
-    run: ({p, band}) => {
-      if (band === 'high') return oldStory(p)
+    run: ({l, p, band}) => {
+      if (band === 'high') return oldStory(l, p)
     }},
 ]

@@ -3,6 +3,7 @@ import test from 'node:test'
 import {interactions} from '../src/sim/actions/relationships.ts'
 import {clearBars} from '../src/sim/bars.ts'
 import {createLife} from '../src/sim/life.ts'
+import {advance} from '../src/sim/year.ts'
 import {newcomer} from '../src/sim/people.ts'
 import {statNames, type Life, type Person, type Role} from '../src/sim/types.ts'
 
@@ -93,9 +94,12 @@ test('grandparents tell old stories from their own timeline', () => {
   high.p.trait = 'Curious'
   high.l.trait = 'Patient'
   high.p.timeline = timeline
+  // Birth is told only when there is nothing else, so the job is the story.
   const text = press(high.l, high.p, 'old-days')
-  assert.match(text, /Born in 1950, in Italy/)
+  assert.match(text, /Started work as a baker, at 18\./)
   assert.match(text, /told you about the old days/)
+  high.p.timeline = timeline.slice(0, 1)
+  assert.match(press(high.l, high.p, 'old-days'), /Born in 1950, in Italy\./)
 
   // Middle: the card does not retell the timeline.
   const mid = setup('Grandparent', 30, 75)
@@ -127,6 +131,62 @@ test('copying homework can pay off or get you caught', () => {
   // Not in school: not offered.
   const out = setup('Classmate', 12, 12)
   assert.ok(!find(out.l, out.p, 'copy-homework'))
+})
+
+test('the old days are from before you were born, and never a loss', () => {
+  const told = (timeline: {age: number; emoji: string; text: string}[]) => {
+    // Grandparent 75 and player 30: born when the grandparent was 45.
+    const {l, p} = setup('Grandparent', 30, 75)
+    warmUp(p)
+    p.trait = 'Curious'
+    l.trait = 'Patient'
+    p.timeline = timeline
+    return press(l, p, 'old-days')
+  }
+  const high = 'told you the best of the old days'
+  // Losses, and anything from 45 on, are not told; with nothing left the card says the high band text.
+  assert.match(told([{age: 30, emoji: '🕊️', text: 'Lost her partner, Ana Ruiz'}]), new RegExp(high))
+  assert.match(told([{age: 40, emoji: '🤒', text: 'Fell seriously ill'}, {age: 35, emoji: '📦', text: 'Let go as Farmer'}]), new RegExp(high))
+  assert.match(told([{age: 45, emoji: '🍀', text: 'Came into some unexpected money'}]), new RegExp(high))
+  assert.match(told([{age: 32, emoji: '💔', text: 'Broke up with Ana Ruiz'}, {age: 33, emoji: '📉', text: 'Lost a large part of her savings'}]), new RegExp(high))
+  const married = told([{age: 40, emoji: '🕊️', text: 'Lost his partner, Ana Ruiz'}, {age: 28, emoji: '💍', text: 'Married Ana Ruiz'}, {age: 50, emoji: '🍀', text: 'Came into some unexpected money'}])
+  assert.match(married, /Married Ana Ruiz, at 28\./)
+  assert.doesNotMatch(married, /Lost|money/)
+
+  // Real grandparents, lives run forward: whatever is told predates the player and is no loss.
+  for (let i = 0; i < 12; i++) {
+    const l = createLife('Test Person', 'Female', 'United States', 'Portland')
+    for (let year = 0; year < 6 + i * 4; year++) {
+      advance(l)
+      Object.assign(l, {pending: null, candidate: null, moments: [], alive: true})
+    }
+    for (const g of l.family.filter(p => p.alive && p.contact && ['Grandparent', 'Great-grandparent'].includes(p.role))) {
+      warmUp(g)
+      g.trait = l.trait
+      const born = g.age - l.age
+      // Some pre-birth entries alongside the real ones: a loss and a happy one.
+      g.timeline.push({age: born - 10, emoji: '🕊️', text: 'Lost a dear friend'}, {age: born - 5, emoji: '💼', text: 'Started work as a ferry pilot'})
+      for (const s of statNames) l.stats[s] = 100
+      l.stats.stress = 0
+      const text = withRandom(0.999, () => {
+        l.thisYear = []
+        return interactions(l, g).find(a => a.id === 'old-days')!.perform()
+      })
+      assert.doesNotMatch(text, /\b(Lost|ill|Laid off|Let go|Broke up|Divorced|Passed away|Gave up|savings|short of)\b/, text)
+      const entry = g.timeline.find(e => text.includes(e.text))
+      assert.ok(entry, text)
+      assert.ok(entry.age < born, `${entry.age} < ${born}: ${text}`)
+    }
+  }
+})
+
+test('pocket money is asked of parents and grandparents; a partner is asked only between adults', () => {
+  const teens = setup('Partner', 16, 16)
+  assert.ok(!find(teens.l, teens.p, 'ask'))
+  const adults = setup('Partner', 30, 30)
+  assert.equal(find(adults.l, adults.p, 'ask')!.name, 'Ask for money')
+  const spouse = setup('Spouse', 30, 30)
+  assert.ok(find(spouse.l, spouse.p, 'ask'))
 })
 
 test('children ask for pocket money and get less', () => {

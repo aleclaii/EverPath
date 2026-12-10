@@ -112,6 +112,17 @@ test('a gift they like lands better', () => {
   assert.equal(fits, 70)
 })
 
+test('a costlier tier is worth more bond, so the free gift is not always best', () => {
+  const bond = (tier: Gift['tier']) => {
+    const {l, p} = setup()
+    // Under 50, the price adds nothing to the score: 50 at the pinned random, a strength of 0.72.
+    withRandom(0.5, () => giftAction(l, p, {id: tier, name: 'A test gift', emoji: '🎁', tier, price: 40, likes: []}).perform())
+    return p.bond - 50
+  }
+  // Full-strength bonds 6, 8, 10, 12 and 14 at 0.72.
+  assert.deepEqual(giftTiers.map(bond), [4, 6, 7, 9, 10])
+})
+
 test('giving spends the price and shares the gift limit', () => {
   const {l, p} = setup()
   l.thisYear = []
@@ -162,7 +173,7 @@ test('the gift row opens the picker and its own run gives a free gift', () => {
   assert.equal(row.opens, 'gift')
   assert.equal(row.cost, 0)
   l.thisYear = []
-  const bond = p.bond
+  // The free tier's 6 at a strength of 0.72.
   withRandom(0.5, () => row.perform())
-  assert.ok(p.bond > bond)
+  assert.equal(p.bond, 54)
 })

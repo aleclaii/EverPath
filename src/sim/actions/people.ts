@@ -13,7 +13,7 @@ import {givenOf} from '../naming.ts'
 import {activePeople, asParent, kin, partnerRoles} from '../people.ts'
 import {closeRoles, learn, qualifies} from '../peopleYear.ts'
 import {formatMoney, isAdult} from '../queries.ts'
-import {chance, clamp, roll} from '../random.ts'
+import {chance, clamp, pick, roll} from '../random.ts'
 import {addTimeline, giveCareer, pronouns} from '../sheet.ts'
 import type {Life, Person, Role, Skill} from '../types.ts'
 
@@ -37,12 +37,34 @@ export function teachSkill(l: Life, p: Person, strength: number): string {
   return `You showed ${givenOf(p)} a little ${skill}.`
 }
 
-/** Their earliest timeline entry, retold the way they would tell it. */
-export function oldStory(p: Person): string | undefined {
-  const first = [...p.timeline].sort((a, b) => a.age - b.age)[0]
-  if (!first) return undefined
-  const when = first.age === 0 ? '' : `, at ${first.age}`
-  return `${givenOf(p)} told you about the old days. ${first.text}${when}. ${cap(pronouns(p).they)} smiled at the memory.`
+/** Timeline entries that are losses, not fond stories: deaths, break-ups, illness, lost work or savings, given-up hopes. */
+const lossEmoji = ['🕊️', '💔', '🤒', '📦', '📉', '⌛']
+const lossWords = /\b(lost|died|passed away|divorced|broke up|left you|ill|laid off|let go|gave up)\b/i
+
+/** How a story ends, by what it was about. */
+const closings: Record<string, (they: string) => string> = {
+  '💍': they => `${they} smiled at the memory.`,
+  '💞': they => `${they} smiled at the memory.`,
+  '👶': they => `${they} said the world was a different place back then.`,
+  '🎓': they => `${they} made it sound like another lifetime.`,
+  '🎒': they => `${they} made it sound like another lifetime.`,
+  '💼': they => `${they} said the work had been hard, and good.`,
+  '📈': they => `${they} still sounded a little proud.`,
+}
+
+/**
+ * A fond story from before the player was born, retold the way they would tell it: never a loss,
+ * and their birth only when there is nothing else. Undefined when nothing fits.
+ */
+export function oldStory(l: Life, p: Person): string | undefined {
+  const born = p.age - l.age
+  const fits = p.timeline.filter(e => e.age < born && !lossEmoji.includes(e.emoji) && !lossWords.test(e.text))
+  const stories = fits.filter(e => e.age > 0)
+  const told = stories.length ? pick(stories) : fits[0]
+  if (!told) return undefined
+  const when = told.age === 0 ? '' : `, at ${told.age}`
+  const closing = (closings[told.emoji] ?? (they => `${they} told it as if it were yesterday.`))(cap(pronouns(p).they))
+  return `${givenOf(p)} told you about the old days. ${told.text}${when}. ${closing}`
 }
 
 /** The closest other person in contact with the player. */

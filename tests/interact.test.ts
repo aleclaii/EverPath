@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {traits} from '../src/data/people.ts'
+import {catalog} from '../src/data/interactions/index.ts'
 import type {InteractionEntry, Weights} from '../src/data/interactions/types.ts'
+import {fillPerson} from '../src/sim/agenda.ts'
 import {clearBars, takeBars} from '../src/sim/bars.ts'
-import {bandOf, catalogActions, landing, strength} from '../src/sim/interact.ts'
+import {bandOf, catalogActions, groupOrder, landing, strength} from '../src/sim/interact.ts'
 import {createLife} from '../src/sim/life.ts'
 import {newcomer} from '../src/sim/people.ts'
 import {startJob} from '../src/sim/work.ts'
@@ -226,13 +228,13 @@ test('an insult relieves stress and hurts more the harder it hits', () => {
     press(l, p, 'insult', random)
     return {bond: p.bond, stress: l.stats.stress, bar: takeBars()[0].value}
   }
-  // Scores 30, 50 and 70 give a third of 14 times 0.4, 0.667 and 0.933, and the same share of 5 for stress.
+  // Scores 30, 50 and 70 give 14 times 0.4, 0.667 and 0.933, and the same share of 8 for stress.
   const soft = run(0)
   const mid = run(0.5)
   const hard = run(0.999)
   assert.deepEqual([soft.bar, mid.bar, hard.bar], [30, 50, 70])
   assert.deepEqual([soft.bond, mid.bond, hard.bond], [44, 41, 37])
-  assert.deepEqual([soft.stress, mid.stress, hard.stress], [48, 47, 45])
+  assert.deepEqual([soft.stress, mid.stress, hard.stress], [47, 45, 43])
 })
 
 test('brushing off and insulting need some age on both sides', () => {
@@ -247,4 +249,57 @@ test('brushing off and insulting need some age on both sides', () => {
   assert.deepEqual(offered(8, 5), [true, true, true])
   assert.deepEqual(offered(3, 30), [false, false, false])
   assert.deepEqual(offered(4, 30), [false, false, true])
+})
+
+test('romance comes after the everyday relationship set on a page, before dreams and conflict', () => {
+  assert.deepEqual(groupOrder, ['Work', 'Love life', 'Family', 'School', 'Relationships', 'Romance', 'Their dream', 'Conflict'])
+  const {l, p} = neutral()
+  const ids = catalogActions(l, p).map(a => a.id)
+  assert.ok(ids.includes('flirt'))
+  assert.ok(ids.indexOf('visit') < ids.indexOf('flirt'), ids.join(' '))
+  assert.ok(ids.indexOf('flirt') < ids.indexOf('argue'), ids.join(' '))
+})
+
+test('neither argue nor insult is strictly better: insult hurts more and relieves more', () => {
+  const run = (id: string) => {
+    const {l, p} = neutral()
+    l.stats.stress = 50
+    press(l, p, id, 0.5)
+    return {bond: p.bond, stress: l.stats.stress, bar: takeBars()[0].value}
+  }
+  const argue = run('argue')
+  const insult = run('insult')
+  // Both score 50 (strength 0.667): argue costs 8 bond and 4 stress, insult 9 bond and 5 stress.
+  assert.equal(argue.bar, insult.bar)
+  assert.deepEqual([argue.bond, argue.stress], [42, 46])
+  assert.deepEqual([insult.bond, insult.stress], [41, 45])
+  const [a, i] = ['argue', 'insult'].map(id => catalog.find(e => e.id === id)!)
+  const cost = (e: InteractionEntry) => -(e.bond as number)
+  const relief = (e: InteractionEntry) => -(e.effects?.stress ?? 0)
+  assert.ok((cost(i) > cost(a)) === (relief(i) > relief(a)) && relief(i) !== relief(a), 'each wins one side')
+})
+
+test('compliments, pranks, teasing and secrets are not for newborns', () => {
+  const offered = (role: Role, personAge: number) => {
+    const {l, p} = neutral()
+    l.age = 10
+    p.role = role
+    p.age = personAge
+    return ['compliment', 'prank', 'tease', 'share-secret'].filter(id => catalogActions(l, p).some(a => a.id === id))
+  }
+  assert.deepEqual(offered('Sibling', 0), [])
+  assert.deepEqual(offered('Sibling', 2), [])
+  assert.deepEqual(offered('Sibling', 3), ['compliment'])
+  assert.deepEqual(offered('Sibling', 5), ['compliment', 'prank', 'tease', 'share-secret'])
+})
+
+test('every toned entry with band texts has three, non-empty and with every slot filled', () => {
+  const {p} = neutral()
+  for (const e of catalog.filter(e => e.tone && e.texts)) {
+    for (const band of ['low', 'middle', 'high'] as const) {
+      const text = e.texts![band]
+      assert.ok(text?.trim(), `${e.id} ${band}`)
+      assert.doesNotMatch(fillPerson(text, p), /[{}]/, `${e.id} ${band}`)
+    }
+  }
 })

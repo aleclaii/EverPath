@@ -13,6 +13,7 @@ import {unlimited} from '../../sim/actions/action.ts'
 import {
   askAboutPlans, askFavor, closestOther, confide, gossip, introduce, introductionFor, loanAmount, parentFigure, proudDream,
 } from '../../sim/actions/people.ts'
+import {tierBond} from '../gifts.ts'
 import type {InteractionEntry} from './types.ts'
 
 /** From this age up. */
@@ -26,8 +27,9 @@ export const everyday: InteractionEntry[] = [
       middle: 'You spent a quiet while with {first}. Nothing special, but it was good to be near each other.',
       high: 'You and {first} lost track of the hours. It was the kind of day you both will remember.',
     }},
-  // The row opens the gift picker (src/sim/gifts.ts builds one action per gift from this entry). Its own run gives the free gift.
-  {id: 'gift', emoji: '🎁', name: 'Give a gift', description: 'Choose something thoughtful.', group: 'Relationships', tone: 'warm', bond: 12,
+  // The row opens the gift picker (src/sim/gifts.ts builds one action per gift from this entry, with its tier's bond).
+  // Its own run gives the free gift, worth the free tier's bond.
+  {id: 'gift', emoji: '🎁', name: 'Give a gift', description: 'Choose something thoughtful.', group: 'Relationships', tone: 'warm', bond: tierBond.free,
     score: {traits: {Generous: 8}}, opens: 'gift',
     texts: {
       low: 'You gave {first} a small gift. {They} thanked you, but it did not seem to be quite right.',
@@ -35,7 +37,7 @@ export const everyday: InteractionEntry[] = [
       high: 'You gave {first} a small gift, and {their} face lit up. It was exactly right.',
     }},
   {id: 'compliment', emoji: '😊', name: 'Compliment', description: 'Say something kind and true.', group: 'Relationships', playerAge: from(4),
-    tone: 'warm', bond: 6, score: {smarts: 5, traits: {Outgoing: 8, Introverted: -4}},
+    personAge: from(3), tone: 'warm', bond: 6, score: {smarts: 5, traits: {Outgoing: 8, Introverted: -4}},
     texts: {
       low: 'You paid {first} a compliment, but it came out awkward. {first} gave a small, polite smile.',
       middle: 'You told {first} something kind, and {they} brightened a little.',
@@ -56,7 +58,7 @@ export const everyday: InteractionEntry[] = [
       high: 'You brushed {first} off, hard. You feel lighter, and {first} walked away stung.',
     }},
   {id: 'insult', emoji: '🤬', name: 'Insult', description: 'Say something cruel. You’ll feel lighter; they won’t.', group: 'Conflict',
-    playerAge: from(8), personAge: from(5), tone: 'hostile', bond: -14, effects: {stress: -5}, score: {traits: {Compassionate: 10, Patient: -10}},
+    playerAge: from(8), personAge: from(5), tone: 'hostile', bond: -14, effects: {stress: -8}, score: {traits: {Compassionate: 10, Patient: -10}},
     texts: {
       low: 'You threw an insult at {first}, and it bounced off. You feel a little lighter.',
       middle: 'You insulted {first}. You feel lighter, and {first} will remember it.',
