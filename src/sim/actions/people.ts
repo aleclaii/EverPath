@@ -1,15 +1,15 @@
 // Interactions that depend on who a person is and what is happening in their life: comforting,
 // celebrating, asking about their plans, lending, favors, introductions, confiding, gossip and squabbles.
 import {aims, findMotive, type HelpId} from '../../data/agendas/index.ts'
-import {schools, tracks} from '../../data/careers.ts'
-import {agendaLine, aimOf, confirmAgenda, drawAgenda, giveClue, nudge, parentTracksFor, redraw} from '../agenda.ts'
+import {schools, tracks, type Track} from '../../data/careers.ts'
+import {agendaLine, agendaStage, aimOf, confirmAgenda, drawAgenda, fillPerson, giveClue, nudge, parentTracksFor, redraw} from '../agenda.ts'
 import {remember} from '../cast.ts'
 import {applyEffects, transfer} from '../effects.ts'
 import {physicalChance, squabble} from '../fights.ts'
 import {owed} from '../loans.ts'
 import {givenOf} from '../naming.ts'
 import {activePeople, partnerRoles} from '../people.ts'
-import {learn} from '../peopleYear.ts'
+import {closeRoles, learn, qualifies} from '../peopleYear.ts'
 import {formatMoney, isAdult} from '../queries.ts'
 import {chance, clamp, roll} from '../random.ts'
 import {addTimeline, giveCareer, pronouns} from '../sheet.ts'
@@ -24,6 +24,20 @@ const parentFigure = (p: Person) => ['Child', 'Grandchild'].includes(p.role)
 const closestOther = (l: Life, p: Person) =>
   activePeople(l).filter(o => o.id !== p.id).sort((a, b) => b.bond - a.bond || a.id.localeCompare(b.id))[0]
 
+/**
+ * Someone worth introducing them to: a stranger, never a relative of a relative (the player's family are
+ * relatives of each other) and never someone from the same class, club or work. Children meet children
+ * within a few years of their age; adults meet adults within about ten. The closest bond first.
+ */
+export function introductionFor(l: Life, p: Person): Person | undefined {
+  const gap = p.age < 18 ? 3 : 10
+  const fits = (o: Person) => o.id !== p.id
+    && !(closeRoles.includes(p.role) && closeRoles.includes(o.role))
+    && !p.groups?.some(g => o.groups?.includes(g))
+    && (p.age < 18) === (o.age < 18) && Math.abs(o.age - p.age) <= gap
+  return activePeople(l).filter(fits).sort((a, b) => b.bond - a.bond || a.id.localeCompare(b.id))[0]
+}
+
 /** Only people from outside the player's family and love life can be matched; relatives and the player's own partners never are. */
 const matchable: Role[] = ['Friend', 'Colleague', 'Classmate', 'Clubmate']
 const single = (p: Person) => p.age >= 18 && p.love.status === 'single' && matchable.includes(p.role)
@@ -32,7 +46,7 @@ const single = (p: Person) => p.age >= 18 && p.love.status === 'single' && match
 function interestLine(p: Person) {
   const aim = aims.find(a => p.interests.includes(a.id))
   return aim
-    ? `${givenOf(p)} lit up talking about it: ${aim.clues[0].replace('{first}', givenOf(p)).replaceAll('{they}', pronouns(p).they)}`
+    ? `${givenOf(p)} lit up talking about it: ${fillPerson(aim.clues[0], p)}`
     : `${givenOf(p)} talked about this and that, and nothing in particular stood out yet.`
 }
 
@@ -57,27 +71,29 @@ export function personInteractions(l: Life, p: Person): Interaction[] {
   const pro = pronouns(p)
   const year = l.birthYear + l.age
   const list: Interaction[] = []
-  if (p.stats.happiness <= 40) list.push({
+  // Little ones can't hold most of these: talk from about 5, rumours and secrets from 10, favors and loans from 16.
+  const talks = p.age >= 5
+  if (talks && p.stats.happiness <= 40) list.push({
     id: 'comfort', emoji: '🫂', name: 'Comfort them', description: `${first} seems down. Sit with ${pro.them}.`, bond: 9, limit: 1,
     run: () => {
       p.stats.happiness = clamp(p.stats.happiness + 8)
       return `You sat with ${first} through a rough patch. ${cap(pro.they)} looked a little lighter after.`
     },
   })
-  if (p.news === year) list.push({
+  if (talks && p.news === year) list.push({
     id: 'celebrate', emoji: '🎉', name: 'Celebrate with them', description: `${first} has good news. Share it.`, bond: 9, limit: 1,
     run: () => {
       p.stats.happiness = clamp(p.stats.happiness + 4)
       return `You celebrated ${first}'s good news together.`
     },
   })
-  if (p.age < 14 || (p.agenda && !p.confirmed)) list.push({
+  if (talks && (p.age < 14 || (p.agenda && !p.confirmed))) list.push({
     id: 'plans', emoji: '🗺️', name: 'Ask about their plans', description: `Find out what ${first} wants out of life.`, bond: 2, limit: 2,
     run: () => askAboutPlans(l, p),
   })
   const parent = parentFigure(p)
   const proud = !!p.agenda && !!findMotive(p.agenda.motive)?.proudOf
-  list.push({
+  if (talks) list.push({
     id: 'advice', emoji: '🧭', name: 'Give advice', description: `Share what you have learned.`,
     bond: p.trait === 'Patient' ? 8 : parent && proud ? -6 : 3, limit: 1,
     run: () => {
@@ -97,7 +113,7 @@ export function personInteractions(l: Life, p: Person): Interaction[] {
       },
     })
   }
-  if (l.age >= 14) list.push({
+  if (l.age >= 14 && p.age >= 16) list.push({
     id: 'favor', emoji: '🙏', name: 'Ask for a favor', description: `${first} may help with money, a lead on work, or a hand.`, bond: 0, limit: 1,
     run: () => {
       if (!chance(p.bond / 110)) {
@@ -117,8 +133,8 @@ export function personInteractions(l: Life, p: Person): Interaction[] {
       return `${first} dropped everything to give you a hand. It took a weight off your shoulders.`
     },
   })
-  const other = closestOther(l, p)
-  if (other && l.age >= 5) list.push({
+  const other = introductionFor(l, p)
+  if (other && talks && l.age >= 5) list.push({
     id: 'introduce', emoji: '🔗', name: 'Introduce them to someone', description: `Bring ${first} and ${givenOf(other)} together.`, bond: 3, limit: 1,
     run: () => {
       const them = givenOf(other)
@@ -144,7 +160,7 @@ export function personInteractions(l: Life, p: Person): Interaction[] {
       return `You took ${first} out for the afternoon. You both left in a better mood.`
     },
   })
-  if (l.age >= 8) {
+  if (l.age >= 8 && p.age >= 10) {
     const trusted = p.stats.karma >= 45
     list.push({
       id: 'confide', emoji: '🤫', name: 'Confide in them', description: `Share something private with ${first}.`, bond: trusted ? 7 : 0, limit: 1,
@@ -161,8 +177,8 @@ export function personInteractions(l: Life, p: Person): Interaction[] {
       },
     })
   }
-  if (l.age >= 13) {
-    const target = other
+  if (l.age >= 13 && p.age >= 10) {
+    const target = closestOther(l, p)
     list.push({
       id: 'gossip', emoji: '🗣️', name: 'Gossip', description: `Trade talk about ${target ? givenOf(target) : 'others'}. Not your proudest habit.`, bond: 6, limit: 1,
       run: () => {
@@ -174,7 +190,7 @@ export function personInteractions(l: Life, p: Person): Interaction[] {
     })
   }
   // Picking a fight is harsher on the bond than Argue and may turn physical (fights.ts). Two a year, whoever with.
-  if (l.age >= 5) list.push({
+  if (l.age >= 5 && talks) list.push({
     id: 'squabble', emoji: '🥊', name: 'Squabble',
     description: `Pick a fight with ${first}. ${physicalChance(l, p) ? 'It could come to blows.' : 'It will stay a war of words.'}`,
     bond: -18, limit: 2, key: 'squabble',
@@ -214,10 +230,18 @@ function mostHelpful(l: Life, p: Person): Person | undefined {
 
 const starTrack = (p: Person) => !!aimOf(p)?.steer.tracks?.some(n => tracks.find(t => t.name === n)?.fame)
 
+/** The work a shop offers: what suits their dream among the shop jobs they qualify for. */
+const shopTracks = ['Hospitality', 'Business']
+function businessTrack(p: Person): Track | undefined {
+  const open = tracks.filter(t => shopTracks.includes(t.name) && qualifies(p, t))
+  return open.find(t => aimOf(p)?.steer.tracks?.includes(t.name)) ?? open[0]
+}
+
 /** What the player can do for or against a confirmed dream. Each is listed only where it applies now. */
 export function dreamInteractions(l: Life, p: Person): Interaction[] {
   const aim = aimOf(p)
-  if (!p.contact || !p.confirmed || !p.agenda || !aim) return []
+  // Once the dream is reached there is nothing left to help or hinder.
+  if (!p.contact || !p.confirmed || !p.agenda || !aim || agendaStage(p, l) >= 3) return []
   const first = givenOf(p)
   const pro = pronouns(p)
   const adult = isAdult(l)
@@ -289,10 +313,11 @@ export function dreamInteractions(l: Life, p: Person): Interaction[] {
     },
   })
   const jobTrack = l.job?.track
-  if (adult && jobTrack && aim.steer.tracks?.includes(jobTrack) && !p.groups?.includes('work') && p.age >= 18 && matchable.includes(p.role) && (!p.career || p.career.track === jobTrack)) offer('introduce-boss', {
+  const jobFound = jobTrack ? tracks.find(t => t.name === jobTrack) : undefined
+  if (adult && jobFound && aim.steer.tracks?.includes(jobFound.name) && !p.groups?.includes('work') && p.age >= 18 && matchable.includes(p.role) && (!p.career || p.career.track === jobFound.name) && qualifies(p, jobFound)) offer('introduce-boss', {
     emoji: '🏢', name: 'Introduce them to your boss', description: `Get ${first} in the door at ${l.job!.company}.`, bond: 8, limit: unlimited,
     run: () => {
-      giveCareer(p, jobTrack, p.career?.level ?? 0)
+      giveCareer(p, l.job!.track, p.career?.level ?? 0)
       p.role = 'Colleague'
       p.groups = [...(p.groups ?? []), 'work']
       helped()
@@ -300,12 +325,13 @@ export function dreamInteractions(l: Life, p: Person): Interaction[] {
       return `You put in a word with your boss, and ${first} joined you at ${l.job!.company} as ${p.occupation.toLowerCase()}.`
     },
   })
-  if (adult && l.business && !p.groups?.includes('work') && p.age >= 18 && !partnerRoles.includes(p.role)) offer('hire', {
+  const shopTrack = l.business && !p.groups?.includes('work') && !p.memories?.includes('hiredByYou') && p.age >= 18 && !partnerRoles.includes(p.role) ? businessTrack(p) : undefined
+  if (adult && l.business && shopTrack) offer('hire', {
     emoji: '🧑‍💼', name: 'Give them a job', description: `Take ${first} on at ${l.business.name}.`, bond: 8, limit: unlimited,
     run: () => {
-      const track = aim.steer.tracks?.[0] ?? 'Business'
-      giveCareer(p, track, 0)
-      p.groups = [...(p.groups ?? []), 'work']
+      // They work for the player's business, not the player's employer: no place on the job team, and they go on with their own working life.
+      giveCareer(p, shopTrack.name, 0)
+      remember(p, 'hiredByYou')
       p.wealth = Math.min(5, p.wealth + 1)
       l.business!.staff++
       helped()

@@ -124,13 +124,18 @@ const wealthMoney = [0, 2_000, 8_000, 25_000, 80_000, 250_000]
 
 /** Marks the previous player left on someone: the heir starts with none, so their people achievements are their own. */
 const ownMarks = (memory: string) =>
-  ['helped', 'hindered', 'betrayed', 'matched', 'fought', 'clued', 'boosted', 'sabotaged', 'askedToMove'].includes(memory)
+  ['helped', 'hindered', 'betrayed', 'matched', 'fought', 'clued', 'boosted', 'sabotaged', 'askedToMove', 'hiredByYou'].includes(memory)
   || memory.startsWith('owes:') || memory.startsWith('tuition:')
 
-/** What the child always wanted, as the heir would say it. */
-function wantedLine(text: string) {
-  const lead: [string, string][] = [['Wants to ', 'You always wanted to '], ['Wants a ', 'You always wanted a '], ['Plans to ', 'You always planned to '], ['Longs for ', 'You always longed for ']]
-  const found = lead.find(([from]) => text.startsWith(from))
+/** How each way an aim line opens is said to the heir: "Dreams of the stage" becomes "You always dreamed of the stage." */
+const wantedLeads: [from: string, to: string][] = [
+  ['Wants to ', 'You always wanted to '], ['Wants a ', 'You always wanted a '], ['Plans to ', 'You always planned to '],
+  ['Longs for ', 'You always longed for '], ['Dreams of ', 'You always dreamed of '], ['Set on ', 'You were always set on '], ['Is ', 'You were always '],
+]
+
+/** What the child always wanted, as the heir would say it: a full sentence about the player. */
+export function wantedLine(text: string) {
+  const found = wantedLeads.find(([from]) => text.startsWith(from))
   if (found) return `${found[1]}${text.slice(found[0].length)}.`
   return `Deep down, this was what drove you: ${text.charAt(0).toLowerCase()}${text.slice(1)}.`
 }

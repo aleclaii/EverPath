@@ -2,7 +2,10 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {motives} from '../src/data/agendas/index.ts'
 import {agendaLine, aimOf, fillPerson} from '../src/sim/agenda.ts'
+import {introductionFor} from '../src/sim/actions/people.ts'
 import {interactions} from '../src/sim/actions/relationships.ts'
+import {discover} from '../src/sim/achievements.ts'
+import {aims} from '../src/data/agendas/index.ts'
 import {createLife} from '../src/sim/life.ts'
 import {repayLoan} from '../src/sim/loans.ts'
 import {givenOf} from '../src/sim/naming.ts'
@@ -305,6 +308,8 @@ test('introducing to the boss brings them onto the team', () => {
   p.confirmed = true
   p.career = null
   p.status = 'looking'
+  p.degree = 'University'
+  p.stats.smarts = 70
   use(l, p, 'dream-introduce-boss')
   assert.equal(p.role, 'Colleague')
   assert.ok(p.groups?.includes('work'))
@@ -314,9 +319,9 @@ test('introducing to the boss brings them onto the team', () => {
 
 test('someone helped who makes it remembers', () => {
   const {l, p} = setup(35)
-  withAim(p, 'career-technology')
+  withAim(p, 'a-home', {progress: 88, drive: 90})
+  p.wealth = 3
   p.confirmed = true
-  giveCareer(p, 'Technology', 3)
   p.memories = ['helped']
   const news: News[] = []
   withRandom(0.99, () => personYear(l, p, news))
@@ -445,6 +450,7 @@ test('introducing to the boss never demotes someone who already has work', () =>
   assert.ok(!dream(l, p).some(a => a.id === 'dream-introduce-boss'))
   // Already in the player's track: they join the team and keep their level.
   giveCareer(p, 'Technology', 2)
+  p.stats.smarts = 80
   use(l, p, 'dream-introduce-boss')
   assert.equal(p.career?.level, 2)
   assert.equal(p.role, 'Colleague')
@@ -459,4 +465,125 @@ test('coaching keeps a person to three skills', () => {
   use(l, p, 'dream-coach')
   assert.equal(Object.keys(p.skills).length, 3)
   assert.equal(p.skills.music, 10)
+})
+
+test('introducing to the boss needs the qualifications, and never grants a degree', () => {
+  const {l, p} = setup()
+  startJob(l, 'Technology')
+  withAim(p, 'career-technology')
+  p.confirmed = true
+  p.career = null
+  p.status = 'looking'
+  p.degree = ''
+  p.stats.smarts = 30
+  assert.ok(!dream(l, p).some(a => a.id === 'dream-introduce-boss'))
+  p.degree = 'University'
+  p.stats.smarts = 70
+  use(l, p, 'dream-introduce-boss')
+  assert.equal(p.degree, 'University')
+  assert.equal(p.career?.track, 'Technology')
+})
+
+test('hiring at the player’s business is its own job: no place on the player’s team, no free degree, a working life after', () => {
+  const {l, p} = setup(30)
+  startJob(l, 'Technology')
+  l.business = {name: 'Corner Market', staff: 1, price: 2, capital: 9000}
+  withAim(p, 'career-technology')
+  p.confirmed = true
+  p.career = null
+  p.status = 'looking'
+  p.degree = ''
+  p.stats.smarts = 50
+  use(l, p, 'dream-hire')
+  assert.ok(!team(l).includes(p) && !p.groups?.includes('work'))
+  assert.equal(p.degree, '')
+  assert.ok(['Hospitality', 'Business'].includes(p.career!.track))
+  assert.ok(!dream(l, p).some(a => a.id === 'dream-hire'))
+  // They carry on: promoted along the way, and retired by the end.
+  let promoted = false
+  const start = p.career!.level
+  for (let n = 0; n < 40 && p.status !== 'retired'; n++) {
+    p.age++
+    personYear(l, p, [])
+    if (p.career && p.career.level > start) promoted = true
+  }
+  assert.ok(promoted || p.status === 'retired')
+  assert.equal(p.status, 'retired')
+})
+
+test('no help once the dream is reached, and no news or achievement for a dream reached long ago', () => {
+  const {l, p} = setup(35)
+  withAim(p, 'career-technology')
+  p.confirmed = true
+  giveCareer(p, 'Technology', 3)
+  assert.equal(dream(l, p).length, 0)
+  p.memories = ['helped']
+  const news: News[] = []
+  withRandom(0.99, () => personYear(l, p, news))
+  assert.ok(!news.some(n => n.person === p && /made it/.test(n.title)))
+  assert.ok(!p.memories.includes('madeIt'))
+  discover(l)
+  assert.ok(!l.achievements.includes('patron'))
+})
+
+test('little ones are not asked for favors, loans, secrets, gossip, advice, introductions or fights', () => {
+  const {l, p} = setup()
+  for (const age of [0, 1, 3, 4]) {
+    p.age = age
+    p.love = {status: 'single'}
+    const ids = interactions(l, p).map(a => a.id)
+    for (const id of ['favor', 'lend', 'gossip', 'confide', 'advice', 'introduce', 'squabble']) assert.ok(!ids.includes(id), `${id} at ${age}`)
+  }
+  p.age = 12
+  const ids = interactions(l, p).map(a => a.id)
+  assert.ok(ids.includes('advice') && ids.includes('squabble'))
+  assert.ok(!ids.includes('favor') && !ids.includes('lend'))
+})
+
+test('introductions pair strangers of a similar age, never relatives', () => {
+  const l = createLife('Test Person', 'Female', 'United States', 'Portland')
+  l.age = 30
+  const mother = l.family.find(p => p.role === 'Mother')!
+  for (const o of l.family) o.bond = 10
+  mother.age = 52
+  const other = newcomer(l, 'Friend', 55)
+  other.bond = 90
+  l.family.push(other)
+  // A family member is never introduced to another family member, and a friend is introduced within ten years of their age.
+  assert.ok(introductionFor(l, mother)?.role === 'Friend')
+  for (const p of l.family) {
+    const them = introductionFor(l, p)
+    if (them) assert.ok(!(p.role !== 'Friend' && them.role !== 'Friend'), `${p.role} -> ${them.role}`)
+  }
+  const friend = newcomer(l, 'Friend', 30)
+  const peer = newcomer(l, 'Colleague', 34)
+  l.family.push(friend, peer)
+  friend.bond = peer.bond = 80
+  assert.equal(introductionFor(l, friend), peer)
+  assert.equal(introductionFor(l, other)?.id === friend.id || introductionFor(l, other)?.id === peer.id, false)
+})
+
+test('no interaction text carries an unfilled slot, whatever the age or aim', () => {
+  const {l, p} = setup()
+  l.business = {name: 'Test Co', staff: 1, price: 1, capital: 1}
+  l.fame = 50
+  l.money = 100_000_000
+  startJob(l, 'Technology')
+  for (const age of [3, 6, 9, 12, 16, 25, 50]) {
+    for (const aim of aims) {
+      p.age = age
+      withAim(p, aim.id)
+      p.interests = [aim.id]
+      p.confirmed = age >= 14
+      l.skills.art = l.skills.writing = 70
+      for (const a of interactions(l, p)) {
+        assert.ok(!/[{}]/.test(a.name + a.description), `${aim.id} ${a.id} description`)
+        const text = withRandom(0.3, () => {
+          l.thisYear = []
+          return a.perform()
+        })
+        assert.ok(!/[{}]/.test(JSON.stringify(text)), `${aim.id} ${a.id} at ${age}: ${JSON.stringify(text)}`)
+      }
+    }
+  }
 })
