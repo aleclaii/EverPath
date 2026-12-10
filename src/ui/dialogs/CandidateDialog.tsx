@@ -1,4 +1,4 @@
-import type {Bar} from '../../sim/bars.ts'
+import {takeBars, type Bar} from '../../sim/bars.ts'
 import {useGame} from '../../app/GameContext.tsx'
 import {acceptCandidate, passCandidate} from '../../sim/dating.ts'
 import {wealthWord} from '../../sim/sheet.ts'
@@ -37,8 +37,10 @@ export function CandidateDialog({before, from, bars}: {before?: Life; from?: {ta
   const answer = (yes: boolean) => {
     let message = ''
     const next = update(life => { message = yes ? acceptCandidate(life) : passCandidate(life) })
+    // An accepted hookup leaves the night's bars; the offer's own bar (from a flirt) comes first.
+    const night = takeBars()
     const heading = from ?? {tag: 'Meet people', title: words.action, emoji: words.emoji}
-    show({...heading, lines: [{text: message}], changes: changes(before ?? l, next), bars}, true)
+    show({...heading, lines: [{text: message}], changes: changes(before ?? l, next), bars: [...(bars ?? []), ...night]}, true)
   }
 
   return (

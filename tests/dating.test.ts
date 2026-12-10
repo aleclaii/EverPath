@@ -74,11 +74,16 @@ test('a hookup isn\'t a relationship', () => {
   const people = l.family.length
   perform(l, 'hookup')
   assert.equal(l.candidate?.kind, 'hookup')
+  // At random 0.5 and their looks at 50, the night scores you 50 + 0.2 * 30 + 0.2 * 20 = 60:
+  // happiness + round(60 / 12) = 5, stress - round(60 / 15) = 4 (halved to 2 at stress 30).
+  l.candidate!.person.stats.looks = 50
   const happiness = l.stats.happiness
-  acceptCandidate(l)
+  const stress = l.stats.stress
+  withRandom(0.5, () => acceptCandidate(l))
   assert.equal(l.candidate, null)
   assert.equal(l.family.length, people)
-  assert.equal(l.stats.happiness, happiness + 6)
+  assert.equal(l.stats.happiness, happiness + 5)
+  assert.equal(l.stats.stress, stress - 2)
   assert.equal(partnerOf(l), undefined)
 
   // With a partner it counts as an affair, which can come out.
@@ -91,6 +96,8 @@ test('a hookup isn\'t a relationship', () => {
   const fling = m.candidate!.person
   withRandom(0, () => acceptCandidate(m))
   assert.equal(partner.bond, 45)
+  // The thrill is the night's own, so the affair adds no extra happiness: only karma moves.
+  assert.equal(m.stats.karma, 50 - 4 - 4)
   assert.equal(m.family.length, count)
   assert.ok(!m.family.some(p => p.id === fling.id))
   assert.equal(partnerOf(m), partner)

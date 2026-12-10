@@ -1,5 +1,6 @@
 // What the player can do with a partner or spouse.
 import {cheatOn} from '../../sim/dating.ts'
+import {intimacy} from '../../sim/intimacy.ts'
 import {partnerRoles} from '../../sim/people.ts'
 import {unlimited} from '../../sim/actions/action.ts'
 import {from} from './everyone.ts'
@@ -23,4 +24,7 @@ export const partner: InteractionEntry[] = [
   {id: 'affair', emoji: '🤫', name: 'Have an affair', description: 'A thrill now, and an even chance that it comes out.', group: 'Love life',
     roles: partnerRoles, playerAge: from(18), bond: 0,
     run: ({l, p}) => cheatOn(l, p) ? `${p.name} found out about your affair. Your bond is now ${p.bond}%.` : `You kept your affair secret from ${p.name}. For now.`},
+  {id: 'make-love', emoji: '💞', name: 'Make love', description: 'A quiet, close night together.', group: 'Love life',
+    roles: partnerRoles, playerAge: from(18), personAge: from(18), bond: 0,
+    run: ({l, p}) => intimacy(l, p, 'partner')},
 ]

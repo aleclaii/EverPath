@@ -2,6 +2,7 @@
 // hookup only their looks), then says yes or no. Until then they wait in `Life.candidate`, outside
 // `family`: only a date the player says yes to joins their life. Age-up clears an unanswered one.
 import {applyEffects, log} from './effects.ts'
+import {intimacy} from './intimacy.ts'
 import {newcomer, partnerOf} from './people.ts'
 import {remember} from './cast.ts'
 import {chance, clamp, roll} from './random.ts'
@@ -29,9 +30,12 @@ export function meetCandidate(l: Life, kind: Candidate['kind']): Person {
   return p
 }
 
-/** An affair: a thrill now, and an even chance that the partner finds out. True when they do. */
-export function cheatOn(l: Life, partner: Person) {
-  applyEffects(l, {happiness: 8, karma: -4})
+/**
+ * An affair: a thrill now (a hookup passes 0, since the night already lifted the mood), and an even
+ * chance that the partner finds out. True when they do.
+ */
+export function cheatOn(l: Life, partner: Person, thrill = 8) {
+  applyEffects(l, {happiness: thrill, karma: -4})
   if (!chance(0.5)) return false
   partner.bond = clamp(partner.bond - 35)
   applyEffects(l, {karma: -4, stress: 8})
@@ -39,8 +43,8 @@ export function cheatOn(l: Life, partner: Person) {
 }
 
 /**
- * Yes to the waiting candidate. A date becomes the player's partner. A hookup lifts the mood and
- * eases stress, and leaves no one behind; with a partner at home it is an affair instead.
+ * Yes to the waiting candidate. A date becomes the player's partner. A hookup is a night scored on two bars (see
+ * intimacy.ts), and leaves no one behind; with a partner at home it is an affair instead.
  */
 export function acceptCandidate(l: Life): string {
   const c = l.candidate
@@ -61,14 +65,14 @@ export function acceptCandidate(l: Life): string {
     return tellAnswer(l, 'A second date', `You and ${p.name} decided to keep seeing each other.`)
   }
   if (known) remember(p, 'hookedUp')
+  const night = intimacy(l, p, known ? 'known' : 'stranger')
   const partner = partnerOf(l)
-  if (!partner) {
-    applyEffects(l, {happiness: 6, stress: -4})
-    return tellAnswer(l, 'A night out', `You spent the night with ${p.name}. No strings attached.`)
+  if (!partner || partner.id === p.id) {
+    return tellAnswer(l, 'A night out', `${night} You spent the night with ${p.name}. No strings attached.`)
   }
-  return cheatOn(l, partner)
-    ? tellAnswer(l, 'An affair came out', `You spent the night with ${p.name}, and ${partner.name} found out. Your bond is now ${partner.bond}%.`)
-    : tellAnswer(l, 'A secret night', `You spent the night with ${p.name} and kept it from ${partner.name}. For now.`)
+  return cheatOn(l, partner, 0)
+    ? tellAnswer(l, 'An affair came out', `${night} You spent the night with ${p.name}, and ${partner.name} found out. Your bond is now ${partner.bond}%.`)
+    : tellAnswer(l, 'A secret night', `${night} You spent the night with ${p.name} and kept it from ${partner.name}. For now.`)
 }
 
 /** No to the waiting candidate: they go their own way and leave no trace. */
