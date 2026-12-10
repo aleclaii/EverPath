@@ -84,6 +84,16 @@ test('play, navigate, restore a pending decision, and keep distinct lives', asyn
   await expect(page.getByRole('heading', {name: 'Life journal'})).toBeVisible()
   await button('Back').click()
   await expect(page.getByRole('heading', {name: 'Interactions'})).toBeVisible()
+  // The gift row opens a picker of six gifts; the first is free, and giving one ends on a card with a bar.
+  await button(/^Give a gift/).click()
+  await expect(dialog.getByRole('heading', {name: 'Give a gift'})).toBeVisible()
+  await expect(dialog.locator('.action-tile')).toHaveCount(6)
+  await dialog.locator('.action-tile').first().click()
+  await expect(page.getByRole('meter', {name: 'How it went'})).toBeVisible()
+  await continueFromResult()
+  await expect(page.getByRole('heading', {name: 'Life journal'})).toBeVisible()
+  await button('Back').click()
+  await expect(page.getByRole('heading', {name: 'Interactions'})).toBeVisible()
   await button('Back').click()
   await expect(page.locator('.system-title h1')).toHaveText(friend!)
 

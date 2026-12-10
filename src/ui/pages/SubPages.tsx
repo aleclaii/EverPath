@@ -196,7 +196,7 @@ function PersonActionsPage({personId}: {personId: string}) {
       {groups.map(g => (
         <section className="action-section" key={g}>
           <h2><Label text={g} /></h2>
-          <ActionList items={list.filter(a => a.group === g)} choose={a => open({kind: 'interaction', personId, actionId: a.id})} />
+          <ActionList items={list.filter(a => a.group === g)} choose={a => open(a.opens === 'gift' ? {kind: 'gift', personId} : {kind: 'interaction', personId, actionId: a.id})} />
         </section>
       ))}
     </PageFrame>

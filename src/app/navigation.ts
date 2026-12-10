@@ -34,6 +34,7 @@ export type Dialog =
   | {kind: 'new' | 'profile' | 'journal' | 'lives' | 'tree' | 'summary' | 'menu' | 'help' | 'clubs' | 'tone'}
   | {kind: 'action'; actionId: string}
   | {kind: 'interaction'; personId: string; actionId: string}
+  | {kind: 'gift'; personId: string}
   /**
    * The person met on a date, a hookup or at a dance (Life.candidate), to say yes or no. `before` is the life
    * before the action and `from` the action's heading, for the result card.

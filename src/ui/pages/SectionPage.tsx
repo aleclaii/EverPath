@@ -38,7 +38,7 @@ function ActionsPage({section}: {section: Section}) {
   const shown = filter === 'All' ? groups : groups.filter(g => g === filter)
   // Locked actions open their card, which says why, instead of the page or picker they lead to.
   const choose = (a: Action) => a.reason ? open({kind: 'action', actionId: a.id})
-    : a.opens === 'market' || a.opens === 'world' ? go({kind: a.opens}) : open(a.opens ? {kind: a.opens} : {kind: 'action', actionId: a.id})
+    : a.opens === 'market' || a.opens === 'world' ? go({kind: a.opens}) : open(a.opens && a.opens !== 'gift' ? {kind: a.opens} : {kind: 'action', actionId: a.id})
   const actionGroups = !l.alive
     ? <p className="notice"><span aria-hidden="true">🕊️</span> This life is complete. Open the life summary to read your legacy.</p>
     : shown.map(group => (

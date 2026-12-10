@@ -204,3 +204,47 @@ test('the bar goes to the card', () => {
   press(q.l, q.p, 'argue', 0.5)
   assert.deepEqual(takeBars(), [{label: 'How hard it hit', value: 50, tone: 'harm'}])
 })
+
+test('compliments please Outgoing people more than Introverted ones', () => {
+  const out = neutral()
+  const shy = neutral()
+  out.p.trait = 'Outgoing'
+  shy.p.trait = 'Introverted'
+  press(out.l, out.p, 'compliment', 0.5)
+  const a = takeBars()[0].value
+  press(shy.l, shy.p, 'compliment', 0.5)
+  const b = takeBars()[0].value
+  assert.equal(a, 58)
+  assert.equal(b, 46)
+  assert.equal(a - b, 12)
+})
+
+test('an insult relieves stress and hurts more the harder it hits', () => {
+  const run = (random: number) => {
+    const {l, p} = neutral()
+    l.stats.stress = 50
+    press(l, p, 'insult', random)
+    return {bond: p.bond, stress: l.stats.stress, bar: takeBars()[0].value}
+  }
+  // Scores 30, 50 and 70 give a third of 14 times 0.4, 0.667 and 0.933, and the same share of 5 for stress.
+  const soft = run(0)
+  const mid = run(0.5)
+  const hard = run(0.999)
+  assert.deepEqual([soft.bar, mid.bar, hard.bar], [30, 50, 70])
+  assert.deepEqual([soft.bond, mid.bond, hard.bond], [44, 41, 37])
+  assert.deepEqual([soft.stress, mid.stress, hard.stress], [48, 47, 45])
+})
+
+test('brushing off and insulting need some age on both sides', () => {
+  const offered = (playerAge: number, personAge: number) => {
+    const {l, p} = neutral()
+    l.age = playerAge
+    p.age = personAge
+    return ['brush-off', 'insult', 'compliment'].map(id => !!catalogActions(l, p).find(a => a.id === id))
+  }
+  assert.deepEqual(offered(7, 30), [false, false, true])
+  assert.deepEqual(offered(8, 4), [false, false, true])
+  assert.deepEqual(offered(8, 5), [true, true, true])
+  assert.deepEqual(offered(3, 30), [false, false, false])
+  assert.deepEqual(offered(4, 30), [false, false, true])
+})

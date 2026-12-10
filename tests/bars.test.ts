@@ -53,9 +53,9 @@ test('a physical fight leaves one red Damage bar', () => {
 test('every action clears stale bars before it runs', () => {
   const {l, p} = arena()
   putBars({label: 'Stale', value: 1, tone: 'good'})
-  // A gift is a fixed effect with no bar of its own, so anything left over would show.
+  // The gift row lands on a bar of its own, so only the stale one must be gone.
   interactions(l, p).find(a => a.id === 'gift')!.perform()
-  assert.deepEqual(takeBars(), [])
+  assert.deepEqual(takeBars().map(b => b.label), ['How it went'])
 })
 
 test('the card names a bond change, except the boss\'s', () => {

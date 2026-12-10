@@ -78,7 +78,7 @@ export function bindEntry(l: Life, p: Person, e: InteractionEntry): Action {
   return bind(l, {
     id: e.id, name, description: valueOf(e.description, l, p), icon: 'people', emoji: e.emoji, group: e.group, category: 'Relationships',
     cost: e.cost === undefined ? undefined : cost, limit: e.limit, key: e.key === undefined ? `${p.id}:${e.id}` : valueOf(e.key, l, p),
-    locked: e.locked?.(l, p) || undefined,
+    locked: e.locked?.(l, p) || undefined, opens: e.opens,
     run: () => {
       const full = valueOf(e.bond, l, p)
       const tone = e.tone

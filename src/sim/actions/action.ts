@@ -30,7 +30,7 @@ export interface ActionSpec {
   /** What counts toward the limit; defaults to the id. Interactions count per person. */
   key?: string
   /** Opens a picker dialog instead of being performed directly. */
-  opens?: 'clubs' | 'market' | 'world'
+  opens?: 'clubs' | 'market' | 'world' | 'gift'
   /** The stat changes the action makes, when they are fixed, shown before the player commits. */
   preview?: Effects
   /** Changes the life and returns the journal text. */
@@ -47,7 +47,7 @@ export interface Action {
   group: string
   cost: number
   reason: string
-  opens?: 'clubs' | 'market' | 'world'
+  opens?: 'clubs' | 'market' | 'world' | 'gift'
   preview?: Effects
   /** Uses left this year that still have an effect (Infinity when unlimited). */
   remaining: number
