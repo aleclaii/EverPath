@@ -115,6 +115,7 @@ function finishedParent() {
   parent.careers = [tracks.find(t => t.name === 'Education')!.ranks[1]]
   parent.stats.smarts = 90
   addMilestone(parent, 30, 'First home', 'You bought a small house.')
+  addMilestone(parent, 31, 'Not quite yet', 'Not quite yet. A few more tries.')
   return parent
 }
 
@@ -154,8 +155,13 @@ test('continuing as a child keeps who they were', () => {
   assert.equal(ancestor.alive, false)
   assert.equal(ancestor.stats.smarts, 90)
   assert.equal(ancestor.career?.track, 'Education')
-  assert.ok(ancestor.timeline.length > 0 && ancestor.timeline.length <= 15)
-  assert.ok(ancestor.timeline.some(e => e.text.includes('small house')))
+  // Their life is told from its facts, in the third person.
+  const lines = ancestor.timeline
+  assert.ok(lines.every(e => !/^You(r)?\b/.test(e.text)), lines.map(e => e.text).join(' | '))
+  assert.ok(lines.some(e => e.emoji === '🕊️' && e.age === parent.age))
+  assert.ok(lines.some(e => e.text.includes('university')) && lines.some(e => e.text.includes('Started work as')))
+  assert.ok(lines.filter(e => e.text.startsWith('Welcomed ')).length === 1)
+  assert.ok(lines.every((e, i) => i === 0 || lines[i - 1].age <= e.age))
 })
 
 test('an heir starts clean of the previous player\'s relationships', () => {

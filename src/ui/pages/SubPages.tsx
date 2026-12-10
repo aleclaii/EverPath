@@ -10,7 +10,7 @@ import {education, formatMoney} from '../../sim/queries.ts'
 import {givenOf} from '../../sim/naming.ts'
 import {inGroup} from '../../sim/people.ts'
 import {schoolStage} from '../../sim/school.ts'
-import {agendaLine} from '../../sim/agenda.ts'
+import {agendaExtras, agendaLine} from '../../sim/agenda.ts'
 import {occupationOf, wealthWord} from '../../sim/sheet.ts'
 import {statWord} from '../../data/statWords.ts'
 import {boss, teamMood} from '../../sim/work.ts'
@@ -149,11 +149,12 @@ function PersonPage({personId}: {personId: string}) {
         ['Smarts', <Meter label="Smarts" value={p.stats.smarts} tone="smarts" number />],
         ['Looks', <Meter label="Looks" value={p.stats.looks} number />],
       ]} />
-      <p className="profile-details hidden-stats">{hiddenStats.map(s => statWord(s, p.stats[s])).join(' · ')}</p>
+      <p className="profile-details hidden-stats">{hiddenStats.map(s => `${s.charAt(0).toUpperCase()}${s.slice(1)}: ${statWord(s, p.stats[s])}`).join(' · ')}</p>
       <p className="profile-details">
         {words}{partner && <> {partnerId ? <button className="inline-link" onClick={() => go({kind: 'person', personId: partnerId})}>{partner.name}</button> : partner.name}</>} · {wealthWord(p.wealth)}
       </p>
       {p.alive && p.confirmed && agendaLine(p) && <p className="profile-details">{agendaLine(p)}</p>}
+      {p.alive && p.confirmed && agendaExtras(p).map(line => <p className="profile-details" key={line}>{line}</p>)}
       {!p.alive && <p className="notice"><span aria-hidden="true">🕊️</span> {deathNotice(l, p)}</p>}
       <NavSection title="Their story" items={items} />
     </PageFrame>

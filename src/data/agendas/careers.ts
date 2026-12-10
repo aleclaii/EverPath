@@ -55,6 +55,8 @@ const dreams: Record<string, [emoji: string, confirmed: string]> = {
   'Aerospace engineering': ['🚀', 'Dreams of building rockets'],
   Farming: ['🌾', 'Dreams of working the land'],
   Pastry: ['🥐', 'Dreams of a pastry shop'],
+  Paramedic: ['🚑', 'Dreams of being a paramedic'],
+  'Park ranger': ['🌲', 'Dreams of being a park ranger'],
   Underworld: ['🕶️', 'Is drawn to the shady side of town'],
 }
 

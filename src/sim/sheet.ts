@@ -120,7 +120,36 @@ function lastCareer(parent: Life): Person['career'] {
   return null
 }
 
-/** The previous player as a person: dead, with the sheet their life left and a timeline of its milestones. */
+/** The age a school stage was finished at: school starts at 18 and each stage takes its years. */
+function finishedAt(stage: string): number {
+  return schools.slice(0, stageRank(stage) + 1).reduce((age, s) => age + s.years, 18)
+}
+
+/**
+ * The finished life as someone else tells it: the facts the life recorded (birth, school, the jobs
+ * held, marriage, children, death), in the third person, at the ages they happened. Jobs after the
+ * first are the promotions in the journal; the first job's age is a best guess (after school).
+ */
+function lifeTimeline(parent: Life): TimelineEntry[] {
+  const lines: TimelineEntry[] = [{age: 0, emoji: '👶', text: `Born in ${parent.birthYear}${parent.birthCountry ? `, in ${parent.birthCountry}` : ''}`, milestone: true}]
+  if (parent.degree) lines.push({age: finishedAt(parent.degree), emoji: '🎓', text: `Graduated from ${parent.degree.toLowerCase()}`, milestone: true})
+  const promotions = parent.entries.filter(e => e.title === 'A step up').flatMap(e => {
+    const title = /promoted to (.+?)\. Your/.exec(e.text)?.[1]
+    return title ? [{age: e.age, title}] : []
+  }).sort((a, b) => a.age - b.age)
+  const first = parent.careers.find(c => !promotions.some(p => p.title === c)) ?? parent.careers[0]
+  if (first) lines.push({age: Math.max(18, parent.degree ? finishedAt(parent.degree) : 18), emoji: '💼', text: `Started work as ${first}`})
+  for (const {age, title} of promotions) lines.push({age, emoji: '📈', text: `Promoted to ${title}`})
+  const spouse = parent.family.find(f => f.role === 'Spouse')
+  if (spouse) lines.push({age: spouse.marriedAt ?? Math.min(parent.age, 30), emoji: '💍', text: `Married ${spouse.name}`, milestone: true})
+  for (const child of parent.family.filter(f => f.role === 'Child')) {
+    lines.push({age: Math.max(0, parent.age - child.age), emoji: '👶', text: `Welcomed ${child.name}`, milestone: true})
+  }
+  lines.push({age: parent.age, emoji: '🕊️', text: 'Passed away', milestone: true})
+  return lines.sort((a, b) => a.age - b.age)
+}
+
+/** The previous player as a person: dead, with the sheet their life left and a timeline of the facts of their life. */
 export function ancestorOf(parent: Life): Person {
   const role: Role = parent.gender === 'Female' ? 'Mother' : parent.gender === 'Male' ? 'Father' : 'Parent'
   const worth = netWorth(parent)
@@ -128,7 +157,6 @@ export function ancestorOf(parent: Life): Person {
   const last = lastCareer(parent)
   const spouse = parent.family.find(f => f.role === 'Spouse')
   const love: Person['love'] = spouse ? (spouse.alive ? {status: 'married', partner: spouse.name} : {status: 'widowed'}) : {status: 'single'}
-  const milestones = parent.entries.filter(e => e.category === 'Milestone').reverse().slice(-15)
   const p: Person = {
     id: parent.id, name: parent.name, naming: parent.naming, familyName: parent.familyName, role, gender: parent.gender,
     age: parent.age, bond: roll(52, 87), trait: parent.trait, occupation: '', alive: false, contact: true,
@@ -137,7 +165,7 @@ export function ancestorOf(parent: Life): Person {
     career: null, status: 'retired', wealth, love,
     children: parent.family.filter(f => f.role === 'Child').map(f => f.name),
     agenda: null, interests: [], known: 0, confirmed: false, news: 0,
-    timeline: milestones.map(e => ({age: e.age, emoji: '🎉', text: e.text, milestone: true})),
+    timeline: lifeTimeline(parent),
   }
   if (last) p.career = last
   p.occupation = occupationOf(p)

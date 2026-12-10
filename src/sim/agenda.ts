@@ -109,6 +109,20 @@ export function agendaLine(p: Person): string {
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
+/** What else a confirmed dream says: the age they hope to get there by, and a second wish ("Also wants to see the whole world"). */
+export function agendaExtras(p: Person): string[] {
+  const agenda = p.agenda
+  if (!agenda || !aimOf(p)) return []
+  const lines: string[] = []
+  if (agenda.deadline !== undefined && p.age < agenda.deadline) lines.push(`⌛ Hopes to get there before ${agenda.deadline}`)
+  const second = agenda.second ? findAim(agenda.second) : undefined
+  if (second) {
+    const text = fillPerson(second.confirmed, p)
+    lines.push(`${second.emoji} ${text.startsWith('Is ') ? `Is also ${text.slice(3)}` : `Also ${lowerFirst(text)}`}`)
+  }
+  return lines
+}
+
 /** They give the old aim up: a new agenda, nothing learned about it yet. */
 export function redraw(l: Life, p: Person, reason: string) {
   const old = aimOf(p)
@@ -130,7 +144,7 @@ export function confirmAgenda(l: Life, p: Person) {
   if (!p.agenda || p.confirmed) return
   p.confirmed = true
   p.known = 3
-  log(l, 'Relationships', `${givenOf(p)} opened up`, `${givenOf(p)} told you what ${pronouns(p).they} really want. ${agendaLine(p)}`)
+  log(l, 'Relationships', `${givenOf(p)} opened up`, `${givenOf(p)} told you what ${pronouns(p).they} really wanted. ${agendaLine(p)}`)
 }
 
 /** The next clue about their aim, or null when there is nothing more to learn. The third clue confirms the aim. */

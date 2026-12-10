@@ -2,8 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {tracks} from '../src/data/careers.ts'
 import {aims, findAim, motives} from '../src/data/agendas/index.ts'
-import {agendaLine, drawAgenda, fillPerson, parentTracksOf} from '../src/sim/agenda.ts'
-import {createLife} from '../src/sim/life.ts'
+import {careerAims, careerId} from '../src/data/agendas/careers.ts'
+import {agendaExtras, agendaLine, drawAgenda, fillPerson, parentTracksOf} from '../src/sim/agenda.ts'
+import {createLife, wantedLine} from '../src/sim/life.ts'
 import {migrate} from '../src/sim/migrate.ts'
 import {kin, newcomer} from '../src/sim/people.ts'
 import {giveCareer} from '../src/sim/sheet.ts'
@@ -177,4 +178,35 @@ test('parents who are people in the life lend their trade', () => {
   l.family.push(mother)
   assert.deepEqual(parentTracksOf(l, [{name: mother.name}]), ['Farming'])
   assert.deepEqual(parentTracksOf(l, [{name: 'Nobody Here'}]), [])
+})
+
+test('no career dream reads a job title as a field ("a career in paramedic")', () => {
+  for (const t of tracks) {
+    const aim = careerAims.find(a => a.id === careerId(t.name))!
+    // A track named for the job itself (it has a rank of the same name) needs a line of its own.
+    if (t.ranks.some(r => r.toLowerCase() === t.name.toLowerCase())) assert.doesNotMatch(aim.confirmed, /^Set on a career in/, t.name)
+  }
+})
+
+test('every clue names the person it is about', () => {
+  for (const a of aims) a.clues.forEach((c, i) => assert.ok(c.includes('{first}'), `${a.id} clue ${i}: ${c}`))
+})
+
+test('the heir hears every dream as a full sentence about themselves', () => {
+  const p = newcomer(fresh(), 'Child', 10)
+  for (const a of aims) {
+    const line = wantedLine(fillPerson(a.confirmed.replaceAll('{their}', 'your'), p))
+    assert.match(line, /^You (always|were always) /, line)
+    assert.ok(!line.includes('{'), line)
+  }
+})
+
+test('a confirmed dream shows its deadline and second wish in plain words', () => {
+  const p = newcomer(fresh(), 'Friend', 25)
+  withAgenda(p, 'fortune', motives[0].id, {deadline: 35, second: 'see-the-world'})
+  assert.deepEqual(agendaExtras(p), ['⌛ Hopes to get there before 35', '🧭 Also wants to see the whole world'])
+  withAgenda(p, 'fortune', motives[0].id, {second: 'find-love'})
+  assert.deepEqual(agendaExtras(p), [`${findAim('find-love')!.emoji} Is also looking for real love`])
+  withAgenda(p, 'fortune', motives[0].id)
+  assert.deepEqual(agendaExtras(p), [])
 })

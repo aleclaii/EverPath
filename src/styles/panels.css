@@ -555,12 +555,12 @@
   grid-template-columns: 54px 22px 1fr;
   gap: 6px;
   padding: 8px 12px;
-  border-bottom: 1px solid var(--edge);
+  border-bottom: 1px solid var(--line);
   font-size: 14px;
 }
 
 .timeline li.milestone {
-  border-left: 4px solid var(--edge);
+  border-left: 4px solid var(--green);
   font-weight: 700;
 }
 
