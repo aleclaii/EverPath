@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {goals} from '../src/data/goals.ts'
 import {available, findAction, interactions} from '../src/sim/actions/index.ts'
 import {energyLeft, energyMax} from '../src/sim/energy.ts'
-import {checkGoal, goalStage} from '../src/sim/goals.ts'
 import {createLife} from '../src/sim/life.ts'
 import {migrate} from '../src/sim/migrate.ts'
 import {newcomer} from '../src/sim/people.ts'
@@ -78,78 +76,4 @@ test('result cards show the energy an action used', () => {
   const before = structuredClone(l)
   available(l, 'Activities').find(a => a.remaining === 3 && !a.reason && !a.cost)!.perform()
   assert.ok(changes(before, l).some(c => c.label === 'Energy' && c.amount === '−1' && !c.good))
-})
-
-test('every life goal has a name, an emoji and three stages', () => {
-  assert.ok(goals.length >= 8)
-  assert.equal(new Set(goals.map(g => g.id)).size, goals.length)
-  const l = adult()
-  for (const g of goals) {
-    assert.ok(g.name && g.emoji && g.description)
-    assert.equal(g.stages.length, 3)
-    const stage = g.stage(l)
-    assert.ok(stage >= 0 && stage <= 3, g.id)
-    assert.ok(g.detail(l))
-  }
-})
-
-test('adults choose a life goal; children cannot yet', () => {
-  assert.equal(findAction(adult(14), 'goal-wealth'), undefined)
-  const l = adult()
-  const before = energyLeft(l)
-  perform(l, 'goal-wealth')
-  assert.deepEqual(l.goal, {id: 'wealth', since: 30, best: 0})
-  assert.equal(energyLeft(l), before, 'choosing a goal is free')
-  assert.equal(findAction(l, 'pick-goal')!.name, 'Change your life goal')
-})
-
-test('goal progress is recorded once, never lost, and the last stage unlocks an achievement', () => {
-  const l = adult()
-  perform(l, 'goal-wealth')
-  const happiness = l.stats.happiness
-  l.money = 150_000
-  checkGoal(l)
-  assert.equal(l.goal!.best, 1)
-  assert.equal(l.entries[0].category, 'Life goal')
-  assert.ok(l.stats.happiness > happiness || l.stats.happiness === 100)
-  const entries = l.entries.length
-  checkGoal(l)
-  assert.equal(l.entries.length, entries, 'no repeat entry')
-  l.money = 0
-  checkGoal(l)
-  assert.equal(l.goal!.best, 1, 'progress is kept')
-  l.money = 2_000_000
-  checkGoal(l)
-  assert.equal(l.goal!.best, 3)
-  assert.ok(l.achievements.includes('dream'))
-})
-
-test('changing goals starts the new one from where you are', () => {
-  const l = adult()
-  l.money = 500_000
-  perform(l, 'goal-fame')
-  assert.equal(l.goal!.best, goalStage(l))
-  perform(l, 'goal-wealth')
-  assert.deepEqual(l.goal, {id: 'wealth', since: 30, best: 2})
-})
-
-test('turning 18 brings a reminder to choose a life goal', () => {
-  const l = adult(17)
-  advance(l)
-  assert.equal(l.age, 18)
-  assert.ok(l.entries.some(e => e.title === 'What do you want from life?'))
-})
-
-test('version 6 saves get an empty life goal; damaged goals are rejected', () => {
-  const l = adult() as unknown as Record<string, unknown>
-  const {goal: _goal, ...old} = l
-  const upgraded = migrate({version: 6, active: l.id, lives: [old], earned: ['birth']}) as {version: number; lives: Life[]}
-  assert.equal(upgraded.version, 12)
-  assert.ok(validSave(upgraded))
-  assert.equal(upgraded.lives[0].goal, null)
-  const life = adult()
-  life.goal = {id: 'wealth', since: 20, best: 1}
-  assert.ok(validSave(saveOf(life)))
-  assert.equal(validSave(saveOf({...life, goal: {id: 'nonsense', since: 20, best: 1}})), false)
-  assert.equal(validSave(saveOf({...life, goal: {id: 'wealth', since: 20, best: 7}})), false)
 })

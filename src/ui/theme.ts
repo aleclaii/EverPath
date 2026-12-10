@@ -35,6 +35,7 @@ const categoryThemes: Record<string, {emoji: string; tone: string}> = {
   Travel: {emoji: '🗺️', tone: 'blue'},
   Legal: {emoji: '⚖️', tone: 'coral'},
   Community: {emoji: '🤝', tone: 'green'},
+  // Journal entries from before achievements replaced the life goal.
   'Life goal': {emoji: '🎯', tone: 'gold'},
   World: {emoji: '🌍', tone: 'blue'},
 }
@@ -49,11 +50,11 @@ const labelEmoji: Record<string, string> = {
   'Life overview': '📖', Relationships: '💞', Activities: '🧭', Career: '💼', School: '🎓', Assets: '💰', Achievements: '🏆',
   'Your class': '🏫', 'Your team': '👥', 'Job board': '📋', Marketplace: '🏪', 'Move abroad': '🌍', Pets: '🐾', Remembered: '🕊️',
   'Game menu': '🧭', 'How to play': '❓', 'Character profile': '🪪', 'Your complete journal': '📖', 'Saved lives': '📂',
-  'Story tone': '🎲', 'Family tree': '🌳', 'Start a new life': '🌱', 'New life': '🌱', 'A life remembered': '🕯️',
-  'Clubs and teams': '🏅', 'Choose a life goal': '🎯', 'Your date': '🌹', 'A night out': '🔥',
+  'Story tone': '🎲', 'Family tree': '🌳', 'Start a new life': '🌱', 'New life': '🌱', 'A life remembered': '🕯️', 'Achievements this life': '🏆',
+  'Clubs and teams': '🏅', 'Your date': '🌹', 'A night out': '🔥',
   // Action groups
   Leisure: '🎲', Creative: '🎨', Wellbeing: '🧘', Learning: '📚', 'Meet people': '👋', 'Social life': '🎉', 'Growing up': '🌱',
-  Community: '🤝', 'Home life': '🏠', Licenses: '🪪', Relocation: '✈️', 'Life goal': '🎯', Legal: '⚖️', 'Earn money': '💵',
+  Community: '🤝', 'Home life': '🏠', Licenses: '🪪', Relocation: '✈️', Legal: '⚖️', 'Earn money': '💵',
   Banking: '🏦', Business: '🏢', Education: '🎓', Clubs: '🏅', 'Part-time work': '⏰', Work: '💼', Interactions: '💬', 'Their life': '📜', 'Their story': '📖', 'Their dream': '🌠',
   'Public life': '🎤', 'Your job': '🧑‍💼', 'Your holdings': '🗝️', Membership: '🎫', 'For sale': '🏷️', Countries: '🧳', Continents: '🗺️',
   // Bands and lists
@@ -98,7 +99,7 @@ export const actionEmoji = (a: {emoji?: string; icon: string; group: string}) =>
 
 const groupTones: Record<string, string> = {
   Wellbeing: 'green', Education: 'blue', 'Meet people': 'coral', Clubs: 'blue', Creative: 'purple',
-  'Social life': 'coral', 'Growing up': 'gold', Pets: 'green', Learning: 'blue', 'Life goal': 'gold',
+  'Social life': 'coral', 'Growing up': 'gold', Pets: 'green', Learning: 'blue',
 }
 export const groupTone = (group: string) => groupTones[group] ?? 'sand'
 

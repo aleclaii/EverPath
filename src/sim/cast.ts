@@ -27,7 +27,7 @@ const siblingRoles: Role[] = ['Sibling', 'Half-sibling', 'Stepsibling']
 /** A milestone on their timeline this year (at their current age) that starts with `text`. */
 const milestoneNow = (p: Person, text: string) => p.timeline.some(e => e.milestone && e.age === p.age && e.text.startsWith(text))
 /** Married this year: the yearly people step writes "Married <partner>". The player's own partner isn't news. */
-const newlyMarried = (p: Person) => !partnerRoles.includes(p.role) && p.role !== 'Former partner' && milestoneNow(p, 'Married ')
+export const newlyMarried = (p: Person) => !partnerRoles.includes(p.role) && p.role !== 'Former partner' && milestoneNow(p, 'Married ')
 const aimsOf = (p: Person) => [aimOf(p), p.agenda?.second ? findAim(p.agenda.second) : undefined]
 const stageTracks = ['Entertainment', 'Music']
 /** Their dream is the stage: fame, or a career in entertainment or music. */

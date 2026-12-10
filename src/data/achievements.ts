@@ -1,4 +1,6 @@
+import {newlyMarried} from '../sim/cast.ts'
 import type {Life} from '../sim/types.ts'
+import {goals} from './goals.ts'
 import {currentTrack, netWorth} from '../sim/queries.ts'
 
 export interface Achievement {
@@ -8,6 +10,9 @@ export interface Achievement {
   description: string
   unlocked: (l: Life) => boolean
 }
+
+/** Someone the player helped, who then reached what they wanted. */
+const madeItWithHelp = (p: Life['family'][number]) => !!p.memories?.includes('helped') && !!p.memories.includes('madeIt')
 
 export const achievements: Achievement[] = [
   {id: 'birth', name: 'First page', emoji: '📖', description: 'Begin a life.', unlocked: () => true},
@@ -32,7 +37,22 @@ export const achievements: Achievement[] = [
   {id: 'pet', name: 'Furry family', emoji: '🐾', description: 'Welcome a pet.', unlocked: l => l.pets.length > 0},
   {id: 'licensed', name: 'Behind the wheel', emoji: '🚗', description: 'Earn your driving license.', unlocked: l => l.licenses.includes('car')},
   {id: 'leader', name: 'Top of the ladder', emoji: '🏆', description: 'Reach the highest rank in a career.', unlocked: l => !!l.job && l.job.level === currentTrack(l)!.ranks.length - 1},
-  {id: 'dream', name: 'A dream come true', emoji: '🎯', description: 'Reach the final stage of your life goal.', unlocked: l => l.goal?.best === 3},
+  {id: 'confidant', name: 'Trusted confidant', emoji: '🗝️', description: 'Learn what someone truly wants from life.', unlocked: l => l.family.some(p => p.confirmed)},
+  {id: 'mind-reader', name: 'Mind reader', emoji: '🔮', description: 'Learn what ten people truly wanted from life.', unlocked: l => l.family.filter(p => p.confirmed).length >= 10},
+  {id: 'patron', name: 'Patron', emoji: '🌱', description: 'Help someone reach the dream you helped them chase.', unlocked: l => l.family.some(madeItWithHelp)},
+  {id: 'kingmaker', name: 'Kingmaker', emoji: '👑', description: 'Help three people reach their dreams.', unlocked: l => l.family.filter(madeItWithHelp).length >= 3},
+  {id: 'benefactor', name: 'Benefactor', emoji: '🎁', description: 'Help ten people reach their dreams.', unlocked: l => l.family.filter(madeItWithHelp).length >= 10},
+  {id: 'matchmaker', name: 'Matchmaker', emoji: '💘', description: 'Introduce two people who go on to marry each other.', unlocked: l => {
+    const matched = l.family.filter(p => p.memories?.includes('matched'))
+    return matched.some(p => p.love.status === 'married' && matched.some(q => q !== p && q.name === p.love.partner && q.love.status === 'married' && q.love.partner === p.name))
+  }},
+  {id: 'proud-guest', name: 'Proud guest', emoji: '🥂', description: 'Celebrate the wedding of a friend you helped.', unlocked: l => l.family.some(p => p.role === 'Friend' && p.memories?.includes('helped') && p.bond >= 60 && newlyMarried(p))},
+  // Each of the nine goal families gives three achievements, one per stage.
+  ...goals.flatMap(g => g.stages.map((stage, i): Achievement => ({
+    id: `goal-${g.id}-${i + 1}`, name: `${g.name}: ${stage}`, emoji: g.emoji, description: g.notes[i], unlocked: l => g.stage(l) >= i + 1,
+  }))),
+  // After the goal families, so one pass of discover() sees their last stages first.
+  {id: 'dream', name: 'A dream come true', emoji: '🎯', description: 'Reach the final stage of any of the life achievements.', unlocked: l => l.achievements.some(id => /^goal-.+-3$/.test(id))},
 ]
 
 export const achievementName = (id: string) => achievements.find(a => a.id === id)?.name

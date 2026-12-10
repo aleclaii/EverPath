@@ -242,7 +242,7 @@ test('work on a project, see it progress, and meet the team', async ({page}) => 
   expect(errors).toEqual([])
 })
 
-test('choose a life goal and spend energy as an adult', async ({page}) => {
+test('spend energy as an adult', async ({page}) => {
   const errors: string[] = []
   page.on('pageerror', e => errors.push(e.message))
   const dialog = page.getByRole('dialog')
@@ -260,18 +260,7 @@ test('choose a life goal and spend energy as an adult', async ({page}) => {
   // Adults see their energy for the year beside their age.
   await expect(page.getByRole('img', {name: '15 of 15 energy left this year'})).toBeVisible()
 
-  // Choosing a goal is free, and money already saved counts toward it.
   await button('Activities').click()
-  await button(/^Choose a life goal/).click()
-  await expect(dialog.getByRole('heading', {name: 'Choose a life goal'})).toBeVisible()
-  await button(/^A fortune/, dialog).click()
-  await button('A fortune', dialog).click()
-  await expect(dialog.getByLabel('What changed')).toContainText('Life goal')
-  await button('Continue', dialog).click()
-  await button('Back').click()
-  await expect(page.locator('.goal-card')).toContainText('A fortune')
-  await expect(page.locator('.goal-card .milestones li.done')).toContainText('Six figures')
-  await expect(button(/^Change your life goal/)).toBeVisible()
   // Headings carry an emoji that screen readers skip.
   await expect(page.getByRole('heading', {name: 'Wellbeing', exact: true}).locator('.label-emoji')).toHaveText('🧘')
 

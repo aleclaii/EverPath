@@ -1,6 +1,6 @@
 import {yearCauses} from '../sim/causes.ts'
 import {useCallback, useLayoutEffect, useState} from 'react'
-import {discover} from '../sim/achievements.ts'
+import {discover, mergeEarned} from '../sim/achievements.ts'
 import type {Life, Save} from '../sim/types.ts'
 import {advance} from '../sim/year.ts'
 import {DialogView} from '../ui/dialogs/index.tsx'
@@ -43,7 +43,7 @@ export function App() {
     const active = next.lives.find(l => l.id === next.active)!
     change(active, next)
     discover(active)
-    next.earned = [...new Set([...next.earned, ...next.lives.flatMap(l => l.achievements)])]
+    mergeEarned(next)
     setSave(next)
     return next.lives.find(l => l.id === next.active)!
   }

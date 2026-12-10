@@ -2,7 +2,6 @@
 // hookup only their looks), then says yes or no. Until then they wait in `Life.candidate`, outside
 // `family`: only a date the player says yes to joins their life. Age-up clears an unanswered one.
 import {applyEffects, log} from './effects.ts'
-import {checkGoal} from './goals.ts'
 import {newcomer, partnerOf} from './people.ts'
 import {chance, clamp, roll} from './random.ts'
 import {addTimeline} from './sheet.ts'
@@ -53,7 +52,6 @@ export function acceptCandidate(l: Life): string {
     addTimeline(p, {age: p.age, emoji: '💞', text: 'Started dating you'})
     l.family.push(p)
     applyEffects(l, {happiness: 4})
-    checkGoal(l)
     return tellAnswer(l, 'A second date', `You and ${p.name} decided to keep seeing each other.`)
   }
   const partner = partnerOf(l)

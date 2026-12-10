@@ -59,10 +59,7 @@ test('a kind heart counts by karma words', () => {
   const l = createLife('Sam Rivera', 'Female', 'Canada')
   const at = (karma: number) => { l.stats.karma = karma; return goal.stage(l) }
   assert.deepEqual([at(59), at(60), at(74), at(75), at(89), at(90), at(92)], [0, 1, 1, 2, 2, 3, 3])
-  l.stats.karma = 72
-  assert.equal(goal.detail(l), 'Kind · Next: Well loved')
-  l.stats.karma = 95
-  assert.doesNotMatch(goal.detail(l), /\d/)
+  for (const note of goal.notes) assert.doesNotMatch(note, /\d/)
 })
 
 test('an old save’s project bonus on a hidden stat moves to words', () => {

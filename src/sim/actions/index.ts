@@ -4,7 +4,6 @@ import {leisureActions, lifestyleActions, moveChoices, relocationActions} from '
 import {bankingActions, businessActions, holdingActions} from './assets.ts'
 import {careerActions} from './career.ts'
 import {allStoreItems, licenseActions, marketplaceActions, storeItems} from './market.ts'
-import {goalActions, goalChoices} from './goals.ts'
 import {earningActions} from './money.ts'
 import {custodyActions, hearingActions, offerActions} from './legal.ts'
 import {interactions, relationshipActions} from './relationships.ts'
@@ -12,7 +11,7 @@ import {clubActions, clubChoices, partTimeActions, schoolActions} from './school
 import {homeActions, milestoneActions, petActions, petInteractions, socialActions} from './social.ts'
 
 export type {Action} from './action.ts'
-export {clubChoices, goalChoices, interactions, moveChoices, petInteractions, storeItems}
+export {clubChoices, interactions, moveChoices, petInteractions, storeItems}
 
 export const actionSections = ['Activities', 'Career', 'Relationships', 'Assets'] as const
 export type ActionSection = (typeof actionSections)[number]
@@ -23,7 +22,7 @@ export type ActionSection = (typeof actionSections)[number]
  * Relationships lists the ways of meeting people above the people themselves.
  */
 const sources: Record<ActionSection, ActionSource[]> = {
-  Activities: [goalActions, hearingActions, milestoneActions, lifestyleActions, socialActions, homeActions, licenseActions, petActions, offerActions, leisureActions, relocationActions],
+  Activities: [hearingActions, milestoneActions, lifestyleActions, socialActions, homeActions, licenseActions, petActions, offerActions, leisureActions, relocationActions],
   Career: [schoolActions, clubActions, partTimeActions, careerActions],
   Relationships: [relationshipActions],
   Assets: [earningActions, marketplaceActions, holdingActions, bankingActions, businessActions],
@@ -36,7 +35,7 @@ export function available(l: Life, section: string): Action[] {
 }
 
 export const findAction = (l: Life, id: string) =>
-  [...actionSections.flatMap(section => available(l, section)), ...clubChoices(l), ...goalChoices(l), ...moveChoices(l), ...(l.sentence ? [] : allStoreItems(l))].find(a => a.id === id)
+  [...actionSections.flatMap(section => available(l, section)), ...clubChoices(l), ...moveChoices(l), ...(l.sentence ? [] : allStoreItems(l))].find(a => a.id === id)
 
 export function findInteraction(l: Life, personId: string, actionId: string) {
   const p = l.family.find(p => p.id === personId)

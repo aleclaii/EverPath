@@ -9,7 +9,6 @@ import {energyLeft, energyMax} from '../../sim/energy.ts'
 import {freeHours} from '../../sim/schedule.ts'
 import {schoolStage} from '../../sim/school.ts'
 import {ActionList, Label, Meter, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
-import {GoalCard} from '../goals.tsx'
 import {capitalize} from '../theme.ts'
 import {givenOf} from '../../sim/naming.ts'
 import {namePreview} from '../people.tsx'
@@ -61,7 +60,6 @@ function ActionsPage({section}: {section: Section}) {
             ['Current health', l.illness || 'Feeling well'],
             ['Personality', l.trait],
           ]} />
-          <GoalCard l={l} />
           <div className="chips">
             {['All', ...groups].map(g => <button className={filter === g ? 'selected' : ''} key={g} onClick={() => setFilter(g)}><Label text={g} /></button>)}
           </div>

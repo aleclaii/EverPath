@@ -206,10 +206,10 @@ export function upgradeLifeToV12(life: unknown) {
   }
   // The court used to hear one kind of case: a pending summons becomes a fraud charge, the
   // courier offer's crime, with the same range of years.
-  const {trial, ...rest} = life
+  const {trial, goal, ...rest} = life
   // People who come to the player wait in a queue of moments, and a date or hookup waits for an
   // answer; older saves had neither.
-  const upgraded = {...rest, family, charge: trial === true ? 'fraud' : null, moments: [], momentPerson: null, candidate: null} as unknown as Life
+  const upgraded = {...rest, family, charge: trial === true ? 'fraud' : null, moments: [], momentPerson: null, candidate: null, newAchievements: []} as unknown as Life
   const entries = Array.isArray(life.entries) ? life.entries : []
   const birthYear = typeof life.birthYear === 'number' ? life.birthYear : 0
   for (const p of upgraded.family) {
@@ -233,6 +233,13 @@ export function upgradeLifeToV12(life: unknown) {
       if (['Stepsibling', 'Half-sibling'].includes(p.role) && !step.children.includes(p.name)) step.children.push(p.name)
       if (wed && p.role === 'Half-sibling' && !wed.children.includes(p.name)) wed.children.push(p.name)
     }
+  }
+  // The life goal became achievements: every stage the life reached, and the dream for the last.
+  const reached = isObject(goal) && typeof goal.id === 'string' && typeof goal.best === 'number' ? Math.min(3, Math.floor(goal.best)) : 0
+  if (isObject(goal) && reached > 0 && Array.isArray(upgraded.achievements)) {
+    const earned = [1, 2, 3].filter(n => n <= reached).map(n => `goal-${goal.id}-${n}`)
+    if (reached === 3) earned.push('dream')
+    upgraded.achievements = [...new Set([...upgraded.achievements, ...earned])]
   }
   settleHousehold(upgraded)
   return upgraded

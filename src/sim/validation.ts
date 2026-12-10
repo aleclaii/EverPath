@@ -3,7 +3,6 @@ import {tones} from '../data/tones.ts'
 import {charges} from '../data/charges.ts'
 import {countries} from '../data/countries.ts'
 import {tracks} from '../data/careers.ts'
-import {findGoal} from '../data/goals.ts'
 import {isNaming} from '../data/naming/index.ts'
 import {skillNames, statNames, type Life, type LoveStatus, type PersonStatus, type Save, type Skill, type Stat} from './types.ts'
 
@@ -49,8 +48,6 @@ const isBusiness = (b: unknown) => isObject(b) && isString(b.name) && fields(b, 
 const isStat = (v: unknown) => isNumber(v) && (v as number) >= 0 && (v as number) <= 100
 const isClub = (c: unknown) => isObject(c) && isString(c.id) && isNumber(c.since) && isBoolean(c.captain)
 const isPet = (p: unknown) => isObject(p) && fields(p, ['id', 'name', 'species'], isString) && fields(p, ['age', 'bond'], isNumber) && isBoolean(p.alive)
-const isGoal = (g: unknown) => isObject(g) && isString(g.id) && !!findGoal(g.id as string) && isNumber(g.since)
-  && Number.isInteger(g.best) && (g.best as number) >= 0 && (g.best as number) <= 3
 const isWorldEvent = (e: unknown) => isObject(e) && isString(e.id) && isString(e.kind) && arrayOf(e.countries, isString)
   && (e.region === undefined || isNaming(e.region)) && fields(e, ['started', 'ends'], isNumber)
 const isMoment = (m: unknown) => isObject(m) && fields(m, ['story', 'person'], isString)
@@ -64,7 +61,7 @@ function isLife(v: unknown): v is Life {
     && fields(v, ['age', 'birthYear', 'generation', 'money', 'debt', 'retirement', 'pension', 'lastIncome', 'lastExpense', 'yearsLeft', 'grade', 'fame', 'record', 'sentence', 'popularity', 'detentions', 'allowance', 'drivingLessons'], isNumber)
     && fields(v, ['alive', 'retired', 'scholarship', 'dropped', 'inherited', 'parentsTogether'], isBoolean)
     && (v.charge === null || (isString(v.charge) && Object.hasOwn(charges, v.charge as string)))
-    && fields(v, ['careers', 'followups', 'seen', 'achievements', 'firsts', 'thisYear'], value => arrayOf(value, isString))
+    && fields(v, ['careers', 'followups', 'seen', 'achievements', 'newAchievements', 'firsts', 'thisYear'], value => arrayOf(value, isString))
     && isString(v.college) && recordOf(v.subjects, isStat) && recordOf(v.skills, isStat)
     && arrayOf(v.clubs, isClub) && arrayOf(v.pets, isPet)
     && (v.partTime === null || (isObject(v.partTime) && isString(v.partTime.id)))
@@ -78,7 +75,6 @@ function isLife(v: unknown): v is Life {
     && arrayOf(v.assets, isHolding)
     && arrayOf(v.licenses, isString)
     && arrayOf(v.ledger, isLedgerEntry)
-    && (v.goal === null || isGoal(v.goal))
     && (tones as readonly unknown[]).includes(v.tone) && isNumber(v.tension)
     && isObject(v.economy) && isNumber(v.economy.downturn)
     && isNaming(v.naming) && isString(v.familyName)

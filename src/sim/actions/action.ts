@@ -1,7 +1,6 @@
 import {discover} from '../achievements.ts'
 import {log, transfer} from '../effects.ts'
 import {energyKey, energyLeft} from '../energy.ts'
-import {checkGoal} from '../goals.ts'
 import {formatMoney} from '../queries.ts'
 import type {Effects, Life} from '../types.ts'
 
@@ -30,7 +29,7 @@ export interface ActionSpec {
   /** What counts toward the limit; defaults to the id. Interactions count per person. */
   key?: string
   /** Opens a picker dialog instead of being performed directly. */
-  opens?: 'clubs' | 'market' | 'goals' | 'world'
+  opens?: 'clubs' | 'market' | 'world'
   /** The stat changes the action makes, when they are fixed, shown before the player commits. */
   preview?: Effects
   /** Changes the life and returns the journal text. */
@@ -47,7 +46,7 @@ export interface Action {
   group: string
   cost: number
   reason: string
-  opens?: 'clubs' | 'market' | 'goals' | 'world'
+  opens?: 'clubs' | 'market' | 'world'
   preview?: Effects
   /** Uses left this year that still have an effect (Infinity when unlimited). */
   remaining: number
@@ -105,7 +104,6 @@ export function bind(l: Life, spec: ActionSpec): Action {
       const text = spec.run()
       log(l, spec.category || spec.group, spec.name, text)
       discover(l)
-      checkGoal(l)
       return text
     },
   }

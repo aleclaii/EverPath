@@ -250,8 +250,6 @@ export interface Life {
   parentsTogether: boolean
   /** Keys of limited actions (and other yearly counters) used this year, once per use. */
   thisYear: string[]
-  /** The life goal chosen at 18 or later (see data/goals.ts): `best` is the highest stage reached, 0 to 3. */
-  goal: {id: string; since: number; best: number} | null
 
   // Health, fame and legal
   illness: string
@@ -287,6 +285,8 @@ export interface Life {
   followups: string[]
   seen: string[]
   achievements: string[]
+  /** Achievements this life earned that no earlier life had (shown as "New" in its summary). */
+  newAchievements: string[]
 }
 
 /** A story about one person, queued for the player: the story id and the person's id. */

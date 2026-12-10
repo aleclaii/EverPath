@@ -3,7 +3,6 @@ import {countries} from '../data/countries.ts'
 import {findSpecies} from '../data/pets.ts'
 import {week} from '../data/school.ts'
 import {discover} from './achievements.ts'
-import {checkGoal} from './goals.ts'
 import {bringCharge, leaveCustody} from './charges.ts'
 import {applyEffects, log, transfer} from './effects.ts'
 import {firstsYear, householdYear, partTimePay, petsYear, popularityYear} from './growingUp.ts'
@@ -293,10 +292,6 @@ export function advance(l: Life) {
     drawMoments(l)
     nextMoment(l)
   }
-  if (l.alive && l.age === 18 && !l.goal) {
-    log(l, 'Life goal', 'What do you want from life?', 'You’re an adult now. Choose a life goal in Activities to give these years a direction.')
-  }
-  if (l.alive) checkGoal(l)
   discover(l)
   return true
 }

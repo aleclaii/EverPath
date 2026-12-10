@@ -573,3 +573,21 @@
   color: var(--muted);
   font-weight: 600;
 }
+
+/* A life's achievements in its summary; ones no earlier life had are marked "New". */
+.summary-achievements {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.summary-achievements li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.new-mark {
+  color: var(--ink);
+  background: #fcf0ce;
+  border: var(--edge);
+  padding: 0 8px;
+  font-size: 0.8em;
+}
