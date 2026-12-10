@@ -112,7 +112,7 @@ function finishedParent() {
   parent.alive = false
   parent.money = 40000
   parent.degree = 'University'
-  parent.careers = ['Teaching']
+  parent.careers = [tracks.find(t => t.name === 'Education')!.ranks[1]]
   parent.stats.smarts = 90
   addMilestone(parent, 30, 'First home', 'You bought a small house.')
   return parent
@@ -153,7 +153,7 @@ test('continuing as a child keeps who they were', () => {
   const ancestor = heir.family.find(p => p.id === parent.id)!
   assert.equal(ancestor.alive, false)
   assert.equal(ancestor.stats.smarts, 90)
-  assert.equal(ancestor.career?.track, 'Teaching')
+  assert.equal(ancestor.career?.track, 'Education')
   assert.ok(ancestor.timeline.length > 0 && ancestor.timeline.length <= 15)
   assert.ok(ancestor.timeline.some(e => e.text.includes('small house')))
 })
@@ -181,4 +181,49 @@ test('an heir starts clean of the previous player\'s relationships', () => {
   }
   const kept = heir.family.find(p => p.id === cousin.id)
   assert.deepEqual(kept?.memories?.sort(), ['covered', 'madeIt'])
+})
+
+function heirOf(sheet: Partial<Person>, mutate: (parent: Life) => void = () => {}) {
+  const parent = finishedParent()
+  mutate(parent)
+  const child = kin(parent, 'Child', 35, [asParent(parent)])
+  Object.assign(child, {alive: true, wealth: 0}, sheet)
+  parent.family.push(child)
+  return {parent, heir: continueLife(parent, child.id)}
+}
+
+test('a retired parent becomes a person whose career is a real track', () => {
+  const nursing = tracks.find(t => t.name === 'Nursing')!
+  const {parent, heir} = heirOf({}, p => { p.job = null; p.retired = true; p.careers = ['Staff nurse', nursing.ranks[1]] })
+  const ancestor = heir.family.find(p => p.id === parent.id)!
+  assert.equal(ancestor.career?.track, 'Nursing')
+  assert.equal(ancestor.career?.level, 1)
+  const save = {version: 12, active: heir.id, lives: [heir], earned: []}
+  assert.ok(validSave(save))
+  const {heir: unknown} = heirOf({}, p => { p.job = null; p.careers = ['Staff nurse', 'Wizard of Oz'] })
+  assert.equal(unknown.family.find(p => p.id === parent.id)?.career ?? null, null)
+})
+
+test('an heir with a career gets a boss above them, a fitting project and a job title in careers', () => {
+  const {heir} = heirOf({career: {track: 'Nursing', level: 2}, status: 'working'})
+  assert.equal(boss(heir)!.career!.level, 3)
+  assert.equal(heir.careers[heir.careers.length - 1], tracks.find(t => t.name === 'Nursing')!.ranks[2])
+  assert.ok(heir.job!.project.steps.length >= 3)
+})
+
+test('a career level past the top rank is clamped, and an unknown track starts no job', () => {
+  const nursing = tracks.find(t => t.name === 'Nursing')!
+  const {heir} = heirOf({career: {track: 'Nursing', level: nursing.ranks.length + 3}, status: 'working'})
+  assert.equal(heir.job!.level, nursing.ranks.length - 1)
+  assert.equal(heir.careers[heir.careers.length - 1], nursing.ranks[nursing.ranks.length - 1])
+  const {heir: none} = heirOf({career: {track: 'Gone', level: 1}, status: 'working'})
+  assert.equal(none.job, null)
+})
+
+test('a child who was dating keeps that partner', () => {
+  const {heir} = heirOf({love: {status: 'dating', partner: 'Rory Vance'}})
+  const partner = heir.family.find(p => p.name === 'Rory Vance')!
+  assert.equal(partner.role, 'Partner')
+  assert.equal(partner.love.status, 'dating')
+  assert.equal(partner.love.partner, heir.name)
 })

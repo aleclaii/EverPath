@@ -108,12 +108,24 @@ export function addTimeline(p: Person, entry: TimelineEntry) {
   p.timeline = p.timeline.filter(e => !drop.has(e))
 }
 
+/** Their last job: the current one, or the latest job title in their history, found back on its track. Life.careers holds titles, not tracks. */
+function lastCareer(parent: Life): Person['career'] {
+  if (parent.job) return {track: parent.job.track, level: parent.job.level}
+  for (const title of [...parent.careers].reverse()) {
+    for (const t of tracks) {
+      const level = t.ranks.indexOf(title)
+      if (level >= 0) return {track: t.name, level}
+    }
+  }
+  return null
+}
+
 /** The previous player as a person: dead, with the sheet their life left and a timeline of its milestones. */
 export function ancestorOf(parent: Life): Person {
   const role: Role = parent.gender === 'Female' ? 'Mother' : parent.gender === 'Male' ? 'Father' : 'Parent'
   const worth = netWorth(parent)
   const wealth = [1_000, 25_000, 100_000, 400_000, 1_500_000].filter(line => worth >= line).length
-  const track = parent.job?.track ?? parent.careers[parent.careers.length - 1]
+  const last = lastCareer(parent)
   const spouse = parent.family.find(f => f.role === 'Spouse')
   const love: Person['love'] = spouse ? (spouse.alive ? {status: 'married', partner: spouse.name} : {status: 'widowed'}) : {status: 'single'}
   const milestones = parent.entries.filter(e => e.category === 'Milestone').reverse().slice(-15)
@@ -127,7 +139,7 @@ export function ancestorOf(parent: Life): Person {
     agenda: null, interests: [], known: 0, confirmed: false, news: 0,
     timeline: milestones.map(e => ({age: e.age, emoji: '🎉', text: e.text, milestone: true})),
   }
-  if (track) p.career = {track, level: parent.job?.level ?? 0}
+  if (last) p.career = last
   p.occupation = occupationOf(p)
   return p
 }

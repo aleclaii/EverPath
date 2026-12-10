@@ -1,4 +1,5 @@
 import type {Tone} from '../data/tones.ts'
+import {tracks} from '../data/careers.ts'
 import {countries, detailedCountries} from '../data/countries.ts'
 import {genders, months, traits} from '../data/people.ts'
 import {findClub} from '../data/clubs.ts'
@@ -10,11 +11,11 @@ import {findNaming} from '../data/naming/index.ts'
 import {childName, fatherFor, fullName, namingOf, splitName} from './naming.ts'
 import {asParent, kin, livingChildren, newcomer, person} from './people.ts'
 import {settleHousehold} from './peopleYear.ts'
-import {formatMoney, netWorth} from './queries.ts'
-import {chance, pick, roll, uid} from './random.ts'
+import {formatMoney, jobTitle, netWorth} from './queries.ts'
+import {chance, clamp, pick, roll, uid} from './random.ts'
 import {joinClub} from './school.ts'
-import {ancestorOf} from './sheet.ts'
-import {startJob} from './work.ts'
+import {addTimeline, ancestorOf} from './sheet.ts'
+import {keepBossAhead, newProject, startJob} from './work.ts'
 import type {Life, Person, Role, Save} from './types.ts'
 
 const startingMoney: Record<string, number> = {Modest: 20, Comfortable: 75, Affluent: 250}
@@ -145,6 +146,13 @@ function carryOver(l: Life, child: Person) {
     spouse.love = {status: 'married', partner: l.name}
     l.family.push(spouse)
   }
+  if (partner && child.love.status === 'dating' && !known(partner)) {
+    const date = newcomer(l, 'Partner', Math.max(18, l.age + roll(-4, 4)))
+    date.name = partner
+    date.love = {status: 'dating', partner: l.name}
+    addTimeline(date, {age: date.age, emoji: '💞', text: 'Started dating you'})
+    l.family.push(date)
+  }
   for (const name of child.children) {
     if (known(name, 'Child')) continue
     const kid = kin(l, 'Child', Math.max(0, l.age - roll(20, 32)), [asParent(l)])
@@ -187,10 +195,13 @@ export function continueLife(parent: Life, childId: string): Life {
   carryOver(l, child)
   settleHousehold(l)
   catchUp(l)
-  if (child.career) {
-    startJob(l, child.career.track)
-    l.job!.level = child.career.level
-    l.careers.push(child.career.track)
+  const track = child.career ? tracks.find(t => t.name === child.career!.track) : undefined
+  if (child.career && track) {
+    startJob(l, track.name)
+    l.job!.level = clamp(child.career.level, 0, track.ranks.length - 1)
+    keepBossAhead(l)
+    l.job!.project = newProject(l.job!)
+    l.careers.push(jobTitle(l))
   }
 
   l.entries = []
