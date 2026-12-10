@@ -71,7 +71,6 @@ function ActionsPage({section}: {section: Section}) {
       {section === 'Career' && <NavSection title="Find a job" items={jobBoardItems(l)} />}
       {section === 'Career' && <NavSection title="Class and clubs" items={schoolGroups(l)} />}
       {section === 'Career' && l.job && <WeeklySchedule l={l} />}
-      {section === 'Assets' && <Ledger />}
     </>
   )
 }
@@ -160,18 +159,5 @@ function AssetsSummary() {
         {l.age < 18 && <p><span aria-hidden="true">🪙</span> Allowance arrives each year from age 6. Banking and investments open at 18.</p>}
       </div>
     </>
-  )
-}
-
-function Ledger() {
-  const {life: l} = useGame()
-  if (!l.ledger.length) return null
-  return (
-    <section className="panel details-panel">
-      <h2><Label text="Transactions" /></h2>
-      <div className="ledger">
-        {l.ledger.slice(0, 30).map((t, i) => <div key={i}><span><span aria-hidden="true">{t.amount < 0 ? '💸' : '💵'}</span> Age {t.age} · {t.label}</span><b>{formatMoney(l, t.amount)}</b></div>)}
-      </div>
-    </section>
   )
 }

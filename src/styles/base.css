@@ -706,15 +706,6 @@ dd {
   border-color: #c2cf9e;
 }
 
-.ledger>div {
-  display: flex;
-  justify-content: space-between;
-  padding: 9px 0;
-  gap: 15px;
-  font-size: 13px;
-  border-top: 1px solid var(--line);
-}
-
 .icon-btn {
   width: 33px;
   height: 33px;

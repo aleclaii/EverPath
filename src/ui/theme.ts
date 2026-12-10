@@ -54,13 +54,13 @@ const labelEmoji: Record<string, string> = {
   // Action groups
   Leisure: '🎲', Creative: '🎨', Wellbeing: '🧘', Learning: '📚', 'Meet people': '👋', 'Social life': '🎉', 'Growing up': '🌱',
   Community: '🤝', 'Home life': '🏠', Licenses: '🪪', Relocation: '✈️', 'Life goal': '🎯', Legal: '⚖️', 'Earn money': '💵',
-  Banking: '🏦', Business: '🏢', Education: '🎓', Clubs: '🏅', 'Part-time work': '⏰', Work: '💼', Interactions: '💬',
+  Banking: '🏦', Business: '🏢', Education: '🎓', Clubs: '🏅', 'Part-time work': '⏰', 'Part-time jobs': '⏰', 'Freelance gigs': '🧰', Work: '💼', Interactions: '💬',
   'Public life': '🎤', 'Your job': '🧑‍💼', 'Your holdings': '🗝️', Membership: '🎫', 'For sale': '🏷️', Countries: '🧳', Continents: '🗺️',
   // Bands and lists
   Family: '👪', Love: '💕', Friends: '🤝', 'In memory': '🕊️', 'Your workplace': '🏢', 'Find a job': '🔎', 'Class and clubs': '🏫',
   'Open to you': '🔓', 'Not yet': '🔒', 'At home': '🏡', 'Teachers and classmates': '🧑‍🏫', 'Boss and coworkers': '👥', Members: '🧑‍🤝‍🧑',
   // Panels
-  Promotion: '📈', 'Annual finances': '📊', Transactions: '🧾', 'Your week': '🗓️', 'Report card': '📝', Skills: '🛠️', Firsts: '⭐',
+  Promotion: '📈', 'Annual finances': '📊', 'Your week': '🗓️', 'Report card': '📝', Skills: '🛠️', Firsts: '⭐',
   'Career history': '💼', 'Continue this family': '🌳', 'Milestones across your lives': '🏅',
   // Metric labels
   'Free time': '⏳', 'Energy left': '⚡', 'Current health': '🩺', Personality: '🎭', Generation: '🌳', Average: '📝',

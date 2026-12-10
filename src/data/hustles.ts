@@ -1,6 +1,6 @@
 import type {Effects, License, Skill} from '../sim/types.ts'
 
-/** A way to earn money, offered under Assets → Earn money. */
+/** A freelance gig, offered in the Earn money popup on the Career page (sim/actions/money.ts). */
 export interface Hustle {
   id: string
   name: string
