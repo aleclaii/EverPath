@@ -29,7 +29,7 @@ export function ActionDialog({actionId, personId}: {actionId: string; personId?:
     // A physical fight leaves its damage for the card; anything else leaves none.
     const damage = takeDamage() ?? undefined
     // A date or hookup shows the person first; their popup ends on the result card.
-    if (next.candidate && next.candidate.person.id !== l.candidate?.person.id) return open({kind: 'candidate', before: l})
+    if (next.candidate && next.candidate.person.id !== l.candidate?.person.id) return open({kind: 'candidate', before: l, from: {tag: action.group, title: action.name, emoji: actionEmoji(action)}})
     show({tag: action.group, emoji: actionEmoji(action), title: action.name, lines: [{text: message}], changes: changes(l, next), damage}, true)
   }
 

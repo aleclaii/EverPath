@@ -202,6 +202,16 @@ main {
   text-underline-offset: 3px;
 }
 
+/* A name inside a line of text that opens that person's page. */
+.inline-link {
+  display: inline;
+  padding: 0;
+  color: #315e42;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .stat-card {
   background: #fff;
   border: var(--edge);

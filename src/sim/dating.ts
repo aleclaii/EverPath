@@ -8,9 +8,12 @@ import {chance, clamp, roll} from './random.ts'
 import {addTimeline} from './sheet.ts'
 import type {Candidate, Life, Person} from './types.ts'
 
-/** How old someone the player meets can be: within five years of them, an adult for an adult, 16 or 17 for a minor. */
+/**
+ * How old someone the player meets can be: an adult within five years of an adult player, and
+ * exactly a minor's own age, so a pair never grows into an adult and a minor.
+ */
 export function candidateAges(age: number): [number, number] {
-  return age < 18 ? [16, 17] : [Math.max(18, age - 5), age + 5]
+  return age < 18 ? [age, age] : [Math.max(18, age - 5), age + 5]
 }
 
 /**
@@ -70,7 +73,7 @@ export function passCandidate(l: Life): string {
   l.candidate = null
   const p = c.person
   return c.kind === 'date'
-    ? tellAnswer(l, 'No second date', `You and ${p.name} went your separate ways after one date.`)
+    ? tellAnswer(l, 'No second date', `You and ${p.name} decided not to see each other again.`)
     : tellAnswer(l, 'Not tonight', `You said goodnight to ${p.name} and went home alone.`)
 }
 

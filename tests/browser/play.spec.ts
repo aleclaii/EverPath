@@ -300,8 +300,14 @@ test('choose a life goal and spend energy as an adult', async ({page}) => {
   await button('Date them', dialog).click()
   await expect(page.locator('dialog.event-card')).toContainText(date)
   await button('Continue', dialog).click()
+  // The Love band lists them, and their page says who they're dating: you.
   await button('Relationships').click()
-  await expect(button(/^Partner/)).toContainText(date.split(' ')[0])
+  await button(/^Partner/).click()
+  await page.locator('.person-row', {hasText: date}).click()
+  await expect(page.locator('.system-title h1')).toHaveText(date)
+  await expect(page.locator('.profile-details', {hasText: 'Dating you'})).toBeVisible()
+  await button('Back').click()
+  await button('Back').click()
 
   // A hookup shows only their name and looks; closing the popup says no and leaves no one behind.
   const people = await page.locator('.metrics').first().textContent()

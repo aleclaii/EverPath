@@ -1,6 +1,7 @@
 import {milestones} from '../../data/milestones.ts'
 import {findSpecies, petNames, species} from '../../data/pets.ts'
 import {skillNames, type Life, type Pet} from '../types.ts'
+import {meetCandidate} from '../dating.ts'
 import {applyEffects, train, transfer} from '../effects.ts'
 import {reachFirst} from '../growingUp.ts'
 import {givenOf} from '../naming.ts'
@@ -57,11 +58,8 @@ export const socialActions: ActionSource = l => {
     id: 'dance', emoji: '🪩', name: 'Go to the school dance', description: 'Music, nerves and a crowded gym.', icon: 'music', limit: 1,
     run: () => {
       applyEffects(l, {happiness: 4, popularity: 3})
-      if (l.age >= 14 && !partnerOf(l) && chance(0.25 + l.stats.looks / 400)) {
-        const date = newcomer(l, 'Partner', l.age)
-        l.family.push(date)
-        return `You danced with ${date.name} all night. You've been texting ever since.`
-      }
+      // Someone to dance with waits for an answer, like a date (sim/dating.ts).
+      if (l.age >= 14 && !partnerOf(l) && chance(0.25 + l.stats.looks / 400)) return `You danced with ${meetCandidate(l, 'date').name} all night.`
       return 'You danced with your friends until the lights came on.'
     },
   }))

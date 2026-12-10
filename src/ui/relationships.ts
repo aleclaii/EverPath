@@ -1,4 +1,4 @@
-import type {Life, Person, Pet, Role} from '../sim/types.ts'
+import type {Life, LoveStatus, Person, Pet, Role} from '../sim/types.ts'
 
 /** The bands the Relationships page is split into, in this order. */
 export const relationshipBands = ['Family', 'Love', 'Friends', 'Work'] as const
@@ -54,4 +54,21 @@ export function deathNotice(l: Life, p: Person) {
   const when = diedLabel(l, p)
   const parts = [when === 'Remembered' ? '' : when + '.', memorial(l, p) ? 'Remembered in your family journal.' : '']
   return parts.filter(Boolean).join(' ') || 'Remembered.'
+}
+
+const loveWords: Record<LoveStatus, string> = {single: 'Single', dating: 'Dating', married: 'Married', divorced: 'Divorced', widowed: 'Widowed'}
+/** How a status reads before the partner's name: "Married to Robin Vale". */
+const withPartner: Partial<Record<LoveStatus, string>> = {dating: 'Dating', married: 'Married to', divorced: 'Divorced from'}
+
+/**
+ * A person's love life for their page: the status and, when they have a partner, the stored name
+ * ("you" for the player) with the partner's id when that person is in the player's life.
+ */
+export function loveLine(l: Life, p: Person): {words: string; partner?: {name: string; personId?: string}} {
+  const name = p.love.partner
+  const words = withPartner[p.love.status]
+  if (!name || !words) return {words: loveWords[p.love.status]}
+  if (name === l.name) return {words, partner: {name: 'you'}}
+  const known = l.family.find(f => f !== p && f.name === name)
+  return {words, partner: known ? {name, personId: known.id} : {name}}
 }

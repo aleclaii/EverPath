@@ -34,8 +34,11 @@ export type Dialog =
   | {kind: 'new' | 'profile' | 'journal' | 'lives' | 'tree' | 'summary' | 'menu' | 'help' | 'clubs' | 'goals' | 'tone'}
   | {kind: 'action'; actionId: string}
   | {kind: 'interaction'; personId: string; actionId: string}
-  /** The person met on a date or hookup (Life.candidate), to say yes or no. `before` is the life before the action, for the result card. */
-  | {kind: 'candidate'; before?: Life}
+  /**
+   * The person met on a date, a hookup or at a dance (Life.candidate), to say yes or no. `before` is the life
+   * before the action and `from` the action's heading, for the result card.
+   */
+  | {kind: 'candidate'; before?: Life; from?: {tag: string; title: string; emoji: string}}
   /** `toJournal`: closing the card goes to the journal, where Back returns to this page. */
   | {kind: 'result'; outcome: Outcome; toJournal?: boolean}
 

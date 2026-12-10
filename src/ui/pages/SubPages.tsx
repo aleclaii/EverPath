@@ -19,7 +19,7 @@ import {hiddenStats} from '../../sim/types.ts'
 import type {Action} from '../../sim/actions/index.ts'
 import {ActionList, Label, Meter, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
 import {PeopleList, PersonRow, PetRow} from '../people.tsx'
-import {bandOf, deathNotice, diedLabel, relationshipBands, relationshipGroups, rolePlural} from '../relationships.ts'
+import {bandOf, deathNotice, diedLabel, loveLine, relationshipBands, relationshipGroups, rolePlural} from '../relationships.ts'
 import {capitalize, personEmoji} from '../theme.ts'
 
 export function SubPageView({page}: {page: SubPage}) {
@@ -127,15 +127,14 @@ function PeoplePage({title}: {title: string}) {
 const sharedGroups = (groups: string[] = []) =>
   groups.map(g => g === 'class' ? 'In your class' : g === 'work' ? 'Works with you' : findClub(g.slice(5))?.name).filter(Boolean).join(' · ')
 
-const loveWords = {single: 'Single', dating: 'Dating', married: 'Married', divorced: 'Divorced', widowed: 'Widowed'}
-
 /** One person's sheet, like the player's profile; their life and the things to do with them are pages below it. */
 function PersonPage({personId}: {personId: string}) {
-  const {life: l} = useGame()
+  const {life: l, go} = useGame()
   const p = l.family.find(p => p.id === personId)
   if (!p) return <Gone title="Relationship" />
   const shared = sharedGroups(p.groups)
-  const partner = p.love.partner ? l.family.find(q => q.id === p.love.partner)?.name : undefined
+  const {words, partner} = loveLine(l, p)
+  const partnerId = partner?.personId
   const items: NavItem[] = [{emoji: '📜', title: 'Their life', detail: `What ${p.alive ? 'has happened' : 'happened'} in their years, newest first.`, page: {kind: 'their-life', personId}}]
   if (p.alive) items.push({emoji: '💬', title: 'Interactions', detail: 'Spend time, talk, help or ask.', page: {kind: 'person-actions', personId}})
   return (
@@ -151,7 +150,9 @@ function PersonPage({personId}: {personId: string}) {
         ['Looks', <Meter label="Looks" value={p.stats.looks} number />],
       ]} />
       <p className="profile-details hidden-stats">{hiddenStats.map(s => statWord(s, p.stats[s])).join(' · ')}</p>
-      <p className="profile-details">{loveWords[p.love.status]}{partner && p.love.status !== 'single' ? ` · ${partner}` : ''} · {wealthWord(p.wealth)}</p>
+      <p className="profile-details">
+        {words}{partner && <> {partnerId ? <button className="inline-link" onClick={() => go({kind: 'person', personId: partnerId})}>{partner.name}</button> : partner.name}</>} · {wealthWord(p.wealth)}
+      </p>
       {p.alive && p.confirmed && agendaLine(p) && <p className="profile-details">{agendaLine(p)}</p>}
       {!p.alive && <p className="notice"><span aria-hidden="true">🕊️</span> {deathNotice(l, p)}</p>}
       <NavSection title="Their story" items={items} />

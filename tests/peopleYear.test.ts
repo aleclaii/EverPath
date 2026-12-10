@@ -17,7 +17,8 @@ import {startJob, team} from '../src/sim/work.ts'
 import {advance, familyYear} from '../src/sim/year.ts'
 import {householdYear} from '../src/sim/growingUp.ts'
 import {migrate} from '../src/sim/migrate.ts'
-import {deathNotice, diedLabel} from '../src/ui/relationships.ts'
+import {deathNotice, diedLabel, loveLine} from '../src/ui/relationships.ts'
+import {acceptCandidate, meetCandidate} from '../src/sim/dating.ts'
 
 function withRandom<T>(value: number, run: () => T): T {
   const original = Math.random
@@ -347,4 +348,27 @@ test('an old save keeps when people died and a household in step', () => {
   assert.deepEqual(named(step.name).love, {status: 'married', partner: dad.name})
   assert.deepEqual(named(dad.name).love, {status: 'married', partner: step.name})
   assert.ok(named(step.name).children.includes(half.name) && named(dad.name).children.includes(half.name))
+})
+
+test('a person\'s page names their partner', () => {
+  const l = createLife('Sam Rivera', 'Female', 'United States', 'Portland')
+  l.age = 30
+  // The player's partner is with "you".
+  const date = meetCandidate(l, 'date')
+  acceptCandidate(l)
+  assert.deepEqual(loveLine(l, date), {words: 'Dating', partner: {name: 'you'}})
+  date.role = 'Spouse'
+  date.love = {status: 'married', partner: l.name}
+  assert.deepEqual(loveLine(l, date), {words: 'Married to', partner: {name: 'you'}})
+  // A partner in the family links to their page; anyone else is named.
+  const mother = l.family.find(p => p.role === 'Mother')!
+  const father = l.family.find(p => p.role === 'Father')!
+  assert.deepEqual(loveLine(l, mother), {words: 'Married to', partner: {name: father.name, personId: father.id}})
+  const friend = newcomer(l, 'Friend', 30)
+  friend.love = {status: 'dating', partner: 'Robin Vale'}
+  assert.deepEqual(loveLine(l, friend), {words: 'Dating', partner: {name: 'Robin Vale'}})
+  friend.love = {status: 'single'}
+  assert.deepEqual(loveLine(l, friend), {words: 'Single'})
+  friend.love = {status: 'widowed'}
+  assert.deepEqual(loveLine(l, friend), {words: 'Widowed'})
 })

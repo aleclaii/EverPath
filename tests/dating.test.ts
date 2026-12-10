@@ -151,17 +151,39 @@ test('meeting people lives on Relationships', () => {
 })
 
 test('candidates are single and close to the player\'s age, and never an adult for a minor', () => {
-  for (const age of [16, 17, 18, 19, 25, 40, 75]) {
+  for (const age of [14, 15, 16, 17, 18, 19, 25, 40, 75]) {
     for (let i = 0; i < 40; i++) {
       const l = adult(age)
       const p = meetCandidate(l, i % 2 ? 'date' : 'hookup')
       assert.equal(l.candidate?.person, p)
       assert.equal(p.love.status, 'single')
       assert.equal(p.love.partner, undefined)
-      assert.ok(Math.abs(p.age - age) <= 5, `${p.age} is within 5 years of ${age}`)
-      if (age < 18) assert.ok(p.age >= 16 && p.age <= 17, `a ${age}-year-old meets ${p.age}`)
-      else assert.ok(p.age >= 18, `a ${age}-year-old meets ${p.age}`)
+      // A minor meets someone their own age, so the pair never becomes an adult and a minor.
+      if (age < 18) assert.equal(p.age, age, `a ${age}-year-old meets ${p.age}`)
+      else assert.ok(p.age >= 18 && Math.abs(p.age - age) <= 5, `a ${age}-year-old meets ${p.age}`)
       assert.ok(p.name !== l.name && !l.family.some(f => f.name === p.name))
     }
   }
+})
+
+test('the school dance shows the person first', () => {
+  const l = adult(15)
+  const people = l.family.length
+  const dance = (life: Life) => available(life, 'Activities').find(a => a.id === 'dance')!.perform()
+  // A dance partner waits for an answer like any date, and is the player's age.
+  const text = withRandom(0, () => dance(l))
+  assert.equal(l.candidate?.kind, 'date')
+  const p = l.candidate!.person
+  assert.equal(p.age, 15)
+  assert.ok(text.includes(p.name))
+  assert.equal(l.family.length, people)
+  acceptCandidate(l)
+  assert.equal(partnerOf(l)?.id, p.id)
+
+  // Without that spark, the night ends as before and nobody waits.
+  const m = adult(15)
+  const before = m.family.length
+  assert.equal(withRandom(0.99, () => dance(m)), 'You danced with your friends until the lights came on.')
+  assert.equal(m.candidate, null)
+  assert.equal(m.family.length, before)
 })

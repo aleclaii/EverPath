@@ -14,10 +14,11 @@ const wording = {
 } as const
 
 /**
- * The person met on a date, with their sheet, or on a hookup, with only their name and looks. Either
- * answer ends on a result card; closing the popup without answering is a no.
+ * The person met on a date (or at a dance), with their sheet, or on a hookup, with only their name and
+ * looks. Either answer ends on a result card headed by the action they came from (`from`); closing the
+ * popup without answering is a no.
  */
-export function CandidateDialog({before}: {before?: Life}) {
+export function CandidateDialog({before, from}: {before?: Life; from?: {tag: string; title: string; emoji: string}}) {
   const {life: l, update, show} = useGame()
   const candidate = l.candidate
   if (!candidate) return null
@@ -27,7 +28,8 @@ export function CandidateDialog({before}: {before?: Life}) {
   const answer = (yes: boolean) => {
     let message = ''
     const next = update(life => { message = yes ? acceptCandidate(life) : passCandidate(life) })
-    show({tag: 'Meet people', emoji: words.emoji, title: words.action, lines: [{text: message}], changes: changes(before ?? l, next)}, true)
+    const heading = from ?? {tag: 'Meet people', title: words.action, emoji: words.emoji}
+    show({...heading, lines: [{text: message}], changes: changes(before ?? l, next)}, true)
   }
 
   return (
