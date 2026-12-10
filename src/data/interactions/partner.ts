@@ -46,7 +46,7 @@ export const partner: InteractionEntry[] = [
     run: talkBabies},
   {id: 'give-money', emoji: '💵', name: 'Give money', description: 'Help out with what you can spare.', group: 'Love life',
     roles: partnerRoles, playerAge: from(18), limit: 1, bond: 6, cost: l => Math.max(50, Math.round(l.money * 0.05)),
-    run: ({p, cost, l}) => `You gave ${givenOf(p)} ${formatMoney(l, cost)} to ease things. ${givenOf(p)} was grateful. Your bond is now ${p.bond}%.`},
+    run: ({p, cost, l}) => `You gave ${givenOf(p)} ${formatMoney(l, cost)} to ease things. ${givenOf(p)} was grateful.`},
   {id: 'snoop', emoji: '📱', name: 'Check their phone', description: 'Find out what they are keeping to themselves. It could go wrong.', group: 'Love life',
     roles: partnerRoles, playerAge: from(13), limit: 1, tone: 'warm', bond: 0, score: {smarts: 10, traits: {Curious: -8}},
     run: snoop},

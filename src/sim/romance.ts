@@ -33,6 +33,7 @@ export function offerTo(l: Life, p: Person, kind: Candidate['kind'], via: 'flirt
  */
 export function togetherSince(l: Life, p: Person): number | null {
   if (p.role === 'Spouse' && p.marriedAt !== undefined) return l.age - p.marriedAt
-  const start = p.timeline.find(e => e.text === 'Started dating you')
+  // The latest start counts: an ex who is won back starts the clock again. Both ages grow a year a year.
+  const start = [...p.timeline].reverse().find(e => e.text === 'Started dating you')
   return start ? p.age - start.age : null
 }

@@ -105,8 +105,11 @@ test('talking about children: a baby on a yes, a disagreement on a no', () => {
   assert.equal(yes.l.family.length, people + 1)
   assert.equal(yes.l.family.at(-1)!.role, 'Child')
   assert.equal(yes.l.money, 9800)
-  assert.ok(yes.l.stats.happiness > happiness)
-  assert.ok(yes.l.stats.stress > stress)
+  // Happiness 50 + 2 (the good mood) + 9, and stress 50 + 5, both below the diminishing-returns line.
+  assert.equal(happiness, 50)
+  assert.equal(stress, 50)
+  assert.equal(yes.l.stats.happiness, 61)
+  assert.equal(yes.l.stats.stress, 55)
 
   // Bond 10 gives 30 (low): no baby, their bond drops 6.
   const no = setup()
@@ -119,8 +122,9 @@ test('talking about children: a baby on a yes, a disagreement on a no', () => {
 
   // Bond 50 gives 50 (middle): not yet.
   const wait = setup()
+  const waitSize = wait.l.family.length
   press(wait.l, wait.p, 'baby')
-  assert.equal(wait.l.family.length, size)
+  assert.equal(wait.l.family.length, waitSize)
   assert.equal(wait.p.bond, 50)
 
   const poor = setup()
@@ -209,14 +213,23 @@ test('an ex can come back', () => {
   assert.ok(!find(taken.l, taken.p, 'win-back'))
 })
 
-test('clearing the air with an ex can end an old fight', () => {
-  // 50 + 10 (bond 100) + 10 (mood 100) + 0 stress ... pinned: bond 100, happiness 100, stress 0 gives 80 minus the fight's sting 0.
-  const {l, p} = setup('Former partner')
-  Object.assign(p, {bond: 100, memories: ['fought']})
-  p.stats.happiness = 100
-  l.stats.stress = 0
-  press(l, p, 'clear-air')
-  assert.ok(!p.memories!.includes('fought'))
+test('clearing the air with an ex eases stress and can end an old fight', () => {
+  // Bond 100, their mood 100 and the player's stress 0 give 50 + 10 + 10 + 10 = 80 (high); different personalities.
+  const high = setup('Former partner')
+  Object.assign(high.p, {bond: 100, memories: ['fought']})
+  high.p.stats.happiness = 100
+  high.l.stats.stress = 0
+  press(high.l, high.p, 'clear-air')
+  assert.deepEqual(high.p.memories, [])
+  assert.equal(high.l.stats.stress, 0)
+
+  // At 50 everywhere the score is 50 (middle): the fight is remembered, and stress 50 falls 3.
+  const mid = setup('Former partner')
+  mid.p.memories = ['fought']
+  // The fight stings: 50 - round(20 * 50 / 100) = 40, still middle.
+  press(mid.l, mid.p, 'clear-air')
+  assert.deepEqual(mid.p.memories, ['fought'])
+  assert.equal(mid.l.stats.stress, 47)
 })
 
 test('couples get their own names and a partner can be asked for money', () => {
@@ -231,17 +244,71 @@ test('couples get their own names and a partner can be asked for money', () => {
   assert.equal(find(l, friend, 'visit')!.name, 'Spend time together')
 })
 
-test('counseling works best when things are bad, and giving money costs 5%', () => {
+test('counseling works best when things are bad', () => {
+  // Bond 20: 50 - 15 * (20 - 50) / 50 = 59 (middle). strength 0.5 + 29 / 90, so round(12 * 0.8222) = 10.
   const {l, p} = setup()
   p.bond = 20
   press(l, p, 'counseling')
-  assert.ok(p.bond > 20)
+  assert.equal(p.bond, 30)
   assert.equal(l.money, 9850)
+  // A second press this year changes nothing and costs nothing.
+  assert.match(find(l, p, 'counseling')!.perform(), /won't make any more difference/)
+  assert.equal(l.money, 9850)
+  assert.equal(p.bond, 30)
+
+  // High band at random 0.999 (spread +20, the fight's sting -16): 50 + 9 + 10 + 10 - 16 + 20 = 83 high, so the fight is forgotten.
+  const high = setup()
+  Object.assign(high.p, {bond: 20, memories: ['fought']})
+  high.p.stats.happiness = 100
+  high.l.stats.stress = 0
+  press(high.l, high.p, 'counseling', 0.999)
+  assert.deepEqual(high.p.memories, [])
+  assert.equal(high.p.bond, 33) // score 83: strength 1 + 8 * 0.012, round(12 * 1.096) = 13
+})
+
+test('giving money costs 5% (at least 50) and warms the bond by 6', () => {
   const gift = setup()
   gift.p.bond = 40
-  press(gift.l, gift.p, 'give-money')
+  const text = press(gift.l, gift.p, 'give-money')
   assert.equal(gift.l.money, 9500)
-  assert.ok(gift.p.bond > 40)
+  assert.equal(gift.p.bond, 46)
+  assert.ok(!text.includes('bond is now'))
+  const poor = setup()
+  poor.l.money = 500
+  poor.p.bond = 40
+  press(poor.l, poor.p, 'give-money')
+  assert.equal(poor.l.money, 450)
+})
+
+test('small couple moments move mood, stress and money exactly', () => {
+  // Everything at 50 lands at 50 (middle). Movie night: -15, and happiness +2 (mood) +2.
+  const movie = setup()
+  press(movie.l, movie.p, 'movie-night')
+  assert.equal(movie.l.money, 9985)
+  assert.equal(movie.l.stats.happiness, 54)
+  // Long talk: stress 50 - 2, happiness +2.
+  const talk = setup()
+  press(talk.l, talk.p, 'long-talk')
+  assert.equal(talk.l.stats.stress, 48)
+  assert.equal(talk.l.stats.happiness, 52)
+  // Anniversary: -60, once a year.
+  const day = setup()
+  press(day.l, day.p, 'anniversary')
+  assert.equal(day.l.money, 9940)
+  assert.equal(day.l.stats.happiness, 56)
+  assert.match(find(day.l, day.p, 'anniversary')!.perform(), /won't make any more difference/)
+  assert.equal(day.l.money, 9940)
+  assert.equal(day.l.stats.happiness, 56)
+})
+
+test('a partner won back this year has not been together a year', () => {
+  const {l, p} = setup('Former partner')
+  addTimeline(p, {age: 25, emoji: '💞', text: 'Started dating you'})
+  p.bond = 100
+  press(l, p, 'win-back')
+  assert.equal(p.role, 'Partner')
+  assert.equal(togetherSince(l, p), 0)
+  assert.ok(!find(l, p, 'anniversary'))
 })
 
 test('a partner who is also a coworker has one page with no repeats', () => {
