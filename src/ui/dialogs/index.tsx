@@ -1,6 +1,7 @@
 import {Fragment} from 'react'
 import {dialogKey, type Dialog} from '../../app/navigation.ts'
 import {ActionDialog} from './ActionDialog.tsx'
+import {CandidateDialog} from './CandidateDialog.tsx'
 import {DecisionDialog} from './DecisionDialog.tsx'
 import {HelpDialog, JournalDialog, MenuDialog, ProfileDialog} from './InfoDialogs.tsx'
 import {LivesDialog} from './LivesDialog.tsx'
@@ -28,6 +29,7 @@ function render(d: Dialog) {
     case 'tone': return <ToneDialog />
     case 'action': return <ActionDialog actionId={d.actionId} />
     case 'interaction': return <ActionDialog actionId={d.actionId} personId={d.personId} />
+    case 'candidate': return <CandidateDialog before={d.before} />
     case 'result': return <ResultCard outcome={d.outcome} toJournal={d.toJournal} />
   }
 }

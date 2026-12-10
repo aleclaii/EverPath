@@ -50,7 +50,7 @@ const labelEmoji: Record<string, string> = {
   'Your class': '🏫', 'Your team': '👥', 'Job board': '📋', Marketplace: '🏪', 'Move abroad': '🌍', Pets: '🐾', Remembered: '🕊️',
   'Game menu': '🧭', 'How to play': '❓', 'Character profile': '🪪', 'Your complete journal': '📖', 'Saved lives': '📂',
   'Story tone': '🎲', 'Family tree': '🌳', 'Start a new life': '🌱', 'New life': '🌱', 'A life remembered': '🕯️',
-  'Clubs and teams': '🏅', 'Choose a life goal': '🎯',
+  'Clubs and teams': '🏅', 'Choose a life goal': '🎯', 'Your date': '🌹', 'A night out': '🔥',
   // Action groups
   Leisure: '🎲', Creative: '🎨', Wellbeing: '🧘', Learning: '📚', 'Meet people': '👋', 'Social life': '🎉', 'Growing up': '🌱',
   Community: '🤝', 'Home life': '🏠', Licenses: '🪪', Relocation: '✈️', 'Life goal': '🎯', Legal: '⚖️', 'Earn money': '💵',
@@ -70,7 +70,7 @@ const labelEmoji: Record<string, string> = {
   Relationship: '💞', Health: '❤️', Bond: '💗', Status: '🏡', Smarts: '🧠', 'Stores open to you': '🏪', 'You live in': '📍',
   Wages: '💵', Costs: '🧾', 'Family background': '🏠', All: '✨', 'Years lived': '⌛', 'Final net worth': '💎',
   'Journal entries': '📖', Cost: '💵', 'Effect this year': '🔁', Energy: '⚡', Changes: '📊', 'After-tax income': '💵',
-  'Expenses and repayments': '🧾', 'Retirement savings': '🐷', Damage: '💥',
+  'Expenses and repayments': '🧾', 'Retirement savings': '🐷', Damage: '💥', Happiness: '😊', Looks: '✨', Means: '👛',
   // School subjects and skills
   Reading: '📖', English: '✏️', Math: '➗', Science: '🔬', History: '🏛️', Languages: '🗣️', Art: '🎨', Music: '🎵',
   'Physical education': '⚽', Ancestors: '👴', 'Parents & extended family': '👪', 'Your generation': '🧑',

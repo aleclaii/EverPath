@@ -27,6 +27,8 @@ export function App() {
     // Another life's pages may name people this life doesn't have.
     setHistoryLife(life.id)
     setHistory([{page: 'Life overview', scroll: 0}])
+    // A date or hookup still waiting for an answer (after a reload) comes back up.
+    if (life.candidate) setDialog({kind: 'candidate'})
   }
   const {page, scroll} = history.at(-1)!
   const scroller = () => document.querySelector('.play-area')

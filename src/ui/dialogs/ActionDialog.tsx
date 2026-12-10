@@ -16,7 +16,7 @@ function previewText(effects: Effects) {
 
 /** Details and confirmation for one action, or for an interaction with a person when `personId` is set. */
 export function ActionDialog({actionId, personId}: {actionId: string; personId?: string}) {
-  const {life: l, update, show} = useGame()
+  const {life: l, update, show, open} = useGame()
   const resolve = (life: Life) => personId ? findInteraction(life, personId, actionId) : findAction(life, actionId)
   const action = resolve(l)
   if (!action) return null
@@ -28,6 +28,8 @@ export function ActionDialog({actionId, personId}: {actionId: string; personId?:
     const next = update(life => { message = resolve(life)?.perform() ?? '' })
     // A physical fight leaves its damage for the card; anything else leaves none.
     const damage = takeDamage() ?? undefined
+    // A date or hookup shows the person first; their popup ends on the result card.
+    if (next.candidate && next.candidate.person.id !== l.candidate?.person.id) return open({kind: 'candidate', before: l})
     show({tag: action.group, emoji: actionEmoji(action), title: action.name, lines: [{text: message}], changes: changes(l, next), damage}, true)
   }
 

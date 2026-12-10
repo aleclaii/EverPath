@@ -1,4 +1,5 @@
 import {remember} from '../cast.ts'
+import {cheatOn, meetCandidate} from '../dating.ts'
 import {applyEffects, transfer} from '../effects.ts'
 import {asParent, kin, partnerOf, partnerRoles, newcomer} from '../people.ts'
 import {formatMoney, isAdult} from '../queries.ts'
@@ -24,14 +25,14 @@ export const relationshipActions: ActionSource = l => {
       return `You met ${friend.name} and started a friendship.`
     },
   }))
+  // A date or a hookup shows the person first (sim/dating.ts); the player answers in a popup.
   if (l.age >= 16 && !partner) out.push(meetPeople({
     id: 'date', emoji: '🌹', name: 'Go on a date', description: 'Meet someone and see how you get along.', icon: 'heart',
-    run: () => {
-      const date = newcomer(l, 'Partner', l.age)
-      l.family.push(date)
-      applyEffects(l, {happiness: 4})
-      return `You and ${date.name} decided to keep seeing each other.`
-    },
+    run: () => `You went on a date with ${meetCandidate(l, 'date').name}.`,
+  }))
+  if (isAdult(l)) out.push(meetPeople({
+    id: 'hookup', emoji: '🔥', name: 'Find a hookup', description: 'A night with someone new. All you’ll know is their looks.', icon: 'heart',
+    run: () => `${meetCandidate(l, 'hookup').name} caught your eye on a night out.`,
   }))
   if (isAdult(l)) out.push(meetPeople({
     id: 'adopt', emoji: '👶', name: 'Adopt a child', description: 'Welcome a child into your family.', icon: 'sprout', cost: 1200, limit: 1,
@@ -187,13 +188,7 @@ function interactionList(l: Life, p: Person): Interaction[] {
     })
     if (isAdult(l)) list.push({
       id: 'affair', emoji: '🤫', name: 'Have an affair', description: 'A thrill now, and an even chance that it comes out.', bond: 0,
-      run: () => {
-        applyEffects(l, {happiness: 8, karma: -4})
-        if (!chance(0.5)) return `You kept your affair secret from ${p.name}. For now.`
-        p.bond = clamp(p.bond - 35)
-        applyEffects(l, {karma: -4, stress: 8})
-        return `${p.name} found out about your affair. Your bond is now ${p.bond}%.`
-      },
+      run: () => cheatOn(l, p) ? `${p.name} found out about your affair. Your bond is now ${p.bond}%.` : `You kept your affair secret from ${p.name}. For now.`,
     })
   }
   if (l.age >= 13) list.push({

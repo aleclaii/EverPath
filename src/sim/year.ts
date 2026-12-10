@@ -260,6 +260,8 @@ export function advance(l: Life) {
   nextMoment(l)
   if (l.pending || l.moments.length) return false
   l.momentPerson = null
+  // A date or hookup left unanswered goes its own way.
+  l.candidate = null
   l.age++
   l.thisYear = []
   worldYear(l)

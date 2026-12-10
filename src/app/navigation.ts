@@ -34,7 +34,9 @@ export type Dialog =
   | {kind: 'new' | 'profile' | 'journal' | 'lives' | 'tree' | 'summary' | 'menu' | 'help' | 'clubs' | 'goals' | 'tone'}
   | {kind: 'action'; actionId: string}
   | {kind: 'interaction'; personId: string; actionId: string}
+  /** The person met on a date or hookup (Life.candidate), to say yes or no. `before` is the life before the action, for the result card. */
+  | {kind: 'candidate'; before?: Life}
   /** `toJournal`: closing the card goes to the journal, where Back returns to this page. */
   | {kind: 'result'; outcome: Outcome; toJournal?: boolean}
 
-export const dialogKey = (d: Dialog) => d.kind === 'decision' ? d.kind : Object.values(d).map(v => typeof v === 'object' ? JSON.stringify(v) : v).join(':')
+export const dialogKey = (d: Dialog) => d.kind === 'decision' || d.kind === 'candidate' ? d.kind : Object.values(d).map(v => typeof v === 'object' ? JSON.stringify(v) : v).join(':')

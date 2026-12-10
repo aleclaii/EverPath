@@ -963,6 +963,11 @@ dd {
   margin: 0;
 }
 
+/* A date's or hookup's two answers share the row. */
+.candidate-choices .btn {
+  flex: 1;
+}
+
 .help {
   display: grid;
   gap: 10px;

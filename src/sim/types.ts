@@ -282,6 +282,8 @@ export interface Life {
   moments: Moment[]
   /** Who the waiting moment is about, while it waits; null otherwise. */
   momentPerson: string | null
+  /** Someone met on a date or a hookup, waiting for the player's answer (sim/dating.ts); null otherwise. Not in `family` until dated. */
+  candidate: Candidate | null
   followups: string[]
   seen: string[]
   achievements: string[]
@@ -289,6 +291,8 @@ export interface Life {
 
 /** A story about one person, queued for the player: the story id and the person's id. */
 export interface Moment {story: string; person: string}
+
+export interface Candidate {kind: 'date' | 'hookup'; person: Person}
 
 export type License = 'car' | 'motorcycle' | 'boat' | 'pilot'
 

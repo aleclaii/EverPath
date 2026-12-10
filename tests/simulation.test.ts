@@ -3,6 +3,7 @@ import test from 'node:test'
 import {countries} from '../src/data/countries.ts'
 import {available, findAction, interactions} from '../src/sim/actions/index.ts'
 import {discover} from '../src/sim/achievements.ts'
+import {acceptCandidate} from '../src/sim/dating.ts'
 import {continueLife, createLife, starter} from '../src/sim/life.ts'
 import {isMoment} from '../src/sim/moments.ts'
 import {person} from '../src/sim/people.ts'
@@ -169,12 +170,13 @@ test('financial settlement accounts for annual taxes, expenses, debt and assets'
 test('relationship choices, death, grandchild lineage, treatment, and achievements', () => {
   const l = createLife()
   Object.assign(l, {age: 27, money: 6000})
-  act(l, 'Activities', 'date')
+  act(l, 'Relationships', 'date')
+  acceptCandidate(l)
   const partner = l.family.find(p => p.role === 'Partner')!
   partner.bond = 85
   interactions(l, partner).find(a => a.id === 'marry')!.perform()
   assert.equal(partner.role, 'Spouse')
-  act(l, 'Activities', 'baby')
+  act(l, 'Relationships', 'baby')
   assert.ok(l.achievements.includes('parent'))
 
   const kid = l.family.find(p => p.role === 'Child')!

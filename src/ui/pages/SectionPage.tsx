@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useState, type ReactNode} from 'react'
 import {useGame} from '../../app/GameContext.tsx'
 import type {Section} from '../../app/navigation.ts'
 import {available} from '../../sim/actions/index.ts'
@@ -40,9 +40,18 @@ function ActionsPage({section}: {section: Section}) {
   // Locked actions open their card, which says why, instead of the page or picker they lead to.
   const choose = (a: Action) => a.reason ? open({kind: 'action', actionId: a.id})
     : a.opens === 'market' || a.opens === 'world' ? go({kind: a.opens}) : open(a.opens ? {kind: a.opens} : {kind: 'action', actionId: a.id})
+  const actionGroups = !l.alive
+    ? <p className="notice"><span aria-hidden="true">🕊️</span> This life is complete. Open the life summary to read your legacy.</p>
+    : shown.map(group => (
+      <section className="action-section" key={group}>
+        <h2><Label text={group} /></h2>
+        <ActionList items={actions.filter(a => a.group === group).sort((a, b) => Number(!!a.reason) - Number(!!b.reason))} choose={choose} />
+      </section>
+    ))
+  // Relationships puts the ways of meeting people above the people themselves.
+  if (section === 'Relationships') return <RelationshipsSummary meet={actionGroups} />
   return (
     <>
-      {section === 'Relationships' && <RelationshipsSummary />}
       {section === 'Career' && <CareerSummary />}
       {section === 'Assets' && <AssetsSummary />}
       {section === 'Activities' && (
@@ -58,14 +67,7 @@ function ActionsPage({section}: {section: Section}) {
           </div>
         </>
       )}
-      {!l.alive
-        ? <p className="notice"><span aria-hidden="true">🕊️</span> This life is complete. Open the life summary to read your legacy.</p>
-        : shown.map(group => (
-          <section className="action-section" key={group}>
-            <h2><Label text={group} /></h2>
-            <ActionList items={actions.filter(a => a.group === group).sort((a, b) => Number(!!a.reason) - Number(!!b.reason))} choose={choose} />
-          </section>
-        ))}
+      {actionGroups}
       {section === 'Career' && l.age < 5 && <p className="notice"><span aria-hidden="true">🏫</span> Elementary school starts at age 5.</p>}
       {section === 'Career' && <NavSection title="Your workplace" items={teamItems(l)} />}
       {section === 'Career' && <NavSection title="Find a job" items={jobBoardItems(l)} />}
@@ -76,8 +78,8 @@ function ActionsPage({section}: {section: Section}) {
   )
 }
 
-/** People grouped behind buttons, in bands: family (with pets), love, friends, work, and those who have died. */
-function RelationshipsSummary() {
+/** Ways to meet people (`meet`), then people grouped behind buttons, in bands: family (with pets), love, friends, work, and those who have died. */
+function RelationshipsSummary({meet}: {meet: ReactNode}) {
   const {life: l, open} = useGame()
   const living = l.family.filter(p => p.alive)
   const pets = l.pets.filter(p => p.alive)
@@ -97,6 +99,7 @@ function RelationshipsSummary() {
         ['Pets', pets.length],
         ['Generation', l.generation],
       ]} />
+      {meet}
       <div className="section-heading">
         <h2><Label emoji="💞" text={`${givenOf(l)}’s relationships`} /></h2>
         <button className="text-link" onClick={() => open({kind: 'tree'})}><span aria-hidden="true">🌳</span> Family tree</button>
@@ -104,7 +107,6 @@ function RelationshipsSummary() {
       <NavSection title="Family" items={family} />
       {relationshipBands.slice(1).map(band => <NavSection key={band} title={band} items={bandItems(band)} />)}
       <NavSection title="In memory" items={memory} />
-      <p className="notice"><span aria-hidden="true">👋</span> Meet new people, date and grow your family from Activities.</p>
     </>
   )
 }

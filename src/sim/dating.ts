@@ -1,0 +1,81 @@
+// Dates and hookups. The player meets someone and sees them first (a date shows their sheet, a
+// hookup only their looks), then says yes or no. Until then they wait in `Life.candidate`, outside
+// `family`: only a date the player says yes to joins their life. Age-up clears an unanswered one.
+import {applyEffects, log} from './effects.ts'
+import {checkGoal} from './goals.ts'
+import {newcomer, partnerOf} from './people.ts'
+import {chance, clamp, roll} from './random.ts'
+import {addTimeline} from './sheet.ts'
+import type {Candidate, Life, Person} from './types.ts'
+
+/** How old someone the player meets can be: within five years of them, an adult for an adult, 16 or 17 for a minor. */
+export function candidateAges(age: number): [number, number] {
+  return age < 18 ? [16, 17] : [Math.max(18, age - 5), age + 5]
+}
+
+/**
+ * Someone new to date or hook up with: a stranger with a full sheet and hidden agenda, single and
+ * close to the player's age. They wait in `l.candidate` for the player's answer.
+ */
+export function meetCandidate(l: Life, kind: Candidate['kind']): Person {
+  const [youngest, oldest] = candidateAges(l.age)
+  // A stranger for now; saying yes to a date makes them a partner.
+  const p = newcomer(l, 'Friend', roll(youngest, oldest))
+  p.love = {status: 'single'}
+  l.candidate = {kind, person: p}
+  return p
+}
+
+/** An affair: a thrill now, and an even chance that the partner finds out. True when they do. */
+export function cheatOn(l: Life, partner: Person) {
+  applyEffects(l, {happiness: 8, karma: -4})
+  if (!chance(0.5)) return false
+  partner.bond = clamp(partner.bond - 35)
+  applyEffects(l, {karma: -4, stress: 8})
+  return true
+}
+
+/**
+ * Yes to the waiting candidate. A date becomes the player's partner. A hookup lifts the mood and
+ * eases stress, and leaves no one behind; with a partner at home it is an affair instead.
+ */
+export function acceptCandidate(l: Life): string {
+  const c = l.candidate
+  if (!c) return ''
+  l.candidate = null
+  const p = c.person
+  if (c.kind === 'date') {
+    p.role = 'Partner'
+    p.love = {status: 'dating', partner: l.name}
+    addTimeline(p, {age: p.age, emoji: '💞', text: 'Started dating you'})
+    l.family.push(p)
+    applyEffects(l, {happiness: 4})
+    checkGoal(l)
+    return tellAnswer(l, 'A second date', `You and ${p.name} decided to keep seeing each other.`)
+  }
+  const partner = partnerOf(l)
+  if (!partner) {
+    applyEffects(l, {happiness: 6, stress: -4})
+    return tellAnswer(l, 'A night out', `You spent the night with ${p.name}. No strings attached.`)
+  }
+  return cheatOn(l, partner)
+    ? tellAnswer(l, 'An affair came out', `You spent the night with ${p.name}, and ${partner.name} found out. Your bond is now ${partner.bond}%.`)
+    : tellAnswer(l, 'A secret night', `You spent the night with ${p.name} and kept it from ${partner.name}. For now.`)
+}
+
+/** No to the waiting candidate: they go their own way and leave no trace. */
+export function passCandidate(l: Life): string {
+  const c = l.candidate
+  if (!c) return ''
+  l.candidate = null
+  const p = c.person
+  return c.kind === 'date'
+    ? tellAnswer(l, 'No second date', `You and ${p.name} went your separate ways after one date.`)
+    : tellAnswer(l, 'Not tonight', `You said goodnight to ${p.name} and went home alone.`)
+}
+
+/** The answer goes in the journal after the meeting itself. */
+function tellAnswer(l: Life, title: string, text: string) {
+  log(l, 'Relationships', title, text)
+  return text
+}

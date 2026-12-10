@@ -243,7 +243,7 @@ test('each childhood stage has its own activities, and some stay available after
 test('action ids are unique at every age, and new activities pay and move grades', () => {
   for (let age = 0; age <= 18; age++) {
     const l = grownTo(age)
-    const ids = ['Activities', 'Career', 'Assets'].flatMap(section => available(l, section).map(a => a.id))
+    const ids = ['Activities', 'Career', 'Relationships', 'Assets'].flatMap(section => available(l, section).map(a => a.id))
     assert.equal(new Set(ids).size, ids.length, `duplicate action id at age ${age}`)
   }
   const kid = grownTo(10)

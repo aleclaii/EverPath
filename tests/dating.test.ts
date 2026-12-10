@@ -1,0 +1,167 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {available} from '../src/sim/actions/index.ts'
+import {acceptCandidate, meetCandidate, passCandidate} from '../src/sim/dating.ts'
+import {createLife} from '../src/sim/life.ts'
+import {migrate} from '../src/sim/migrate.ts'
+import {newcomer, partnerOf} from '../src/sim/people.ts'
+import type {Life, Save} from '../src/sim/types.ts'
+import {validSave} from '../src/sim/validation.ts'
+import {advance} from '../src/sim/year.ts'
+
+function withRandom<T>(value: number, run: () => T): T {
+  const original = Math.random
+  Math.random = () => value
+  try {
+    return run()
+  } finally {
+    Math.random = original
+  }
+}
+
+/** A single adult with the stats that shape stat changes pinned. */
+function adult(age = 30) {
+  const l = createLife('Sam Rivera', 'Female', 'United States', 'Portland')
+  Object.assign(l, {age, trait: 'Curious', money: 5000})
+  Object.assign(l.stats, {happiness: 50, health: 80, stress: 30, karma: 50, discipline: 50})
+  return l
+}
+
+const relationshipAction = (l: Life, id: string) => available(l, 'Relationships').find(a => a.id === id)
+
+function perform(l: Life, id: string) {
+  const action = relationshipAction(l, id)
+  assert.ok(action, `${id} is on Relationships`)
+  return action.perform()
+}
+
+test('a date shows the person first', () => {
+  const l = adult()
+  const people = l.family.length
+  perform(l, 'date')
+  assert.equal(l.candidate?.kind, 'date')
+  assert.equal(l.family.length, people)
+  const date = l.candidate!.person
+  // A full person with their own sheet and hidden agenda, free to date.
+  assert.equal(date.love.status, 'single')
+  assert.ok(date.agenda)
+  assert.ok(date.occupation)
+  // The use is spent when they meet.
+  assert.equal(relationshipAction(l, 'date')!.remaining, 2)
+
+  const said = acceptCandidate(l)
+  assert.equal(l.candidate, null)
+  const partner = partnerOf(l)
+  assert.equal(partner?.id, date.id)
+  assert.equal(partner!.role, 'Partner')
+  assert.deepEqual(partner!.love, {status: 'dating', partner: l.name})
+  assert.ok(said.includes(date.name))
+  assert.equal(l.family.length, people + 1)
+
+  const m = adult()
+  const before = m.family.length
+  perform(m, 'date')
+  const passed = m.candidate!.person
+  passCandidate(m)
+  assert.equal(m.candidate, null)
+  assert.equal(m.family.length, before)
+  assert.ok(!m.family.some(p => p.id === passed.id || p.name === passed.name))
+  assert.equal(relationshipAction(m, 'date')!.remaining, 2)
+})
+
+test('a hookup isn\'t a relationship', () => {
+  const l = adult()
+  const people = l.family.length
+  perform(l, 'hookup')
+  assert.equal(l.candidate?.kind, 'hookup')
+  const happiness = l.stats.happiness
+  acceptCandidate(l)
+  assert.equal(l.candidate, null)
+  assert.equal(l.family.length, people)
+  assert.equal(l.stats.happiness, happiness + 6)
+  assert.equal(partnerOf(l), undefined)
+
+  // With a partner it counts as an affair, which can come out.
+  const m = adult()
+  const partner = newcomer(m, 'Partner', 31)
+  partner.bond = 80
+  m.family.push(partner)
+  const count = m.family.length
+  perform(m, 'hookup')
+  const fling = m.candidate!.person
+  withRandom(0, () => acceptCandidate(m))
+  assert.equal(partner.bond, 45)
+  assert.equal(m.family.length, count)
+  assert.ok(!m.family.some(p => p.id === fling.id))
+  assert.equal(partnerOf(m), partner)
+
+  // Saying no leaves everything as it was.
+  const n = adult()
+  perform(n, 'hookup')
+  const mood = n.stats.happiness
+  passCandidate(n)
+  assert.equal(n.candidate, null)
+  assert.equal(n.stats.happiness, mood)
+  assert.equal(relationshipAction(n, 'hookup')!.remaining, 2)
+})
+
+test('a candidate survives a reload and clears at age-up', () => {
+  const l = adult()
+  perform(l, 'date')
+  const candidate = l.candidate!
+  const save: Save = {version: 12, active: l.id, lives: [l], earned: ['birth']}
+  const loaded = migrate(JSON.parse(JSON.stringify(save))) as Save
+  assert.ok(validSave(loaded))
+  assert.deepEqual(loaded.lives[0].candidate, candidate)
+  assert.equal(validSave({...save, lives: [{...l, candidate: {kind: 'fling', person: candidate.person}}]} as unknown), false)
+  assert.equal(validSave({...save, lives: [{...l, candidate: {kind: 'date', person: {name: 'Nobody'}}}]} as unknown), false)
+
+  const back = loaded.lives[0]
+  assert.equal(advance(back), true)
+  assert.equal(back.candidate, null)
+  assert.equal(partnerOf(back), undefined)
+  assert.ok(!back.family.some(p => p.id === candidate.person.id))
+
+  // Saves from before dates had a waiting candidate upgrade with none.
+  const old = createLife('Ana Ruiz', 'Female', 'United States', 'Austin')
+  const {candidate: _c, moments: _m, momentPerson: _p, charge: _ch, ...rest} = old as Life & Record<string, unknown>
+  const upgraded = migrate({version: 11, active: old.id, earned: ['birth'], lives: [{...rest, trial: false}]}) as Save
+  assert.ok(validSave(upgraded))
+  assert.equal(upgraded.lives[0].candidate, null)
+})
+
+test('meeting people lives on Relationships', () => {
+  const l = adult()
+  const ids = (section: string) => available(l, section).map(a => a.id)
+  for (const id of ['meet', 'date', 'hookup', 'adopt']) assert.ok(ids('Relationships').includes(id), `${id} is on Relationships`)
+  for (const id of ['meet', 'date', 'hookup', 'adopt', 'baby']) assert.ok(!ids('Activities').includes(id), `${id} is not in Activities`)
+  assert.ok(available(l, 'Relationships').filter(a => ['meet', 'date', 'hookup'].includes(a.id)).every(a => a.group === 'Meet people'))
+
+  // Dates from 16 while single; hookups from 18, single or not.
+  l.age = 17
+  assert.ok(ids('Relationships').includes('date'))
+  assert.ok(!ids('Relationships').includes('hookup'))
+  l.age = 15
+  assert.ok(!ids('Relationships').includes('date'))
+  l.age = 30
+  l.family.push(newcomer(l, 'Partner', 30))
+  assert.ok(!ids('Relationships').includes('date'))
+  assert.ok(ids('Relationships').includes('hookup'))
+  assert.ok(ids('Relationships').includes('baby'))
+})
+
+test('candidates are single and close to the player\'s age, and never an adult for a minor', () => {
+  for (const age of [16, 17, 18, 19, 25, 40, 75]) {
+    for (let i = 0; i < 40; i++) {
+      const l = adult(age)
+      const p = meetCandidate(l, i % 2 ? 'date' : 'hookup')
+      assert.equal(l.candidate?.person, p)
+      assert.equal(p.love.status, 'single')
+      assert.equal(p.love.partner, undefined)
+      assert.ok(Math.abs(p.age - age) <= 5, `${p.age} is within 5 years of ${age}`)
+      if (age < 18) assert.ok(p.age >= 16 && p.age <= 17, `a ${age}-year-old meets ${p.age}`)
+      else assert.ok(p.age >= 18, `a ${age}-year-old meets ${p.age}`)
+      assert.ok(p.name !== l.name && !l.family.some(f => f.name === p.name))
+    }
+  }
+})
