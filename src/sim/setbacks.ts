@@ -5,6 +5,7 @@ import {chance, roll} from './random.ts'
 import {knobs} from './tone.ts'
 import type {Life} from './types.ts'
 import {remember} from './cast.ts'
+import {giveCareer} from './sheet.ts'
 import {boss, leaveJob, letGo, pointsNeeded, talentNeeded, team} from './work.ts'
 
 /** Whether a recession is on. */
@@ -53,7 +54,7 @@ export function passOver(l: Life) {
   const winner = [...team(l)].sort((a, b) => a.bond - b.bond)[0]
   job.points = Math.round(pointsNeeded(job) * 0.6)
   remember(winner, 'rival')
-  winner.occupation = findTrack(job.track).ranks[job.level + 1]
+  giveCareer(winner, job.track, job.level + 1)
   log(l, 'Career', 'Passed over', `${boss(l)?.name ?? 'Management'} gave the promotion to ${winner.name} instead of you. Getting on better with your boss would help next time.`)
   raiseTension(l, 20)
 }

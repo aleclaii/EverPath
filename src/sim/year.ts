@@ -7,7 +7,8 @@ import {checkGoal} from './goals.ts'
 import {applyEffects, log, transfer} from './effects.ts'
 import {firstsYear, householdYear, partTimePay, petsYear, popularityYear} from './growingUp.ts'
 import {person, takenNames} from './people.ts'
-import {occupationOf} from './sheet.ts'
+import {addTimeline} from './sheet.ts'
+import {babyChance, personYear, reportNews, type News} from './peopleYear.ts'
 import {chance, clamp, pick, roll} from './random.ts'
 import {currentTrack, formatMoney, hasHome, isStudent, jobTitle, salary} from './queries.ts'
 import {freeHours} from './schedule.ts'
@@ -18,7 +19,7 @@ import {worldCost, worldYear} from './world.ts'
 import {generateStory} from './generate.ts'
 import {economyYear, inDownturn, passOver, reviewYear} from './setbacks.ts'
 import {knobs} from './tone.ts'
-import type {Business, Life} from './types.ts'
+import type {Business, Life, Person, Role} from './types.ts'
 import {boss, checkDeadline, fameNeeded, keepBossAhead, officeYear, pointsNeeded, talentNeeded, team, workEvent} from './work.ts'
 
 /**
@@ -179,38 +180,50 @@ export function careerYear(l: Life) {
   }
 }
 
-/** Relatives age, drift in health and bond, may pass away, and adult children may have babies. */
+/** Who the player is closest to: their death ends a stretch of calm (release). */
+const closeFamily: Role[] = ['Mother', 'Father', 'Parent', 'Spouse', 'Partner', 'Child', 'Sibling']
+
+/**
+ * Everyone in the player's life ages, drifts in bond and lives a year of their own (peopleYear.ts).
+ * Older people may pass away (parents and grandparents may leave an inheritance), an adult child may
+ * have a baby, and the biggest news reaches the journal (at most three stories).
+ */
 export function familyYear(l: Life) {
-  let newbornParent: string | undefined
+  const news: News[] = []
+  const bequests: Person[] = []
+  let newbornParent: Person | undefined
   for (const p of l.family) {
     if (!p.alive) continue
     p.age++
-    if (p.age === 18 && p.status === 'child') p.status = 'looking'
-    if (p.age === 66) Object.assign(p, {status: 'retired', career: null, studying: ''})
-    if (p.age === 18 || p.age === 66) p.occupation = occupationOf(p)
-    p.stats.health = clamp(p.stats.health + (p.age > 60 ? -roll(0, 3) : roll(-1, 1)))
     p.bond = clamp(p.bond + roll(-2, 1))
 
-    // Poor health makes an older relative likelier to pass away.
+    // Poor health makes an older person likelier to pass away.
     if (p.age >= 105 || (p.age > 60 && chance(Math.max(0, p.age - 68) * 0.0017 + (100 - p.stats.health) * 0.0004))) {
       p.alive = false
-      log(l, 'Family', 'Remembering ' + p.name, `${p.name} passed away at age ${p.age}.`)
-      if (['Mother', 'Father', 'Parent', 'Spouse', 'Partner', 'Child', 'Sibling'].includes(p.role)) release(l)
-      if (['Mother', 'Father', 'Grandparent'].includes(p.role) && p.bond >= 50) {
-        const amount = roll(800, 5500)
-        transfer(l, amount, 'Family inheritance')
-        log(l, 'Finances', 'A family inheritance', `${p.name} left you ${formatMoney(l, amount)}.`)
-      }
-    } else if (p.role === 'Child' && p.age >= 25 && p.age <= 41 && chance(0.055)) {
-      newbornParent = p.id
+      addTimeline(p, {age: p.age, emoji: '🕊️', text: 'Passed away', milestone: true})
+      news.push({person: p, emoji: '🕊️', title: 'Remembering ' + p.name, text: `${p.name} passed away at age ${p.age}.`, weight: 4})
+      if (closeFamily.includes(p.role)) release(l)
+      if (['Mother', 'Father', 'Grandparent'].includes(p.role) && p.bond >= 50) bequests.push(p)
+      continue
     }
+    personYear(l, p, news)
+    if (p.role === 'Child' && !newbornParent && chance(babyChance(p))) newbornParent = p
   }
   if (newbornParent) {
-    const child = l.family.find(p => p.id === newbornParent)!
-    const baby = person('Grandchild', 0, child.naming ?? l.naming, {parents: [child], taken: takenNames(l)})
-    baby.parentId = newbornParent
+    const parent = newbornParent
+    const baby = person('Grandchild', 0, parent.naming ?? l.naming, {parents: [parent], taken: takenNames(l), parentTracks: parent.career ? [parent.career.track] : []})
+    baby.parentId = parent.id
     l.family.push(baby)
-    log(l, 'Family', 'A new grandchild', `${baby.name} joined the family.`)
+    parent.children.push(baby.name)
+    parent.news = l.birthYear + l.age
+    addTimeline(parent, {age: parent.age, emoji: '👶', text: `Welcomed a baby, ${baby.name}`, milestone: true})
+    news.push({person: parent, emoji: '👶', title: 'A new grandchild', text: `${parent.name} had a baby. ${baby.name} joined the family.`, weight: 3})
+  }
+  reportNews(l, news)
+  for (const p of bequests) {
+    const amount = roll(800, 5500)
+    transfer(l, amount, 'Family inheritance')
+    log(l, 'Finances', 'A family inheritance', `${p.name} left you ${formatMoney(l, amount)}.`)
   }
 }
 

@@ -1,6 +1,6 @@
 import {countryNames} from '../data/countries.ts'
 import {aims, findAim, findMotive, motives, type Aim, type AimFamily} from '../data/agendas/index.ts'
-import {chance, pick, roll} from './random.ts'
+import {chance, pick, roll, weighted} from './random.ts'
 import {givenOf, type Parent} from './naming.ts'
 import {addTimeline, pronouns} from './sheet.ts'
 import type {Agenda, Life, Person} from './types.ts'
@@ -21,16 +21,6 @@ const traitLean: Record<string, AimFamily[]> = {
 const parentPull = 8
 const interestPull = 5
 const traitPull = 2
-
-function weighted<T>(items: T[], weight: (item: T) => number): T {
-  const weights = items.map(i => Math.max(0, weight(i)))
-  let at = Math.random() * weights.reduce((a, b) => a + b, 0)
-  for (let i = 0; i < items.length; i++) {
-    at -= weights[i]
-    if (at < 0) return items[i]
-  }
-  return items[items.length - 1]
-}
 
 function pull(p: Person, aim: Aim, parentTracks: string[]) {
   let w = aim.weight(p)

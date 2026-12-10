@@ -7,6 +7,7 @@ import {findField, findKit, sharedWords, type FieldPool, type ProjectKit, type W
 import {applyEffects} from './effects.ts'
 import {remember} from './cast.ts'
 import {giveCareer} from './sheet.ts'
+import {aimOf} from './agenda.ts'
 import {findNaming} from '../data/naming/index.ts'
 import {lightEffect} from '../data/worldEvents.ts'
 import {namingOf} from './naming.ts'
@@ -304,15 +305,21 @@ export function officeYear(l: Life) {
     else l.family.splice(l.family.indexOf(retiring), 1)
     log(l, 'Career', 'A retirement', `${retiring.name} retired from ${job.company}.`)
   }
+  // Someone whose dream lies in another line of work may leave to chase it; now and then anyone moves on.
   const people = team(l)
-  if (people.length && chance(0.15)) goodbye(pick(people), `left ${job.company}`)
+  const restless = people.filter(p => {
+    const dream = aimOf(p)?.steer.tracks
+    return !!dream && !dream.includes(job.track)
+  })
+  if (restless.length && chance(0.12)) goodbye(pick(restless), `left ${job.company} to try a different line of work`)
+  else if (people.length && chance(0.05)) goodbye(pick(people), `left ${job.company}`)
   const stayed = team(l)
   if (stayed.length && chance(0.12)) {
     const p = pick(stayed)
-    const next = ranks[Math.min(ranks.indexOf(p.occupation) + 1, ranks.length - 1)]
-    if (next !== p.occupation) {
-      p.occupation = next
-      log(l, 'Career', 'A coworker moves up', `${p.name} was promoted to ${next}.`)
+    const level = p.career?.level ?? 0
+    if (level < ranks.length - 1) {
+      giveCareer(p, job.track, level + 1)
+      log(l, 'Career', 'A coworker moves up', `${p.name} was promoted to ${p.occupation}.`)
     }
   }
   const cool = team(l).filter(p => p.bond < 40)

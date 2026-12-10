@@ -2,6 +2,7 @@ import {clubs, clubsOfferedPerYear, findClub, type Club} from '../data/clubs.ts'
 import {classSize, letterGrade, schoolStages, subjectSkills} from '../data/school.ts'
 import {applyEffects, log, train} from './effects.ts'
 import {inGroup, newcomer} from './people.ts'
+import {giveCareer} from './sheet.ts'
 import {chance, clamp, roll, sample, seeded} from './random.ts'
 import type {Life} from './types.ts'
 
@@ -80,7 +81,8 @@ export function startClass(l: Life) {
     if (chance(0.5)) friend.groups = [...(friend.groups ?? []), 'class']
   }
   const teacher = newcomer(l, 'Teacher', roll(26, 60))
-  Object.assign(teacher, {occupation: 'Teacher', bond: roll(45, 65), groups: ['class']})
+  Object.assign(teacher, {bond: roll(45, 65), groups: ['class']})
+  giveCareer(teacher, 'Education', 1)
   l.family.push(teacher)
 }
 

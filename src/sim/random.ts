@@ -3,6 +3,17 @@ export const clamp = (value: number, min = 0, max = 100) => Math.max(min, Math.m
 export const roll = (lo: number, hi: number) => Math.floor(Math.random() * (hi - lo + 1)) + lo
 export const chance = (probability: number) => Math.random() < probability
 export const pick = <T,>(items: readonly T[]): T => items[roll(0, items.length - 1)]
+
+/** One item, picked in proportion to its weight (negative weights count as 0). */
+export function weighted<T>(items: readonly T[], weight: (item: T) => number): T {
+  const weights = items.map(i => Math.max(0, weight(i)))
+  let at = Math.random() * weights.reduce((a, b) => a + b, 0)
+  for (let i = 0; i < items.length; i++) {
+    at -= weights[i]
+    if (at < 0) return items[i]
+  }
+  return items[items.length - 1]
+}
 export const uid = () => crypto.randomUUID()
 
 /** A repeatable random number generator for a seed string (so a choice stays the same until the seed changes). */
