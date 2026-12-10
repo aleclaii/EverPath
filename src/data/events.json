@@ -11353,5 +11353,1044 @@
     }
    }
   ]
+ },
+ {
+  "id": "people_loan_ask",
+  "title": "A loan for {first}?",
+  "description": "{name}’s car broke down for good, and without it there’s no getting to work. {first} asks if you could lend enough to replace it.",
+  "category": "Finances",
+  "minAge": 18,
+  "weight": 2,
+  "about": "brokeFriend",
+  "intensity": "notable",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Lend the money",
+    "outcome": "You sent the money that night. {first} was back on the road within a week, promising to pay you back.",
+    "effects": {
+     "money": -1500,
+     "bond": 8,
+     "karma": 2,
+     "stress": 2
+    },
+    "remember": "owes:1500"
+   },
+   {
+    "text": "Give a smaller amount, no strings",
+    "outcome": "You couldn’t spare it all, so you gave what you could and told {first} to forget about paying it back.",
+    "effects": {
+     "money": -400,
+     "bond": 5,
+     "karma": 2,
+     "happiness": 1
+    }
+   },
+   {
+    "text": "Say no",
+    "outcome": "You told {first} you couldn’t. {first} said it was fine, but the call ended quickly.",
+    "effects": {
+     "bond": -7,
+     "karma": -1,
+     "stress": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_couch_offer",
+  "title": "{first} needs a place to stay",
+  "description": "The new place {name} was counting on fell through, and the old lease is up. {first} asks if there’s room on your couch for a few weeks.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "brokeFriend",
+  "intensity": "notable",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Offer the couch",
+    "outcome": "{first} moved in with two bags and a plant. The few weeks felt long, but you grew closer.",
+    "effects": {
+     "bond": 6,
+     "karma": 2,
+     "stress": 3,
+     "happiness": -1
+    }
+   },
+   {
+    "text": "Help with a deposit somewhere new",
+    "outcome": "You covered the deposit on a small flat. {first} moved in a week later and sent you a long, grateful message.",
+    "effects": {
+     "money": -800,
+     "bond": 5,
+     "karma": 1
+    }
+   },
+   {
+    "text": "Help hunt for a place",
+    "outcome": "You spent an evening scrolling listings together. {first} found a small room across town.",
+    "effects": {
+     "bond": 2,
+     "stress": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_trip_share",
+  "title": "{first} can’t afford the trip",
+  "description": "You and {name} planned a weekend away months ago. Now {first} quietly says it’s out of reach this year.",
+  "category": "Relationships",
+  "minAge": 16,
+  "weight": 2,
+  "about": "brokeFriend",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Cover {first}’s share",
+    "outcome": "You paid without making a fuss. The weekend was better for having {them} there.",
+    "effects": {
+     "money": -500,
+     "bond": 5,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Pick somewhere cheaper",
+    "outcome": "You swapped the cabin for a campsite. It rained, and you laughed through all of it.",
+    "effects": {
+     "bond": 4,
+     "happiness": -1,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Go without {them}",
+    "outcome": "You went anyway. It was a good weekend, with one empty seat at dinner.",
+    "effects": {
+     "happiness": 3,
+     "bond": -5
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_sibling_wedding",
+  "title": "{first}’s wedding",
+  "description": "Your sibling {name} got married this year, and planning the family party has turned into an argument about who pays and who gets invited.",
+  "category": "Family",
+  "minAge": 12,
+  "weight": 2,
+  "about": "siblingWed",
+  "intensity": "notable",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Help pay for the party",
+    "outcome": "You paid for the band. The arguing stopped, and {first} pulled you onto the dance floor first.",
+    "effects": {
+     "money": -1000,
+     "bond": 7,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Play peacemaker",
+    "outcome": "You spent weeks on the phone smoothing things over. By the big day, everyone was speaking again.",
+    "effects": {
+     "bond": 5,
+     "karma": 2,
+     "stress": 4
+    }
+   },
+   {
+    "text": "Stay out of it and just show up",
+    "outcome": "You let the family sort it out and turned up on the day with a gift. {first} noticed you had kept your distance.",
+    "effects": {
+     "bond": -2,
+     "happiness": 1,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_wedding_deadline",
+  "title": "A wedding on deadline day",
+  "description": "The party for your sibling {name}’s wedding lands on the same day as a big deadline at work.",
+  "category": "Family",
+  "minAge": 18,
+  "weight": 2,
+  "requires": [
+   "job"
+  ],
+  "about": "siblingWed",
+  "intensity": "notable",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Take the day off",
+    "outcome": "You switched off your phone and danced with {first}. Work could wait, and mostly did.",
+    "effects": {
+     "bond": 7,
+     "happiness": 3,
+     "performance": -6
+    }
+   },
+   {
+    "text": "Go, but leave early",
+    "outcome": "You made it for the vows and the first dance, then slipped out to finish the work. {first} noticed.",
+    "effects": {
+     "bond": 2,
+     "stress": 4,
+     "performance": -1
+    }
+   },
+   {
+    "text": "Stay at work",
+    "outcome": "You sent a gift and a long message. The photos arrived later, without you in any of them.",
+    "effects": {
+     "performance": 5,
+     "bond": -10,
+     "happiness": -3
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_wedding_gift",
+  "title": "A wedding gift for {first}",
+  "description": "{name} got married this year. You’d like to mark it somehow.",
+  "category": "Relationships",
+  "minAge": 14,
+  "weight": 2,
+  "about": "newlywed",
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Buy something special",
+    "outcome": "You picked something from the list and paid for the nice wrapping. {first} sent a photo of it in pride of place.",
+    "effects": {
+     "money": -300,
+     "bond": 4,
+     "happiness": 1
+    }
+   },
+   {
+    "text": "Make something by hand",
+    "outcome": "It took three evenings and it isn’t perfect. {first} said it was the gift that meant the most.",
+    "effects": {
+     "bond": 5,
+     "stress": 2,
+     "happiness": 1
+    }
+   },
+   {
+    "text": "Send a card",
+    "outcome": "You wrote a warm card and left it at that. {first} replied with a heart.",
+    "effects": {
+     "bond": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_newlywed_advice",
+  "title": "{first} asks for advice",
+  "description": "Married life is new for {name}, and so are the arguments about money and chores. {first} wants your honest take.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "newlywed",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Give honest advice",
+    "outcome": "You said what you really thought. {first} didn’t like all of it, but came back a week later to say you were right.",
+    "effects": {
+     "bond": 3,
+     "karma": 2,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Just listen",
+    "outcome": "You let {first} talk it all out. Nothing was solved, but {first} left lighter.",
+    "effects": {
+     "bond": 6,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Stay out of it",
+    "outcome": "You said it wasn’t your place. {first} understood, a little coolly.",
+    "effects": {
+     "bond": -3,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_new_baby",
+  "title": "{first}’s new baby",
+  "description": "{name} just had a baby, and sounds exhausted on the phone and happier than you’ve ever heard.",
+  "category": "Relationships",
+  "minAge": 14,
+  "weight": 2,
+  "about": "newParent",
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Offer to babysit",
+    "outcome": "You spent a long Saturday walking the baby so {first} could sleep. Your arms ached. It was worth it.",
+    "effects": {
+     "bond": 5,
+     "stress": 2,
+     "karma": 1
+    }
+   },
+   {
+    "text": "Drop off a week of meals",
+    "outcome": "You cooked for days and left it all at the door. {first} called it the best gift so far.",
+    "effects": {
+     "money": -150,
+     "bond": 4,
+     "karma": 1
+    }
+   },
+   {
+    "text": "Send a gift and keep your distance",
+    "outcome": "You sent a soft blanket with a note, and left the new family to settle in.",
+    "effects": {
+     "money": -60,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_guardian_ask",
+  "title": "{first} asks a big question",
+  "description": "{name} wants you to be the baby’s guardian if anything ever happens. It’s an honor, and a promise.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "newParent",
+  "intensity": "notable",
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Say yes",
+    "outcome": "You said yes before {first} finished asking. You both cried a little.",
+    "effects": {
+     "bond": 9,
+     "karma": 2,
+     "stress": 4
+    }
+   },
+   {
+    "text": "Ask for time to think",
+    "outcome": "You took a month to be sure, then said yes with a clear head.",
+    "effects": {
+     "bond": 4,
+     "stress": 1,
+     "discipline": 1
+    }
+   },
+   {
+    "text": "Say you’re not the right person",
+    "outcome": "You told {first} you couldn’t promise that. {first} was hurt, then grateful you were honest.",
+    "effects": {
+     "bond": -5,
+     "karma": 1,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_dreamer_doubts",
+  "title": "{first} wants to give up",
+  "description": "{name} has chased the same dream for years and says it might be time to let it go. {first} asks what you think.",
+  "category": "Relationships",
+  "minAge": 16,
+  "weight": 2,
+  "about": "stalledDreamer",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Tell {first} to keep going",
+    "outcome": "You reminded {first} why it mattered in the first place. {first} went home and got back to work.",
+    "effects": {
+     "bond": 4,
+     "stress": 2
+    },
+    "remember": "helped",
+    "person": {
+     "drive": 20
+    }
+   },
+   {
+    "text": "Say it’s all right to stop",
+    "outcome": "You said there’s no shame in a new direction. {first} looked relieved, and a little lost.",
+    "effects": {
+     "bond": 1,
+     "karma": 1,
+     "stress": 1
+    },
+    "person": {
+     "drive": -20
+    }
+   },
+   {
+    "text": "Ask what the dream really is",
+    "outcome": "You asked, and for once {first} answered properly.",
+    "effects": {
+     "bond": 3,
+     "happiness": 1,
+     "stress": 1
+    },
+    "person": {
+     "clue": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_hard_birthday",
+  "title": "A hard birthday for {first}",
+  "description": "{name} hoped to have it all worked out by this birthday. Instead {first} is dreading the day.",
+  "category": "Relationships",
+  "minAge": 16,
+  "weight": 2,
+  "about": "stalledDreamer",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Throw a surprise party",
+    "outcome": "The room filled with friends and terrible singing. {first} laughed for the first time in weeks.",
+    "effects": {
+     "money": -200,
+     "bond": 5,
+     "happiness": 1,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Take {first} out for a long talk",
+    "outcome": "Over a slow dinner, {first} told you what these years were supposed to look like.",
+    "effects": {
+     "money": -60,
+     "bond": 4,
+     "happiness": 1
+    },
+    "person": {
+     "clue": true
+    }
+   },
+   {
+    "text": "Send a message and let it pass",
+    "outcome": "You sent a kind message. {first} replied with a thumbs-up and nothing more.",
+    "effects": {
+     "bond": -1,
+     "stress": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_last_try",
+  "title": "One last try for {first}",
+  "description": "{name} wants one more real attempt at the old dream before giving it up for good, and asks for your help.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "stalledDreamer",
+  "intensity": "notable",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Help {first} get ready",
+    "outcome": "You gave up your evenings for a month. Whatever happens, {first} won’t have to wonder what if.",
+    "effects": {
+     "bond": 6,
+     "stress": 4,
+     "happiness": 1
+    },
+    "remember": "helped",
+    "person": {
+     "drive": 25
+    }
+   },
+   {
+    "text": "Chip in for the costs",
+    "outcome": "You paid for one last push. {first} called it an investment in a friend.",
+    "effects": {
+     "money": -1000,
+     "bond": 5
+    },
+    "remember": "helped",
+    "person": {
+     "drive": 20
+    }
+   },
+   {
+    "text": "Say it’s time to move on",
+    "outcome": "You said it gently. {first} was quiet for a long time, then agreed.",
+    "effects": {
+     "bond": -4,
+     "stress": -2
+    },
+    "person": {
+     "drive": -25
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_made_it_calls",
+  "title": "{first} remembers who helped",
+  "description": "After years of work, {name} finally made it, and calls to thank you and to ask how to return the favor.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "madeIt",
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Accept a generous gift",
+    "outcome": "A few days later a check arrived with a note: “For believing in me.” It felt strange to cash it, but you did.",
+    "effects": {
+     "money": 2000,
+     "karma": -1
+    }
+   },
+   {
+    "text": "Say the call is thanks enough",
+    "outcome": "You told {first} you’d do it all again. You talked until late, like old times.",
+    "effects": {
+     "bond": 6,
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Ask {first} to help someone else",
+    "outcome": "You asked {first} to pass it on. Months later a note came: a young hopeful had been given the same start.",
+    "effects": {
+     "karma": 3,
+     "happiness": 1,
+     "bond": 2
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_made_it_party",
+  "title": "{first}’s big celebration",
+  "description": "{name} is throwing a party to celebrate reaching a long-held dream, and has saved you a seat at the front.",
+  "category": "Relationships",
+  "minAge": 16,
+  "weight": 2,
+  "about": "madeIt",
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Go and celebrate",
+    "outcome": "You toasted {first} until late. Everyone there had a story about how they helped, and so did you.",
+    "effects": {
+     "happiness": 3,
+     "bond": 3,
+     "stress": 1,
+     "money": -80
+    }
+   },
+   {
+    "text": "Give a speech",
+    "outcome": "You told the room what {first} was like before any of this. {first} wiped away a tear.",
+    "effects": {
+     "bond": 6,
+     "stress": 3
+    }
+   },
+   {
+    "text": "Send congratulations and stay home",
+    "outcome": "You sent a warm message and had a quiet night in.",
+    "effects": {
+     "bond": -2,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_helped_again",
+  "title": "{first} needs more help",
+  "description": "{name} is still chasing the dream you helped with, and has hit a wall. {first} asks if you could help once more.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "helpedOne",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Help again",
+    "outcome": "You made the time. {first} got past the wall and kept climbing.",
+    "effects": {
+     "bond": 4,
+     "stress": 3
+    },
+    "person": {
+     "drive": 15
+    }
+   },
+   {
+    "text": "Show {first} how to manage alone",
+    "outcome": "It took longer, and {first} grumbled, but next time {first} won’t need to ask.",
+    "effects": {
+     "bond": 1,
+     "stress": 2,
+     "discipline": 1
+    },
+    "person": {
+     "drive": 10
+    }
+   },
+   {
+    "text": "Say you’ve done all you can",
+    "outcome": "You said it kindly. {first} nodded, and found someone else to ask.",
+    "effects": {
+     "bond": -4,
+     "stress": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_helped_thanks",
+  "title": "A thank-you from {first}",
+  "description": "A parcel arrives from {name}, with a note: “I wouldn’t have kept going without you.”",
+  "category": "Relationships",
+  "minAge": 12,
+  "weight": 2,
+  "about": "helpedOne",
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Call to say thanks",
+    "outcome": "You called, and {first} told you how it was all going. You hung up smiling.",
+    "effects": {
+     "bond": 4,
+     "happiness": 1
+    }
+   },
+   {
+    "text": "Put the note on the fridge",
+    "outcome": "You stuck the note where you’d see it every morning.",
+    "effects": {
+     "happiness": 3
+    }
+   },
+   {
+    "text": "Send something back",
+    "outcome": "You sent a small gift and a note of your own. {first} said it made the week.",
+    "effects": {
+     "money": -60,
+     "bond": 6
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_settle_it",
+  "title": "{first} wants to talk",
+  "description": "Since the fight, you and {name} have kept your distance. Now {first} asks to meet and settle it.",
+  "category": "Relationships",
+  "minAge": 14,
+  "weight": 2,
+  "about": "foughtOne",
+  "intensity": "notable",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Apologize properly",
+    "outcome": "You said sorry without any buts, and so did {first}. It felt like putting down something heavy.",
+    "effects": {
+     "bond": 8,
+     "karma": 2,
+     "stress": 3
+    },
+    "remember": "mended"
+   },
+   {
+    "text": "Agree to move on, no apologies",
+    "outcome": "You shook hands and talked about other things. It isn’t fixed, but it’s better.",
+    "effects": {
+     "bond": 5,
+     "stress": -1
+    },
+    "remember": "mended"
+   },
+   {
+    "text": "Refuse to meet",
+    "outcome": "You let the message sit. Some things you’re not ready to talk about.",
+    "effects": {
+     "bond": -6,
+     "karma": -1,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_fight_rumors",
+  "title": "{first} is telling everyone",
+  "description": "Since the fight, {name} has been telling the story to anyone who will listen, and it isn’t flattering.",
+  "category": "Relationships",
+  "minAge": 12,
+  "weight": 2,
+  "about": "foughtOne",
+  "intensity": "everyday",
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Tell your side too",
+    "outcome": "You told your version. Some people believed you, and the rest stopped asking.",
+    "effects": {
+     "happiness": 1,
+     "karma": -1,
+     "bond": -3,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Reach out to {first} privately",
+    "outcome": "You sent a short, calm message. {first} never replied, but the stories stopped.",
+    "effects": {
+     "bond": 3,
+     "karma": 1,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Let it blow over",
+    "outcome": "You said nothing. People found something else to talk about soon enough.",
+    "effects": {
+     "happiness": -1,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_fought_moving",
+  "title": "{first} needs a hand",
+  "description": "{name} is moving house in a hurry and is short of hands. Of everyone to ask, {first} asked you, fight or no fight.",
+  "category": "Relationships",
+  "minAge": 16,
+  "weight": 2,
+  "about": "foughtOne",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Show up and lift",
+    "outcome": "You carried boxes all afternoon. Neither of you mentioned the fight, and that was its own kind of apology.",
+    "effects": {
+     "bond": 6,
+     "health": -1,
+     "stress": 2
+    },
+    "remember": "mended"
+   },
+   {
+    "text": "Send a friend with a van",
+    "outcome": "You found someone with a van and sent them over. {first} sent back a short thanks.",
+    "effects": {
+     "money": -100,
+     "bond": 3
+    }
+   },
+   {
+    "text": "Say you’re busy",
+    "outcome": "You said you couldn’t make it. Maybe another time.",
+    "effects": {
+     "bond": -3,
+     "stress": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_partner_abroad",
+  "title": "A new life in {place}?",
+  "description": "{name} has talked about it for years: a new life in {place}. Now {first} asks the real question. Would you go too?",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "restlessPartner",
+  "intensity": "dramatic",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Start planning together",
+    "outcome": "You spread a map on the kitchen table and started a savings jar marked “moving”. {first} hasn’t stopped smiling.",
+    "effects": {
+     "bond": 10,
+     "happiness": 2,
+     "stress": 3,
+     "money": -1000
+    },
+    "person": {
+     "drive": 15
+    }
+   },
+   {
+    "text": "Ask for a few more years",
+    "outcome": "You asked for time. {first} agreed, and started counting.",
+    "effects": {
+     "bond": -3,
+     "stress": 2
+    },
+    "person": {
+     "drive": -5
+    }
+   },
+   {
+    "text": "Say this is home",
+    "outcome": "You said this is home, and always will be. {first} went quiet for weeks.",
+    "effects": {
+     "bond": -10,
+     "happiness": 2
+    },
+    "person": {
+     "drive": -15
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_partner_stuck",
+  "title": "{first} feels stuck",
+  "description": "{name} says the days have started to look the same, and wants a long trip somewhere new before life sets like concrete.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "restlessPartner",
+  "intensity": "notable",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Take the long trip",
+    "outcome": "You took a month and went far. {first} came back lighter, and so did you.",
+    "effects": {
+     "money": -2000,
+     "happiness": 3,
+     "bond": 5,
+     "stress": -1
+    },
+    "person": {
+     "drive": 10
+    }
+   },
+   {
+    "text": "Plan a short getaway",
+    "outcome": "A long weekend away took the edge off. {first} said it was a start.",
+    "effects": {
+     "money": -500,
+     "happiness": 1,
+     "bond": 2
+    }
+   },
+   {
+    "text": "Say you like life as it is",
+    "outcome": "You said you were happy here. {first} said that was the problem.",
+    "effects": {
+     "bond": -5,
+     "stress": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_big_audition",
+  "title": "{first}’s big audition",
+  "description": "{name} has an audition that could change everything, and is a bundle of nerves. {first} asks for your help getting ready.",
+  "category": "Relationships",
+  "minAge": 12,
+  "weight": 2,
+  "about": "performer",
+  "intensity": "everyday",
+  "mood": "hopeful",
+  "choices": [
+   {
+    "text": "Rehearse together all week",
+    "outcome": "You read every other part, badly, until {first} knew the lines cold.",
+    "effects": {
+     "bond": 5,
+     "stress": 2
+    },
+    "remember": "helped",
+    "person": {
+     "drive": 15
+    }
+   },
+   {
+    "text": "Wait outside with coffee",
+    "outcome": "You waited outside with coffee and a hand-painted sign. {first} laughed so hard the nerves went away.",
+    "effects": {
+     "money": -30,
+     "bond": 4,
+     "happiness": 2
+    }
+   },
+   {
+    "text": "Wish {first} luck and stay in",
+    "outcome": "You sent a good-luck message and had a quiet night.",
+    "effects": {
+     "bond": -3,
+     "stress": -2
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_honest_opinion",
+  "title": "{first} wants your honest opinion",
+  "description": "{name} just finished a first real performance and wants to know what you thought. Honestly.",
+  "category": "Relationships",
+  "minAge": 12,
+  "weight": 2,
+  "about": "performer",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Tell the honest truth",
+    "outcome": "You said what worked and what didn’t. {first} winced, then took notes.",
+    "effects": {
+     "bond": -2,
+     "karma": 2
+    },
+    "person": {
+     "drive": 5
+    }
+   },
+   {
+    "text": "Say it was wonderful",
+    "outcome": "You said it was wonderful. {first} glowed all evening.",
+    "effects": {
+     "bond": 5,
+     "karma": -1
+    }
+   },
+   {
+    "text": "Ask what {first} hopes comes next",
+    "outcome": "You asked about the bigger picture, and {first} told you more than you expected.",
+    "effects": {
+     "bond": 2,
+     "stress": 1
+    },
+    "person": {
+     "clue": true
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_cover_shift",
+  "title": "{first} asks you to cover",
+  "description": "{name} is stretched thin at work and asks if you could take on some of the load this week.",
+  "category": "Career",
+  "minAge": 16,
+  "weight": 2,
+  "requires": [
+   "job"
+  ],
+  "about": "swampedCoworker",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Cover for {first}",
+    "outcome": "You stayed late twice and kept {first}’s work moving. {first} won’t forget it.",
+    "effects": {
+     "bond": 6,
+     "stress": 3
+    },
+    "remember": "ally",
+    "next": "ally_returns"
+   },
+   {
+    "text": "Help, but only this once",
+    "outcome": "You took one task and said that was all you could manage. {first} thanked you, a little stiffly.",
+    "effects": {
+     "bond": 2,
+     "stress": 1
+    }
+   },
+   {
+    "text": "Say no and mind your own work",
+    "outcome": "You kept your head down, and your own project moved faster for it.",
+    "effects": {
+     "bond": -5,
+     "performance": 3
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_coworker_mistake",
+  "title": "{first} made a mistake",
+  "description": "Tired and behind, {name} sent the wrong figures to a client, and begs you not to tell the boss.",
+  "category": "Career",
+  "minAge": 18,
+  "weight": 2,
+  "requires": [
+   "job"
+  ],
+  "about": "swampedCoworker",
+  "intensity": "notable",
+  "mood": "hard",
+  "choices": [
+   {
+    "text": "Help fix it quietly",
+    "outcome": "You spent an evening putting it right. No one ever knew.",
+    "effects": {
+     "bond": 7,
+     "karma": 1,
+     "stress": 4
+    }
+   },
+   {
+    "text": "Tell the boss",
+    "outcome": "You told the boss. It was fixed by morning, and {first} stopped saying hello.",
+    "effects": {
+     "bond": -10,
+     "performance": 5,
+     "karma": -1
+    }
+   },
+   {
+    "text": "Tell {first} to own up",
+    "outcome": "You said it would be better coming from {first}. It was, mostly.",
+    "effects": {
+     "bond": -2,
+     "karma": 2,
+     "stress": 1
+    }
+   }
+  ]
  }
 ]

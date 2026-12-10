@@ -15,6 +15,7 @@ import {currentTrack, formatMoney, hasHome, isStudent, jobTitle, salary} from '.
 import {freeHours} from './schedule.ts'
 import {clubYear, gradeYear, leaveSchoolLife, reportCard, schoolStage, startClass, startSubjects} from './school.ts'
 import {selectStory} from './stories.ts'
+import {drawMoments, nextMoment} from './moments.ts'
 import {release, tensionYear} from './director.ts'
 import {worldCost, worldYear} from './world.ts'
 import {generateStory} from './generate.ts'
@@ -252,9 +253,13 @@ export function healthYear(l: Life) {
   }
 }
 
-/** Age up one year. Returns false when the player must first resolve a decision or hearing. */
+/** Age up one year. Returns false when the player must first resolve a decision, a hearing or a person's moment. */
 export function advance(l: Life) {
   if (!l.alive || l.pending || l.charge) return false
+  // A moment that waited out a hearing comes up first; moments that can no longer be told are dropped.
+  nextMoment(l)
+  if (l.pending || l.moments.length) return false
+  l.momentPerson = null
   l.age++
   l.thisYear = []
   worldYear(l)
@@ -282,6 +287,9 @@ export function advance(l: Life) {
     const story = selectStory(l, {extra: generated ? [generated] : []})
     l.pending = story?.id ?? null
     l.generated = story && story === generated ? generated : null
+    // People who come to the player wait after the year's story, or come first when there is none.
+    drawMoments(l)
+    nextMoment(l)
   }
   if (l.alive && l.age === 18 && !l.goal) {
     log(l, 'Life goal', 'What do you want from life?', 'You’re an adult now. Choose a life goal in Activities to give these years a direction.')

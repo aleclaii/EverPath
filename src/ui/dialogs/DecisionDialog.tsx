@@ -1,13 +1,14 @@
 import {useGame} from '../../app/GameContext.tsx'
 import {tell} from '../../sim/cast.ts'
 import {yearCauses} from '../../sim/causes.ts'
-import {decide, isSecondStory, pendingStory} from '../../sim/stories.ts'
+import {isMoment} from '../../sim/moments.ts'
+import {decide, decidedThisYear, isSecondStory, pendingStory} from '../../sim/stories.ts'
 import {EventCard} from '../EventCard.tsx'
 import {changes, newLines} from '../outcome.ts'
 import type {Life} from '../../sim/types.ts'
 import {categoryTheme} from '../theme.ts'
 
-/** The year's story and its choices; the result card then shows the outcome and the rest of the year. */
+/** The year's story (or a person's moment) and its choices; the result card then shows the outcome and the rest of the year. */
 export function DecisionDialog({before}: {before?: Life}) {
   const {life: l, update, show} = useGame()
   const found = pendingStory(l)
@@ -18,9 +19,11 @@ export function DecisionDialog({before}: {before?: Life}) {
     const next = update(life => { decide(life, index) })
     const [outcome, ...rest] = newLines(l, next)
     // The year's other events happened when the player aged up, before this decision.
-    // A second story's card leaves them out: the first story's card already showed them.
+    // A second story's card and a person's moment leave them out: the year's first card already
+    // showed them (a moment shows them only when no story came before it this year).
     // So do the year's causes ("Why"), which belong with the year's events.
-    const year = isSecondStory(l) ? [] : [
+    const later = isSecondStory(l) || (isMoment(l) && decidedThisYear(l))
+    const year = later ? [] : [
       ...l.entries.filter(e => e.age === next.age).reverse().map(e => ({emoji: categoryTheme(e.category).emoji, title: e.title, text: e.text})),
       ...yearCauses(next),
     ]

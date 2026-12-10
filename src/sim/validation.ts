@@ -53,6 +53,7 @@ const isGoal = (g: unknown) => isObject(g) && isString(g.id) && !!findGoal(g.id 
   && Number.isInteger(g.best) && (g.best as number) >= 0 && (g.best as number) <= 3
 const isWorldEvent = (e: unknown) => isObject(e) && isString(e.id) && isString(e.kind) && arrayOf(e.countries, isString)
   && (e.region === undefined || isNaming(e.region)) && fields(e, ['started', 'ends'], isNumber)
+const isMoment = (m: unknown) => isObject(m) && fields(m, ['story', 'person'], isString)
 const isStory = (s: unknown) => isObject(s) && isString(s.id) && isString(s.title) && Array.isArray(s.choices) && s.choices.length > 0
 const recordOf = (v: unknown, check: (value: unknown) => boolean) => isObject(v) && Object.values(v).every(check)
 
@@ -82,6 +83,7 @@ function isLife(v: unknown): v is Life {
     && isNaming(v.naming) && isString(v.familyName)
     && isObject(v.world) && arrayOf(v.world.events, isWorldEvent)
     && (v.generated === null || isStory(v.generated))
+    && arrayOf(v.moments, isMoment) && (v.momentPerson === null || isString(v.momentPerson))
 }
 
 /** Check data loaded from storage before it replaces the game state. */

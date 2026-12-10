@@ -95,7 +95,7 @@ const steps: Record<number, (save: Fields) => Fields> = {
     }) : save.lives,
   }),
   // Version 12 gave every person the player's sheet: stats (with health), skills, schooling, career, wealth and love,
-  // and turned the court's single kind of case (trial) into charges.
+  // turned the court's single kind of case (trial) into charges, and added the queue of people who come to the player.
   11: save => ({
     ...save,
     version: 12,
@@ -206,7 +206,8 @@ export function upgradeLifeToV12(life: unknown) {
   // The court used to hear one kind of case: a pending summons becomes a fraud charge, the
   // courier offer's crime, with the same range of years.
   const {trial, ...rest} = life
-  const upgraded = {...rest, family, charge: trial === true ? 'fraud' : null} as unknown as Life
+  // People who come to the player wait in a queue of moments, which older saves didn't have.
+  const upgraded = {...rest, family, charge: trial === true ? 'fraud' : null, moments: [], momentPerson: null} as unknown as Life
   const entries = Array.isArray(life.entries) ? life.entries : []
   const birthYear = typeof life.birthYear === 'number' ? life.birthYear : 0
   for (const p of upgraded.family) {

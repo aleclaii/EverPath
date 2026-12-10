@@ -19,12 +19,14 @@ export interface ToneKnobs {
   world: number
   /** Multiplies the chance that a harmful world event involves the player's country. */
   homeHarm: number
+  /** Multiplies how often people come to the player with a moment of their own. */
+  moments: number
 }
 
 export const toneKnobs: Record<Tone, ToneKnobs> = {
-  Standard: {description: 'Ups and downs in fair measure', emoji: '⚖️', setbacks: 1, mood: 1, swing: 1, second: 0.1, personal: 1, world: 1, homeHarm: 1},
-  Gentle: {description: 'Fewer setbacks, more hopeful moments', emoji: '🌤️', setbacks: 0.5, mood: 1.6, swing: 0.8, second: 0.1, personal: 1, world: 1, homeHarm: 0.5},
-  Harsh: {description: 'Setbacks are common and hit harder', emoji: '⛈️', setbacks: 1.6, mood: 0.6, swing: 1.2, second: 0.1, personal: 1, world: 1, homeHarm: 2},
-  Eventful: {description: 'More happens, with big swings', emoji: '🎢', setbacks: 1.2, mood: 1, swing: 1.6, second: 0.45, personal: 1, world: 1.4, homeHarm: 1},
-  Quiet: {description: 'Fewer upheavals, more about your people', emoji: '🍃', setbacks: 0.6, mood: 1.2, swing: 0.5, second: 0, personal: 2, world: 0.6, homeHarm: 1},
+  Standard: {description: 'Ups and downs in fair measure', emoji: '⚖️', setbacks: 1, mood: 1, swing: 1, second: 0.1, personal: 1, world: 1, homeHarm: 1, moments: 1},
+  Gentle: {description: 'Fewer setbacks, more hopeful moments', emoji: '🌤️', setbacks: 0.5, mood: 1.6, swing: 0.8, second: 0.1, personal: 1, world: 1, homeHarm: 0.5, moments: 1},
+  Harsh: {description: 'Setbacks are common and hit harder', emoji: '⛈️', setbacks: 1.6, mood: 0.6, swing: 1.2, second: 0.1, personal: 1, world: 1, homeHarm: 2, moments: 1},
+  Eventful: {description: 'More happens, with big swings', emoji: '🎢', setbacks: 1.2, mood: 1, swing: 1.6, second: 0.45, personal: 1, world: 1.4, homeHarm: 1, moments: 1.3},
+  Quiet: {description: 'Fewer upheavals, more about your people', emoji: '🍃', setbacks: 0.6, mood: 1.2, swing: 0.5, second: 0, personal: 2, world: 0.6, homeHarm: 1, moments: 0.5},
 }

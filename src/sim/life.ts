@@ -52,7 +52,7 @@ export function createLife(
 
   const l: Life = {
     id: uid(), name: player.name, gender, country, city, birthCountry: country,
-    naming, familyName: player.familyName, world: {events: []}, generated: null,
+    naming, familyName: player.familyName, world: {events: []}, generated: null, moments: [], momentPerson: null,
     birthday: pick(months) + ' ' + roll(1, 28),
     birthYear: 2026, age: 0, generation: 1, alive: true, ending: '', inherited: false,
     trait: pick(traits), wealth,

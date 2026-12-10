@@ -9,19 +9,23 @@ import {chance} from './random.ts'
 import {knobs} from './tone.ts'
 import {inDownturn, recently} from './setbacks.ts'
 import {findClub} from '../data/clubs.ts'
-import {castMember, forget, remember, tell} from './cast.ts'
+import {castMember, changePerson, forget, remember, tell} from './cast.ts'
 import {activePeople, closestWithRole} from './people.ts'
 import {hasLicense, isAdult, isStudent} from './queries.ts'
 import type {Life, Role, Story} from './types.ts'
 import {worldConditions} from './world.ts'
 import {findNaming, namingRegions} from '../data/naming/index.ts'
 import {namingOf} from './naming.ts'
+import {isMoment, nextMoment} from './moments.ts'
 
 const secondStory = 'second-story'
+const decided = 'story-decided'
 
 export const stories = content as Story[]
 /** Whether the waiting story is the year's extra one, told after the first. */
 export const isSecondStory = (l: Life) => !!l.pending && l.thisYear.includes(secondStory)
+/** Whether a story was already decided this year: its card showed the year's events. */
+export const decidedThisYear = (l: Life) => l.thisYear.includes(decided)
 export const findStory = (id: string | null) => stories.find(s => s.id === id)
 
 /** What `l.seen` records for a generated story (`gen:<template>`), so the same template doesn't come back soon. */
@@ -86,11 +90,20 @@ export function storyConditions(l: Life, followup = false): Record<string, boole
   }
 }
 
-export function eligible(s: Story, l: Life, followup = false) {
+/**
+ * Whether the player's age, schooling and the story's conditions allow it now, leaving aside who it
+ * is about. Pass `conditions` when checking many stories; they are worked out only when needed.
+ */
+export function allowed(s: Story, l: Life, conditions?: Record<string, boolean>, followup = false) {
   if (l.sentence || l.age < s.minAge || l.age > (s.maxAge ?? 150)) return false
   if (l.dropped && !l.enrolled && s.category === 'Education') return false
-  const conditions = storyConditions(l, followup)
-  return (s.requires ?? []).every(condition => conditions[condition]) && (!s.about || !!castMember(l, s))
+  if (!s.requires?.length) return true
+  const known = conditions ?? storyConditions(l, followup)
+  return s.requires.every(condition => known[condition])
+}
+
+export function eligible(s: Story, l: Life, followup = false) {
+  return allowed(s, l, undefined, followup) && (!s.about || !!castMember(l, s))
 }
 
 /**
@@ -154,22 +167,31 @@ export function decide(l: Life, index: number) {
   const story = tell(l, found)
   const choice = story.choices[index]
   if (!choice) return false
+  const moment = isMoment(l)
   const person = castMember(l, found)
   applyEffects(l, choice.effects, choice.effects.bond ? bondTarget(found, l) : undefined)
   if (person && choice.remember) remember(person, choice.remember)
   if (person && choice.forget) forget(person, choice.forget)
   log(l, story.category, story.title, choice.outcome)
+  // What a choice does to its person; a clue they let slip belongs to what happened.
+  const outcome = l.entries[0]
+  const clue = person && choice.person ? changePerson(l, person, choice.person) : null
+  if (clue) outcome.text += ' ' + clue
   // A generated story is remembered by its template, and no longer needs keeping whole.
   l.seen.push(seenId(found.id))
   l.pending = null
   l.generated = null
+  l.momentPerson = null
+  if (!decidedThisYear(l)) l.thisYear.push(decided)
   if (choice.next) l.followups.push(choice.next)
   if (storyTraits(found).intensity === 'dramatic') release(l)
-  // Some tones bring a second story in a year, after the first is decided.
-  if (!l.thisYear.includes(secondStory) && chance(knobs(l).second)) {
+  // Some tones bring a second story in a year, after the first is decided (a person's moment doesn't roll for one).
+  if (!moment && !l.thisYear.includes(secondStory) && chance(knobs(l).second)) {
     l.thisYear.push(secondStory)
     l.pending = selectStory(l, {fresh: true, exclude: found.id})?.id ?? null
   }
+  // Then the people who came to the player this year, one at a time.
+  nextMoment(l)
   discover(l)
   return true
 }

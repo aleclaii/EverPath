@@ -1,6 +1,11 @@
+import {findAim} from '../data/agendas/index.ts'
+import {agendaStage, aimOf, giveClue, nudge} from './agenda.ts'
+import {owed} from './loans.ts'
 import {givenOf} from './naming.ts'
-import {activePeople, parents} from './people.ts'
-import type {Choice, Life, Person, Story} from './types.ts'
+import {activePeople, parents, partnerRoles} from './people.ts'
+import {clamp} from './random.ts'
+import {pronouns} from './sheet.ts'
+import type {Choice, Life, Person, PersonChange, Role, Story} from './types.ts'
 
 /**
  * Who a story can be about, by name. Each picks one person from the life as it is now, the same
@@ -8,12 +13,37 @@ import type {Choice, Life, Person, Story} from './types.ts'
  * `about` only happens when its person exists, and its {name} and {first} name them.
  * Memories (Person.memories) record what happened between the player and someone:
  * 'covered' (covered for you at work), 'credit' (you took credit for their work), 'rival'
- * (competed with you at work), 'coworker' (a former coworker), 'ally' and 'mended' (set by stories).
+ * (competed with you at work), 'coworker' (a former coworker), 'ally' and 'mended' (set by stories),
+ * 'helped' and 'hindered' (their dream), 'madeIt' (reached it after you helped), 'fought' and
+ * 'owes:<amount>' (a loan).
+ * The person types from brokeFriend on read the person's sheet; they are who comes to the player
+ * in a moment of their own (sim/moments.ts).
  */
 const closest = (people: Person[]) => [...people].sort((a, b) => b.bond - a.bond || a.id.localeCompare(b.id))[0]
 const coolest = (people: Person[]) => [...people].sort((a, b) => a.bond - b.bond || a.id.localeCompare(b.id))[0]
 const remembers = (p: Person, memory: string) => !!p.memories?.includes(memory)
 const atWork = (l: Life, p: Person) => !!l.job && !!p.groups?.includes('work')
+const siblingRoles: Role[] = ['Sibling', 'Half-sibling', 'Stepsibling']
+/** A milestone on their timeline this year (at their current age) that starts with `text`. */
+const milestoneNow = (p: Person, text: string) => p.timeline.some(e => e.milestone && e.age === p.age && e.text.startsWith(text))
+/** Married this year: the yearly people step writes "Married <partner>". The player's own partner isn't news. */
+const newlyMarried = (p: Person) => !partnerRoles.includes(p.role) && p.role !== 'Former partner' && milestoneNow(p, 'Married ')
+const aimsOf = (p: Person) => [aimOf(p), p.agenda?.second ? findAim(p.agenda.second) : undefined]
+const stageTracks = ['Entertainment', 'Music']
+/** Their dream is the stage: fame, or a career in entertainment or music. */
+function onStage(p: Person) {
+  const aim = aimOf(p)
+  return !!aim && (aim.id === 'fame' || !!aim.steer.tracks?.some(t => stageTracks.includes(t)))
+}
+const mostStressed = (people: Person[]) => [...people].sort((a, b) => b.stats.stress - a.stats.stress || a.id.localeCompare(b.id))[0]
+
+/** Where someone with a place aim longs to live: the country they named, or else another country or the countryside. */
+export function placeOf(p: Person) {
+  if (p.agenda?.place) return p.agenda.place
+  const aims = aimsOf(p)
+  // A place aim that doesn't look abroad is a quieter life out of the city.
+  return !aims.some(a => a?.steer.abroad) && aims.some(a => a?.family === 'place') ? 'the countryside' : 'another country'
+}
 
 export const cast: Record<string, (l: Life, people: Person[]) => Person | undefined> = {
   rival: (l, people) => coolest(people.filter(p => atWork(l, p) && p.role === 'Colleague' && (remembers(p, 'rival') || p.bond < 30))),
@@ -32,18 +62,48 @@ export const cast: Record<string, (l: Life, people: Person[]) => Person | undefi
   grownChild: (_, people) => closest(people.filter(p => p.role === 'Child' && p.age >= 18)),
   distantChild: (_, people) => coolest(people.filter(p => p.role === 'Child' && p.age >= 16 && p.bond < 40)),
   grandchild: (_, people) => closest(people.filter(p => p.role === 'Grandchild')),
-  sibling: (_, people) => closest(people.filter(p => ['Sibling', 'Half-sibling', 'Stepsibling'].includes(p.role))),
+  sibling: (_, people) => closest(people.filter(p => siblingRoles.includes(p.role))),
   // A sibling old enough to be called up to a war, and one who was (sibling_called_up leaves the memory).
-  adultSibling: (_, people) => closest(people.filter(p => ['Sibling', 'Half-sibling', 'Stepsibling'].includes(p.role) && p.age >= 18 && p.age <= 45)),
-  servingSibling: (_, people) => closest(people.filter(p => ['Sibling', 'Half-sibling', 'Stepsibling'].includes(p.role) && remembers(p, 'serving'))),
+  adultSibling: (_, people) => closest(people.filter(p => siblingRoles.includes(p.role) && p.age >= 18 && p.age <= 45)),
+  servingSibling: (_, people) => closest(people.filter(p => siblingRoles.includes(p.role) && remembers(p, 'serving'))),
+  // A grown friend or sibling who is broke or struggling (wealth 0 or 1) and doesn't already owe the player.
+  brokeFriend: (_, people) => closest(people.filter(p => (p.role === 'Friend' || siblingRoles.includes(p.role)) && p.age >= 18 && p.wealth <= 1 && !owed(p))),
+  newlywed: (_, people) => closest(people.filter(newlyMarried)),
+  siblingWed: (_, people) => closest(people.filter(p => siblingRoles.includes(p.role) && newlyMarried(p))),
+  newParent: (_, people) => closest(people.filter(p => !partnerRoles.includes(p.role) && milestoneNow(p, 'Welcomed a baby'))),
+  // A grown-up whose dream has stalled: little drive left, or a deadline that passed this year (confirmed or not).
+  stalledDreamer: (l, people) => closest(people.filter(p => p.age >= 18 && !!p.agenda && agendaStage(p, l) < 3
+    && (p.agenda.drive <= 30 || p.timeline.some(e => e.age === p.age && e.emoji === '⌛')))),
+  madeIt: (_, people) => closest(people.filter(p => remembers(p, 'madeIt'))),
+  helpedOne: (_, people) => closest(people.filter(p => remembers(p, 'helped') && !remembers(p, 'madeIt'))),
+  foughtOne: (_, people) => closest(people.filter(p => remembers(p, 'fought') && !remembers(p, 'mended'))),
+  // A partner or spouse who longs to live somewhere else (a place aim, or a second wish for one), which means asking the player to come.
+  restlessPartner: (_, people) => people.find(p => partnerRoles.includes(p.role) && aimsOf(p).some(a => a?.family === 'place')),
+  performer: (l, people) => closest(people.filter(p => p.role === 'Friend' && p.age >= 14 && onStage(p) && agendaStage(p, l) < 3)),
+  // A coworker on the player's team who is stretched thin: stress 36 or more (about the top seventh of coworkers), or a new baby this year.
+  swampedCoworker: (l, people) => mostStressed(people.filter(p => atWork(l, p) && p.role === 'Colleague' && (p.stats.stress >= 36 || milestoneNow(p, 'Welcomed a baby')))),
 }
 
-/** The person a story is about, if it names one. */
-export const castMember = (l: Life, s: Pick<Story, 'about'>) => s.about ? cast[s.about]?.(l, activePeople(l)) : undefined
+/**
+ * The person a story is about, if it names one. While a moment waits (sim/moments.ts), it stays
+ * about the person it was drawn for, even if the cast would now pick someone else.
+ */
+export function castMember(l: Life, s: Pick<Story, 'about'>) {
+  if (!s.about) return undefined
+  const people = activePeople(l)
+  if (l.pending && l.momentPerson) return people.find(p => p.id === l.momentPerson)
+  return cast[s.about]?.(l, people)
+}
 
-/** Fill {name} and {first} with the person a story is about ("someone" if they are gone). */
+/**
+ * Fill a story's slots with the person it is about ("someone" if they are gone): {name}, {first},
+ * {their} and {them} (pronouns(p)), and {place}, where they long to live. There is no {they}: the
+ * verb after it would change with the person.
+ */
 function fill(text: string, p: Person | undefined) {
+  const pro = p ? pronouns(p) : {their: 'their', them: 'them'}
   return text.replace(/\{name\}/g, p?.name ?? 'someone').replace(/\{first\}/g, p ? givenOf(p) : 'someone')
+    .replace(/\{their\}/g, pro.their).replace(/\{them\}/g, pro.them).replace(/\{place\}/g, p ? placeOf(p) : 'another country')
 }
 
 /** The story as the player reads it, with its person named. */
@@ -63,4 +123,12 @@ export function remember(p: Person, memory: string) {
 /** Remove a memory from a person. */
 export function forget(p: Person, memory: string) {
   if (p.memories) p.memories = p.memories.filter(m => m !== memory)
+}
+
+/** A story choice's changes to the person it is about (Choice.person). Returns the clue they let slip, if any. */
+export function changePerson(l: Life, p: Person, change: PersonChange): string | null {
+  if (change.drive) nudge(p, change.drive)
+  if (change.wealth) p.wealth = clamp(p.wealth + change.wealth, 0, 5)
+  if (change.bond) p.bond = clamp(p.bond + change.bond)
+  return change.clue ? giveClue(l, p) : null
 }

@@ -28,7 +28,11 @@ export interface Choice {
   /** A memory to give, or take from, the person the story is about (see sim/cast.ts). */
   remember?: string
   forget?: string
+  /** Changes to the person the story is about: their drive toward their aim and their wealth level (added), a clue about their aim, and their bond with the player. */
+  person?: PersonChange
 }
+
+export interface PersonChange {drive?: number; wealth?: number; clue?: boolean; bond?: number}
 
 export type Intensity = 'everyday' | 'notable' | 'dramatic'
 export type Mood = 'hopeful' | 'mixed' | 'hard'
@@ -274,10 +278,17 @@ export interface Life {
   world: {events: WorldEvent[]}
   /** A generated story waiting for the player's choice (its id starts with 'gen:'). */
   generated: Story | null
+  /** People coming to the player this year (sim/moments.ts), waiting after the year's story. */
+  moments: Moment[]
+  /** Who the waiting moment is about, while it waits; null otherwise. */
+  momentPerson: string | null
   followups: string[]
   seen: string[]
   achievements: string[]
 }
+
+/** A story about one person, queued for the player: the story id and the person's id. */
+export interface Moment {story: string; person: string}
 
 export type License = 'car' | 'motorcycle' | 'boat' | 'pilot'
 

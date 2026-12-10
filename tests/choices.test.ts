@@ -48,12 +48,12 @@ test('moods and intensities hold', () => {
     tally[t.mood] = (tally[t.mood] ?? 0) + 1
     tally[t.intensity] = (tally[t.intensity] ?? 0) + 1
   }
-  assert.equal(tally.hopeful, 185)
-  assert.equal(tally.mixed, 79)
-  assert.equal(tally.hard, 78)
-  assert.equal(tally.everyday, 156)
-  assert.equal(tally.notable, 114)
-  assert.equal(tally.dramatic, 72)
+  assert.equal(tally.hopeful, 192)
+  assert.equal(tally.mixed, 95)
+  assert.equal(tally.hard, 80)
+  assert.equal(tally.everyday, 171)
+  assert.equal(tally.notable, 123)
+  assert.equal(tally.dramatic, 73)
 })
 
 test('an outcome that says it felt bad does not relieve stress', () => {

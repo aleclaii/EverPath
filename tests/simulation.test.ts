@@ -4,6 +4,7 @@ import {countries} from '../src/data/countries.ts'
 import {available, findAction, interactions} from '../src/sim/actions/index.ts'
 import {discover} from '../src/sim/achievements.ts'
 import {continueLife, createLife, starter} from '../src/sim/life.ts'
+import {isMoment} from '../src/sim/moments.ts'
 import {person} from '../src/sim/people.ts'
 import {netWorth} from '../src/sim/queries.ts'
 import {bondTarget, decide, eligible, findStory, pendingStory, selectStory, stories, storyConditions} from '../src/sim/stories.ts'
@@ -67,10 +68,16 @@ test('150 lifetimes resolve one event at a time, end, and retain bounded statist
     const l = createLife()
     while (l.alive) {
       assert.ok(advance(l))
-      // One story a year, sometimes followed by a second one (story tones).
+      // One story a year, sometimes followed by a second one (story tones), then up to two
+      // people who come to the player (moments), decided until nothing is waiting.
       if (l.alive) assert.ok(l.pending, 'a story every year')
-      for (let stories = 0; l.alive && l.pending; stories++) {
-        assert.ok(stories < 2, 'at most two stories a year')
+      let stories = 0
+      let moments = 0
+      while (l.alive && l.pending) {
+        if (isMoment(l)) moments++
+        else stories++
+        assert.ok(stories <= 2, 'at most two stories a year')
+        assert.ok(moments <= 2, 'at most two moments a year')
         const s = pendingStory(l)
         assert.ok(s)
         assert.equal(advance(l), false)

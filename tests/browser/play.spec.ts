@@ -6,11 +6,12 @@ test('play, navigate, restore a pending decision, and keep distinct lives', asyn
   const dialog = page.getByRole('dialog')
   const button = (name: string | RegExp, scope = page) => scope.getByRole('button', {name, exact: typeof name === 'string'})
   // Every action, decision and age up ends with a result card.
-  // A year's decision can bring a second story (a tone's `second` chance), which opens straight after.
+  // A year's decision can bring a second story (a tone's `second` chance) and up to two people who
+  // come to the player (moments); each opens straight after the last result card.
   const continueFromResult = async () => {
     await expect(page.locator('dialog.event-card')).toBeVisible()
     await button('Continue', dialog).click()
-    if (await dialog.getByText('What will you do?').isVisible()) {
+    for (let cards = 0; cards < 3 && await dialog.getByText('What will you do?').isVisible(); cards++) {
       await dialog.locator('.event-choices button').first().click()
       await button('Continue', dialog).click()
     }
