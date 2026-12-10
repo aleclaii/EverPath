@@ -11,7 +11,7 @@ import {startDating} from '../dating.ts'
 import {applyEffects, transfer} from '../effects.ts'
 import {givenOf} from '../naming.ts'
 import {activePeople, asParent, kin, partnerRoles} from '../people.ts'
-import {closeRoles, qualifies} from '../peopleYear.ts'
+import {closeRoles, learn, qualifies} from '../peopleYear.ts'
 import {formatMoney, isAdult} from '../queries.ts'
 import {chance, clamp, roll} from '../random.ts'
 import {addTimeline, giveCareer, pronouns} from '../sheet.ts'
@@ -23,6 +23,27 @@ export const say = (texts: Record<Band, string>, c: Ctx) => fillPerson(texts[c.b
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 /** Someone the player raised or helped raise, who may hear advice as a parent's pressure. */
 export const parentFigure = (p: Person) => ['Child', 'Grandchild'].includes(p.role)
+
+/** The skill the player is best at, if any. */
+export function bestSkill(l: Life): Skill | undefined {
+  const skills = Object.entries(l.skills) as [Skill, number][]
+  return skills.sort((a, b) => b[1] - a[1])[0]?.[0]
+}
+
+/** Teach a child some of the player's best skill, as much as the moment allowed (nothing, if it went badly). */
+export function teachSkill(l: Life, p: Person, strength: number): string {
+  const skill = bestSkill(l)!
+  learn(p, skill, Math.max(0, Math.round(6 * strength)))
+  return `You showed ${givenOf(p)} a little ${skill}.`
+}
+
+/** Their earliest timeline entry, retold the way they would tell it. */
+export function oldStory(p: Person): string | undefined {
+  const first = [...p.timeline].sort((a, b) => a.age - b.age)[0]
+  if (!first) return undefined
+  const when = first.age === 0 ? '' : `, at ${first.age}`
+  return `${givenOf(p)} told you about the old days. ${first.text}${when}. ${cap(pronouns(p).they)} smiled at the memory.`
+}
 
 /** The closest other person in contact with the player. */
 export const closestOther = (l: Life, p: Person) =>

@@ -128,7 +128,7 @@ export const lifeTalk: InteractionEntry[] = [
   {id: 'introduce', emoji: '🔗', name: 'Introduce them to someone',
     description: (l, p) => `Bring ${givenOf(p)} and ${givenOf(introductionFor(l, p)!)} together.`, group: 'Relationships',
     playerAge: from(5), personAge: from(5), when: (l, p) => !!introductionFor(l, p), bond: 3, limit: 1, run: ({l, p}) => introduce(l, p)},
-  {id: 'invite', emoji: '🍽️', name: 'Invite them out', description: 'A meal or an outing together.', group: 'Relationships',
+  {id: 'invite', emoji: '🍽️', name: (_, p) => parentFigure(p) ? 'Take them out' : 'Invite them out', description: 'A meal or an outing together.', group: 'Relationships',
     tone: 'warm', bond: 8, cost: 40, effects: {happiness: 2, stress: -2},
     texts: {
       low: 'You took {first} out, but the afternoon dragged. You both were glad to head home.',

@@ -53,6 +53,24 @@ export const school: InteractionEntry[] = [
     run: ({l, band}) => {
       if (band === 'high') shiftGrades(l, 2)
     }},
+  {id: 'lunch', emoji: '🥪', name: 'Sit together at lunch', description: 'Share a table and a bit of your day.', group: 'School',
+    roles: ['Classmate'], playerAge: [5, 17], tone: 'warm', bond: 6,
+    texts: {
+      low: 'You sat with {first} at lunch, but there was not much to say, and the lunch break dragged.',
+      middle: 'You sat with {first} at lunch and shared a few jokes.',
+      high: 'You and {first} sat together at lunch and laughed so much the lunch hall noticed.',
+    }},
+  {id: 'copy-homework', emoji: '📝', name: 'Copy their homework', description: 'Quick, but it could go wrong.', group: 'School',
+    roles: ['Classmate'], when: inSchool, tone: 'warm', bond: 2,
+    texts: {
+      low: 'You copied {first}\'s homework, and the teacher noticed. You were caught, and your grades suffered.',
+      middle: 'You copied {first}\'s homework, and no one noticed. It did not change much.',
+      high: 'You copied {first}\'s homework, and it was spot on. Your grades got a lift.',
+    },
+    run: ({l, band}) => {
+      if (band === 'high') shiftGrades(l, 2)
+      else if (band === 'low') shiftGrades(l, -4)
+    }},
 ]
 
 const studied = {
