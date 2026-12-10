@@ -49,9 +49,9 @@ test('moods and intensities hold', () => {
     tally[t.intensity] = (tally[t.intensity] ?? 0) + 1
   }
   assert.equal(tally.hopeful, 192)
-  assert.equal(tally.mixed, 109)
+  assert.equal(tally.mixed, 111)
   assert.equal(tally.hard, 80)
-  assert.equal(tally.everyday, 185)
+  assert.equal(tally.everyday, 187)
   assert.equal(tally.notable, 123)
   assert.equal(tally.dramatic, 73)
 })

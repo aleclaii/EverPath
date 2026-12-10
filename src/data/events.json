@@ -12647,7 +12647,7 @@
  {
   "id": "people_old_tools",
   "title": "{first} wants to show you something",
-  "description": "{name} wants to show you how to fix things the old way, with a box of tools older than you are.",
+  "description": "{name} wants to show you how to fix things properly, with a battered old toolbox and a lot of patience.",
   "category": "Family",
   "minAge": 6,
   "weight": 2,
@@ -12691,7 +12691,7 @@
   "category": "Relationships",
   "minAge": 7,
   "weight": 2,
-  "about": "closeOne",
+  "about": "youngOne",
   "intensity": "everyday",
   "mood": "mixed",
   "choices": [
@@ -12802,7 +12802,7 @@
   "category": "Relationships",
   "minAge": 18,
   "weight": 2,
-  "about": "closeAdult",
+  "about": "activeAdult",
   "intensity": "everyday",
   "mood": "mixed",
   "choices": [
@@ -12842,7 +12842,7 @@
   "category": "Relationships",
   "minAge": 18,
   "weight": 2,
-  "about": "closeAdult",
+  "about": "activeAdult",
   "intensity": "everyday",
   "mood": "mixed",
   "choices": [
@@ -12920,7 +12920,7 @@
   "category": "Relationships",
   "minAge": 18,
   "weight": 2,
-  "about": "driftedOne",
+  "about": "distantOne",
   "intensity": "everyday",
   "mood": "mixed",
   "choices": [
@@ -12948,6 +12948,85 @@
     "effects": {
      "bond": -2,
      "stress": -1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_gift_hunt",
+  "title": "Gift hunting with {first}",
+  "description": "{name} wants to find the perfect present for someone in the family and asks you to help choose.",
+  "category": "Relationships",
+  "minAge": 8,
+  "weight": 2,
+  "about": "closeOne",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Spend a Saturday hunting for it",
+    "outcome": "You tried eleven shops and found it in the last one. {first} was delighted.",
+    "effects": {
+     "bond": 4,
+     "happiness": 1,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Make something together instead",
+    "outcome": "You made it by hand at the kitchen table. It came out a little wonky, and everyone loved it.",
+    "effects": {
+     "bond": 3,
+     "happiness": 2,
+     "discipline": -1
+    }
+   },
+   {
+    "text": "Suggest a gift card",
+    "outcome": "You suggested a gift card. {first} sighed and bought one.",
+    "effects": {
+     "bond": -2,
+     "stress": -1,
+     "discipline": 1
+    }
+   }
+  ]
+ },
+ {
+  "id": "people_nearby",
+  "title": "{first} is nearby for a day",
+  "description": "{name}, who you rarely see these days, will be nearby for a day and asks if you’re free for lunch.",
+  "category": "Relationships",
+  "minAge": 18,
+  "weight": 2,
+  "about": "driftedOne",
+  "intensity": "everyday",
+  "mood": "mixed",
+  "choices": [
+   {
+    "text": "Clear the afternoon",
+    "outcome": "Lunch turned into a long walk. You caught up on years in an afternoon.",
+    "effects": {
+     "bond": 6,
+     "happiness": 1,
+     "stress": 2
+    }
+   },
+   {
+    "text": "Meet for a quick coffee",
+    "outcome": "Half an hour over coffee. Short, but {first} was glad you came.",
+    "effects": {
+     "bond": 3,
+     "money": -20
+    }
+   },
+   {
+    "text": "Say you’re tied up",
+    "outcome": "You said you were tied up. {first} said maybe next time.",
+    "effects": {
+     "bond": -3,
+     "stress": -1,
+     "happiness": 1
     }
    }
   ]

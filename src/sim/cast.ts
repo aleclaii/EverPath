@@ -40,6 +40,7 @@ const elderRoles: Role[] = ['Mother', 'Father', 'Parent', 'Stepparent', 'Grandpa
 const knownRoles: Role[] = [...elderRoles, 'Cousin', ...siblingRoles, 'Child', 'Grandchild', 'Niece or nephew', 'Friend']
 /** Someone the player knows well: family or a friend (not school or work, and not a partner, who has stories of their own), with a bond of 50 or more. */
 const knownWell = (p: Person) => knownRoles.includes(p.role) && p.bond >= 50
+const distantRoles: Role[] = ['Friend', 'Cousin', 'Aunt', 'Uncle', 'Niece or nephew']
 /** One of them, taking turns by the player's age, so the same person isn't the one who comes every time. */
 function inTurn(l: Life, people: Person[]) {
   if (!people.length) return undefined
@@ -100,6 +101,13 @@ export const cast: Record<string, (l: Life, people: Person[]) => Person | undefi
   closeElder: (l, people) => inTurn(l, people.filter(p => knownWell(p) && elderRoles.includes(p.role))),
   // Grown family or a friend the player has drifted from (bond under 50), taking turns by year: someone who still gets in touch.
   driftedOne: (l, people) => inTurn(l, people.filter(p => knownRoles.includes(p.role) && p.bond < 50 && p.age >= 18)),
+  // Narrower turns, for stories that only read true for some: youngOne is a sibling, cousin, friend, child, grandchild,
+  // niece or nephew from 8 to 25 (someone with tests to study for); activeAdult is anyone the player knows well from 18
+  // to 70; distantOne is a friend, cousin, aunt, uncle, niece or nephew from 18 to 70 the player has drifted from, close
+  // enough to ask a favor but not one of the player's own household.
+  youngOne: (l, people) => inTurn(l, people.filter(p => knownWell(p) && !elderRoles.includes(p.role) && p.age >= 8 && p.age <= 25)),
+  activeAdult: (l, people) => inTurn(l, people.filter(p => knownWell(p) && p.age >= 18 && p.age <= 70)),
+  distantOne: (l, people) => inTurn(l, people.filter(p => distantRoles.includes(p.role) && p.bond < 50 && p.age >= 18 && p.age <= 70)),
 }
 
 /**

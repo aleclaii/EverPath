@@ -44,7 +44,7 @@ function crowd(tone: Tone = 'Standard') {
   return l
 }
 
-const newTypes = ['brokeFriend', 'newlywed', 'siblingWed', 'newParent', 'stalledDreamer', 'madeIt', 'helpedOne', 'foughtOne', 'restlessPartner', 'performer', 'swampedCoworker', 'closeOne', 'closeAdult', 'closeElder', 'driftedOne']
+const newTypes = ['brokeFriend', 'newlywed', 'siblingWed', 'newParent', 'stalledDreamer', 'madeIt', 'helpedOne', 'foughtOne', 'restlessPartner', 'performer', 'swampedCoworker', 'closeOne', 'closeAdult', 'closeElder', 'driftedOne', 'youngOne', 'activeAdult', 'distantOne']
 const peopleStories = stories.filter(s => s.id.startsWith('people_'))
 
 test('tones set how often people come to you', () => {
@@ -138,6 +138,44 @@ test('anyone the player knows well can come to them, taking turns by year', () =
   assert.equal(cast.closeAdult(l, [mother]), undefined, 'bond 50 or more')
   assert.equal(cast.driftedOne(l, [mother, brother, friend]), mother, 'someone the player has drifted from')
   assert.equal(cast.driftedOne(l, people().filter(p => p.role === 'Colleague')), undefined, 'family or friends only')
+})
+
+test('broad moments come only from people they read true for', () => {
+  const l = createLife('Sam Rivera', 'Female', 'United States', 'Austin')
+  l.age = 40
+  l.family = []
+  const crowdOf = (bond: number) => [
+    add(l, 'Mother', {bond}, 66), add(l, 'Grandparent', {bond}, 88), add(l, 'Aunt', {bond}, 92), add(l, 'Uncle', {bond}, 61),
+    add(l, 'Sibling', {bond}, 37), add(l, 'Cousin', {bond}, 30), add(l, 'Friend', {bond}, 41), add(l, 'Child', {bond}, 19),
+    add(l, 'Niece or nephew', {bond}, 12),
+  ]
+  const close = crowdOf(80)
+  const drifted = crowdOf(30)
+  /** Everyone a story's cast picks over enough years for each person to take a turn. */
+  const picks = (id: string, people: Person[]) => {
+    const about = findStory(id)!.about!
+    const found = new Set<Person>()
+    for (let age = 40; age < 40 + people.length; age++) {
+      l.age = age
+      const p = cast[about](l, people)
+      if (p) found.add(p)
+    }
+    l.age = 40
+    return [...found]
+  }
+  const elders: Role[] = ['Mother', 'Father', 'Parent', 'Stepparent', 'Grandparent', 'Great-grandparent', 'Aunt', 'Uncle']
+  const quiz = picks('people_quiz_me', close)
+  assert.ok(quiz.length > 0)
+  assert.ok(quiz.every(p => !elders.includes(p.role) && p.age <= 25), `a study partner is young: ${quiz.map(p => `${p.role} ${p.age}`)}`)
+  for (const id of ['people_night_out', 'people_paint_job']) {
+    const found = picks(id, close)
+    assert.ok(found.length > 0)
+    assert.ok(found.every(p => p.age >= 18 && p.age <= 70), `${id}: ${found.map(p => `${p.role} ${p.age}`)}`)
+  }
+  const reference = picks('people_reference', drifted)
+  assert.ok(reference.length > 0)
+  const immediate: Role[] = ['Mother', 'Father', 'Parent', 'Stepparent', 'Grandparent', 'Great-grandparent', 'Sibling', 'Half-sibling', 'Stepsibling', 'Child', 'Grandchild']
+  assert.ok(reference.every(p => !immediate.includes(p.role) && p.age <= 70), `a reference comes from further out: ${reference.map(p => `${p.role} ${p.age}`)}`)
 })
 
 test('a partner asked about moving abroad is not asked again', () => {
