@@ -146,7 +146,7 @@ function cheer(t: Turn, mood: number) {
 const drive = (p: Person) => p.agenda?.drive ?? 50
 
 /** Practise a skill. A person keeps three at most: a new one pushes out the weakest, never their job's. */
-function learn(p: Person, skill: Skill, amount: number) {
+export function learn(p: Person, skill: Skill, amount: number) {
   if (p.skills[skill] === undefined) {
     const keep = p.career ? trackByName.get(p.career.track)?.talent : undefined
     const held = (Object.keys(p.skills) as Skill[]).filter(s => s !== keep)

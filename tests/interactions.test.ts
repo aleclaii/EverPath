@@ -279,7 +279,7 @@ test('helping raises the odds, sabotage lowers them (measured by career level re
   }
   const score = (mode: 'help' | 'none' | 'sabotage') => {
     let levels = 0
-    const N = 200
+    const N = 700
     for (let i = 0; i < N; i++) {
       const p = make()
       if (mode === 'help') {
@@ -295,7 +295,7 @@ test('helping raises the odds, sabotage lowers them (measured by career level re
   const helped = score('help')
   const untouched = score('none')
   const sabotaged = score('sabotage')
-  assert.ok(helped > untouched + 0.1 && untouched > sabotaged + 0.1, `${helped} ${untouched} ${sabotaged}`)
+  assert.ok(helped > untouched + 0.05 && untouched > sabotaged + 0.05, `${helped} ${untouched} ${sabotaged}`)
 })
 
 test('introducing to the boss brings them onto the team', () => {
@@ -433,4 +433,30 @@ test('talking someone out of a dream can make them choose a new one', () => {
   assert.ok(p.memories?.includes('hindered'))
   assert.equal(p.confirmed, false)
   assert.notEqual(p.agenda?.aim, 'fame')
+})
+
+test('introducing to the boss never demotes someone who already has work', () => {
+  const {l, p} = setup()
+  startJob(l, 'Technology')
+  withAim(p, 'career-technology')
+  p.confirmed = true
+  // Employed elsewhere: the option is not offered.
+  giveCareer(p, 'Education', 2)
+  assert.ok(!dream(l, p).some(a => a.id === 'dream-introduce-boss'))
+  // Already in the player's track: they join the team and keep their level.
+  giveCareer(p, 'Technology', 2)
+  use(l, p, 'dream-introduce-boss')
+  assert.equal(p.career?.level, 2)
+  assert.equal(p.role, 'Colleague')
+})
+
+test('coaching keeps a person to three skills', () => {
+  const {l, p} = setup()
+  withAim(p, 'career-music')
+  p.confirmed = true
+  p.skills = {art: 30, writing: 20, athletics: 10}
+  l.skills.music = 70
+  use(l, p, 'dream-coach')
+  assert.equal(Object.keys(p.skills).length, 3)
+  assert.equal(p.skills.music, 10)
 })

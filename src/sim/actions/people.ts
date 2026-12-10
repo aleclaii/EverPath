@@ -8,6 +8,7 @@ import {applyEffects, transfer} from '../effects.ts'
 import {owed} from '../loans.ts'
 import {givenOf} from '../naming.ts'
 import {activePeople, partnerRoles} from '../people.ts'
+import {learn} from '../peopleYear.ts'
 import {formatMoney, isAdult} from '../queries.ts'
 import {chance, clamp, roll} from '../random.ts'
 import {addTimeline, giveCareer, pronouns} from '../sheet.ts'
@@ -280,10 +281,10 @@ export function dreamInteractions(l: Life, p: Person): Interaction[] {
     },
   })
   const jobTrack = l.job?.track
-  if (adult && jobTrack && aim.steer.tracks?.includes(jobTrack) && !p.groups?.includes('work') && p.age >= 18 && matchable.includes(p.role)) offer('introduce-boss', {
+  if (adult && jobTrack && aim.steer.tracks?.includes(jobTrack) && !p.groups?.includes('work') && p.age >= 18 && matchable.includes(p.role) && (!p.career || p.career.track === jobTrack)) offer('introduce-boss', {
     emoji: '🏢', name: 'Introduce them to your boss', description: `Get ${first} in the door at ${l.job!.company}.`, bond: 8, limit: unlimited,
     run: () => {
-      giveCareer(p, jobTrack, 0)
+      giveCareer(p, jobTrack, p.career?.level ?? 0)
       p.role = 'Colleague'
       p.groups = [...(p.groups ?? []), 'work']
       helped()
@@ -308,7 +309,7 @@ export function dreamInteractions(l: Life, p: Person): Interaction[] {
   if (skill) offer('coach', {
     emoji: '🏋️', name: 'Coach them', description: `Pass on what you know about ${skill}.`, bond: 6, limit: 1,
     run: () => {
-      p.skills[skill] = Math.min(100, (p.skills[skill] ?? 0) + 10)
+      learn(p, skill, 10)
       helped()
       return `You spent the year coaching ${first} in ${skill}. ${cap(pro.they)} improved a lot.`
     },
