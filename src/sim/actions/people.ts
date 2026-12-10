@@ -10,7 +10,7 @@ import {activePeople} from '../people.ts'
 import {formatMoney, isAdult} from '../queries.ts'
 import {chance, clamp, roll} from '../random.ts'
 import {addTimeline, pronouns} from '../sheet.ts'
-import type {Life, Person} from '../types.ts'
+import type {Life, Person, Role} from '../types.ts'
 import type {Interaction} from './relationships.ts'
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -20,7 +20,9 @@ const parentFigure = (p: Person) => ['Child', 'Grandchild'].includes(p.role)
 const closestOther = (l: Life, p: Person) =>
   activePeople(l).filter(o => o.id !== p.id).sort((a, b) => b.bond - a.bond || a.id.localeCompare(b.id))[0]
 
-const single = (p: Person) => p.age >= 18 && p.love.status === 'single' && !['Partner', 'Spouse'].includes(p.role)
+/** Only people from outside the player's family and love life can be matched; relatives and the player's own partners never are. */
+const matchable: Role[] = ['Friend', 'Colleague', 'Classmate', 'Clubmate']
+const single = (p: Person) => p.age >= 18 && p.love.status === 'single' && matchable.includes(p.role)
 
 /** What a child likes, or a plain line, for someone with no agenda yet. */
 function interestLine(p: Person) {

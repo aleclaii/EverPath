@@ -198,3 +198,21 @@ test('introducing two people can start a romance', () => {
   assert.equal(q.timeline.length, 1)
   assert.ok(p.memories?.includes('matched') && q.memories?.includes('matched'))
 })
+
+test('introducing never starts a romance between relatives or with the player’s partner', () => {
+  for (const role of ['Mother', 'Sibling', 'Cousin', 'Aunt', 'Child', 'Stepsibling', 'Partner', 'Former partner'] as const) {
+    const {l, p} = setup()
+    const q = newcomer(l, role, 29)
+    for (const o of l.family) o.bond = 10
+    q.bond = 50
+    l.family.push(q)
+    for (const x of [p, q]) {
+      x.love = {status: 'single'}
+      x.timeline = []
+    }
+    withRandom(0, () => use(l, p, 'introduce'))
+    assert.notEqual(p.love.status, 'dating', role)
+    assert.notEqual(q.love.status, 'dating', role)
+    assert.ok(!p.memories?.includes('matched'), role)
+  }
+})
