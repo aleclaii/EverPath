@@ -3,6 +3,7 @@
 // `family`: only a date the player says yes to joins their life. Age-up clears an unanswered one.
 import {applyEffects, log} from './effects.ts'
 import {newcomer, partnerOf} from './people.ts'
+import {remember} from './cast.ts'
 import {chance, clamp, roll} from './random.ts'
 import {addTimeline} from './sheet.ts'
 import type {Candidate, Life, Person} from './types.ts'
@@ -45,15 +46,21 @@ export function acceptCandidate(l: Life): string {
   const c = l.candidate
   if (!c) return ''
   l.candidate = null
-  const p = c.person
+  // Someone the player knew is found again by id: the candidate only holds a copy.
+  const known = c.via ? l.family.find(q => q.id === c.person.id && q.alive && q.contact) : undefined
+  if (c.via && !known) {
+    return tellAnswer(l, 'Gone by morning', `${c.person.name} is no longer around, so nothing came of it.`)
+  }
+  const p = known ?? c.person
   if (c.kind === 'date') {
     p.role = 'Partner'
     p.love = {status: 'dating', partner: l.name}
     addTimeline(p, {age: p.age, emoji: '💞', text: 'Started dating you'})
-    l.family.push(p)
+    if (!known) l.family.push(p)
     applyEffects(l, {happiness: 4})
     return tellAnswer(l, 'A second date', `You and ${p.name} decided to keep seeing each other.`)
   }
+  if (known) remember(p, 'hookedUp')
   const partner = partnerOf(l)
   if (!partner) {
     applyEffects(l, {happiness: 6, stress: -4})
@@ -70,6 +77,11 @@ export function passCandidate(l: Life): string {
   if (!c) return ''
   l.candidate = null
   const p = c.person
+  // Turning down a seduction stings a little.
+  if (c.via === 'seduce') {
+    const known = l.family.find(q => q.id === p.id)
+    if (known) known.bond = clamp(known.bond - 3)
+  }
   return c.kind === 'date'
     ? tellAnswer(l, 'No second date', `You and ${p.name} decided not to see each other again.`)
     : tellAnswer(l, 'Not tonight', `You said goodnight to ${p.name} and went home alone.`)

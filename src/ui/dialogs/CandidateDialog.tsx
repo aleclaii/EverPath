@@ -1,3 +1,4 @@
+import type {Bar} from '../../sim/bars.ts'
 import {useGame} from '../../app/GameContext.tsx'
 import {acceptCandidate, passCandidate} from '../../sim/dating.ts'
 import {wealthWord} from '../../sim/sheet.ts'
@@ -5,7 +6,7 @@ import type {Life} from '../../sim/types.ts'
 import {Label, Meter, Metrics} from '../components.tsx'
 import {Modal} from '../Modal.tsx'
 import {changes} from '../outcome.ts'
-import {personEmoji} from '../theme.ts'
+import {emojiFor, personEmoji} from '../theme.ts'
 
 /** What each kind of meeting is called: the popup's title, the action it came from, and the two answers. */
 const wording = {
@@ -13,28 +14,41 @@ const wording = {
   hookup: {title: 'A night out', action: 'Find a hookup', emoji: '🔥', yes: ['🔥', 'Go for it'], no: ['🌙', 'Not tonight']},
 } as const
 
+/** What someone the player already knows offers after a flirt or seduction. */
+const knownWording = {
+  date: {title: 'Asked out', yes: ['💞', 'Say yes'], no: ['👋', 'Not now']},
+  hookup: {title: 'A spark', yes: ['🔥', 'Go with it'], no: ['🌙', 'Not tonight']},
+} as const
+
 /**
  * The person met on a date (or at a dance), with their sheet, or on a hookup, with only their name and
  * looks. Either answer ends on a result card headed by the action they came from (`from`); closing the
  * popup without answering is a no.
  */
-export function CandidateDialog({before, from}: {before?: Life; from?: {tag: string; title: string; emoji: string}}) {
+export function CandidateDialog({before, from, bars}: {before?: Life; from?: {tag: string; title: string; emoji: string}; bars?: Bar[]}) {
   const {life: l, update, show} = useGame()
   const candidate = l.candidate
   if (!candidate) return null
-  const {kind, person: p} = candidate
-  const words = wording[kind]
+  const {kind, via} = candidate
+  // Someone known is shown as they are now, not as the copy made when they made the offer.
+  const p = via ? l.family.find(q => q.id === candidate.person.id) ?? candidate.person : candidate.person
+  const words = {...wording[kind], ...(via ? knownWording[kind] : {})}
 
   const answer = (yes: boolean) => {
     let message = ''
     const next = update(life => { message = yes ? acceptCandidate(life) : passCandidate(life) })
     const heading = from ?? {tag: 'Meet people', title: words.action, emoji: words.emoji}
-    show({...heading, lines: [{text: message}], changes: changes(before ?? l, next)}, true)
+    show({...heading, lines: [{text: message}], changes: changes(before ?? l, next), bars}, true)
   }
 
   return (
     <Modal title={words.title} onClose={() => answer(false)}>
-      {kind === 'date' ? (
+      {bars && bars.length > 0 && (
+        <div className="event-bars">
+          {bars.map(b => <div key={b.label}><span><Label text={b.label} emoji={emojiFor(b.label) || '💗'} /></span><Meter label={b.label} value={b.value} tone={b.tone === 'good' ? 'good' : 'damage'} number /></div>)}
+        </div>
+      )}
+      {kind === 'date' || via ? (
         <>
           <div className="person-hero">
             <span className="avatar emoji large" aria-hidden="true">{personEmoji(p)}</span>

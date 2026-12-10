@@ -187,3 +187,25 @@ test('the school dance shows the person first', () => {
   assert.equal(m.candidate, null)
   assert.equal(m.family.length, before)
 })
+
+test('a stranger candidate without via still validates and answers as before', () => {
+  const l = adult()
+  perform(l, 'date')
+  assert.equal(l.candidate!.via, undefined)
+  const save: Save = {version: 12, active: l.id, lives: [l], earned: ['birth']}
+  assert.ok(validSave(JSON.parse(JSON.stringify(save))))
+  const size = l.family.length
+  acceptCandidate(l)
+  assert.equal(l.family.length, size + 1)
+  assert.equal(l.family.at(-1)!.role, 'Partner')
+})
+
+test('validation rejects an unknown via', () => {
+  const l = adult()
+  perform(l, 'date')
+  const c = l.candidate!
+  const save = (via: unknown) => ({version: 12, active: l.id, lives: [{...l, candidate: {...c, via}}], earned: ['birth']}) as unknown
+  assert.ok(validSave(save('flirt')))
+  assert.ok(validSave(save('seduce')))
+  assert.equal(validSave(save('stalk')), false)
+})

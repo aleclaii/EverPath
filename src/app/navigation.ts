@@ -1,4 +1,5 @@
 import type {ActionSection} from '../sim/actions/index.ts'
+import type {Bar} from '../sim/bars.ts'
 import type {Continent} from '../data/countries.ts'
 import type {Life} from '../sim/types.ts'
 import type {Outcome} from '../ui/outcome.ts'
@@ -39,7 +40,7 @@ export type Dialog =
    * The person met on a date, a hookup or at a dance (Life.candidate), to say yes or no. `before` is the life
    * before the action and `from` the action's heading, for the result card.
    */
-  | {kind: 'candidate'; before?: Life; from?: {tag: string; title: string; emoji: string}}
+  | {kind: 'candidate'; before?: Life; from?: {tag: string; title: string; emoji: string}; bars?: Bar[]}
   /** `toJournal`: closing the card goes to the journal, where Back returns to this page. */
   | {kind: 'result'; outcome: Outcome; toJournal?: boolean}
 

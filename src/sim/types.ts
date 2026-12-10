@@ -292,7 +292,8 @@ export interface Life {
 /** A story about one person, queued for the player: the story id and the person's id. */
 export interface Moment {story: string; person: string}
 
-export interface Candidate {kind: 'date' | 'hookup'; person: Person}
+/** `via` is set only for someone the player already knows: `person` is then a copy, and the real one is in `family` by id. */
+export interface Candidate {kind: 'date' | 'hookup'; person: Person; via?: 'flirt' | 'seduce'}
 
 export type License = 'car' | 'motorcycle' | 'boat' | 'pilot'
 

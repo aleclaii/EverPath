@@ -51,7 +51,7 @@ const labelEmoji: Record<string, string> = {
   'Your class': '🏫', 'Your team': '👥', 'Job board': '📋', Marketplace: '🏪', 'Move abroad': '🌍', Pets: '🐾', Remembered: '🕊️',
   'Game menu': '🧭', 'How to play': '❓', 'Character profile': '🪪', 'Your complete journal': '📖', 'Saved lives': '📂',
   'Story tone': '🎲', 'Family tree': '🌳', 'Start a new life': '🌱', 'New life': '🌱', 'A life remembered': '🕯️', 'Achievements this life': '🏆',
-  'Clubs and teams': '🏅', 'Your date': '🌹', 'Give a gift': '🎁', 'A night out': '🔥',
+  'Clubs and teams': '🏅', 'Your date': '🌹', 'Give a gift': '🎁', 'A night out': '🔥', Romance: '💘', 'A spark': '🔥', 'Asked out': '💞',
   // Action groups
   Leisure: '🎲', Creative: '🎨', Wellbeing: '🧘', Learning: '📚', 'Meet people': '👋', 'Social life': '🎉', 'Growing up': '🌱',
   Community: '🤝', 'Home life': '🏠', Licenses: '🪪', Relocation: '✈️', Legal: '⚖️', 'Earn money': '💵',

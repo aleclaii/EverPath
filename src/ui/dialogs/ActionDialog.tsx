@@ -30,7 +30,7 @@ export function ActionDialog({actionId, personId}: {actionId: string; personId?:
     const bars = takeBars()
     const bond = personId ? bondChange(l, next, personId) : null
     // A date or hookup shows the person first; their popup ends on the result card.
-    if (next.candidate && next.candidate.person.id !== l.candidate?.person.id) return open({kind: 'candidate', before: l, from: {tag: action.group, title: action.name, emoji: actionEmoji(action)}})
+    if (next.candidate && next.candidate.person.id !== l.candidate?.person.id) return open({kind: 'candidate', before: l, from: {tag: action.group, title: action.name, emoji: actionEmoji(action)}, bars})
     show({tag: action.group, emoji: actionEmoji(action), title: action.name, lines: [{text: message}], changes: [...changes(l, next), ...(bond ? [bond] : [])], bars}, true)
   }
 

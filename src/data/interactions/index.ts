@@ -4,10 +4,11 @@ import {dream} from './dream.ts'
 import {cutContact, everyday, lifeTalk, lostTouch} from './everyone.ts'
 import {family} from './family.ts'
 import {partner} from './partner.ts'
+import {romance} from './romance.ts'
 import {school} from './school.ts'
 import type {InteractionEntry} from './types.ts'
 import {work} from './work.ts'
 
 export const catalog: readonly InteractionEntry[] = [
-  ...work, ...everyday, ...school, ...family, ...partner, ...cutContact, ...lifeTalk, ...dream, ...lostTouch,
+  ...work, ...everyday, ...school, ...family, ...partner, ...romance, ...cutContact, ...lifeTalk, ...dream, ...lostTouch,
 ]

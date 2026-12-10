@@ -1,0 +1,28 @@
+// Who the player may flirt with or seduce, and the offer that follows when it goes well. Romance is
+// never offered across the age line, within the family, with a school teacher or with the player's
+// own partner (who gets the Love life set).
+import {candidateAges} from './dating.ts'
+import {partnerRoles} from './people.ts'
+import type {Candidate, Life, Person, Role} from './types.ts'
+
+export const familyRoles: Role[] = [
+  'Mother', 'Father', 'Parent', 'Grandparent', 'Great-grandparent', 'Aunt', 'Uncle', 'Cousin', 'Sibling', 'Half-sibling',
+  'Stepsibling', 'Stepparent', 'Niece or nephew', 'Child', 'Grandchild',
+]
+
+/** Whether flirting or seducing this person is ever on the table. */
+export function romanceOk(l: Life, p: Person): boolean {
+  if (!p.alive || !p.contact) return false
+  if (familyRoles.includes(p.role) || partnerRoles.includes(p.role)) return false
+  if (p.role === 'Teacher' && !(l.age >= 18 && !!l.enrolled)) return false
+  if (l.age >= 18 && p.age >= 18) {
+    const [youngest, oldest] = candidateAges(l.age)
+    return p.age >= youngest && p.age <= oldest
+  }
+  return l.age >= 13 && l.age <= 17 && p.age >= 13 && p.age <= 17 && Math.abs(l.age - p.age) <= 2
+}
+
+/** Someone the player already knows makes an offer. The candidate holds a copy; the real person stays in `l.family`. */
+export function offerTo(l: Life, p: Person, kind: Candidate['kind'], via: 'flirt' | 'seduce'): void {
+  l.candidate = {kind, person: structuredClone(p), via}
+}
