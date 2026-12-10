@@ -33,15 +33,17 @@ test('play, navigate, restore a pending decision, and keep distinct lives', asyn
   await continueFromResult()
   await expect(page.getByText('🎂 Age 17', {exact: true})).toBeVisible()
 
-  // The journal reads oldest first, and the newest entry is scrolled into view.
-  await expect(page.locator('.timeline-entry').first()).toContainText('A new beginning')
-  await expect(page.locator('.timeline-entry').last()).toContainText('Age 17')
-  await expect(page.locator('.timeline-entry').last()).toBeInViewport()
+  // The journal reads oldest first: one heading per age with plain lines under it, newest scrolled into view.
+  const years = page.locator('.journal-year')
+  await expect(years.first().locator('h3')).toContainText('Age 0')
+  await expect(years.first().locator('p').first()).toContainText('You were born')
+  await expect(years.last().locator('h3')).toContainText('Age 17')
+  await expect(page.locator('.journal-year h3', {hasText: /^Age 17/})).toHaveCount(1)
+  await expect(years.last().locator('p').last()).toBeInViewport()
 
-  // World news shows as compact lines: a headline and a line of flavor, without an icon square.
+  // World news keeps its headline on its line.
   await page.getByLabel('Filter journal events').selectOption('World')
-  await expect(page.locator('.timeline-entry.world').first()).toBeVisible()
-  await expect(page.locator('.timeline-entry.world .event-icon')).toHaveCount(0)
+  await expect(page.locator('.journal-world').first()).toBeVisible()
   await page.getByLabel('Filter journal events').selectOption('All events')
 
   // Study and spend time with someone; repeated actions only count three times a year.

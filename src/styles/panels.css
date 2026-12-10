@@ -477,42 +477,67 @@
   color: #475861;
 }
 
-/* World news in the journal: a compact running line (sim/world.ts headlines). */
-.timeline-entry.world {
-  padding-bottom: 14px;
-}
-
-.timeline-entry.world:not(:last-child):before {
-  top: 24px;
-}
-
-.world-mark {
-  justify-self: center;
-  font-size: 15px;
-  line-height: 22px;
-}
-
-.timeline-entry.world h3 {
-  font-size: 14px;
-  margin: 2px 0 1px;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.timeline-entry.world p {
-  font-size: 13px;
-  line-height: 1.45;
-}
-
 .world-tag {
   display: inline-block;
   margin-left: 6px;
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: 0;
   background: #e7eff9;
   color: #5b7da6;
   font-size: 11px;
   font-weight: 650;
   letter-spacing: 0;
   vertical-align: 1px;
+}
+
+/* The journal: one heading per age, then a line for each thing that happened, with an emoji bullet (Journal.tsx). */
+.journal-year {
+  padding-bottom: 18px;
+}
+
+.journal-year h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #c9d8e2;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: #17537a;
+}
+
+.journal-year h3 small {
+  display: inline;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 650;
+  color: #4b6577;
+}
+
+.journal-year p {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  column-gap: 8px;
+  margin: 0 0 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #34413a;
+  max-width: 65ch;
+}
+
+.journal-year p:last-child {
+  margin-bottom: 0;
+}
+
+.journal-bullet {
+  font-size: 15px;
+  line-height: 21px;
+  text-align: center;
+}
+
+.journal-world b {
+  font-weight: 700;
 }

@@ -158,7 +158,8 @@ export function decide(l: Life, index: number) {
   applyEffects(l, choice.effects, choice.effects.bond ? bondTarget(found, l) : undefined)
   if (person && choice.remember) remember(person, choice.remember)
   if (person && choice.forget) forget(person, choice.forget)
-  log(l, story.category, story.title, choice.outcome)
+  // The journal keeps the scene as well as the outcome, so the line still makes sense years later.
+  log(l, story.category, story.title, `${story.description} ${choice.outcome}`)
   // A generated story is remembered by its template, and no longer needs keeping whole.
   l.seen.push(seenId(found.id))
   l.pending = null

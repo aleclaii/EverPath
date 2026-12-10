@@ -55,7 +55,7 @@ export function reportCard(l: Life) {
   if (!ranked.length) return
   const [best, worst] = [ranked[0], ranked.at(-1)!]
   log(l, 'Education', 'Report card',
-    `Overall ${letterGrade(l.grade)} (${l.grade}%). Best subject: ${best[0]} (${letterGrade(best[1])}). ` +
+    `Your report card: overall ${letterGrade(l.grade)} (${l.grade}%). Best subject: ${best[0]} (${letterGrade(best[1])}). ` +
     (worst[1] < best[1] ? `Needs work: ${worst[0]} (${letterGrade(worst[1])}).` : 'Straight across the board.'))
 }
 

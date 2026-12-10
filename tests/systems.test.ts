@@ -287,3 +287,12 @@ test('named stories never show a raw placeholder', () => {
   const told = tell(l, findStory('rival_took_idea')!)
   assert.ok(!JSON.stringify(told).includes('{name}') && !JSON.stringify(told).includes('{first}'))
 })
+
+test('a decided story logs its scene before the outcome, for the journal', () => {
+  const l = createLife('Journal Tester', 'Female')
+  const story = findStory('rain_on_the_roof')!
+  l.pending = story.id
+  assert.ok(decide(l, 0))
+  const entry = l.entries.find(e => e.title === story.title)!
+  assert.equal(entry.text, `${story.description} ${story.choices[0].outcome}`)
+})

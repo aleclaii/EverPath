@@ -53,7 +53,7 @@ One file at a time: `node --experimental-strip-types --test tests/market.test.ts
 - Stat gains have diminishing returns (`statChange` in `effects.ts`), and several rules read happiness, karma, stress and discipline. Tests that assert exact stat or bond changes should pin those stats first, since `createLife` randomizes them. When a rule starts reading a stat, update `statHelp` in `src/ui/theme.ts`.
 - Record money with `transfer(l, amount, label)`, which writes the ledger. `applyEffects` with `money` labels the entry "Story decision", so use it only in stories.
 - Create people with `newcomer(l, role, age)`, or `kin(l, role, age, parents)` for family. Plain `person()` needs a naming region and can repeat the player's full name.
-- `log()` stores journal entries newest first, so `l.entries[0]` is the latest. The journal displays them oldest first.
+- `log()` stores journal entries newest first, so `l.entries[0]` is the latest. The journal displays them oldest first, under one heading per age, showing each entry's text after an emoji bullet from `categoryTheme` (or the emoji the text opens with; world news also shows its title). So write `log()` text that makes sense on its own; stories log their description followed by the chosen outcome.
 
 ### Saves
 
