@@ -255,19 +255,25 @@
   color: var(--muted);
 }
 
-/* A fight's damage bar (Outcome.damage), above the change chips. */
-.event-damage {
+/* Bars on a result card (Outcome.bars), one row each, above the change chips. */
+.event-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+
+.event-bars > div {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 14px 0 0;
   font-size: 13px;
   font-weight: 650;
   color: var(--ink);
   white-space: nowrap;
 }
 
-.event-damage .track {
+.event-bars .track {
   height: 10px;
 }
 

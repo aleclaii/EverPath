@@ -71,7 +71,7 @@ const labelEmoji: Record<string, string> = {
   Relationship: '💞', Health: '❤️', Bond: '💗', Status: '🏡', Smarts: '🧠', 'Stores open to you': '🏪', 'You live in': '📍',
   Wages: '💵', Costs: '🧾', 'Family background': '🏠', All: '✨', 'Years lived': '⌛', 'Final net worth': '💎',
   'Journal entries': '📖', Cost: '💵', 'Effect this year': '🔁', Energy: '⚡', Changes: '📊', 'After-tax income': '💵',
-  'Expenses and repayments': '🧾', 'Retirement savings': '🐷', Damage: '💥', Happiness: '😊', Looks: '✨', Means: '👛',
+  'Expenses and repayments': '🧾', 'Retirement savings': '🐷', Damage: '💥', 'How it went': '💬', 'How hard it hit': '💢', You: '🙂', Happiness: '😊', Looks: '✨', Means: '👛',
   // School subjects and skills
   Reading: '📖', English: '✏️', Math: '➗', Science: '🔬', History: '🏛️', Languages: '🗣️', Art: '🎨', Music: '🎵',
   'Physical education': '⚽', Ancestors: '👴', 'Parents & extended family': '👪', 'Your generation': '🧑',

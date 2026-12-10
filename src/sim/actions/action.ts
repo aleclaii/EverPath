@@ -1,4 +1,5 @@
 import {discover} from '../achievements.ts'
+import {clearBars} from '../bars.ts'
 import {log, transfer} from '../effects.ts'
 import {energyKey, energyLeft} from '../energy.ts'
 import {formatMoney} from '../queries.ts'
@@ -93,6 +94,7 @@ export function bind(l: Life, spec: ActionSpec): Action {
     reason: blocker(),
     remaining: remaining(),
     perform() {
+      clearBars()
       const reason = blocker()
       if (reason) throw Error(reason)
       if (!remaining()) return `${spec.name} won't make any more difference this year. Age up to make progress again.`

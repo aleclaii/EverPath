@@ -1,12 +1,12 @@
 import {useGame} from '../../app/GameContext.tsx'
+import {takeBars} from '../../sim/bars.ts'
 import {findAction, findInteraction} from '../../sim/actions/index.ts'
 import {energyLeft} from '../../sim/energy.ts'
-import {takeDamage} from '../../sim/fights.ts'
 import {formatMoney} from '../../sim/queries.ts'
 import {visibleStats, type Effects, type Life} from '../../sim/types.ts'
 import {Label} from '../components.tsx'
 import {Modal} from '../Modal.tsx'
-import {changes} from '../outcome.ts'
+import {bondChange, changes} from '../outcome.ts'
 import {actionEmoji, capitalize, statEmoji} from '../theme.ts'
 
 /** "😊 +4 Happiness · 🧠 +2 Smarts" for an action's visible stat changes, or '' when it changes none. */
@@ -26,11 +26,11 @@ export function ActionDialog({actionId, personId}: {actionId: string; personId?:
     // Look the action up again on the copy of the save that update() changes.
     let message = ''
     const next = update(life => { message = resolve(life)?.perform() ?? '' })
-    // A physical fight leaves its damage for the card; anything else leaves none.
-    const damage = takeDamage() ?? undefined
+    // Bars the action left for the card (a fight's damage, how a talk went); most leave none.
+    const bars = takeBars()
     // A date or hookup shows the person first; their popup ends on the result card.
     if (next.candidate && next.candidate.person.id !== l.candidate?.person.id) return open({kind: 'candidate', before: l, from: {tag: action.group, title: action.name, emoji: actionEmoji(action)}})
-    show({tag: action.group, emoji: actionEmoji(action), title: action.name, lines: [{text: message}], changes: changes(l, next), damage}, true)
+    show({tag: action.group, emoji: actionEmoji(action), title: action.name, lines: [{text: message}], changes: [...changes(l, next), ...(personId ? [bondChange(l, next, personId)] : []).flatMap(c => c ? [c] : [])], bars}, true)
   }
 
   return (

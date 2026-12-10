@@ -1,4 +1,5 @@
 import {achievements} from '../data/achievements.ts'
+import type {Bar} from '../sim/bars.ts'
 import {energyLeft} from '../sim/energy.ts'
 import {currentTrack, formatMoney} from '../sim/queries.ts'
 import {boss, progress} from '../sim/work.ts'
@@ -15,8 +16,8 @@ export interface Outcome {
   /** `group` puts a small heading (such as "Why") above the first line of its group. */
   lines: {emoji?: string; title?: string; text: string; group?: string}[]
   changes: Change[]
-  /** How badly a physical fight hurt the other person, 0–100 (sim/fights.ts), drawn as a red bar. */
-  damage?: number
+  /** 0–100 bars drawn above the change chips (sim/bars.ts): a fight's damage, how a conversation went. */
+  bars?: Bar[]
 }
 
 export interface Change {emoji: string; label: string; amount: string; good: boolean}
@@ -41,6 +42,16 @@ export function changes(before: Life, after: Life): Change[] {
   add('⚡', 'Energy', energy)
   for (const a of achievements) if (after.achievements.includes(a.id) && !before.achievements.includes(a.id)) out.push({emoji: a.emoji, label: a.name, amount: 'Unlocked', good: true})
   return out
+}
+
+/** A bond change with one person, or null when it didn't change or the person is the boss (workChanges already adds a Boss chip). */
+export function bondChange(before: Life, after: Life, personId: string): Change | null {
+  const was = before.family.find(p => p.id === personId)
+  const now = after.family.find(p => p.id === personId)
+  if (!was || !now || now.bond === was.bond) return null
+  if (boss(after)?.id === personId) return null
+  const delta = Math.round(now.bond - was.bond)
+  return delta ? {emoji: '❤️', label: 'Bond', amount: signed(delta), good: delta > 0} : null
 }
 
 /** Promotion points, project progress, a finished project, the boss's opinion and promotions. */

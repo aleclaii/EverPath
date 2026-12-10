@@ -388,6 +388,11 @@ main {
   --tone: #ce706a;
 }
 
+/* A warm interaction's bar on its result card: a green apart from bond's, readable on the card. */
+.meter.good {
+  --tone: #2f8f4e;
+}
+
 /* A fight's damage on its result card: a deeper red than health, so a full bar reads as heavy harm. */
 .meter.damage {
   --tone: #b3261e;

@@ -4,10 +4,11 @@ import {charges} from '../src/data/charges.ts'
 import {findClub} from '../src/data/clubs.ts'
 import {available, findAction} from '../src/sim/actions/index.ts'
 import {interactions} from '../src/sim/actions/relationships.ts'
+import {takeBars} from '../src/sim/bars.ts'
 import {bringCharge} from '../src/sim/charges.ts'
 import {
   arrestAtFull, arrestChance, arrestFrom, childTarget, deathChance, fight, frailAge, lethalBand, lethalFrom, physicalChance,
-  physicalFrom, scuffleCap, squabble, takeDamage, type FightResult,
+  physicalFrom, scuffleCap, squabble, type FightResult,
 } from '../src/sim/fights.ts'
 import {createLife} from '../src/sim/life.ts'
 import {catchUp} from '../src/sim/growingUp.ts'
@@ -295,7 +296,7 @@ test('a fight is remembered, hurts the player too and cools the family', () => {
   assert.ok(!words.p.memories?.includes('fought'))
 })
 
-test('squabble is an interaction from age 5, and its card shows the damage', () => {
+test('squabble is an interaction from age 5, and its card shows a damage bar', () => {
   const ids = (age: number) => {
     const {l, p} = arena(age, age)
     return interactions(l, p).map(a => a.id)
@@ -309,12 +310,13 @@ test('squabble is an interaction from age 5, and its card shows the damage', () 
   const bond = p.bond
   withRandom(0.99, () => action().perform())
   assert.ok(p.bond < bond - 12, 'harsher on the bond than Argue')
-  assert.equal(takeDamage(), null)
+  assert.deepEqual(takeBars(), [])
   l.thisYear = []
   withRandom(0.01, () => action().perform())
-  const damage = takeDamage()
-  assert.equal(typeof damage, 'number')
-  assert.equal(takeDamage(), null, 'cleared on read')
+  const bars = takeBars()
+  assert.deepEqual(bars.map(b => [b.label, b.tone]), [['Damage', 'harm']])
+  assert.equal(typeof bars[0].value, 'number')
+  assert.deepEqual(takeBars(), [], 'cleared on read')
 })
 
 test("charges set the court's range", () => {

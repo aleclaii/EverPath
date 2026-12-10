@@ -4,6 +4,7 @@ import {Label, Meter} from './components.tsx'
 import {Icon} from './Icon.tsx'
 import {Modal} from './Modal.tsx'
 import type {Outcome} from './outcome.ts'
+import {emojiFor} from './theme.ts'
 
 /** The card used for yearly decisions and for the results of actions, decisions and age ups. */
 export function EventCard({tag, emoji, title, children, choices, onClose}: {tag: string; emoji: string; title: string; children: ReactNode; choices: ReactNode; onClose?: () => void}) {
@@ -42,8 +43,12 @@ export function ResultCard({outcome: o, toJournal}: {outcome: Outcome; toJournal
           </Fragment>)}
         </ul>
       )}
-      {o.damage !== undefined && (
-        <div className="event-damage"><span><Label text="Damage" /></span><Meter label="Damage" value={o.damage} tone="damage" number /></div>
+      {o.bars && o.bars.length > 0 && (
+        <div className="event-bars">
+          {o.bars.map((b, i) => (
+            <div key={i}><span><Label text={b.label} emoji={emojiFor(b.label) || '💗'} /></span><Meter label={b.label} value={b.value} tone={b.tone === 'good' ? 'good' : 'damage'} number /></div>
+          ))}
+        </div>
       )}
       {o.changes.length > 0 && (
         <ul className="event-changes" aria-label="What changed">

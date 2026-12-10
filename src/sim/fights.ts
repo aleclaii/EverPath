@@ -2,6 +2,7 @@
 // physical. A physical fight rolls damage, which can end in a death at the very top, an arrest and
 // a charge (charges.ts) or, for a child, detention.
 import {charges, type ChargeId} from '../data/charges.ts'
+import {putBars} from './bars.ts'
 import {remember} from './cast.ts'
 import {bringCharge} from './charges.ts'
 import {release} from './director.ts'
@@ -42,16 +43,6 @@ export const partnerLeaves = 0.6
 
 export interface FightResult {text: string; physical: boolean; damage: number; died: boolean; arrested: boolean}
 
-/** The last physical fight's damage, waiting for its result card. */
-let lastDamage: number | null = null
-
-/** The last fight's damage for its result card, or null when the last squabble stayed an argument. Cleared on read. */
-export function takeDamage() {
-  const damage = lastDamage
-  lastDamage = null
-  return damage
-}
-
 /**
  * The chance a squabble turns physical: the player's stress, an Impulsive trait and karma below
  * decent (the word band's edge) raise it, and so does the other person's temper (an Impulsive trait,
@@ -88,7 +79,6 @@ function hurtLine(p: Person, damage: number) {
 
 /** Pick a fight with someone. It starts as an argument that eases the player's stress, and may turn physical. */
 export function squabble(l: Life, p: Person): FightResult {
-  lastDamage = null
   const odds = physicalChance(l, p)
   applyEffects(l, {stress: -8})
   if (chance(odds)) return fight(l, p)
@@ -110,7 +100,7 @@ export function fight(l: Life, p: Person, raw = rollDamage(l, p)): FightResult {
   const scuffle = l.age < fullStrengthFrom || (l.age < 18 && p.age < 18)
   let damage = p.age > frailAge ? Math.min(100, Math.round(raw * 1.5)) : raw
   if (scuffle) damage = Math.round(damage * scuffleCap / 100)
-  lastDamage = damage
+  putBars({label: 'Damage', value: damage, tone: 'harm'})
   const partner = partnerRoles.includes(p.role)
 
   // The player takes some back: more in an even fight (the less damage they dealt) and against
