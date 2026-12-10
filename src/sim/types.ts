@@ -104,6 +104,8 @@ export interface Person {
   timeline: TimelineEntry[]
   /** Calendar year of their latest good news, 0 if none. */
   news: number
+  /** Calendar year they died; missing for the living, and for deaths an older save didn't record. */
+  died?: number
 }
 
 export type PersonStatus = 'child' | 'student' | 'working' | 'looking' | 'homemaker' | 'retired'

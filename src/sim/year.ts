@@ -8,7 +8,7 @@ import {applyEffects, log, transfer} from './effects.ts'
 import {firstsYear, householdYear, partTimePay, petsYear, popularityYear} from './growingUp.ts'
 import {person, takenNames} from './people.ts'
 import {addTimeline} from './sheet.ts'
-import {babyChance, personYear, reportNews, type News} from './peopleYear.ts'
+import {babyChance, partnerDied, personYear, reportNews, type News} from './peopleYear.ts'
 import {chance, clamp, pick, roll} from './random.ts'
 import {currentTrack, formatMoney, hasHome, isStudent, jobTitle, salary} from './queries.ts'
 import {freeHours} from './schedule.ts'
@@ -200,7 +200,9 @@ export function familyYear(l: Life) {
     // Poor health makes an older person likelier to pass away.
     if (p.age >= 105 || (p.age > 60 && chance(Math.max(0, p.age - 68) * 0.0017 + (100 - p.stats.health) * 0.0004))) {
       p.alive = false
+      p.died = l.birthYear + l.age
       addTimeline(p, {age: p.age, emoji: '🕊️', text: 'Passed away', milestone: true})
+      partnerDied(l, p)
       news.push({person: p, emoji: '🕊️', title: 'Remembering ' + p.name, text: `${p.name} passed away at age ${p.age}.`, weight: 4})
       if (closeFamily.includes(p.role)) release(l)
       if (['Mother', 'Father', 'Grandparent'].includes(p.role) && p.bond >= 50) bequests.push(p)

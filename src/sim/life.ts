@@ -8,6 +8,7 @@ import {allowanceByWealth, catchUp} from './growingUp.ts'
 import {findNaming} from '../data/naming/index.ts'
 import {childName, fatherFor, fullName, namingOf, splitName} from './naming.ts'
 import {livingChildren, newcomer, person} from './people.ts'
+import {settleHousehold} from './peopleYear.ts'
 import {formatMoney, netWorth} from './queries.ts'
 import {chance, pick, roll, uid} from './random.ts'
 import {joinClub} from './school.ts'
@@ -72,6 +73,7 @@ export function createLife(
     tone, tension: 30, economy: {downturn: 0},
   }
   log(l, 'Milestone', 'A new beginning', `You were born in ${city}. ${mother.name} and ${father.name} welcomed you into the world.`)
+  settleHousehold(l)
   return l
 }
 
@@ -132,7 +134,7 @@ export function continueLife(parent: Life, childId: string): Life {
   l.stats.health = child.stats.health
 
   const ancestor = person(parent.gender === 'Female' ? 'Mother' : parent.gender === 'Male' ? 'Father' : 'Parent', parent.age, parent.naming)
-  Object.assign(ancestor, {id: parent.id, name: parent.name, familyName: parent.familyName, alive: false, trait: parent.trait})
+  Object.assign(ancestor, {id: parent.id, name: parent.name, familyName: parent.familyName, alive: false, trait: parent.trait, died: parent.birthYear + parent.age})
 
   l.family = []
   for (const member of parent.family) {
@@ -144,6 +146,7 @@ export function continueLife(parent: Life, childId: string): Life {
   }
   l.family.push(ancestor)
   l.pets = parent.pets.filter(p => p.alive).map(p => ({...p}))
+  settleHousehold(l)
   catchUp(l)
 
   l.entries = []

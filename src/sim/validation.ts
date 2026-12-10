@@ -33,7 +33,7 @@ const isPerson = (p: unknown) => isObject(p) && fields(p, ['id', 'name', 'role',
   && isObject(p.love) && loveStatuses.includes(p.love.status as LoveStatus) && (p.love.partner === undefined || isString(p.love.partner))
   && arrayOf(p.children, isString)
   && arrayOf(p.timeline, isTimelineEntry) && (p.agenda === null || isAgenda(p.agenda)) && arrayOf(p.interests, isAimId)
-  && (p.memories === undefined || arrayOf(p.memories, isString))
+  && (p.memories === undefined || arrayOf(p.memories, isString)) && (p.died === undefined || isNumber(p.died))
   && (p.naming === undefined || isNaming(p.naming)) && (p.familyName === undefined || isString(p.familyName))
 const isHolding = (a: unknown) => isObject(a) && fields(a, ['id', 'kind', 'name'], isString) && fields(a, ['value', 'upkeep'], isNumber)
 const isLedgerEntry = (e: unknown) => isObject(e) && fields(e, ['age', 'amount'], isNumber) && isString(e.label)

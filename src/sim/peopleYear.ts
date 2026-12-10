@@ -7,7 +7,7 @@ import {schools, tracks, type Track} from '../data/careers.ts'
 import {agendaStage, aimOf, parentTracksFor, redraw, startAgenda} from './agenda.ts'
 import {log, statChange} from './effects.ts'
 import {childName, givenOf, randomName} from './naming.ts'
-import {parentRoles, partnerRoles} from './people.ts'
+import {parentRoles, partnerRoles, takenNames} from './people.ts'
 import {rankPay} from './queries.ts'
 import {chance, clamp, pick, roll, weighted} from './random.ts'
 import {inDownturn} from './setbacks.ts'
@@ -339,41 +339,75 @@ function wealthYear(t: Turn) {
 const householdRoles: Role[] = [...parentRoles, 'Stepparent']
 
 /**
- * Love that follows the player's life: a partner's follows the relationship, and the player's
- * parents stay married while the household is together (householdYear marries a stepparent to the
- * mother, or the father when there is no mother). Null when their love life is their own.
+ * Love that follows the real family. A partner's follows the relationship with the player. The
+ * player's parents are married while together. Anyone with a partner who is in the family (a
+ * stepparent and the parent they wed in householdYear, grandparents after an heir takes over) stays
+ * with them until one dies, which leaves the other widowed (partnerDied). A separated parent stays
+ * apart while the player is young (householdYear decides). Null when their love life is their own.
  */
 function followedLove(l: Life, p: Person): Person['love'] | null {
   if (p.role === 'Spouse') return {status: 'married', partner: l.name}
   if (p.role === 'Partner') return {status: 'dating', partner: l.name}
-  if (!householdRoles.includes(p.role)) return null
-  const living = (role: Role) => l.family.find(f => f.alive && f.role === role)
-  const mother = living('Mother') ?? living('Parent')
-  const father = living('Father')
-  const remarried = mother ?? father
-  if (p.role === 'Stepparent') return remarried ? {status: 'married', partner: remarried.name} : {status: 'widowed'}
-  if (l.parentsTogether) {
-    const other = p === mother ? father : mother
-    return other ? {status: 'married', partner: other.name} : {status: 'widowed'}
+  const parent = parentRoles.includes(p.role)
+  const other = parent && l.parentsTogether ? l.family.find(f => f !== p && parentRoles.includes(f.role)) : undefined
+  if (other) return other.alive ? {status: 'married', partner: other.name} : {status: 'widowed'}
+  const partner = p.love.partner ? l.family.find(f => f !== p && f.name === p.love.partner) : undefined
+  if (partner) {
+    if (!partner.alive) return {status: p.love.status === 'married' ? 'widowed' : 'single'}
+    // Separated parents are no longer together.
+    return parent && parentRoles.includes(partner.role) ? {status: 'divorced'} : p.love
   }
-  const step = living('Stepparent')
-  return step && p === remarried ? {status: 'married', partner: step.name} : null
-}
-
-/** Children who are real people in the player's life: the player's for a spouse, the player and siblings for a parent. */
-function realChildren(l: Life, p: Person): string[] | null {
-  if (p.role === 'Spouse') return l.family.filter(f => f.role === 'Child').map(f => f.name)
-  if (parentRoles.includes(p.role)) return [l.name, ...l.family.filter(f => f.role === 'Sibling').map(f => f.name)]
+  const together = p.love.status === 'married' || p.love.status === 'dating'
+  // A stepparent whose partner is gone outlived the parent they wed.
+  if (p.role === 'Stepparent') return together ? {status: 'widowed'} : p.love
+  if (parent && l.age < 18) return together ? {status: 'divorced'} : p.love
   return null
 }
 
-const someone = (l: Life, p: Person) => randomName(p.naming ?? l.naming, pick(['Female', 'Male'])).name
+/**
+ * Children who are real people in the player's life join the sheet: the player's for a spouse,
+ * the player and siblings for a parent. householdYear adds half-siblings and stepsiblings as they
+ * arrive. Names are only added, so the list keeps those who have died.
+ */
+function syncChildren(l: Life, p: Person) {
+  const real = p.role === 'Spouse' ? l.family.filter(f => f.role === 'Child').map(f => f.name)
+    : parentRoles.includes(p.role) ? [l.name, ...l.family.filter(f => f.role === 'Sibling').map(f => f.name)]
+    : []
+  for (const name of real) if (!p.children.includes(name)) p.children.push(name)
+}
+
+/** Bring love and children into step with the real family for everyone whose love follows the player's life (a new life, an heir, an upgraded save). */
+export function settleHousehold(l: Life) {
+  for (const p of l.family) {
+    if (!p.alive) continue
+    syncChildren(l, p)
+    const followed = followedLove(l, p)
+    if (followed) p.love = followed
+  }
+}
+
+/** Whoever was with someone who has just died is widowed (or single, if they were dating). */
+export function partnerDied(l: Life, dead: Person) {
+  for (const f of l.family) {
+    if (!f.alive || f.love.partner !== dead.name || (f.love.status !== 'married' && f.love.status !== 'dating')) continue
+    f.love = {status: f.love.status === 'married' ? 'widowed' : 'single'}
+    addTimeline(f, {age: f.age, emoji: '🕊️', text: `Lost ${pronouns(f).their} partner, ${dead.name}`, milestone: true})
+  }
+}
+
+/** A made-up partner, never sharing a name with anyone the player knows. */
+function someone(l: Life, p: Person) {
+  const taken = takenNames(l)
+  const draw = () => randomName(p.naming ?? l.naming, pick(['Female', 'Male'])).name
+  let name = draw()
+  for (let tries = 0; tries < 10 && taken.includes(name); tries++) name = draw()
+  return name
+}
 
 /** Dating, marriage, splitting up, losing a partner and babies, shaped by the agenda's wishes and the person's looks and trait. */
 function loveYear(t: Turn) {
   const {p, l, steer} = t
-  const known = realChildren(l, p)
-  if (known) p.children = known
+  syncChildren(l, p)
   const followed = followedLove(l, p)
   if (followed) {
     p.love = followed
@@ -416,8 +450,8 @@ function loveYear(t: Turn) {
     note(t, '💞', `Started seeing ${p.love.partner}`)
     t.mood += 3
   }
-  // The player's own children have babies as real grandchildren (familyYear).
-  if (p.role === 'Child' || !chance(babyChance(p))) return
+  // Babies in the player's family are real people: grandchildren (familyYear), siblings and half-siblings (householdYear).
+  if (p.role === 'Child' || householdRoles.includes(p.role) || !chance(babyChance(p))) return
   const baby = childName(p.naming ?? l.naming, pick(['Female', 'Male']), [p]).name
   p.children.push(baby)
   note(t, '👶', `Welcomed a baby, ${baby}`, true)

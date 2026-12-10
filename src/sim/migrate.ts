@@ -1,6 +1,8 @@
 import {countries} from '../data/countries.ts'
 import {fieldPools, projectKits} from '../data/workProjects.ts'
 import {parentTracksFor, startAgenda} from './agenda.ts'
+import {parentRoles} from './people.ts'
+import {settleHousehold} from './peopleYear.ts'
 import {allowanceByWealth, catchUp} from './growingUp.ts'
 import {findStory} from './stories.ts'
 import type {Job, Life, Objective, Person, Role} from './types.ts'
@@ -200,7 +202,33 @@ export function upgradeLifeToV12(life: unknown) {
     const p = person as unknown as Person
     startAgenda(p, parentTracksFor({...life, family} as unknown as Life, p))
   }
-  return {...life, family}
+  const upgraded = {...life, family} as unknown as Life
+  const entries = Array.isArray(life.entries) ? life.entries : []
+  const birthYear = typeof life.birthYear === 'number' ? life.birthYear : 0
+  for (const p of upgraded.family) {
+    if (!isObject(p)) continue
+    // When someone died, from the journal entry that remembered them.
+    const memorial = p.alive ? undefined : entries.find(e => isObject(e) && e.title === 'Remembering ' + p.name && typeof e.age === 'number')
+    if (memorial) p.died = birthYear + (memorial as {age: number}).age
+  }
+  // A stepparent married the parent the journal names ("A blended family"), or else the mother; their
+  // children are the stepsiblings and the half-siblings they had together.
+  const step = upgraded.family.find(p => isObject(p) && p.alive && p.role === 'Stepparent')
+  if (step) {
+    const wedding = entries.find(e => isObject(e) && e.title === 'A blended family' && typeof e.text === 'string' && e.text.includes(` married ${step.name},`)) as {text: string} | undefined
+    const parents = upgraded.family.filter(p => isObject(p) && parentRoles.includes(p.role))
+    const spouse = parents.find(p => wedding?.text.startsWith(p.name + ' married ')) ?? parents.find(p => p.role === 'Mother') ?? parents.find(p => p.role === 'Father')
+    const wed = spouse?.alive && !life.parentsTogether ? spouse : undefined
+    step.love = wed ? {status: 'married', partner: wed.name} : {status: 'widowed'}
+    if (wed) wed.love = {status: 'married', partner: step.name}
+    for (const p of upgraded.family) {
+      if (!isObject(p)) continue
+      if (['Stepsibling', 'Half-sibling'].includes(p.role) && !step.children.includes(p.name)) step.children.push(p.name)
+      if (wed && p.role === 'Half-sibling' && !wed.children.includes(p.name)) wed.children.push(p.name)
+    }
+  }
+  settleHousehold(upgraded)
+  return upgraded
 }
 
 function upgradeJobToV5(value: unknown) {

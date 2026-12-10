@@ -15,7 +15,7 @@ import {fieldPools, findKit} from '../../data/workProjects.ts'
 import type {Action} from '../../sim/actions/index.ts'
 import {ActionList, Label, Meter, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
 import {PeopleList, PersonRow, PetRow} from '../people.tsx'
-import {bandOf, diedLabel, relationshipBands, relationshipGroups, rolePlural} from '../relationships.ts'
+import {bandOf, deathNotice, diedLabel, relationshipBands, relationshipGroups, rolePlural} from '../relationships.ts'
 import {capitalize, personEmoji} from '../theme.ts'
 
 export function SubPageView({page}: {page: SubPage}) {
@@ -134,7 +134,7 @@ function PersonPage({personId}: {personId: string}) {
       <Metrics items={[['Relationship', <Meter label="Relationship" value={p.bond} tone="bond" number />], ['Health', <Meter label="Health" value={p.stats.health} tone="health" number />]]} />
       {p.alive
         ? <section className="action-section"><h2><Label text="Interactions" /></h2><ActionList items={interactions(l, p)} choose={a => open({kind: 'interaction', personId, actionId: a.id})} /></section>
-        : <p className="notice"><span aria-hidden="true">🕊️</span> {diedLabel(l, p) === 'Remembered' ? '' : diedLabel(l, p) + '. '}Remembered in your family journal.</p>}
+        : <p className="notice"><span aria-hidden="true">🕊️</span> {deathNotice(l, p)}</p>}
     </PageFrame>
   )
 }

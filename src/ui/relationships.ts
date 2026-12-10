@@ -34,14 +34,24 @@ export const rolePlural: Partial<Record<Role, string>> = {
   'Classmate': 'Classmates', 'Teacher': 'Teachers', 'Boss': 'Boss', 'Colleague': 'Colleagues',
 }
 
+/** The journal entry written when someone passed away ("Remembering …" for people, "Goodbye, …" for pets). */
+const memorial = (l: Life, who: Person | Pet) => l.entries.find(e => e.title === ('role' in who ? 'Remembering ' : 'Goodbye, ') + who.name)
+
 /**
- * "Died 3 years ago", read from the journal entry written when they passed away
- * ("Remembering …" for people, "Goodbye, …" for pets). Falls back to "Remembered".
+ * "Died 3 years ago": from the year a person died (Person.died), else from the journal entry
+ * written when they passed away. Falls back to "Remembered".
  */
 export function diedLabel(l: Life, who: Person | Pet) {
-  const title = 'role' in who ? 'Remembering ' + who.name : 'Goodbye, ' + who.name
-  const entry = l.entries.find(e => e.title === title)
-  if (!entry) return 'Remembered'
-  const years = l.age - entry.age
+  const died = 'role' in who ? who.died : undefined
+  const entry = died === undefined ? memorial(l, who) : undefined
+  if (died === undefined && !entry) return 'Remembered'
+  const years = died === undefined ? l.age - entry!.age : l.birthYear + l.age - died
   return years <= 0 ? 'Died this year' : `Died ${years} ${years === 1 ? 'year' : 'years'} ago`
+}
+
+/** The line on a dead person's page: when they died, and the journal only when it marked the day. */
+export function deathNotice(l: Life, p: Person) {
+  const when = diedLabel(l, p)
+  const parts = [when === 'Remembered' ? '' : when + '.', memorial(l, p) ? 'Remembered in your family journal.' : '']
+  return parts.filter(Boolean).join(' ') || 'Remembered.'
 }

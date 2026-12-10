@@ -5,8 +5,8 @@ import {motives} from '../src/data/agendas/index.ts'
 import {careerId} from '../src/data/agendas/careers.ts'
 import {lifeAims} from '../src/data/agendas/life.ts'
 import {agendaStage} from '../src/sim/agenda.ts'
-import {createLife} from '../src/sim/life.ts'
-import {newcomer} from '../src/sim/people.ts'
+import {continueLife, createLife} from '../src/sim/life.ts'
+import {newcomer, parentRoles} from '../src/sim/people.ts'
 import {personYear, qualifies, reportNews, type News} from '../src/sim/peopleYear.ts'
 import {findTrack} from '../src/sim/queries.ts'
 import {giveCareer, occupationOf} from '../src/sim/sheet.ts'
@@ -15,6 +15,9 @@ import {statNames, type Agenda, type Life, type Person, type Role} from '../src/
 import {validSave} from '../src/sim/validation.ts'
 import {startJob, team} from '../src/sim/work.ts'
 import {advance, familyYear} from '../src/sim/year.ts'
+import {householdYear} from '../src/sim/growingUp.ts'
+import {migrate} from '../src/sim/migrate.ts'
+import {deathNotice, diedLabel} from '../src/ui/relationships.ts'
 
 function withRandom<T>(value: number, run: () => T): T {
   const original = Math.random
@@ -215,4 +218,133 @@ test('aging up stays fast', t => {
   const ms = performance.now() - start
   t.diagnostic(`60 years with 40 people: ${Math.round(ms)} ms`)
   assert.ok(ms < 2000, `${Math.round(ms)} ms`)
+})
+
+const householdRoles: Role[] = ['Mother', 'Father', 'Parent', 'Stepparent']
+
+test('a separated household stays in step with the real family', () => {
+  let weddings = 0, widowed = 0
+  for (let i = 0; i < 200; i++) {
+    const l = fresh()
+    l.parentsTogether = false
+    for (let year = 0; year < 40; year++) {
+      l.age++
+      familyYear(l)
+      householdYear(l)
+      const real = new Set([l.name, ...l.family.map(p => p.name)])
+      const dead = new Set(l.family.filter(p => !p.alive).map(p => p.name))
+      for (const p of l.family.filter(p => p.alive)) {
+        const who = `${p.name} (${p.role}) at player age ${l.age}`
+        if (householdRoles.includes(p.role)) {
+          for (const child of p.children) assert.ok(real.has(child), `${who} has a child, ${child}, who isn't in the family`)
+          assert.ok(!p.timeline.some(e => e.text.startsWith('Welcomed a baby')), `${who} had a baby no one in the family is`)
+        }
+        if (p.love.partner && dead.has(p.love.partner)) assert.fail(`${who} is still ${p.love.status} to ${p.love.partner}, who has died`)
+        if (p.role === 'Stepparent' && p.love.status === 'married') {
+          const wedding = l.entries.find(e => e.title === 'A blended family' && e.text.includes(` married ${p.name},`))
+          assert.ok(wedding?.text.startsWith(`${p.love.partner} married `), `${who} is married to ${p.love.partner}, not the parent they wed`)
+        }
+        if (p.role === 'Stepparent' && p.love.status === 'widowed') widowed++
+      }
+      for (const half of l.family.filter(p => p.role === 'Half-sibling')) {
+        assert.ok(l.family.some(p => p.role === 'Stepparent' && p.children.includes(half.name)), `${half.name} is on a stepparent's sheet`)
+      }
+    }
+    for (const wedding of l.entries.filter(e => e.title === 'A blended family')) {
+      weddings++
+      const parent = wedding.text.slice(0, wedding.text.indexOf(' married '))
+      const before = l.entries.filter(e => e !== wedding && e.age <= wedding.age && e.text.startsWith(parent + ' married '))
+      assert.equal(before.length, 0, `${parent} married twice: ${before.map(e => e.text).join(' / ')}`)
+    }
+  }
+  assert.ok(weddings > 100, `${weddings} blended families`)
+  assert.ok(widowed > 0, 'some stepparents outlive the parent they married')
+})
+
+test('couples who are both in the family stay together until one dies', () => {
+  for (let i = 0; i < 150; i++) {
+    const old = fresh()
+    Object.assign(old, {alive: false, age: 40})
+    for (const p of old.family) if (parentRoles.includes(p.role)) p.age = 66
+    const child = newcomer(old, 'Child', 12)
+    old.family.push(child)
+    const heir = continueLife(old, child.id)
+    for (let year = 0; year < 30; year++) {
+      heir.age++
+      familyYear(heir)
+      for (const p of heir.family.filter(p => p.alive)) {
+        const partner = heir.family.find(f => f !== p && f.name === p.love.partner)
+        if (partner) assert.ok(partner.alive && partner.love.partner === p.name, `${p.name} (${p.role}) is ${p.love.status} to ${partner.name}, who isn't with them`)
+        const wasWith = heir.family.find(f => f !== p && f.alive && f.love.partner === p.name)
+        if (wasWith) assert.equal(p.love.partner, wasWith.name, `${p.name} (${p.role}) left ${wasWith.name} without a word`)
+      }
+    }
+  }
+})
+
+test('a quiet death still says when it happened', () => {
+  const l = fresh()
+  l.age = 50
+  const friend = newcomer(l, 'Friend', 104)
+  friend.bond = 20
+  l.family.push(friend)
+  familyYear(l)
+  assert.equal(friend.alive, false)
+  assert.ok(!l.entries.some(e => e.title === 'Remembering ' + friend.name), 'not close enough for the journal')
+  assert.equal(diedLabel(l, friend), 'Died this year')
+  l.age += 3
+  assert.equal(diedLabel(l, friend), 'Died 3 years ago')
+  assert.equal(deathNotice(l, friend), 'Died 3 years ago.')
+
+  const aunt = newcomer(l, 'Aunt', 104)
+  l.family.push(aunt)
+  familyYear(l)
+  assert.equal(deathNotice(l, aunt), 'Died this year. Remembered in your family journal.')
+})
+
+test('an old save keeps when people died and a household in step', () => {
+  const l = fresh()
+  l.age = 30
+  const gran = l.family.find(p => p.role === 'Grandparent')!
+  gran.alive = false
+  l.entries.unshift({id: 'gone', age: 12, category: 'Family', title: 'Remembering ' + gran.name, text: ''})
+  const lostTrack = newcomer(l, 'Friend', 80)
+  lostTrack.alive = false
+  l.family.push(lostTrack)
+  const sheetFields = ['stats', 'skills', 'degree', 'studying', 'career', 'status', 'wealth', 'love', 'children', 'agenda', 'interests', 'known', 'confirmed', 'timeline', 'news']
+  const family = l.family.map(p => {
+    const old = {...p, health: p.stats.health, occupation: 'Retired'} as Record<string, unknown>
+    for (const key of sheetFields) delete old[key]
+    return old
+  })
+  const up = migrate({version: 11, active: l.id, earned: ['birth'], lives: [{...l, family}]}) as {lives: Life[]}
+  assert.ok(validSave(up))
+  const people = up.lives[0].family
+  assert.equal(people.find(p => p.name === gran.name)!.died, l.birthYear + 12)
+  assert.equal(people.find(p => p.name === lostTrack.name)!.died, undefined)
+  const mother = people.find(p => p.role === 'Mother')!, father = people.find(p => p.role === 'Father')!
+  assert.deepEqual(mother.love, {status: 'married', partner: father.name})
+  assert.deepEqual(father.love, {status: 'married', partner: mother.name})
+  assert.ok(mother.children.includes(l.name))
+
+  // A separated family: the mother has died, and the journal says the father remarried.
+  const split = fresh()
+  split.age = 12
+  split.parentsTogether = false
+  const mum = split.family.find(p => p.role === 'Mother')!, dad = split.family.find(p => p.role === 'Father')!
+  mum.alive = false
+  const step = newcomer(split, 'Stepparent', dad.age)
+  const half = newcomer(split, 'Half-sibling', 2)
+  split.family.push(step, half)
+  split.entries.unshift({id: 'wed', age: 8, category: 'Family', title: 'A blended family', text: `${dad.name} married ${step.name}, who became your stepparent.`})
+  const oldFamily = split.family.map(p => {
+    const old = {...p, health: p.stats.health} as Record<string, unknown>
+    for (const key of sheetFields) delete old[key]
+    return old
+  })
+  const upSplit = (migrate({version: 11, active: split.id, earned: ['birth'], lives: [{...split, family: oldFamily}]}) as {lives: Life[]}).lives[0].family
+  const named = (name: string) => upSplit.find(p => p.name === name)!
+  assert.deepEqual(named(step.name).love, {status: 'married', partner: dad.name})
+  assert.deepEqual(named(dad.name).love, {status: 'married', partner: step.name})
+  assert.ok(named(step.name).children.includes(half.name) && named(dad.name).children.includes(half.name))
 })

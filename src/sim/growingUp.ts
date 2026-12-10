@@ -31,10 +31,13 @@ export function householdYear(l: Life) {
   const mother = l.family.find(p => p.alive && p.role === 'Mother')
   const father = l.family.find(p => p.alive && p.role === 'Father')
   const stepparent = l.family.find(p => p.alive && p.role === 'Stepparent')
+  // The parent the stepparent married, while they are both alive.
+  const remarried = stepparent?.love.status === 'married' ? l.family.find(p => p.alive && p.name === stepparent.love.partner) : undefined
   const newBaby = (role: 'Sibling' | 'Half-sibling', title: string) => {
-    const parents = (role === 'Sibling' ? [father, mother] : [stepparent, mother ?? father]).filter(p => !!p)
+    const parents = (role === 'Sibling' ? [father, mother] : [stepparent, remarried]).filter(p => !!p)
     const baby = kin(l, role, 0, parents)
     l.family.push(baby)
+    for (const parent of parents) parent.children.push(baby.name)
     log(l, 'Family', title, `${baby.name} was born. You are a big ${role === 'Sibling' ? 'sibling' : 'half-sibling'} now.`)
     applyEffects(l, {happiness: 3, stress: 2})
   }
@@ -42,6 +45,8 @@ export function householdYear(l: Life) {
   if (l.parentsTogether && mother && father) {
     if (chance(0.015)) {
       l.parentsTogether = false
+      mother.love = {status: 'divorced'}
+      father.love = {status: 'divorced'}
       log(l, 'Family', 'Two homes', `${mother.name} and ${father.name} decided to separate. You now split your time between two homes.`)
       applyEffects(l, {happiness: -8, stress: 10})
     } else if (mother.age < 42 && chance(0.04)) {
@@ -51,13 +56,17 @@ export function householdYear(l: Life) {
     const parent = (mother ?? father)!
     const partner = newcomer(l, 'Stepparent', parent.age + roll(-4, 4))
     l.family.push(partner)
+    parent.love = {status: 'married', partner: partner.name}
+    partner.love = {status: 'married', partner: parent.name}
+    partner.children = []
     log(l, 'Family', 'A blended family', `${parent.name} married ${partner.name}, who became your stepparent.`)
     for (let i = roll(0, 2); i > 0; i--) {
       const stepsibling = person('Stepsibling', Math.max(0, l.age + roll(-5, 5)), partner.naming!, {parents: [partner], taken: takenNames(l)})
       l.family.push(stepsibling)
+      partner.children.push(stepsibling.name)
       log(l, 'Family', 'New faces at home', `${stepsibling.name}, your new stepsibling, moved in.`)
     }
-  } else if (stepparent && (mother ?? father)!.age < 44 && chance(0.04)) {
+  } else if (remarried && remarried.age < 44 && chance(0.04)) {
     newBaby('Half-sibling', 'A new half-sibling')
   }
 }
