@@ -85,7 +85,7 @@ export function agendaStage(p: Person, l: Life): number {
   return aim ? Math.max(0, Math.min(3, Math.round(aim.stage(p, l)))) : 0
 }
 
-/** Fills {first}, {name}, {they}, {them}, {their}, {motive} and {place} in text about a person. */
+/** Fills {first}, {name}, {they}, {They}, {them}, {their}, {motive} and {place} in text about a person. */
 export function fillPerson(text: string, p: Person): string {
   const pro = pronouns(p)
   const motive = p.agenda ? findMotive(p.agenda.motive)?.text ?? '' : ''
@@ -95,6 +95,7 @@ export function fillPerson(text: string, p: Person): string {
     .replaceAll('{first}', givenOf(p))
     .replaceAll('{name}', p.name)
     .replaceAll('{they}', pro.they)
+    .replaceAll('{They}', pro.they.charAt(0).toUpperCase() + pro.they.slice(1))
     .replaceAll('{them}', pro.them)
     .replaceAll('{their}', pro.their)
 }
