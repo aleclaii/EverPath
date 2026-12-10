@@ -107,12 +107,15 @@ test('an old goal turns into achievements', () => {
   const l = adult() as unknown as Record<string, unknown>
   delete l.newAchievements
   const old = {...l, goal: {id: 'wealth', since: 20, best: 3}}
-  const up = migrate({version: 11, active: l.id, lives: [old], earned: ['birth']}) as {lives: Life[]}
+  const up = migrate({version: 11, active: l.id, lives: [old], earned: ['birth']}) as Save
   const life = up.lives[0] as Life & {goal?: unknown}
   for (const id of ['goal-wealth-1', 'goal-wealth-2', 'goal-wealth-3', 'dream']) assert.ok(life.achievements.includes(id), id)
   assert.ok(!('goal' in life))
   assert.deepEqual(life.newAchievements, [])
   assert.ok(validSave(up))
+  for (const id of ['goal-wealth-1', 'goal-wealth-2', 'goal-wealth-3', 'dream']) assert.ok(up.earned.includes(id), 'earned ' + id)
+  mergeEarned(up)
+  assert.deepEqual(up.lives[0].newAchievements, [], 'converted stages are not new')
   const none = migrate({version: 11, active: l.id, lives: [{...l, goal: {id: 'wealth', since: 20, best: 0}}], earned: ['birth']}) as {lives: Life[]}
   assert.ok(!none.lives[0].achievements.some(id => id.startsWith('goal-')))
   const nul = migrate({version: 11, active: l.id, lives: [{...l, goal: null}], earned: ['birth']}) as {lives: Life[]}

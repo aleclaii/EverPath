@@ -168,13 +168,16 @@ test('choices change what a person remembers, and follow-ups come back to them',
 
 test('work leaves memories: stolen credit, rivals, covering and old coworkers', () => {
   const l = worker('Business')
-  const [a, b, c] = team(l)
+  const [a, b] = team(l)
   interactions(l, a).find(i => i.id === 'work-credit')!.perform()
   assert.ok(a.memories?.includes('credit'))
   b.bond = 30
   for (const p of team(l)) if (p !== b) p.bond = 60
   withRandom(0.05, () => officeYear(l))
   assert.ok(b.memories?.includes('rival') || !team(l).includes(b))
+  // The yearly step can send away the first coworker whose dream lies in another line of work, so
+  // the friend who covers is chosen from whoever is still on the team.
+  const c = team(l).find(p => p !== b && p !== a) ?? team(l).find(p => p !== b)!
   c.bond = 80
   for (const p of team(l)) if (p !== c) p.bond = 50
   Object.assign(l.job!, {misses: 2, warned: true})

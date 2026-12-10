@@ -100,7 +100,7 @@ const steps: Record<number, (save: Fields) => Fields> = {
   11: save => ({
     ...save,
     version: 12,
-    lives: Array.isArray(save.lives) ? save.lives.map(upgradeLifeToV12) : save.lives,
+    ...upgradedLives(save),
   }),
   // Version 4 replaced the driving license flag with a list of licenses (car, motorcycle, boat, pilot).
   3: save => ({
@@ -112,6 +112,14 @@ const steps: Record<number, (save: Fields) => Fields> = {
       return {...rest, licenses: license ? ['car'] : []}
     }) : save.lives,
   }),
+}
+
+/** The v12 lives, and the shared collection with the achievements their old goals became. */
+function upgradedLives(save: Record<string, unknown>) {
+  const lives = Array.isArray(save.lives) ? save.lives.map(upgradeLifeToV12) : save.lives
+  const earned = Array.isArray(save.earned) ? save.earned : []
+  const fromLives = Array.isArray(lives) ? lives.flatMap(l => isObject(l) && Array.isArray(l.achievements) ? l.achievements : []) : []
+  return {lives, earned: [...new Set([...earned, ...fromLives])]}
 }
 
 /** The word-band edge and wording for each hidden stat's objective. */
