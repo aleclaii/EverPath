@@ -6,6 +6,7 @@ import {findTrack, formatMoney, jobTitle, salary} from './queries.ts'
 import {findField, findKit, sharedWords, type FieldPool, type ProjectKit, type WorkEvent} from '../data/workProjects.ts'
 import {applyEffects} from './effects.ts'
 import {remember} from './cast.ts'
+import {giveCareer} from './sheet.ts'
 import {findNaming} from '../data/naming/index.ts'
 import {lightEffect} from '../data/worldEvents.ts'
 import {namingOf} from './naming.ts'
@@ -115,26 +116,24 @@ export function hireCoworker(l: Life) {
   const job = l.job!
   const ranks = findTrack(job.track).ranks
   const coworker = newcomer(l, 'Colleague', clamp(l.age + roll(-8, 10), 18, 64))
-  const level = roll(0, Math.min(job.level, ranks.length - 1))
-  Object.assign(coworker, {bond: roll(40, 70), occupation: ranks[level], groups: ['work'], status: 'working', studying: '', career: {track: job.track, level}})
+  Object.assign(coworker, {bond: roll(40, 70), groups: ['work']})
+  giveCareer(coworker, job.track, roll(0, Math.min(job.level, ranks.length - 1)))
   l.family.push(coworker)
   return coworker
 }
 
-/** The title one rank above the player; at the top of the ladder, the boss is the owner. */
-const bossTitle = (job: Job) => findTrack(job.track).ranks[job.level + 1] ?? 'Owner'
-
-/** After a promotion, the boss moves up too, so they still outrank the player. */
+/** After a promotion, the boss moves up too, so they still outrank the player; past the top rank, the boss is the owner. */
 export function keepBossAhead(l: Life) {
   const manager = boss(l)
-  if (manager) manager.occupation = bossTitle(l.job!)
+  if (manager) giveCareer(manager, l.job!.track, l.job!.level + 1)
 }
 
 /** A new boss at the player's job, one rank above them. */
 function hireBoss(l: Life) {
   const job = l.job!
   const manager = newcomer(l, 'Boss', clamp(l.age + roll(6, 20), 28, 70))
-  Object.assign(manager, {bond: roll(45, 60), occupation: bossTitle(job), groups: ['work'], status: 'working', studying: '', career: {track: job.track, level: Math.min(job.level + 1, findTrack(job.track).ranks.length - 1)}})
+  Object.assign(manager, {bond: roll(45, 60), groups: ['work']})
+  giveCareer(manager, job.track, job.level + 1)
   l.family.push(manager)
   return manager
 }

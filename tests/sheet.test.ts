@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {tracks} from '../src/data/careers.ts'
+import {schools, tracks} from '../src/data/careers.ts'
 import {createLife} from '../src/sim/life.ts'
 import {migrate} from '../src/sim/migrate.ts'
 import {newcomer} from '../src/sim/people.ts'
 import {addTimeline, occupationOf, pronouns, wealthWord} from '../src/sim/sheet.ts'
 import {statNames, type Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
+import {boss, hireCoworker, keepBossAhead, startJob, team} from '../src/sim/work.ts'
+import type {Person} from '../src/sim/types.ts'
 
 test('new people get a full sheet consistent with their age', () => {
   const l = createLife('Test Person', 'Female', 'United States', 'Portland')
@@ -76,6 +78,28 @@ test('a version 11 person upgrades to a sheet', () => {
   assert.equal(family[9].career?.track, jobTrack)
   assert.equal(family[10].career?.track, jobTrack)
   assert.equal(family[11].alive, false)
+})
+
+test('team members keep their sheet in step with their job', () => {
+  const l = createLife('Test Person', 'Female', 'United States', 'Portland')
+  l.age = 30
+  startJob(l, 'Technology')
+  for (let i = 0; i < 6; i++) hireCoworker(l)
+  const need = schools.findIndex(s => s.stage === tracks.find(t => t.name === 'Technology')!.degree)
+  const check = () => {
+    for (const p of [boss(l)!, ...team(l)] as Person[]) {
+      assert.equal(p.occupation, occupationOf(p))
+      assert.ok(schools.findIndex(s => s.stage === p.degree) >= need, `${p.name} has a degree`)
+    }
+  }
+  check()
+  for (const level of [1, 2, 3]) {
+    l.job!.level = level
+    keepBossAhead(l)
+    check()
+    assert.equal(boss(l)!.career!.level, level + 1)
+  }
+  assert.equal(boss(l)!.occupation, 'Owner')
 })
 
 function createJob(track: string) {

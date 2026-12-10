@@ -4,7 +4,7 @@ import {skillNames, type LoveStatus, type Person, type PersonStatus, type Role, 
 
 type Sheet = Omit<Person, 'id' | 'name' | 'naming' | 'familyName' | 'role' | 'gender' | 'age' | 'bond' | 'trait' | 'alive' | 'contact' | 'occupation'>
 
-const stageRank = (stage: string) => schools.findIndex(s => s.stage === stage)
+export const stageRank = (stage: string) => schools.findIndex(s => s.stage === stage)
 
 /** Tracks a person with this degree could hold. Underworld is never anyone's quiet day job. */
 const openTracks = (degree: string) => tracks.filter(t => t.name !== 'Underworld' && (!t.degree || stageRank(degree) >= stageRank(t.degree)))
@@ -68,8 +68,8 @@ export function newSheet(role: Role, age: number, _gender: string): Sheet {
 /** The rank title, or what they are doing when they have no career. */
 export function occupationOf(p: Pick<Person, 'age' | 'career' | 'status'>): string {
   if (p.career) {
-    const ranks = tracks.find(t => t.name === p.career!.track)?.ranks ?? []
-    return ranks[Math.min(p.career.level, ranks.length - 1)] ?? 'Looking for work'
+    // A level past the top rank is the owner of the business.
+    return tracks.find(t => t.name === p.career!.track)?.ranks[p.career.level] ?? 'Owner'
   }
   switch (p.status) {
     case 'child': return p.age < 5 ? 'Child' : 'Student'
@@ -78,6 +78,16 @@ export function occupationOf(p: Pick<Person, 'age' | 'career' | 'status'>): stri
     case 'retired': return 'Retired'
     default: return 'Looking for work'
   }
+}
+
+/** Put a person in work on a track: status, qualification and title follow. A level past the top rank means owner. */
+export function giveCareer(p: Person, track: string, level: number) {
+  const found = tracks.find(t => t.name === track)
+  p.career = {track, level: Math.max(0, level)}
+  p.status = 'working'
+  p.studying = ''
+  if (found?.degree && stageRank(p.degree) < stageRank(found.degree)) p.degree = found.degree
+  p.occupation = occupationOf(p)
 }
 
 const wealthWords = ['Broke', 'Struggling', 'Getting by', 'Comfortable', 'Well off', 'Rich']

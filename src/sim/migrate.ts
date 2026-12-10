@@ -1,13 +1,11 @@
-import {schools, tracks} from '../data/careers.ts'
 import {countries} from '../data/countries.ts'
 import {fieldPools, projectKits} from '../data/workProjects.ts'
 import {allowanceByWealth, catchUp} from './growingUp.ts'
 import {findStory} from './stories.ts'
 import type {Job, Life, Objective, Person, Role} from './types.ts'
-import {newSheet, occupationOf} from './sheet.ts'
+import {findTrack} from './queries.ts'
+import {giveCareer, newSheet, occupationOf} from './sheet.ts'
 import {formTeam, genericObjectives, newCompany, newProject} from './work.ts'
-
-const stageRank = (stage: string) => schools.findIndex(s => s.stage === stage)
 
 type Fields = Record<string, unknown>
 const isObject = (v: unknown): v is Fields => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -188,13 +186,11 @@ export function upgradeLifeToV12(life: unknown) {
     else if (person.status === 'student') person.status = 'looking'
     if (person.status !== 'working' && person.career) person.career = null
     if (track && person.status === 'working') {
-      const found = tracks.find(t => t.name === track)
       const level = atWork ? jobLevel + (old.role === 'Boss' ? 1 : 0) : 1
-      person.career = {track, level: Math.max(0, Math.min(level, (found?.ranks.length ?? 1) - 1))}
-      if (found?.degree && stageRank(person.degree) < stageRank(found.degree)) person.degree = found.degree
+      giveCareer(person, track, atWork && old.role === 'Boss' ? level : Math.min(level, (findTrack(track).ranks.length) - 1))
     }
     if (person.status !== 'working' && age < 18) person.degree = ''
-    person.occupation = atWork ? occupation : occupationOf(person)
+    person.occupation = occupationOf(person)
     return person
   })
   return {...life, family}
