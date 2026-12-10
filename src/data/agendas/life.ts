@@ -28,7 +28,7 @@ const make = (a: LifeAim): Aim => ({
 
 const moneyHelp: HelpId[] = ['encourage', 'discourage', 'lend', 'give', 'introduce', 'hire']
 const heartHelp: HelpId[] = ['encourage', 'discourage', 'matchmake', 'give', 'introduce']
-const craftHelp: HelpId[] = ['encourage', 'discourage', 'coach', 'tuition', 'introduce']
+const craftHelp: HelpId[] = ['encourage', 'discourage', 'coach', 'tuition', 'introduce', 'promote']
 const roamHelp: HelpId[] = ['encourage', 'discourage', 'lend', 'give', 'introduce']
 const causeHelp: HelpId[] = ['encourage', 'discourage', 'introduce', 'give', 'hire']
 
@@ -108,21 +108,21 @@ export const lifeAims: Aim[] = [
     clues: ['{first} practices an autograph in the margins.', 'Films everything, and watches it back.'],
     stages: ['Getting noticed', 'Well known', 'A household name'],
     stage: p => trackStage(p, ['Entertainment', 'Music', 'Content creation', 'Politics', 'Sports', 'Fashion design']),
-    steer: {tracks: ['Entertainment', 'Music', 'Content creation'], risk: 75, spend: 50}, help: ['encourage', 'discourage', 'introduce', 'coach', 'sabotage'],
+    steer: {tracks: ['Entertainment', 'Music', 'Content creation'], risk: 75, spend: 50}, help: ['encourage', 'discourage', 'introduce', 'coach', 'promote', 'sabotage'],
     weight: p => p.age <= 45 ? 1.3 : 0.4,
   }),
   make({
     id: 'be-remembered', family: 'fame', emoji: '🗿', confirmed: 'Wants to be remembered',
     clues: ['{first} asks what people will say at the end.', 'Keeps a box of notes and photos “for later”.'],
     stages: ['Making a name', 'Known for something', 'Remembered'], stage: byProgress,
-    steer: {tracks: ['Writing', 'Politics', 'Architecture', 'Science'], risk: 40}, help: ['encourage', 'discourage', 'introduce', 'give'],
+    steer: {tracks: ['Writing', 'Politics', 'Architecture', 'Science'], risk: 40}, help: ['encourage', 'discourage', 'introduce', 'give', 'promote'],
     weight: p => p.age >= 30 ? 1.2 : 0.5,
   }),
   make({
     id: 'local-hero', family: 'fame', emoji: '📣', confirmed: 'Wants to be the face of the town',
     clues: ['{first} never misses a ribbon cutting.', 'Knows every shopkeeper by name, and the favor is returned.'],
     stages: ['A familiar face', 'Well liked', 'Town favorite'], stage: byProgress,
-    steer: {tracks: ['Politics', 'Hospitality', 'Real estate'], spend: 40}, help: ['encourage', 'discourage', 'introduce', 'sabotage'],
+    steer: {tracks: ['Politics', 'Hospitality', 'Real estate'], spend: 40}, help: ['encourage', 'discourage', 'introduce', 'promote', 'sabotage'],
     weight: p => p.age >= 25 ? 1 : 0.3,
   }),
   make({
@@ -143,7 +143,7 @@ export const lifeAims: Aim[] = [
     id: 'sports-title', family: 'craft', emoji: '🏅', confirmed: 'Is chasing a sports title',
     clues: ['{first} has a training plan on the fridge.', 'Is up before everyone else, every day.'],
     stages: ['Competing', 'Contending', 'Champion'], stage: p => Math.max(bySkill(p, ['athletics']), trackStage(p, ['Sports'])),
-    steer: {tracks: ['Sports', 'Fitness coaching'], skills: ['athletics'], risk: 55, spend: 35}, help: ['encourage', 'discourage', 'coach', 'tuition', 'introduce'],
+    steer: {tracks: ['Sports', 'Fitness coaching'], skills: ['athletics'], risk: 55, spend: 35}, help: ['encourage', 'discourage', 'coach', 'tuition', 'introduce', 'promote'],
     weight: p => p.age <= 38 ? 1 + (p.skills.athletics ?? 0) / 50 : 0.15,
   }),
   make({

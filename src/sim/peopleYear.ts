@@ -5,7 +5,7 @@
 import {findAim, type Aim, type AimFamily, type Steer} from '../data/agendas/index.ts'
 import {schools, tracks, type Track} from '../data/careers.ts'
 import {agendaStage, aimOf, giveClue, parentTracksFor, redraw, startAgenda} from './agenda.ts'
-import {remember} from './cast.ts'
+import {forget, remember} from './cast.ts'
 import {repayLoan} from './loans.ts'
 import {log, statChange} from './effects.ts'
 import {childName, givenOf, randomName} from './naming.ts'
@@ -98,6 +98,12 @@ export function personYear(l: Life, p: Person, news: News[]) {
   else if (p.status !== 'working' && p.career) p.career = null
   const t: Turn = {l, p, news, steer: steerOf(p), year: l.birthYear + l.age, mood: 0, strain: 0, health: p.stats.health}
   const before = agendaStage(p, l)
+  // Tuition the player paid last year: they take up the place now.
+  const paid = p.memories?.find(m => m.startsWith('tuition:'))
+  if (paid) {
+    forget(p, paid)
+    if (p.status !== 'student' && p.status !== 'child') enroll(t, paid.slice('tuition:'.length))
+  }
   schoolYear(t)
   workYear(t)
   wealthYear(t)
@@ -108,6 +114,14 @@ export function personYear(l: Life, p: Person, news: News[]) {
   drift(t)
   p.occupation = occupationOf(p)
   repayLoan(l, p)
+  // Someone the player helped who has reached their dream remembers it. (reach() already reports a dream reached this year.)
+  if (p.memories?.includes('helped') && !p.memories.includes('madeIt') && agendaStage(p, l) >= 3) {
+    remember(p, 'madeIt')
+    if (!news.some(n => n.person === p && n.weight >= 3)) hear(t, '🌟', `${givenOf(p)} made it`, `${p.name} got what ${pronouns(p).they} wanted most, and still remembers who helped.`, 3)
+  }
+  // A boost or a blow from the player lasts the one year.
+  forget(p, 'boosted')
+  forget(p, 'sabotaged')
 }
 
 // ── Small helpers ───────────────────────────────────────────────────────
@@ -314,7 +328,9 @@ function holdJob(t: Turn, track: Track) {
   }
   const talent = p.skills[track.talent] ?? 0
   if (level < top) {
-    const odds = (0.1 + p.stats.discipline / 600 + talent / 800) / (track.climb ?? 1) * (level >= top / 2 ? 0.6 : 1)
+    // Drive counts for a little, and so does a boost or a blow from the player.
+    const lift = (0.4 + drive(p) / 100) * (p.memories?.includes('boosted') ? 1.5 : 1) * (p.memories?.includes('sabotaged') ? 0.4 : 1)
+    const odds = (0.1 + p.stats.discipline / 600 + talent / 800) / (track.climb ?? 1) * (level >= top / 2 ? 0.6 : 1) * lift
     if (talent < talentNeeded({track: track.name, level}) || !chance(odds)) return
     giveCareer(p, track.name, level + 1)
     note(t, '📈', `Promoted to ${p.occupation}`)
@@ -527,6 +543,8 @@ function progressGain(t: Turn, aim: Aim): number {
   const serves = !!p.career && !!steer.tracks?.includes(p.career.track)
   const skill = Math.max(0, ...(steer.skills ?? []).map(s => p.skills[s] ?? 0))
   let gain = roll(0, 3) + drive(p) / 30 + (serves ? 1.5 : 0) + skill / 50 + (leansOn[aim.family]?.(p, steer) ?? 0)
+  if (p.memories?.includes('boosted')) gain += 4
+  if (p.memories?.includes('sabotaged')) gain -= 8
   if (chance(0.1 + (steer.risk ?? 30) / 800)) gain -= roll(4, 10)
   return Math.round(p.age < 18 ? gain / 2 : gain)
 }

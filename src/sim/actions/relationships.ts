@@ -7,7 +7,7 @@ import {findKit} from '../../data/workProjects.ts'
 import {workOn} from '../work.ts'
 import {shiftGrades, weakestSubject} from '../school.ts'
 import type {Life, Person} from '../types.ts'
-import {personInteractions} from './people.ts'
+import {dreamInteractions, personInteractions} from './people.ts'
 import {bind, inGroup, unlimited, type Action, type ActionSource, type ActionSpec} from './action.ts'
 
 const meetPeople = inGroup('Meet people', 'Relationships')
@@ -203,7 +203,7 @@ function interactionList(l: Life, p: Person): Interaction[] {
       return `You chose to cut contact with ${p.name}.`
     },
   })
-  return [...list, ...personInteractions(l, p)]
+  return [...list, ...personInteractions(l, p), ...dreamInteractions(l, p)]
 }
 
 /**

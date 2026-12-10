@@ -59,7 +59,7 @@ const dreams: Record<string, [emoji: string, confirmed: string]> = {
 }
 
 const helpFor = (t: Track): HelpId[] => {
-  const help: HelpId[] = ['encourage', 'discourage', 'introduce-boss', 'hire', 'promote', 'sabotage']
+  const help: HelpId[] = ['encourage', 'discourage', 'introduce-boss', 'hire', 'coach', 'promote', 'sabotage']
   if (t.degree) help.push('tuition')
   return help
 }

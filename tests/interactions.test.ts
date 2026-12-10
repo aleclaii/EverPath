@@ -5,8 +5,11 @@ import {agendaLine, aimOf, fillPerson} from '../src/sim/agenda.ts'
 import {interactions} from '../src/sim/actions/relationships.ts'
 import {createLife} from '../src/sim/life.ts'
 import {repayLoan} from '../src/sim/loans.ts'
+import {givenOf} from '../src/sim/naming.ts'
 import {newcomer} from '../src/sim/people.ts'
-import {personYear} from '../src/sim/peopleYear.ts'
+import {personYear, reportNews, type News} from '../src/sim/peopleYear.ts'
+import {giveCareer} from '../src/sim/sheet.ts'
+import {startJob, team} from '../src/sim/work.ts'
 import type {Agenda, Life, Person} from '../src/sim/types.ts'
 
 function withRandom<T>(value: number, run: () => T): T {
@@ -16,6 +19,14 @@ function withRandom<T>(value: number, run: () => T): T {
     return run()
   } finally {
     Math.random = original
+  }
+}
+
+/** Live a person's years on their own, up to `age`. */
+function liveTo(l: Life, p: Person, age: number) {
+  while (p.age < age) {
+    p.age++
+    personYear(l, p, [])
   }
 }
 
@@ -215,4 +226,211 @@ test('introducing never starts a romance between relatives or with the player’
     assert.notEqual(q.love.status, 'dating', role)
     assert.ok(!p.memories?.includes('matched'), role)
   }
+})
+
+// ── Helping and hindering a dream ──────────────────────────────────────
+
+const dream = (l: Life, p: Person) => interactions(l, p).filter(a => a.group === 'Their dream')
+
+test('help appears only once the dream is confirmed, and fits the aim', () => {
+  const {l, p} = setup()
+  withAim(p, 'fortune')
+  assert.equal(dream(l, p).length, 0)
+  p.confirmed = true
+  const ids = dream(l, p).map(a => a.id)
+  assert.ok(ids.includes('dream-lend'))
+  assert.ok(ids.includes('dream-encourage'))
+  assert.ok(!ids.includes('dream-coach'))
+  // A music career can be coached only by someone good at music.
+  const q = newcomer(l, 'Friend', 25)
+  l.family.push(q)
+  withAim(q, 'career-music')
+  q.confirmed = true
+  l.skills.music = 40
+  assert.ok(!dream(l, q).some(a => a.id === 'dream-coach'))
+  l.skills.music = 60
+  assert.ok(dream(l, q).some(a => a.id === 'dream-coach'))
+  // Someone out of touch cannot be helped.
+  q.contact = false
+  assert.equal(dream(l, q).length, 0)
+})
+
+test('helping raises the odds, sabotage lowers them (measured by career level reached by 35)', () => {
+  const l = createLife('Test Person', 'Female', 'United States', 'Portland')
+  l.age = 30
+  l.money = 1e9
+  l.stats.karma = 50
+  l.skills.leadership = 70
+  const make = () => {
+    const p = newcomer(l, 'Friend', 18)
+    Object.assign(p, {trait: 'Outgoing', degree: 'University', studying: '', status: 'looking', career: null, wealth: 2, bond: 60, contact: true, known: 3, confirmed: true})
+    p.stats.smarts = 80
+    p.stats.discipline = 50
+    p.skills = {leadership: 20}
+    withAim(p, 'career-business', {drive: 60, since: 18})
+    p.confirmed = true
+    l.family.push(p)
+    return p
+  }
+  const press = (p: Person, id: string) => {
+    l.thisYear = []
+    p.contact = true
+    interactions(l, p).find(a => a.id === id)!.perform()
+  }
+  const score = (mode: 'help' | 'none' | 'sabotage') => {
+    let levels = 0
+    const N = 200
+    for (let i = 0; i < N; i++) {
+      const p = make()
+      if (mode === 'help') {
+        press(p, 'dream-encourage')
+        press(p, 'dream-coach')
+      }
+      if (mode === 'sabotage') press(p, 'dream-sabotage')
+      liveTo(l, p, 35)
+      levels += (p.career?.level ?? -1) + 1
+    }
+    return levels / N
+  }
+  const helped = score('help')
+  const untouched = score('none')
+  const sabotaged = score('sabotage')
+  assert.ok(helped > untouched + 0.1 && untouched > sabotaged + 0.1, `${helped} ${untouched} ${sabotaged}`)
+})
+
+test('introducing to the boss brings them onto the team', () => {
+  const {l, p} = setup()
+  startJob(l, 'Technology')
+  withAim(p, 'career-technology')
+  p.confirmed = true
+  p.career = null
+  p.status = 'looking'
+  use(l, p, 'dream-introduce-boss')
+  assert.equal(p.role, 'Colleague')
+  assert.ok(p.groups?.includes('work'))
+  assert.equal(p.career?.track, 'Technology')
+  assert.ok(team(l).includes(p))
+})
+
+test('someone helped who makes it remembers', () => {
+  const {l, p} = setup(35)
+  withAim(p, 'career-technology')
+  p.confirmed = true
+  giveCareer(p, 'Technology', 3)
+  p.memories = ['helped']
+  const news: News[] = []
+  withRandom(0.99, () => personYear(l, p, news))
+  assert.ok(p.memories?.includes('madeIt'))
+  assert.ok(news.some(n => n.weight === 3 && n.person === p))
+  p.bond = 80
+  reportNews(l, news)
+  assert.ok(l.entries[0].text.includes(givenOf(p)) || l.entries[0].title.includes(givenOf(p)))
+})
+
+test('personality shapes how help is taken', () => {
+  const lend = (trait: string, id: string) => {
+    const {l, p} = setup()
+    l.money = 1e6
+    p.trait = trait
+    p.wealth = 1
+    withAim(p, 'fortune')
+    p.confirmed = true
+    const before = l.money
+    withRandom(0, () => use(l, p, id))
+    return {l, p, spent: before - l.money}
+  }
+  // Ambitious people turn money down half the time: no money moves, the bond still grows.
+  const refused = lend('Ambitious', 'dream-give')
+  assert.equal(refused.spent, 0)
+  assert.equal(refused.p.wealth, 1)
+  // Impulsive people spend a loan; it raises nothing.
+  const spent = lend('Impulsive', 'dream-lend')
+  assert.ok(spent.spent > 0)
+  assert.equal(spent.p.wealth, 1)
+  assert.ok(spent.p.memories?.some(m => m.startsWith('owes:')))
+  assert.equal(lend('Outgoing', 'dream-lend').p.wealth, 2)
+  assert.equal(lend('Outgoing', 'dream-give').p.wealth, 2)
+  // A patient person takes encouragement at one and a half times.
+  const drive = (trait: string) => {
+    const {l, p} = setup()
+    p.trait = trait
+    withAim(p, 'fortune', {drive: 40})
+    p.confirmed = true
+    use(l, p, 'dream-encourage')
+    return p.agenda!.drive
+  }
+  assert.equal(drive('Outgoing'), 55)
+  assert.equal(drive('Patient'), 63)
+})
+
+test('hindering a dream is remembered, and sabotage can be found out', () => {
+  const {l, p} = setup()
+  withAim(p, 'career-technology', {drive: 70})
+  p.confirmed = true
+  const karma = l.stats.karma
+  withRandom(0, () => use(l, p, 'dream-sabotage'))
+  assert.equal(p.agenda!.drive, 45)
+  assert.ok(l.stats.karma < karma)
+  assert.ok(p.memories?.includes('hindered') && p.memories.includes('betrayed'))
+  const q = newcomer(l, 'Friend', 25)
+  l.family.push(q)
+  withAim(q, 'career-technology', {drive: 70})
+  q.confirmed = true
+  q.bond = 60
+  withRandom(0.99, () => use(l, q, 'dream-sabotage'))
+  assert.ok(!q.memories?.includes('betrayed'))
+  assert.ok(q.memories?.includes('hindered'))
+})
+
+test('help that needs the player: tuition, hiring, coaching and promoting', () => {
+  const {l, p} = setup(19)
+  withAim(p, 'career-technology')
+  p.confirmed = true
+  p.degree = ''
+  p.status = 'looking'
+  const before = l.money
+  use(l, p, 'dream-tuition')
+  assert.equal(l.money, before - 3500)
+  assert.equal(dream(l, p).some(a => a.id === 'dream-tuition'), false)
+  withRandom(0.99, () => personYear(l, p, []))
+  assert.equal(p.studying, 'University')
+  // Hiring needs a business.
+  const q = newcomer(l, 'Friend', 28)
+  l.family.push(q)
+  withAim(q, 'fortune')
+  q.confirmed = true
+  assert.ok(!dream(l, q).some(a => a.id === 'dream-hire'))
+  l.business = {name: 'Test Co', staff: 2, price: 1000, capital: 1000}
+  q.wealth = 1
+  use(l, q, 'dream-hire')
+  assert.equal(l.business.staff, 3)
+  assert.equal(q.wealth, 2)
+  // Promoting needs fame.
+  const r = newcomer(l, 'Friend', 24)
+  l.family.push(r)
+  withAim(r, 'creative-work', {drive: 50})
+  r.confirmed = true
+  l.fame = 10
+  assert.ok(!dream(l, r).some(a => a.id === 'dream-promote'))
+  l.fame = 40
+  use(l, r, 'dream-promote')
+  assert.equal(r.agenda!.drive, 60)
+  // Coaching adds ten to their skill.
+  l.skills.art = 70
+  r.skills.art = 20
+  use(l, r, 'dream-coach')
+  assert.equal(r.skills.art, 30)
+})
+
+test('talking someone out of a dream can make them choose a new one', () => {
+  const {l, p} = setup()
+  withAim(p, 'fame', {drive: 60})
+  p.confirmed = true
+  p.stats.happiness = 60
+  const happiness = p.stats.happiness
+  withRandom(0, () => use(l, p, 'dream-discourage'))
+  assert.ok(p.stats.happiness < happiness)
+  assert.ok(p.memories?.includes('hindered'))
+  assert.equal(p.confirmed, false)
+  assert.notEqual(p.agenda?.aim, 'fame')
 })
