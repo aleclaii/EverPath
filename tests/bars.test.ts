@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import {fight} from '../src/sim/fights.ts'
 import {interactions} from '../src/sim/actions/relationships.ts'
 import {clearBars, putBars, takeBars, type Bar} from '../src/sim/bars.ts'
 import {createLife} from '../src/sim/life.ts'
@@ -43,10 +44,10 @@ test('bars wait for the card and are read once', () => {
 test('a physical fight leaves one red Damage bar', () => {
   const {l, p} = arena()
   clearBars()
-  withRandom(0.01, () => interactions(l, p).find(a => a.id === 'squabble')!.perform())
+  const result = fight(l, p, 50)
   const bars = takeBars()
   assert.deepEqual(bars.map(b => [b.label, b.tone]), [['Damage', 'harm']])
-  assert.equal(typeof bars[0].value, 'number')
+  assert.equal(bars[0].value, result.damage)
 })
 
 test('every action clears stale bars before it runs', () => {

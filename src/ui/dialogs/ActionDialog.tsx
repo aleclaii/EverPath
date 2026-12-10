@@ -28,9 +28,10 @@ export function ActionDialog({actionId, personId}: {actionId: string; personId?:
     const next = update(life => { message = resolve(life)?.perform() ?? '' })
     // Bars the action left for the card (a fight's damage, how a talk went); most leave none.
     const bars = takeBars()
+    const bond = personId ? bondChange(l, next, personId) : null
     // A date or hookup shows the person first; their popup ends on the result card.
     if (next.candidate && next.candidate.person.id !== l.candidate?.person.id) return open({kind: 'candidate', before: l, from: {tag: action.group, title: action.name, emoji: actionEmoji(action)}})
-    show({tag: action.group, emoji: actionEmoji(action), title: action.name, lines: [{text: message}], changes: [...changes(l, next), ...(personId ? [bondChange(l, next, personId)] : []).flatMap(c => c ? [c] : [])], bars}, true)
+    show({tag: action.group, emoji: actionEmoji(action), title: action.name, lines: [{text: message}], changes: [...changes(l, next), ...(bond ? [bond] : [])], bars}, true)
   }
 
   return (

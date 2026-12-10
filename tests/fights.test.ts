@@ -317,6 +317,8 @@ test('squabble is an interaction from age 5, and its card shows a damage bar', (
   assert.deepEqual(bars.map(b => [b.label, b.tone]), [['Damage', 'harm']])
   assert.equal(typeof bars[0].value, 'number')
   assert.deepEqual(takeBars(), [], 'cleared on read')
+  const direct = fight(l, p, 50)
+  assert.equal(takeBars()[0].value, direct.damage)
 })
 
 test("charges set the court's range", () => {
