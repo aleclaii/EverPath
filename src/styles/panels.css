@@ -525,3 +525,35 @@
   letter-spacing: 0;
   vertical-align: 1px;
 }
+
+/* A person's life: one line per year of note, newest first; milestones get a bold marker bar. */
+.timeline {
+  display: grid;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  display: grid;
+  grid-template-columns: 54px 22px 1fr;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--edge);
+  font-size: 14px;
+}
+
+.timeline li.milestone {
+  border-left: 4px solid var(--edge);
+  font-weight: 700;
+}
+
+.timeline-age {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.timeline small {
+  color: var(--muted);
+  font-weight: 600;
+}

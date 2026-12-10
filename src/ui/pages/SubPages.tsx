@@ -10,8 +10,12 @@ import {education, formatMoney} from '../../sim/queries.ts'
 import {givenOf} from '../../sim/naming.ts'
 import {inGroup} from '../../sim/people.ts'
 import {schoolStage} from '../../sim/school.ts'
+import {agendaLine} from '../../sim/agenda.ts'
+import {occupationOf, wealthWord} from '../../sim/sheet.ts'
+import {statWord} from '../../data/statWords.ts'
 import {boss, teamMood} from '../../sim/work.ts'
 import {fieldPools, findKit} from '../../data/workProjects.ts'
+import {hiddenStats} from '../../sim/types.ts'
 import type {Action} from '../../sim/actions/index.ts'
 import {ActionList, Label, Meter, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
 import {PeopleList, PersonRow, PetRow} from '../people.tsx'
@@ -23,6 +27,8 @@ export function SubPageView({page}: {page: SubPage}) {
     case 'group': return <GroupPage group={page.group} />
     case 'people': return <PeoplePage title={page.title} />
     case 'person': return <PersonPage personId={page.personId} />
+    case 'their-life': return <TheirLifePage personId={page.personId} />
+    case 'person-actions': return <PersonActionsPage personId={page.personId} />
     case 'pet': return <PetPage petId={page.petId} />
     case 'market': return <MarketPage />
     case 'jobs': return <JobBoard />
@@ -121,20 +127,76 @@ function PeoplePage({title}: {title: string}) {
 const sharedGroups = (groups: string[] = []) =>
   groups.map(g => g === 'class' ? 'In your class' : g === 'work' ? 'Works with you' : findClub(g.slice(5))?.name).filter(Boolean).join(' · ')
 
+const loveWords = {single: 'Single', dating: 'Dating', married: 'Married', divorced: 'Divorced', widowed: 'Widowed'}
+
+/** One person's sheet, like the player's profile; their life and the things to do with them are pages below it. */
 function PersonPage({personId}: {personId: string}) {
-  const {life: l, open} = useGame()
+  const {life: l} = useGame()
   const p = l.family.find(p => p.id === personId)
   if (!p) return <Gone title="Relationship" />
   const shared = sharedGroups(p.groups)
+  const partner = p.love.partner ? l.family.find(q => q.id === p.love.partner)?.name : undefined
+  const items: NavItem[] = [{emoji: '📜', title: 'Their life', detail: `What ${p.alive ? 'has happened' : 'happened'} in their years, newest first.`, page: {kind: 'their-life', personId}}]
+  if (p.alive) items.push({emoji: '💬', title: 'Interactions', detail: 'Spend time, talk, help or ask.', page: {kind: 'person-actions', personId}})
   return (
     <PageFrame title={p.name}>
       <div className="person-hero"><span className="avatar emoji large" aria-hidden="true">{personEmoji(p)}</span>
-        <p className="profile-details">{p.role} · {p.alive ? `Age ${p.age}` : `Died at ${p.age}`} · {p.trait} · {p.occupation}{shared && <><br />{shared}</>}</p>
+        <p className="profile-details">{p.role} · {p.alive ? `Age ${p.age}` : `Died at ${p.age}`} · {p.trait} · {occupationOf(p)}{shared && <><br />{shared}</>}</p>
       </div>
-      <Metrics items={[['Relationship', <Meter label="Relationship" value={p.bond} tone="bond" number />], ['Health', <Meter label="Health" value={p.stats.health} tone="health" number />]]} />
-      {p.alive
-        ? <section className="action-section"><h2><Label text="Interactions" /></h2><ActionList items={interactions(l, p)} choose={a => open({kind: 'interaction', personId, actionId: a.id})} /></section>
-        : <p className="notice"><span aria-hidden="true">🕊️</span> {deathNotice(l, p)}</p>}
+      <Metrics items={[
+        ['Relationship', <Meter label="Relationship" value={p.bond} tone="bond" number />],
+        ['Happiness', <Meter label="Happiness" value={p.stats.happiness} tone="bond" number />],
+        ['Health', <Meter label="Health" value={p.stats.health} tone="health" number />],
+        ['Smarts', <Meter label="Smarts" value={p.stats.smarts} tone="smarts" number />],
+        ['Looks', <Meter label="Looks" value={p.stats.looks} number />],
+      ]} />
+      <p className="profile-details hidden-stats">{hiddenStats.map(s => statWord(s, p.stats[s])).join(' · ')}</p>
+      <p className="profile-details">{loveWords[p.love.status]}{partner && p.love.status !== 'single' ? ` · ${partner}` : ''} · {wealthWord(p.wealth)}</p>
+      {p.alive && p.confirmed && agendaLine(p) && <p className="profile-details">{agendaLine(p)}</p>}
+      {!p.alive && <p className="notice"><span aria-hidden="true">🕊️</span> {deathNotice(l, p)}</p>}
+      <NavSection title="Their story" items={items} />
+    </PageFrame>
+  )
+}
+
+/** Everything that has happened to them, newest first; milestones stand out. */
+function TheirLifePage({personId}: {personId: string}) {
+  const {life: l} = useGame()
+  const p = l.family.find(p => p.id === personId)
+  if (!p) return <Gone title="Their life" />
+  const entries = [...p.timeline].reverse()
+  return (
+    <PageFrame title="Their life">
+      <p className="profile-details">{p.name}, {p.role.toLowerCase()}</p>
+      {entries.length
+        ? <ol className="timeline">{entries.map((e, i) => (
+          <li key={i} className={e.milestone ? 'milestone' : undefined}>
+            <span className="timeline-age">Age {e.age}</span>
+            <span aria-hidden="true">{e.emoji}</span>
+            <span>{e.text}{e.milestone && <small> Milestone</small>}</span>
+          </li>
+        ))}</ol>
+        : <p className="notice"><span aria-hidden="true">🍂</span> Nothing is known about their life yet.</p>}
+    </PageFrame>
+  )
+}
+
+/** The things the player can do with one person, in bands by kind. */
+function PersonActionsPage({personId}: {personId: string}) {
+  const {life: l, open} = useGame()
+  const p = l.family.find(p => p.id === personId)
+  if (!p || !p.alive) return <Gone title="Interactions" />
+  const list = interactions(l, p)
+  const groups = [...new Set(list.map(a => a.group))]
+  return (
+    <PageFrame title="Interactions">
+      <p className="profile-details">With {p.name}. Your bond is {p.bond}%.</p>
+      {groups.map(g => (
+        <section className="action-section" key={g}>
+          <h2><Label text={g} /></h2>
+          <ActionList items={list.filter(a => a.group === g)} choose={a => open({kind: 'interaction', personId, actionId: a.id})} />
+        </section>
+      ))}
     </PageFrame>
   )
 }

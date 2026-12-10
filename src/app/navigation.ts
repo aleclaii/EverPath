@@ -6,7 +6,7 @@ import type {Outcome} from '../ui/outcome.ts'
 /** Top-level pages, reached from the dock and the game menu. */
 export type Section = 'Life overview' | 'Achievements' | ActionSection
 
-/** Pages below a section: a class, club or work roster, the job board, a group of relationships, one person or pet, the marketplace and its stores, or the world and its continents. */
+/** Pages below a section: a class, club or work roster, the job board, a group of relationships, one person (with their life and interactions) or pet, the marketplace and its stores, or the world and its continents. */
 export type SubPage =
   | {kind: 'market'}
   | {kind: 'world'}
@@ -16,6 +16,8 @@ export type SubPage =
   | {kind: 'group'; group: string}
   | {kind: 'people'; title: string}
   | {kind: 'person'; personId: string}
+  | {kind: 'their-life'; personId: string}
+  | {kind: 'person-actions'; personId: string}
   | {kind: 'pet'; petId: string}
 
 export type Page = Section | SubPage
