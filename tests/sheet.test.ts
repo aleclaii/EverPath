@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {schools, tracks} from '../src/data/careers.ts'
-import {createLife} from '../src/sim/life.ts'
+import {continueLife, createLife} from '../src/sim/life.ts'
 import {migrate} from '../src/sim/migrate.ts'
-import {newcomer} from '../src/sim/people.ts'
+import {asParent, kin, newcomer} from '../src/sim/people.ts'
 import {addTimeline, occupationOf, pronouns, wealthWord} from '../src/sim/sheet.ts'
 import {statNames, type Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
@@ -105,3 +105,80 @@ test('team members keep their sheet in step with their job', () => {
 function createJob(track: string) {
   return {track, level: 1, years: 2, points: 0, misses: 0, finished: 0, reviewed: 0, warned: false, company: 'Acme', project: {name: 'P', emoji: '📁', steps: ['a'], helpers: [], step: 0, work: 0, perStep: 3, points: 5, yearsLeft: 1, bonus: null}}
 }
+
+function finishedParent() {
+  const parent = createLife('Old Parent', 'Female', 'United States', 'Portland')
+  parent.age = 72
+  parent.alive = false
+  parent.money = 40000
+  parent.degree = 'University'
+  parent.careers = ['Teaching']
+  parent.stats.smarts = 90
+  addMilestone(parent, 30, 'First home', 'You bought a small house.')
+  return parent
+}
+
+function addMilestone(l: Life, age: number, title: string, text: string) {
+  const was = l.age
+  l.age = age
+  l.entries.unshift({id: 'm' + age + title, age, category: 'Milestone', title, text})
+  l.age = was
+}
+
+test('continuing as a child keeps who they were', () => {
+  const parent = finishedParent()
+  const child = kin(parent, 'Child', 35, [asParent(parent)])
+  Object.assign(child, {
+    alive: true, degree: 'University', wealth: 3,
+    career: {track: 'Nursing', level: 2}, status: 'working', occupation: 'Nurse',
+    love: {status: 'married', partner: 'Dana Whitfield'}, children: ['Mia Whitfield', 'Leo Whitfield'],
+    agenda: {aim: 'own-business', motive: 'prove-them', progress: 0, drive: 50, since: 30}, confirmed: true, known: 3,
+  })
+  child.stats.smarts = 80
+  child.skills = {writing: 41}
+  parent.family.push(child)
+  const heir = continueLife(parent, child.id)
+  assert.equal(heir.stats.smarts, 80)
+  assert.equal(heir.skills.writing, 41)
+  assert.equal(heir.degree, 'University')
+  assert.equal(heir.job!.track, 'Nursing')
+  assert.equal(heir.job!.level, 2)
+  const spouse = heir.family.find(p => p.role === 'Spouse')!
+  assert.equal(spouse.name, 'Dana Whitfield')
+  assert.equal(spouse.alive, true)
+  const kids = heir.family.filter(p => p.role === 'Child')
+  assert.deepEqual(kids.map(p => p.name).sort(), ['Leo Whitfield', 'Mia Whitfield'])
+  assert.ok(heir.money >= 25000)
+  assert.ok(heir.entries.slice(-2).some(e => e.text.includes('You always wanted to run a business of your own')))
+  const ancestor = heir.family.find(p => p.id === parent.id)!
+  assert.equal(ancestor.alive, false)
+  assert.equal(ancestor.stats.smarts, 90)
+  assert.equal(ancestor.career?.track, 'Teaching')
+  assert.ok(ancestor.timeline.length > 0 && ancestor.timeline.length <= 15)
+  assert.ok(ancestor.timeline.some(e => e.text.includes('small house')))
+})
+
+test('an heir starts clean of the previous player\'s relationships', () => {
+  const parent = finishedParent()
+  const child = kin(parent, 'Child', 30, [asParent(parent)])
+  parent.family.push(child)
+  const sibling = kin(parent, 'Child', 28, [asParent(parent)])
+  const friend = newcomer(parent, 'Friend', 30)
+  Object.assign(sibling, {confirmed: true, known: 3, memories: ['helped', 'owes:500', 'tuition:University', 'rival', 'madeIt']})
+  Object.assign(friend, {memories: ['helped', 'madeIt', 'covered']})
+  parent.family.push(sibling, friend)
+  // Friends do not carry over; keep one who does (a sibling of the heir).
+  const cousin = newcomer(parent, 'Sibling', 30)
+  Object.assign(cousin, {confirmed: true, known: 3, memories: ['helped', 'madeIt', 'covered', 'clued']})
+  parent.family.push(cousin)
+  const heir = continueLife(parent, child.id)
+  assert.ok(!heir.achievements.includes('confidant'))
+  assert.ok(!heir.achievements.includes('patron'))
+  for (const p of heir.family) {
+    assert.equal(p.confirmed, false)
+    assert.equal(p.known, 0)
+    assert.ok(!p.memories?.some(m => ['helped', 'clued'].includes(m) || m.startsWith('owes:') || m.startsWith('tuition:')))
+  }
+  const kept = heir.family.find(p => p.id === cousin.id)
+  assert.deepEqual(kept?.memories?.sort(), ['covered', 'madeIt'])
+})

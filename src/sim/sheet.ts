@@ -1,6 +1,7 @@
 import {schools, tracks} from '../data/careers.ts'
+import {netWorth} from './queries.ts'
 import {chance, clamp, pick, roll} from './random.ts'
-import {skillNames, type LoveStatus, type Person, type PersonStatus, type Role, type Skill, type TimelineEntry} from './types.ts'
+import {skillNames, type Life, type LoveStatus, type Person, type PersonStatus, type Role, type Skill, type TimelineEntry} from './types.ts'
 
 type Sheet = Omit<Person, 'id' | 'name' | 'naming' | 'familyName' | 'role' | 'gender' | 'age' | 'bond' | 'trait' | 'alive' | 'contact' | 'occupation'>
 
@@ -105,4 +106,28 @@ export function addTimeline(p: Person, entry: TimelineEntry) {
   const plain = p.timeline.filter(e => !e.milestone)
   const drop = new Set(plain.slice(0, Math.max(0, plain.length - 15)))
   p.timeline = p.timeline.filter(e => !drop.has(e))
+}
+
+/** The previous player as a person: dead, with the sheet their life left and a timeline of its milestones. */
+export function ancestorOf(parent: Life): Person {
+  const role: Role = parent.gender === 'Female' ? 'Mother' : parent.gender === 'Male' ? 'Father' : 'Parent'
+  const worth = netWorth(parent)
+  const wealth = [1_000, 25_000, 100_000, 400_000, 1_500_000].filter(line => worth >= line).length
+  const track = parent.job?.track ?? parent.careers[parent.careers.length - 1]
+  const spouse = parent.family.find(f => f.role === 'Spouse')
+  const love: Person['love'] = spouse ? (spouse.alive ? {status: 'married', partner: spouse.name} : {status: 'widowed'}) : {status: 'single'}
+  const milestones = parent.entries.filter(e => e.category === 'Milestone').reverse().slice(-15)
+  const p: Person = {
+    id: parent.id, name: parent.name, naming: parent.naming, familyName: parent.familyName, role, gender: parent.gender,
+    age: parent.age, bond: roll(52, 87), trait: parent.trait, occupation: '', alive: false, contact: true,
+    died: parent.birthYear + parent.age,
+    stats: {...parent.stats}, skills: {...parent.skills}, degree: parent.degree, studying: '',
+    career: null, status: 'retired', wealth, love,
+    children: parent.family.filter(f => f.role === 'Child').map(f => f.name),
+    agenda: null, interests: [], known: 0, confirmed: false, news: 0,
+    timeline: milestones.map(e => ({age: e.age, emoji: '🎉', text: e.text, milestone: true})),
+  }
+  if (track) p.career = {track, level: parent.job?.level ?? 0}
+  p.occupation = occupationOf(p)
+  return p
 }

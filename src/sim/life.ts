@@ -2,16 +2,19 @@ import type {Tone} from '../data/tones.ts'
 import {countries, detailedCountries} from '../data/countries.ts'
 import {genders, months, traits} from '../data/people.ts'
 import {findClub} from '../data/clubs.ts'
+import {aimOf, fillPerson} from './agenda.ts'
 import {discover} from './achievements.ts'
 import {log, transfer} from './effects.ts'
 import {allowanceByWealth, catchUp} from './growingUp.ts'
 import {findNaming} from '../data/naming/index.ts'
 import {childName, fatherFor, fullName, namingOf, splitName} from './naming.ts'
-import {livingChildren, newcomer, person} from './people.ts'
+import {asParent, kin, livingChildren, newcomer, person} from './people.ts'
 import {settleHousehold} from './peopleYear.ts'
 import {formatMoney, netWorth} from './queries.ts'
 import {chance, pick, roll, uid} from './random.ts'
 import {joinClub} from './school.ts'
+import {ancestorOf} from './sheet.ts'
+import {startJob} from './work.ts'
 import type {Life, Person, Role, Save} from './types.ts'
 
 const startingMoney: Record<string, number> = {Modest: 20, Comfortable: 75, Affluent: 250}
@@ -116,6 +119,40 @@ const nextGenerationRoles: Partial<Record<Role, Role>> = {
   Grandparent: 'Great-grandparent', Child: 'Sibling', Sibling: 'Aunt', Spouse: 'Parent', 'Half-sibling': 'Aunt', Stepparent: 'Grandparent',
 }
 
+const wealthMoney = [0, 2_000, 8_000, 25_000, 80_000, 250_000]
+
+/** Marks the previous player left on someone: the heir starts with none, so their people achievements are their own. */
+const ownMarks = (memory: string) =>
+  ['helped', 'hindered', 'betrayed', 'matched', 'fought', 'clued', 'boosted', 'sabotaged', 'askedToMove'].includes(memory)
+  || memory.startsWith('owes:') || memory.startsWith('tuition:')
+
+/** What the child always wanted, as the heir would say it. */
+function wantedLine(text: string) {
+  const lead: [string, string][] = [['Wants to ', 'You always wanted to '], ['Wants a ', 'You always wanted a '], ['Plans to ', 'You always planned to '], ['Longs for ', 'You always longed for ']]
+  const found = lead.find(([from]) => text.startsWith(from))
+  if (found) return `${found[1]}${text.slice(found[0].length)}.`
+  return `Deep down, this was what drove you: ${text.charAt(0).toLowerCase()}${text.slice(1)}.`
+}
+
+/** The child's own spouse and children join the heir's family, unless the carried-over family already has them. */
+function carryOver(l: Life, child: Person) {
+  const known = (name: string, role?: Role) => l.family.some(p => p.name === name && (!role || p.role === role))
+  const partner = child.love.partner
+  if (partner && child.love.status === 'married' && !known(partner)) {
+    const spouse = newcomer(l, 'Spouse', Math.max(18, l.age + roll(-4, 4)))
+    spouse.name = partner
+    spouse.marriedAt = l.age
+    spouse.love = {status: 'married', partner: l.name}
+    l.family.push(spouse)
+  }
+  for (const name of child.children) {
+    if (known(name, 'Child')) continue
+    const kid = kin(l, 'Child', Math.max(0, l.age - roll(20, 32)), [asParent(l)])
+    kid.name = name
+    l.family.push(kid)
+  }
+}
+
 /** Start a new life as a living child of a finished life, who inherits an equal share of the estate. */
 export function continueLife(parent: Life, childId: string): Life {
   const child = parent.family.find(p => p.id === childId && p.role === 'Child' && p.alive)
@@ -131,10 +168,11 @@ export function continueLife(parent: Life, childId: string): Life {
   l.trait = child.trait
   l.generation = parent.generation + 1
   l.parentLife = parent.id
-  l.stats.health = child.stats.health
+  l.stats = {...child.stats}
+  l.skills = {...child.skills}
+  l.degree = child.degree
 
-  const ancestor = person(parent.gender === 'Female' ? 'Mother' : parent.gender === 'Male' ? 'Father' : 'Parent', parent.age, parent.naming)
-  Object.assign(ancestor, {id: parent.id, name: parent.name, familyName: parent.familyName, alive: false, trait: parent.trait, died: parent.birthYear + parent.age})
+  const ancestor = ancestorOf(parent)
 
   l.family = []
   for (const member of parent.family) {
@@ -142,18 +180,28 @@ export function continueLife(parent: Life, childId: string): Life {
     const role = member.role === 'Grandchild'
       ? (member.parentId === childId ? 'Child' : 'Niece or nephew')
       : nextGenerationRoles[member.role]
-    if (role) l.family.push({...member, role, groups: undefined})
+    if (role) l.family.push({...member, role, groups: undefined, confirmed: false, known: 0, memories: member.memories?.filter(m => !ownMarks(m))})
   }
   l.family.push(ancestor)
   l.pets = parent.pets.filter(p => p.alive).map(p => ({...p}))
+  carryOver(l, child)
   settleHousehold(l)
   catchUp(l)
+  if (child.career) {
+    startJob(l, child.career.track)
+    l.job!.level = child.career.level
+    l.careers.push(child.career.track)
+  }
 
   l.entries = []
   l.money = 0
   l.ledger = []
   transfer(l, Math.max(0, Math.floor(netWorth(parent) / livingChildren(parent).length)), 'Inheritance')
-  log(l, 'Milestone', 'A story continues', `You inherited ${formatMoney(l, l.money)} from ${parent.name} and began the next chapter of your family story.`)
+  const savings = wealthMoney[child.wealth] ?? 0
+  if (savings) transfer(l, savings, 'Savings')
+  const wanted = child.confirmed ? aimOf(child) : undefined
+  const dream = wanted ? ` ${wantedLine(fillPerson(wanted.confirmed.replaceAll('{their}', 'your'), child))}` : ''
+  log(l, 'Milestone', 'A story continues', `You inherited ${formatMoney(l, l.money)} from ${parent.name} and began the next chapter of your family story.${dream}`)
   parent.inherited = true
   discover(l)
   return l
