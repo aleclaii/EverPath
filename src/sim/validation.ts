@@ -31,7 +31,7 @@ const isPerson = (p: unknown) => isObject(p) && fields(p, ['id', 'name', 'role',
   && (p.career === null || (isObject(p.career) && tracks.some(t => t.name === (p.career as Fields).track) && isNumber((p.career as Fields).level)))
   && personStatuses.includes(p.status as PersonStatus) && Number.isInteger(p.wealth) && (p.wealth as number) >= 0 && (p.wealth as number) <= 5
   && isObject(p.love) && loveStatuses.includes(p.love.status as LoveStatus) && (p.love.partner === undefined || isString(p.love.partner))
-  && arrayOf(p.children, isString) && arrayOf(p.interests, isString)
+  && arrayOf(p.children, isString)
   && arrayOf(p.timeline, isTimelineEntry) && (p.agenda === null || isAgenda(p.agenda)) && arrayOf(p.interests, isAimId)
   && (p.memories === undefined || arrayOf(p.memories, isString))
   && (p.naming === undefined || isNaming(p.naming)) && (p.familyName === undefined || isString(p.familyName))

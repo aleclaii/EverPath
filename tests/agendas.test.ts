@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {tracks} from '../src/data/careers.ts'
 import {aims, findAim, motives} from '../src/data/agendas/index.ts'
-import {agendaLine, drawAgenda, fillPerson} from '../src/sim/agenda.ts'
+import {agendaLine, drawAgenda, fillPerson, parentTracksOf} from '../src/sim/agenda.ts'
 import {createLife} from '../src/sim/life.ts'
 import {migrate} from '../src/sim/migrate.ts'
 import {kin, newcomer} from '../src/sim/people.ts'
@@ -139,4 +139,42 @@ test('an upgraded save gives people from fourteen an agenda and younger ones int
   assert.ok(young.interests.length >= 1)
   assert.ok(adult.agenda && findAim(adult.agenda.aim))
   assert.ok(validSave({version: 12, active: l.id, earned: ['birth'], lives: up.lives}))
+})
+
+test('no text puts a changing verb after {they}, and every motive fills for every gender', () => {
+  const l = fresh()
+  const fine = new Set(['could', 'would', 'will', 'can', 'cannot', 'might', 'should', 'did', 'had', 'ever', 'never', 'once', 'always', 'also', 'still', 'just', 'lost'])
+  const raw = [...motives.map(m => m.text), ...aims.flatMap(a => [a.confirmed, ...a.clues, ...a.stages])]
+  for (const text of raw) {
+    for (const m of text.matchAll(/\{they\} (\w+)/g)) {
+      // A past-tense verb that ends in -ed or -t reads the same for she, he and they; so do the allowlisted words.
+      assert.ok(fine.has(m[1]) || /ed$/.test(m[1]), `"${text}": {they} ${m[1]}`)
+    }
+  }
+  for (const gender of ['Female', 'Male', 'Nonbinary']) {
+    const p = newcomer(l, 'Friend', 30)
+    p.gender = gender
+    for (const aim of aims) {
+      for (const motive of motives) {
+        withAgenda(p, aim.id, motive.id, {place: 'Japan'})
+        for (const text of [...aim.clues, aim.confirmed, agendaLine(p)].map(t => fillPerson(t, p))) assert.ok(!text.includes('{') && !text.includes('undefined'), text)
+      }
+    }
+  }
+})
+
+test('a career clue hints and never names the career', () => {
+  for (const aim of aims.filter(a => a.family === 'career')) {
+    const track = aim.steer.tracks![0].toLowerCase()
+    for (const clue of aim.clues) assert.ok(!clue.toLowerCase().includes(track), `${aim.id}: ${clue}`)
+  }
+})
+
+test('parents who are people in the life lend their trade', () => {
+  const l = fresh()
+  const mother = newcomer(l, 'Mother', 45)
+  giveCareer(mother, 'Farming', 1)
+  l.family.push(mother)
+  assert.deepEqual(parentTracksOf(l, [{name: mother.name}]), ['Farming'])
+  assert.deepEqual(parentTracksOf(l, [{name: 'Nobody Here'}]), [])
 })

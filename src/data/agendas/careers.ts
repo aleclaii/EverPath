@@ -22,6 +22,24 @@ const fieldClue: Record<string, string> = {
   streets: '{first} has friends nobody else has met.',
 }
 
+/** A softer hint per field, shown first. It never names the career. */
+const firstClue: Record<string, string> = {
+  office: '{first} has strong opinions about how meetings should run.',
+  creative: '{first} notices color, shape and style in everything.',
+  media: '{first} loves an audience, and a good story.',
+  care: '{first} remembers everyone’s ailments and asks after them.',
+  emergency: '{first} stays calm when everyone else panics.',
+  public: '{first} cannot walk past a notice board without reading it.',
+  tech: '{first} stays up late with a screen and a problem.',
+  research: '{first} keeps a notebook of things nobody has explained yet.',
+  trades: '{first} is the one everyone calls when something breaks.',
+  food: '{first} is always the one who cooks for everybody.',
+  outdoors: '{first} comes home with mud on {their} boots and a grin.',
+  fitness: '{first} counts steps, reps and heartbeats.',
+  travel: '{first} stares at every plane that passes overhead.',
+  streets: '{first} always seems to know a guy.',
+}
+
 /** Careers with a dream of their own; the rest read "Set on a career in …". */
 const dreams: Record<string, [emoji: string, confirmed: string]> = {
   Entertainment: ['🎭', 'Dreams of the stage'],
@@ -61,11 +79,12 @@ export const careerAims: Aim[] = tracks.map(t => {
   const field = findKit(t.name)?.fields[0] ?? 'office'
   const emoji = dreams[t.name]?.[0] ?? fieldPools.find(f => f.id === field)?.emoji ?? '💼'
   const lower = t.name.toLowerCase()
+  const hint = firstClue[field] ?? firstClue.office
   return {
     id: careerId(t.name), family: 'career', emoji,
     confirmed: dreams[t.name]?.[1] ?? `Set on a career in ${lower}`,
     clues: [
-      `{first} keeps steering every conversation toward ${lower}.`,
+      hint,
       fieldClue[field] ?? fieldClue.office,
       '{first} hints at why it matters: {motive}.',
     ],
