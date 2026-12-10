@@ -4,7 +4,7 @@ import {findSpecies} from '../data/pets.ts'
 import {week} from '../data/school.ts'
 import {discover} from './achievements.ts'
 import {checkGoal} from './goals.ts'
-import {bringCharge} from './charges.ts'
+import {bringCharge, leaveCustody} from './charges.ts'
 import {applyEffects, log, transfer} from './effects.ts'
 import {firstsYear, householdYear, partTimePay, petsYear, popularityYear} from './growingUp.ts'
 import {person, takenNames} from './people.ts'
@@ -43,7 +43,7 @@ export function shopProfit(l: Life) {
 export function finances(l: Life) {
   const country = countries[l.country]
   const pay = salary(l)
-  const pocketMoney = l.age >= 6 && l.age < 18 ? l.allowance : 0
+  const pocketMoney = l.age >= 6 && l.age < 18 && !l.sentence ? l.allowance : 0
   const profit = shopProfit(l)
   const income = Math.round((pay + partTimePay(l)) * (1 - country.tax)) + l.pension + pocketMoney + profit
 
@@ -110,8 +110,9 @@ export function educationYear(l: Life) {
   }
 }
 
-/** Clubs, popularity and the strain of a packed week. */
+/** Clubs, popularity and the strain of a packed week; none of it in custody. */
 export function schoolLifeYear(l: Life) {
+  if (l.sentence) return
   if (l.clubs.length && !isStudent(l)) leaveSchoolLife(l, 'You are no longer in school, so your clubs came to an end.')
   clubYear(l)
   if (l.age >= 5 && l.age < 18) popularityYear(l)
@@ -271,7 +272,10 @@ export function advance(l: Life) {
   if (l.alive && l.sentence) {
     l.sentence--
     if (l.sentence) log(l, 'Legal', 'A year in custody', 'You completed another year of your sentence.')
-    else log(l, 'Legal', 'Release day', 'Your sentence ended. You can begin rebuilding your life.')
+    else {
+      log(l, 'Legal', 'Release day', 'Your sentence ended. You can begin rebuilding your life.')
+      leaveCustody(l)
+    }
   } else if (l.alive) {
     tensionYear(l)
     const generated = generateStory(l)

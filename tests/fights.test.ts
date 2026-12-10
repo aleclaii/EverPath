@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {charges} from '../src/data/charges.ts'
-import {findAction} from '../src/sim/actions/index.ts'
+import {findClub} from '../src/data/clubs.ts'
+import {available, findAction} from '../src/sim/actions/index.ts'
 import {interactions} from '../src/sim/actions/relationships.ts'
 import {bringCharge} from '../src/sim/charges.ts'
 import {
@@ -9,7 +10,10 @@ import {
   physicalFrom, scuffleCap, squabble, takeDamage, type FightResult,
 } from '../src/sim/fights.ts'
 import {createLife} from '../src/sim/life.ts'
+import {catchUp} from '../src/sim/growingUp.ts'
 import {migrate} from '../src/sim/migrate.ts'
+import {isStudent} from '../src/sim/queries.ts'
+import {joinClub, schoolStage} from '../src/sim/school.ts'
 import {inGroup, newcomer} from '../src/sim/people.ts'
 import type {Life, Person, Role, Save} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
@@ -117,6 +121,15 @@ test('adults never fight children; children scuffle softly', () => {
   assert.ok(scuffles.every(r => r.physical && r.damage <= scuffleCap), `max ${Math.max(...scuffles.map(r => r.damage))}`)
   assert.ok(scuffles.some(r => r.damage > 30))
   assert.ok(fight(l, p, 100).damage <= scuffleCap)
+  // A player under 14 deals only school-yard damage, even to an adult; from 14 the full range.
+  const thirteen = arena(13, 30)
+  thirteen.l.skills.athletics = 100
+  thirteen.l.stats.health = 100
+  thirteen.p.stats.health = 1
+  assert.ok(rerun(2000, thirteen.l, thirteen.p, () => fight(thirteen.l, thirteen.p)).every(r => r.damage <= scuffleCap))
+  assert.ok(fight(thirteen.l, thirteen.p, 100).damage <= scuffleCap)
+  const fourteen = arena(14, 30)
+  assert.equal(fight(fourteen.l, fourteen.p, 100).damage, 100)
   // A 17-year-old is still a child; at 18 the adult rule applies.
   const seventeen = arena(17, 15)
   assert.ok(fight(seventeen.l, seventeen.p, 100).damage <= scuffleCap)
@@ -340,6 +353,88 @@ test("charges set the court's range", () => {
   assert.ok(findAction(light, 'restitution'))
   bringCharge(light, 'aggravated')
   assert.equal(light.charge, 'aggravated')
+})
+
+/** A 15-year-old in high school with a class, a club, a part-time job and an allowance. */
+function teenager() {
+  const l = createLife('Test Teen', 'Female', 'United States', 'Portland')
+  l.age = 15
+  l.family.forEach(p => (p.age += 15))
+  catchUp(l)
+  joinClub(l, findClub('photography')!)
+  l.partTime = {id: 'grocery', since: 15}
+  l.allowance = 100
+  return l
+}
+
+const sentence = (l: Life, crime: keyof typeof charges, years: number) => {
+  bringCharge(l, crime)
+  // The highest roll gives the charge's most years with legal aid.
+  withRandom(0.999, () => findAction(l, 'legal-aid')!.perform())
+  assert.equal(l.sentence, years)
+}
+
+/** Age up through a year in custody (no story comes up while serving a sentence). */
+function serve(l: Life) {
+  assert.ok(advance(l))
+  assert.equal(l.pending, null)
+}
+
+test('a sentenced teenager leaves school life and pay behind, and goes back to school on release', () => {
+  const l = teenager()
+  assert.ok(Object.keys(l.subjects).length && inGroup(l, 'class').length && l.clubs.length)
+  const popularity = l.popularity
+  sentence(l, 'assault', 2)
+  assert.equal(l.partTime, null)
+  assert.deepEqual(l.clubs, [])
+  assert.deepEqual(l.subjects, {})
+  assert.equal(inGroup(l, 'class').length, 0)
+  assert.equal(schoolStage(l), undefined)
+  assert.equal(isStudent(l), false)
+  // A year inside: no part-time wages, no allowance, no school-life strain or popularity drift.
+  serve(l)
+  assert.equal(l.sentence, 1)
+  assert.ok(!l.ledger.some(e => e.age === 16 && e.amount > 0), JSON.stringify(l.ledger.filter(e => e.age === 16)))
+  assert.equal(l.popularity, popularity)
+  assert.ok(!l.entries.some(e => e.title === 'A packed week'))
+  // Released at 17: back in high school with subjects and a new class, and on to graduation.
+  serve(l)
+  assert.equal(l.sentence, 0)
+  assert.equal(schoolStage(l)?.name, 'High school')
+  assert.ok(Object.keys(l.subjects).length > 0)
+  assert.ok(inGroup(l, 'class').length > 0)
+  assert.ok(l.entries.some(e => e.title === 'Back to school'))
+  assert.ok(available(l, 'Career').some(a => a.id === 'study'))
+  assert.ok(advance(l))
+  assert.ok(l.entries.some(e => e.title === 'High school graduation'))
+})
+
+test('a teenager released as an adult takes the adult path with no school left over', () => {
+  const l = teenager()
+  sentence(l, 'aggravated', 5)
+  while (l.sentence) serve(l)
+  assert.equal(l.age, 20)
+  assert.equal(schoolStage(l), undefined)
+  assert.equal(isStudent(l), false)
+  assert.deepEqual(l.subjects, {})
+  assert.deepEqual(l.clubs, [])
+  assert.equal(inGroup(l, 'class').length, 0)
+  assert.equal(l.partTime, null)
+  assert.ok(!l.entries.some(e => e.title === 'Back to school'))
+  assert.ok(available(l, 'Career').some(a => a.id.startsWith('degree-')), 'further study is open')
+})
+
+test('ending a sentence early with rehabilitation also sends a teenager back to school', () => {
+  const l = teenager()
+  sentence(l, 'assault', 2)
+  assert.deepEqual(l.subjects, {})
+  for (let year = 0; year < 2 && l.sentence; year++) {
+    l.thisYear = []
+    findAction(l, 'rehab')!.perform()
+  }
+  assert.equal(l.sentence, 0)
+  assert.ok(Object.keys(l.subjects).length > 0)
+  assert.ok(inGroup(l, 'class').length > 0)
 })
 
 test('old summonses become fraud charges', () => {

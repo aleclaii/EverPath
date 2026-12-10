@@ -1,5 +1,9 @@
 import {charges, type ChargeId} from '../data/charges.ts'
+import {log} from './effects.ts'
+import {catchUp} from './growingUp.ts'
+import {leaveSchoolLife, schoolStage} from './school.ts'
 import type {Life} from './types.ts'
+import {leaveJob} from './work.ts'
 
 /**
  * Ways to answer a charge in court. A better defense lowers the most years the court can give
@@ -26,4 +30,25 @@ export function hearingOptions(l: Life) {
   if (!charge) return []
   return defenses.filter(d => d.id !== 'restitution' || charge.settles)
     .map(d => ({...d, charge: charge.name, maxYears: Math.round(charge.maxYears * d.factor)}))
+}
+
+/**
+ * A sentence of `years` in custody starts (none for 0). Everything outside ends: the job and its
+ * team, studies, a part-time job, and school life (clubs, class and subjects). While it lasts there
+ * is no pay, no allowance and no school year (year.ts); leaveCustody picks school back up.
+ */
+export function enterCustody(l: Life, years: number) {
+  l.sentence = years
+  if (!years) return
+  leaveJob(l)
+  Object.assign(l, {enrolled: '', yearsLeft: 0, partTime: null})
+  leaveSchoolLife(l, 'Custody meant leaving your clubs and classmates behind.')
+}
+
+/** The sentence is over. A player still of school age goes back to school with a new class; an adult starts from the adult path. */
+export function leaveCustody(l: Life) {
+  const stage = schoolStage(l)
+  if (!stage) return
+  catchUp(l)
+  log(l, 'Education', 'Back to school', `You returned to ${stage.name.toLowerCase()} and joined a new class.`)
 }

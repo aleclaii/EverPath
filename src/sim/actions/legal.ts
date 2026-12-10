@@ -1,9 +1,8 @@
-import {bringCharge, hearingOptions} from '../charges.ts'
+import {bringCharge, enterCustody, hearingOptions, leaveCustody} from '../charges.ts'
 import {applyEffects, transfer} from '../effects.ts'
 import {isAdult} from '../queries.ts'
 import {chance, roll} from '../random.ts'
 import {inGroup, unlimited, type ActionSource} from './action.ts'
-import {leaveJob} from '../work.ts'
 
 const legal = inGroup('Legal')
 
@@ -13,6 +12,7 @@ export const custodyActions: ActionSource = l => [legal({
   run: () => {
     l.sentence = Math.max(0, l.sentence - 1)
     applyEffects(l, {discipline: 5, karma: 5})
+    if (!l.sentence) leaveCustody(l)
     return l.sentence ? 'You finished a class and earned a shorter sentence.' : 'Your sentence ended after rehabilitation.'
   },
 })]
@@ -26,11 +26,7 @@ export const hearingActions: ActionSource = l => hearingOptions(l).map(option =>
   run: () => {
     l.charge = null
     l.record++
-    l.sentence = roll(0, option.maxYears)
-    if (l.sentence) {
-      leaveJob(l)
-      Object.assign(l, {enrolled: '', yearsLeft: 0})
-    }
+    enterCustody(l, roll(0, option.maxYears))
     return l.sentence ? `The court imposed a ${l.sentence}-year sentence.` : 'The court accepted the resolution. You are free to go.'
   },
 }))

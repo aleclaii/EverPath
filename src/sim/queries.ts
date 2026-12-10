@@ -4,7 +4,7 @@ import type {License, Life} from './types.ts'
 
 export const isAdult = (l: Life) => l.age >= 18
 /** Enrolled in higher education, or of school age and still in school. */
-export const isStudent = (l: Life) => !!l.enrolled || (l.age >= 5 && l.age < 18 && !l.dropped)
+export const isStudent = (l: Life) => !!l.enrolled || (l.age >= 5 && l.age < 18 && !l.dropped && !l.sentence)
 export const findTrack = (name: string) => tracks.find(t => t.name === name)!
 export const currentTrack = (l: Life) => (l.job ? findTrack(l.job.track) : undefined)
 export const hasHome = (l: Life) => l.assets.some(a => a.kind === 'Home')

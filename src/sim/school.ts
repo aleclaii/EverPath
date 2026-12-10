@@ -6,9 +6,9 @@ import {giveCareer} from './sheet.ts'
 import {chance, clamp, roll, sample, seeded} from './random.ts'
 import type {Life} from './types.ts'
 
-/** The school the player attends at their age, if they are in school (not university). */
+/** The school the player attends at their age, if they are in school (not university, and not while in custody). */
 export function schoolStage(l: Life) {
-  if (l.dropped || l.enrolled) return undefined
+  if (l.dropped || l.enrolled || l.sentence) return undefined
   return schoolStages.find(s => l.age >= s.fromAge && l.age <= s.toAge)
 }
 

@@ -23,8 +23,10 @@ export const arrestFrom = 14
 export const lethalFrom = 16
 /** An adult's squabble with anyone younger stays an argument. */
 export const childTarget = 14
-/** The most damage when two children scuffle. */
+/** The most damage when two children scuffle, or when a player under `fullStrengthFrom` fights anyone. */
 export const scuffleCap = 40
+/** A younger player deals only school-yard damage, even to an adult. */
+export const fullStrengthFrom = 14
 /** Damage from here up can be fatal. */
 export const lethalBand = 95
 /** The chance that a fight in the lethal band ends in a death. */
@@ -98,14 +100,14 @@ export function squabble(l: Life, p: Person): FightResult {
 
 /**
  * A physical fight. `raw` is the damage roll before the rules shape it (tests pass it to fix the
- * roll): it counts 1.5× on someone over 75, and a scuffle between two children is scaled down to at
- * most `scuffleCap`. The person loses half the damage in health, the player takes some back, and
- * the fight is remembered.
+ * roll): it counts 1.5× on someone over 75, and a scuffle (two children, or a player under 14 against
+ * anyone) is scaled down to at most `scuffleCap`. The person loses half the damage in health, the
+ * player takes some back, and the fight is remembered.
  */
 export function fight(l: Life, p: Person, raw = rollDamage(l, p)): FightResult {
   const first = givenOf(p)
   const pro = pronouns(p)
-  const scuffle = l.age < 18 && p.age < 18
+  const scuffle = l.age < fullStrengthFrom || (l.age < 18 && p.age < 18)
   let damage = p.age > frailAge ? Math.min(100, Math.round(raw * 1.5)) : raw
   if (scuffle) damage = Math.round(damage * scuffleCap / 100)
   lastDamage = damage
