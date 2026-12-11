@@ -21,7 +21,7 @@ export function Metrics({items}: {items: [label: string, value: ReactNode][]}) {
 }
 
 /** Bar colors for 0–100 values (see `.meter` in base.css). Leave it out to use the surrounding `--tone`, as stat cards do. */
-export type MeterTone = 'bond' | 'grade' | 'popularity' | 'fame' | 'health' | 'smarts' | 'damage' | 'good'
+export type MeterTone = 'bond' | 'grade' | 'popularity' | 'fame' | 'health' | 'smarts' | 'looks' | 'damage' | 'good'
 
 /**
  * A 0–100 value drawn as a bar instead of a bare percentage. Screen readers hear the label and the

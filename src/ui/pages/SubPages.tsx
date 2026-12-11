@@ -147,7 +147,7 @@ function PersonPage({personId}: {personId: string}) {
         ['Happiness', <Meter label="Happiness" value={p.stats.happiness} tone="bond" number />],
         ['Health', <Meter label="Health" value={p.stats.health} tone="health" number />],
         ['Smarts', <Meter label="Smarts" value={p.stats.smarts} tone="smarts" number />],
-        ['Looks', <Meter label="Looks" value={p.stats.looks} number />],
+        ['Looks', <Meter label="Looks" value={p.stats.looks} tone="looks" number />],
       ]} />
       <p className="profile-details hidden-stats">{hiddenStats.map(s => `${s.charAt(0).toUpperCase()}${s.slice(1)}: ${statWord(s, p.stats[s])}`).join(' · ')}</p>
       <p className="profile-details">

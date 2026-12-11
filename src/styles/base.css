@@ -388,6 +388,11 @@ main {
   --tone: #ce706a;
 }
 
+/* Matches the player's own looks bar under the dock. */
+.meter.looks {
+  --tone: #a088cb;
+}
+
 /* A warm interaction's bar on its result card: a green apart from bond's, readable on the card. */
 .meter.good {
   --tone: #2f8f4e;

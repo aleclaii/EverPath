@@ -50,8 +50,8 @@ function Sheet({p, full}: {p: Person; full: boolean}) {
         ['Happiness', <Meter label="Happiness" value={p.stats.happiness} tone="bond" number />],
         ['Health', <Meter label="Health" value={p.stats.health} tone="health" number />],
         ['Smarts', <Meter label="Smarts" value={p.stats.smarts} tone="smarts" number />],
-        ['Looks', <Meter label="Looks" value={p.stats.looks} number />],
-      ] : [['Looks', <Meter label="Looks" value={p.stats.looks} number />]]} />
+        ['Looks', <Meter label="Looks" value={p.stats.looks} tone="looks" number />],
+      ] : [['Looks', <Meter label="Looks" value={p.stats.looks} tone="looks" number />]]} />
     </>
   )
 }
