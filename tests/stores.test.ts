@@ -4,6 +4,21 @@ import {findStore, storeItem, storeWords, stores, streets} from '../src/data/sto
 
 const real = ['honda', 'toyota', 'ford', 'chevrolet', 'chevy', 'corvette', 'bmw', 'mercedes', 'ferrari', 'porsche', 'tesla', 'lamborghini', 'audi', 'nissan', 'hyundai', 'kia', 'volkswagen', 'jeep', 'subaru', 'mazda', 'lexus', 'bentley', 'rolls-royce', 'bugatti', 'harley', 'yamaha', 'kawasaki', 'ducati', 'boeing', 'cessna', 'airbus', 'gulfstream', 'learjet', 'beneteau', 'sea-doo']
 const dealers = ['cars', 'motorcycles', 'boats', 'aircraft']
+const realModels = ['civic', 'accord', 'tahoe', 'silverado', 'corvette', 'outback', 'forester', 'model x', 'model 3', 'cybertruck', 's-class', 'g-wagon', '911', 'cayenne', 'testarossa', 'countach', 'huracan', 'aventador', 'ninja', 'sportster', 'road king', 'panigale', 'monster', 'skyhawk', 'skylane', 'otter', 'beaver', '407', 'jetranger', 'g550', 'g650', 'montauk', 'sonata', 'elantra', 'vespa', 'feadship', 'gulfstream']
+/** Edits (insert, delete, substitute) to turn one name into another. */
+function distance(a: string, b: string) {
+  const row = Array.from({length: b.length + 1}, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    let prev = row[0]
+    row[0] = i
+    for (let j = 1; j <= b.length; j++) {
+      const here = row[j]
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1))
+      prev = here
+    }
+  }
+  return row[b.length]
+}
 const ranged = (r: [number, number]) => r[0] <= r[1]
 
 test('every everyday store pool has at least 12 distinct items', () => {
@@ -39,6 +54,18 @@ test('satirical makes never use a real brand name', () => {
     for (const name of [make.name, ...make.models.map(m => m.name)]) {
       const lower = name.toLowerCase()
       for (const brand of real) assert.ok(!lower.includes(brand), `${name} contains ${brand}`)
+    }
+  }
+})
+
+test('makes and models are never a real name, contain one, or respell one by a letter', () => {
+  for (const id of dealers) for (const make of findStore(id)!.makes!) {
+    for (const name of [make.name, ...make.models.map(m => m.name)]) {
+      const lower = name.toLowerCase()
+      for (const known of [...real, ...realModels]) {
+        assert.ok(distance(lower, known) > 1, `${name} is one letter from ${known}`)
+        if (realModels.includes(known)) assert.ok(!lower.includes(known), `${name} contains ${known}`)
+      }
     }
   }
 })

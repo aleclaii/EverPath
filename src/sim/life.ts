@@ -222,5 +222,7 @@ export function continueLife(parent: Life, childId: string): Life {
   log(l, 'Milestone', 'A story continues', `You inherited ${formatMoney(l, l.money)} from ${parent.name} and began the next chapter of your family story.${dream}`)
   parent.inherited = true
   discover(l)
+  // createLife drew the stock at age 0 in the wrong year; draw it again for the heir's own age and year.
+  drawMarket(l)
   return l
 }

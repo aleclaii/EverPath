@@ -109,7 +109,8 @@ export function moveChoices(l: Life, continent?: Continent) {
       description: `Wages ×${c.wages.toFixed(2)} · costs ×${c.cost.toFixed(2)} · tax ${Math.round(c.tax * 100)}%`,
       run: () => {
         l.country = c.name
-        l.city = pick(c.cities)
+        // Moving back to a country where the player owns a home brings them to its city.
+        l.city = l.assets.find(h => h.home && h.country === c.name && h.city && c.cities.includes(h.city))?.city ?? pick(c.cities)
         // Vehicles come along; homes stay where they are, and the one lived in stands empty.
         for (const h of l.assets) {
           if (h.use === 'home') h.use = 'empty'

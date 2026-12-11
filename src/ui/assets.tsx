@@ -1,7 +1,7 @@
 import {useGame} from '../app/GameContext.tsx'
 import {stores} from '../data/stores.ts'
 import {formatMoney} from '../sim/queries.ts'
-import {askOffer, assetCategories, bulkUpkeep, categoryOf, holdingActions, offersLeft, wears, type AssetCategory} from '../sim/ownership.ts'
+import {askOffer, assetCategories, bulkUpkeep, categoryOf, holdingActions, offersLeft, ownershipBlocker, wears, type AssetCategory} from '../sim/ownership.ts'
 import type {Holding, Life} from '../sim/types.ts'
 import {ActionList, Label, Meter, NavSection, PageFrame} from './components.tsx'
 import {Icon} from './Icon.tsx'
@@ -81,7 +81,8 @@ export function HoldingPage({holdingId}: {holdingId: string}) {
   const {life: l, open, update} = useGame()
   const h = l.assets.find(a => a.id === holdingId)
   if (!h) return <PageFrame title="Gone"><p className="notice"><span aria-hidden="true">🍂</span> You no longer own this.</p></PageFrame>
-  const left = offersLeft(l, h.id)
+  const blocked = ownershipBlocker(l)
+  const left = blocked ? 0 : offersLeft(l, h.id)
   const ask = () => {
     let amount: number | null = null
     update(life => { amount = askOffer(life, h.id) })
@@ -121,7 +122,7 @@ export function HoldingPage({holdingId}: {holdingId: string}) {
           <div className="actions-grid">
             <button className={'action-tile' + (left ? '' : ' locked')} onClick={left ? ask : undefined} aria-disabled={!left}>
               <span className="square sand"><span aria-hidden="true">💰</span></span>
-              <span className="tile-content"><b>Sell</b>{left ? <small>Ask buyers for an offer ({left} left this year).</small> : <small className="row-reason">No more offers this year.</small>}</span>
+              <span className="tile-content"><b>Sell</b>{left ? <small>Ask buyers for an offer ({left} left this year).</small> : <small className="row-reason">{blocked || 'No more offers this year.'}</small>}</span>
               <Icon name={left ? 'more' : 'lock'} size={15} />
             </button>
           </div>

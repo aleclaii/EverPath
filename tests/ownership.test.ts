@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {available, findAction} from '../src/sim/actions/index.ts'
-import {createLife} from '../src/sim/life.ts'
+import {continueLife, createLife} from '../src/sim/life.ts'
+import {kin} from '../src/sim/people.ts'
 import {drawMarket, stockOf} from '../src/sim/market.ts'
 import {homeIssues} from '../src/data/issues.ts'
 import {appreciation} from '../src/data/stores.ts'
 import {countries} from '../src/data/countries.ts'
-import {askOffer, bulkUpkeep, categoryOf, conditionFactor, mortgageFor, ownershipYear, sellHolding, upkeepCost} from '../src/sim/ownership.ts'
+import {askOffer, bulkUpkeep, categoryOf, holdingActions, conditionFactor, mortgageFor, ownershipYear, sellHolding, upkeepCost} from '../src/sim/ownership.ts'
 import {netWorth} from '../src/sim/queries.ts'
 import type {Holding, Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
@@ -309,4 +310,50 @@ test('sell rows are gone from the Assets section', () => {
   const l = adult()
   home(l, 80, l.birthYear + l.age)
   assert.ok(!available(l, 'Assets').some(a => a.id.startsWith('sell-')))
+})
+
+test('an heir\'s first market is drawn for their own year', () => {
+  const parent = createLife('Old Parent', 'Female', 'United States', 'Portland')
+  Object.assign(parent, {age: 72, alive: false})
+  const child = kin(parent, 'Child', 35, [])
+  child.alive = true
+  parent.family.push(child)
+  const heir = continueLife(parent, child.id)
+  const year = heir.birthYear + heir.age
+  assert.equal(heir.market.age, heir.age)
+  for (const x of heir.market.stores.cars.listings) assert.ok(x.vehicle!.year >= year - 15 && x.vehicle!.year <= year, `car from ${x.vehicle!.year} in ${year}`)
+})
+
+test('owning things waits while in custody, after death and during the yearly decision', () => {
+  const l = adult()
+  const h = home(l, 50, l.birthYear + l.age)
+  l.sentence = 2
+  assert.equal(holdingActions(l, h).find(a => a.id === `renovate-${h.id}`)!.reason, 'Not while you\'re in custody.')
+  assert.equal(askOffer(l, h.id), null)
+  assert.equal(sellHolding(l, h.id, 1000), '')
+  assert.equal(l.assets.length, 1)
+  l.sentence = 0
+  l.pending = 'some-story'
+  assert.equal(askOffer(l, h.id), null)
+  assert.equal(sellHolding(l, h.id, 1000), '')
+  l.pending = null
+  l.alive = false
+  assert.equal(askOffer(l, h.id), null)
+  assert.equal(sellHolding(l, h.id, 1000), '')
+  assert.equal(l.assets.length, 1)
+})
+
+test('moving back to a country where you own a home brings you back to its city', () => {
+  const l = adult(1_000_000)
+  startJob(l, 'Business')
+  buy(l, 'realestate', 'house', 400_000).perform()
+  const house = l.assets[0]
+  const lived = (() => { finances(l); return l.lastExpense })()
+  findAction(l, 'move-canada')!.perform()
+  l.money = 1_000_000
+  finances(l)
+  assert.ok(l.lastExpense > lived, 'away from the home, housing is at full cost')
+  findAction(l, 'move-usa')!.perform()
+  assert.equal(l.city, house.city)
+  assert.equal(findAction(l, `movein-${house.id}`)!.reason, '')
 })

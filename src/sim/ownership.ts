@@ -86,7 +86,17 @@ function improve(h: Holding, by: number) {
   h.value = Math.max(5, Math.round(h.value / conditionFactor(before) * conditionFactor(h.condition)))
 }
 
-const ownership = (spec: Omit<ActionSpec, 'group' | 'category' | 'limit'>): ActionSpec => ({...spec, group: 'Upkeep', category: 'Finances', limit: unlimited})
+/** Why the player can't deal with what they own right now, or ''. Actions check life and the yearly decision themselves;
+ * offers and sales check all three here. */
+export function ownershipBlocker(l: Life) {
+  if (!l.alive) return 'This life has ended.'
+  if (l.pending) return 'Resolve your yearly decision first.'
+  if (l.sentence) return 'Not while you\'re in custody.'
+  return ''
+}
+
+const ownership = (l: Life, spec: Omit<ActionSpec, 'group' | 'category' | 'limit'>): ActionSpec =>
+  ({...spec, group: 'Upkeep', category: 'Finances', limit: unlimited, locked: (l.sentence ? ownershipBlocker(l) : '') || spec.locked})
 
 /** What can be done with one holding: fix it, renovate or service it (once a year), move in, rent it out or stop, and,
  * for things that don't wear, sell it straight away. Homes and vehicles sell through offers instead (askOffer). */
@@ -95,7 +105,7 @@ export function holdingActions(l: Life, h: Holding): Action[] {
   const category = categoryOf(h.kind)
   if (h.issue) {
     const issue = h.issue
-    out.push(ownership({
+    out.push(ownership(l, {
       id: `fix-${h.id}`, emoji: '🧰', name: 'Fix the problem', description: `${issue.text}. ${formatMoney(l, issue.cost)}.`, icon: 'coins', cost: issue.cost,
       run: () => {
         delete h.issue
@@ -105,7 +115,7 @@ export function holdingActions(l: Life, h: Holding): Action[] {
   }
   if (wears(h)) {
     const home = category === 'Properties'
-    out.push(ownership({
+    out.push(ownership(l, {
       id: `${home ? 'renovate' : 'service'}-${h.id}`, emoji: home ? '🛠️' : '🔧', name: home ? 'Renovate' : 'Service',
       description: `${formatMoney(l, upkeepCost(h))} · condition +${upkeepGain(h)}`, icon: 'coins', cost: upkeepCost(h),
       locked: l.thisYear.includes(keptKey(h)) ? 'Done this year.' : '',
@@ -117,7 +127,7 @@ export function holdingActions(l: Life, h: Holding): Action[] {
     }))
   }
   if (category === 'Properties') {
-    if (h.use !== 'home') out.push(ownership({
+    if (h.use !== 'home') out.push(ownership(l, {
       id: `movein-${h.id}`, emoji: '📦', name: 'Move in', description: 'Make this your home.', icon: 'home',
       locked: h.city && h.city !== l.city ? `This home is in ${h.city}.` : '',
       run: () => {
@@ -127,14 +137,14 @@ export function holdingActions(l: Life, h: Holding): Action[] {
         return `You moved into ${place(h)}.`
       },
     }))
-    if (h.use === 'empty') out.push(ownership({
+    if (h.use === 'empty') out.push(ownership(l, {
       id: `rent-${h.id}`, emoji: '🔑', name: 'Rent it out', description: 'Tenants pay about 5% of its value a year, before tax.', icon: 'coins',
       run: () => {
         h.use = 'rented'
         return `You found tenants for ${place(h)}.`
       },
     }))
-    if (h.use === 'rented') out.push(ownership({
+    if (h.use === 'rented') out.push(ownership(l, {
       id: `unrent-${h.id}`, emoji: '🚪', name: 'Stop renting it out', description: 'The tenants move out at the end of their lease.', icon: 'home',
       run: () => {
         h.use = 'empty'
@@ -142,7 +152,7 @@ export function holdingActions(l: Life, h: Holding): Action[] {
       },
     }))
   }
-  if (!wears(h)) out.push(ownership({
+  if (!wears(h)) out.push(ownership(l, {
     id: `sell-${h.id}`, emoji: '💰', name: 'Sell', description: 'Market value ' + formatMoney(l, h.value), icon: 'coins',
     run: () => {
       transfer(l, h.value, 'Asset sale')
@@ -161,7 +171,7 @@ export function bulkUpkeep(l: Life, category: 'Properties' | 'Vehicles'): Action
   const due = owned.filter(h => ((h.condition ?? 100) < 100 || h.issue) && !l.thisYear.includes(keptKey(h)))
   const cost = due.reduce((sum, h) => sum + upkeepCost(h) + (h.issue?.cost ?? 0), 0)
   const home = category === 'Properties'
-  return bind(l, ownership({
+  return bind(l, ownership(l, {
     id: `keep-all-${category}`, emoji: home ? '🛠️' : '🔧', name: home ? 'Renovate all' : 'Service all',
     description: due.length ? `${due.length} ${home ? 'homes' : 'vehicles'} · ${formatMoney(l, cost)}` : 'Everything is in shape.', icon: 'coins', cost,
     locked: due.length ? '' : 'All done this year.',
@@ -189,7 +199,7 @@ export const offersLeft = (l: Life, id: string) => Math.max(0, 3 - l.thisYear.fi
 export function askOffer(l: Life, id: string): number | null {
   const h = l.assets.find(a => a.id === id)
   const key = 'ask:' + id
-  if (!h || l.thisYear.filter(k => k === key).length >= 3) return null
+  if (!h || ownershipBlocker(l) || l.thisYear.filter(k => k === key).length >= 3) return null
   l.thisYear.push(key)
   return Math.max(0, Math.round((h.value * (0.85 + Math.random() * 0.23) - (h.issue?.cost ?? 0)) / 100) * 100)
 }
@@ -197,7 +207,7 @@ export function askOffer(l: Life, id: string): number | null {
 /** Sells a holding for `price`: the mortgage is repaid from it, and any shortfall becomes debt. */
 export function sellHolding(l: Life, id: string, price: number): string {
   const h = l.assets.find(a => a.id === id)
-  if (!h) return ''
+  if (!h || ownershipBlocker(l)) return ''
   l.assets = l.assets.filter(a => a.id !== id)
   const owed = h.mortgage?.balance ?? 0
   if (price >= owed) transfer(l, price - owed, `Sale of ${place(h)}`)

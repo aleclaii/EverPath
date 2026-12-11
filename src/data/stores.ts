@@ -327,7 +327,7 @@ export const stores: Store[] = [
     ]},
     {name: 'Hardly-Ableson', tier: 'luxury', kind: 'Motorcycle', weight: 1, models: [
       {id: 'cruiser', name: 'Road Grump', emoji: '🏍️', price: 14500, upkeep: 700, effects: {happiness: 7, popularity: 2}, was: 'Cruiser motorcycle'},
-      {id: 'sportsterish', name: 'Sportsterish', emoji: '🏍️', price: 11000, upkeep: 650, effects: {happiness: 7, popularity: 1}},
+      {id: 'sportscaster', name: 'Sportscaster', emoji: '🏍️', price: 11000, upkeep: 650, effects: {happiness: 7, popularity: 1}},
     ]},
     {name: 'Ducatty', tier: 'exotic', kind: 'Motorcycle', weight: 0.7, models: [
       {id: 'sportbike', name: 'Panic-gale', emoji: '🏍️', price: 19000, upkeep: 900, effects: {happiness: 8, popularity: 3}, was: 'Sport bike'},
@@ -350,7 +350,7 @@ export const stores: Store[] = [
       {id: 'sportscar', name: 'Coquette', emoji: '🏎️', price: 88000, upkeep: 3500, effects: {happiness: 10, looks: 2, popularity: 4}, was: 'Sports car'},
     ]},
     {name: 'Subaroo', tier: 'mid', kind: 'Car', weight: 1.1, models: [
-      {id: 'outbacker', name: 'Outbacker', emoji: '🚙', price: 29000, upkeep: 1100, effects: {happiness: 6}},
+      {id: 'outyonder', name: 'Out Yonder', emoji: '🚙', price: 29000, upkeep: 1100, effects: {happiness: 6}},
       {id: 'foresty', name: 'Foresty', emoji: '🚙', price: 31000, upkeep: 1150, effects: {happiness: 6, stress: -1}},
     ]},
     {name: 'Fezla', tier: 'mid', kind: 'Car', weight: 1, models: [
@@ -362,12 +362,12 @@ export const stores: Store[] = [
       {id: 'glossary', name: 'Glossary', emoji: '🚙', price: 72000, upkeep: 2800, effects: {happiness: 8, popularity: 2}},
     ]},
     {name: 'Merciless-Bends', tier: 'luxury', kind: 'Car', weight: 0.7, models: [
-      {id: 'limousine', name: 'S-Classy', emoji: '🚘', price: 125000, upkeep: 5000, effects: {happiness: 10, popularity: 3}, was: 'Luxury sedan'},
+      {id: 'limousine', name: 'S-Glassy', emoji: '🚘', price: 125000, upkeep: 5000, effects: {happiness: 10, popularity: 3}, was: 'Luxury sedan'},
       {id: 'gwhiz', name: 'G-Whiz', emoji: '🚙', price: 140000, upkeep: 5500, effects: {happiness: 10, popularity: 4}},
     ]},
     {name: 'Porch', tier: 'luxury', kind: 'Car', weight: 0.6, models: [
       {id: 'nineeleven', name: '9-Eleven', emoji: '🏎️', price: 105000, upkeep: 4200, effects: {happiness: 10, looks: 2, popularity: 3}},
-      {id: 'cayennepepper', name: 'Cayenne Pepper', emoji: '🚙', price: 95000, upkeep: 3800, effects: {happiness: 9, popularity: 3}},
+      {id: 'chilipepper', name: 'Chili Pepper', emoji: '🚙', price: 95000, upkeep: 3800, effects: {happiness: 9, popularity: 3}},
     ]},
     {name: 'Ferraroni', tier: 'exotic', kind: 'Car', weight: 0.25, models: [
       {id: 'testyrosa', name: 'Testy Rosa', emoji: '🏎️', price: 240000, upkeep: 12000, effects: {happiness: 12, looks: 3, popularity: 6}},
@@ -416,11 +416,11 @@ export const stores: Store[] = [
       {id: 'skylazy', name: 'Skylazy', emoji: '🛩️', price: 210000, upkeep: 14000, effects: {happiness: 10}},
     ]},
     {name: 'De Haveaguess', tier: 'mid', kind: 'Aircraft', weight: 0.8, models: [
-      {id: 'seaplane', name: 'Otter-ish', emoji: '🛩️', price: 480000, upkeep: 30000, effects: {happiness: 12}, was: 'Seaplane'},
-      {id: 'beaverish', name: 'Beaverish', emoji: '🛩️', price: 390000, upkeep: 26000, effects: {happiness: 11}},
+      {id: 'seaplane', name: 'Water Weasel', emoji: '🛩️', price: 480000, upkeep: 30000, effects: {happiness: 12}, was: 'Seaplane'},
+      {id: 'logflume', name: 'Log Flume', emoji: '🛩️', price: 390000, upkeep: 26000, effects: {happiness: 11}},
     ]},
     {name: 'Bellow', tier: 'luxury', kind: 'Aircraft', weight: 0.6, models: [
-      {id: 'helicopter', name: 'Whirly 407', emoji: '🚁', price: 1250000, upkeep: 90000, effects: {happiness: 12, popularity: 6}, was: 'Helicopter'},
+      {id: 'helicopter', name: 'Whirly Twirly', emoji: '🚁', price: 1250000, upkeep: 90000, effects: {happiness: 12, popularity: 6}, was: 'Helicopter'},
       {id: 'jetrancher', name: 'JetRancher', emoji: '🚁', price: 900000, upkeep: 70000, effects: {happiness: 12, popularity: 5}},
     ]},
     {name: 'Gulpsteam', tier: 'exotic', kind: 'Aircraft', weight: 0.25, models: [
