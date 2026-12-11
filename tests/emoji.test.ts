@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {achievements} from '../src/data/achievements.ts'
-import {actionSections, available, interactions, petInteractions} from '../src/sim/actions/index.ts'
+import {actionSections, available, gigChoices, interactions, partTimeChoices, petInteractions} from '../src/sim/actions/index.ts'
 import {createLife} from '../src/sim/life.ts'
 import {newcomer} from '../src/sim/people.ts'
 import {startJob} from '../src/sim/work.ts'
@@ -27,6 +27,8 @@ test('every action has its own emoji and every action group has a heading emoji'
         ...actionSections.flatMap(s => available(l, s)),
         ...l.family.flatMap(p => interactions(l, p)),
         ...petInteractions(l, l.pets[0]),
+        ...partTimeChoices(l),
+        ...gigChoices(l),
       ]
       for (const a of actions) {
         if (!a.emoji) missing.add(`${a.id} has no emoji`)

@@ -139,7 +139,7 @@ export const milestoneActions: ActionSource = l => milestones
       train(l, m.practice!.skill, 2)
       if (!chance(m.practice!.chance + (l.skills[m.practice!.skill] ?? 0) / 200)) {
         applyEffects(l, {stress: 1})
-        return 'Not quite yet. A few more tries and you will get it.'
+        return m.practice!.miss
       }
       reachFirst(l, m.id)
       applyEffects(l, {happiness: 6})

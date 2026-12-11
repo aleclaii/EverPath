@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {hustles} from '../src/data/hustles.ts'
 import {stores} from '../src/data/stores.ts'
-import {available, findAction, storeItems} from '../src/sim/actions/index.ts'
+import {available, findAction, gigChoices, partTimeChoices, storeItems} from '../src/sim/actions/index.ts'
 import {createLife} from '../src/sim/life.ts'
 import {migrate} from '../src/sim/migrate.ts'
 import type {Life} from '../src/sim/types.ts'
@@ -99,4 +99,19 @@ test('version 3 saves keep their driving license', () => {
   const upgraded = migrate(v3) as {version: number; lives: Life[]}
   assert.ok(validSave(upgraded))
   assert.deepEqual(upgraded.lives[0].licenses, ['car'])
+})
+
+test('part-time jobs and freelance gigs sit behind one Earn money button on the Career page', () => {
+  const teen = lifeAt(15)
+  const career = available(teen, 'Career')
+  const earn = career.filter(a => a.group === 'Earn money')
+  assert.deepEqual(earn.map(a => [a.id, a.opens]), [['earn', 'earn']])
+  assert.ok(!career.some(a => a.id.startsWith('part-time-')))
+  assert.ok(!available(teen, 'Assets').some(a => a.id.startsWith('earn-')))
+  assert.ok(partTimeChoices(teen).some(a => a.id === 'part-time-cashier'))
+  assert.ok(gigChoices(teen).length > 0)
+  // Taking a part-time job swaps the list for a way to quit it.
+  findAction(teen, 'part-time-cashier')!.perform()
+  assert.deepEqual(partTimeChoices(teen).map(a => a.id), ['quit-part-time'])
+  assert.match(available(teen, 'Career').find(a => a.id === 'earn')!.description, /Your part-time job: cashier/)
 })

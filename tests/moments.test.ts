@@ -323,9 +323,11 @@ test('story choices can change the person', () => {
   assert.equal(broke.known, 1)
   assert.equal(broke.agenda!.drive, 60)
   assert.equal(broke.bond, 95)
-  // The clue they let slip is part of what happened.
-  assert.ok(l.entries[0].text.startsWith('You helped'))
-  assert.ok(l.entries[0].text.length > 'You helped Ada.'.length + 5)
+  // The journal line opens with the scene, then the outcome, then the clue they let slip.
+  const line = l.entries[0].text
+  const outcome = line.indexOf('You helped')
+  assert.ok(outcome > 0 && line.startsWith(broke.name + ' needs a hand.'), line)
+  assert.ok(line.length > outcome + 'You helped Ada.'.length + 5, line)
 })
 
 test('new person types read the sheet', () => {

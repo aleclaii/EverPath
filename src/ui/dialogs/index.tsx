@@ -7,6 +7,7 @@ import {HelpDialog, JournalDialog, MenuDialog, ProfileDialog} from './InfoDialog
 import {LivesDialog} from './LivesDialog.tsx'
 import {NewLifeDialog} from './NewLifeDialog.tsx'
 import {ClubPickerDialog} from './ClubPickerDialog.tsx'
+import {EarnDialog} from './EarnDialog.tsx'
 import {GiftDialog} from './GiftDialog.tsx'
 import {ToneDialog} from './ToneDialog.tsx'
 import {FamilyTreeDialog} from './PeopleDialogs.tsx'
@@ -25,6 +26,7 @@ function render(d: Dialog) {
     case 'menu': return <MenuDialog />
     case 'help': return <HelpDialog />
     case 'clubs': return <ClubPickerDialog />
+    case 'earn': return <EarnDialog />
     case 'tone': return <ToneDialog />
     case 'action': return <ActionDialog actionId={d.actionId} />
     case 'interaction': return <ActionDialog actionId={d.actionId} personId={d.personId} />

@@ -255,29 +255,6 @@ body {
   background: #fff;
 }
 
-.event-icon {
-  border-radius: 0;
-  font-size: 18px;
-}
-
-.event-meta b {
-  color: #26709a;
-}
-
-.event-meta {
-  color: #52606a;
-}
-
-.play-grid .timeline-entry h3 {
-  color: #283e4b;
-  font-weight: 740;
-  margin: 4px 0 3px;
-}
-
-.play-grid .timeline-entry p {
-  color: #47565f;
-}
-
 .system-title {
   margin-bottom: 17px;
 }
@@ -624,33 +601,6 @@ body {
 .play-grid .timeline {
   /* Room under the last entry for the floating Back button. */
   padding: 15px 14px 64px;
-}
-
-.play-grid .timeline-entry {
-  gap: 10px;
-  padding-bottom: 18px;
-  grid-template-columns: 30px 1fr;
-}
-
-.play-grid .event-icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 0;
-  font-size: 16px;
-}
-
-.play-grid .timeline-entry:before {
-  left: 15px;
-  top: 33px;
-}
-
-.play-grid .timeline-entry h3 {
-  font-size: 15px;
-}
-
-.play-grid .timeline-entry p {
-  font-size: 13px;
-  line-height: 1.5;
 }
 
 .action-dock {

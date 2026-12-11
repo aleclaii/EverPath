@@ -32,7 +32,7 @@ export const sectionOf = (p: Page): Section =>
 export type Dialog =
   /** `before` is the life before aging up, so the result can show the whole year's changes. */
   | {kind: 'decision'; before?: Life}
-  | {kind: 'new' | 'profile' | 'journal' | 'lives' | 'tree' | 'summary' | 'menu' | 'help' | 'clubs' | 'tone'}
+  | {kind: 'new' | 'profile' | 'journal' | 'lives' | 'tree' | 'summary' | 'menu' | 'help' | 'clubs' | 'earn' | 'tone'}
   | {kind: 'action'; actionId: string}
   | {kind: 'interaction'; personId: string; actionId: string}
   | {kind: 'gift'; personId: string}
