@@ -72,7 +72,7 @@ test('a year keeps every sheet consistent', () => {
       if (p.status === 'student') assert.ok(p.studying, who)
     }
   }
-  assert.ok(validSave({version: 12, active: l.id, lives: [l], earned: []}))
+  assert.ok(validSave({version: 13, active: l.id, lives: [l], earned: []}))
 })
 
 test('agendas steer careers', () => {

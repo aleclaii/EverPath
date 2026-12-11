@@ -10,6 +10,7 @@ import {validSave} from '../src/sim/validation.ts'
 import {startJob} from '../src/sim/work.ts'
 import {advance} from '../src/sim/year.ts'
 import {changes} from '../src/ui/outcome.ts'
+import {stocked} from './stockHelper.ts'
 
 function adult(age = 30): Life {
   const l = createLife('Sam Rivera', 'Female', 'United States', 'Portland')
@@ -18,7 +19,7 @@ function adult(age = 30): Life {
   return l
 }
 
-const saveOf = (l: Life) => ({version: 12, active: l.id, lives: [l], earned: ['birth']})
+const saveOf = (l: Life) => ({version: 13, active: l.id, lives: [l], earned: ['birth']})
 const perform = (l: Life, id: string) => findAction(l, id)!.perform()
 
 test('adults get an energy budget from their free time; children have none', () => {
@@ -45,7 +46,7 @@ test('each effective use of a limited action costs one energy; unlimited actions
   interactions(l, friend).find(a => a.id === 'visit')!.perform()
   assert.equal(energyLeft(l), before - 2, 'interactions cost energy too')
   l.money = 50_000
-  perform(l, 'buy-realestate-studio')
+  perform(l, stocked(l, 'realestate', 'studio', 75_000))
   assert.equal(energyLeft(l), before - 2, 'purchases are free')
 })
 

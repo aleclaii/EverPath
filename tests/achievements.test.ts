@@ -90,7 +90,7 @@ test('two matched people who married each other earn matchmaker', () => {
 test('each life knows what it earned first', () => {
   const first = adult()
   const second = adult()
-  const save: Save = {version: 12, active: first.id, lives: [first, second], earned: ['birth']}
+  const save: Save = {version: 13, active: first.id, lives: [first, second], earned: ['birth']}
   first.achievements.push('parent')
   mergeEarned(save)
   assert.deepEqual(first.newAchievements, ['parent'])

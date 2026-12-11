@@ -13,6 +13,7 @@ import type {Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
 import {startJob} from '../src/sim/work.ts'
 import {advance, careerYear, educationYear, familyYear, finances} from '../src/sim/year.ts'
+import {stocked} from './stockHelper.ts'
 
 function act(l: Life, section: string, id: string) {
   const action = available(l, section).find(a => a.id === id) ?? findAction(l, id)
@@ -147,17 +148,17 @@ test('financial settlement accounts for annual taxes, expenses, debt and assets'
   const l = createLife('A Person', 'Female', 'United States', 'Portland')
   Object.assign(l, {age: 30, money: 27000})
   startJob(l, 'Business')
-  act(l, 'Assets', 'buy-realestate-studio')
+  act(l, 'Assets', stocked(l, 'realestate', 'studio', 75000))
   assert.equal(l.money, 12000)
-  assert.equal(l.debt, 60000)
-  assert.equal(l.assets[0].value, 75000)
+  assert.equal(l.assets[0].mortgage!.balance, 60000)
+  assert.equal(l.assets[0].value, 69000)
 
   const old = l.money
   finances(l)
   assert.equal(l.lastIncome, 26400)
   assert.equal(l.money, old + l.lastIncome - l.lastExpense)
-  assert.ok(l.debt < 62400)
-  assert.ok(l.assets[0].value > 75000)
+  assert.ok(l.assets[0].mortgage!.balance < 60000)
+  assert.ok(l.assets[0].value > 0)
 
   act(l, 'Assets', 'found')
   const staff = l.business!.staff
@@ -289,6 +290,7 @@ test('actions can be repeated freely, but only the first three uses a year have 
 
   // Purchases have no yearly limit.
   Object.assign(l, {age: 30, money: 100000})
-  for (let i = 0; i < 5; i++) act(l, 'Assets', 'buy-investments-indexfund')
+  const fund = stocked(l, 'investments', 'indexfund')
+  for (let i = 0; i < 5; i++) act(l, 'Assets', fund)
   assert.equal(l.assets.length, 5)
 })

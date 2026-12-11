@@ -7,6 +7,7 @@ import {createLife} from '../src/sim/life.ts'
 import {migrate} from '../src/sim/migrate.ts'
 import type {Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
+import {stocked} from './stockHelper.ts'
 
 function lifeAt(age: number, money = 0): Life {
   const l = createLife('Robin Vale', 'Female', 'Canada', 'Halifax')
@@ -15,12 +16,15 @@ function lifeAt(age: number, money = 0): Life {
   return l
 }
 
-const item = (l: Life, store: string, id: string) => storeItems(l, store).find(a => a.id === `buy-${store}-${id}`)!
+const item = (l: Life, store: string, id: string, price?: number) => {
+  const actionId = stocked(l, store, id, price)
+  return storeItems(l, store).find(a => a.id === actionId)!
+}
 
 test('the marketplace lists many stores, each with its own stock', () => {
   assert.ok(stores.length >= 15)
   for (const id of ['mall', 'bikes', 'cars', 'boats', 'aircraft', 'realestate']) assert.ok(stores.some(s => s.id === id), `${id} store`)
-  const ids = stores.flatMap(s => s.items.map(i => `${s.id}-${i.id}`))
+  const ids = stores.flatMap(s => [...s.pool ?? [], ...s.homes ?? [], ...(s.makes ?? []).flatMap(m => m.models)].map(i => `${s.id}-${i.id}`))
   assert.equal(new Set(ids).size, ids.length)
   assert.ok(available(lifeAt(8), 'Assets').some(a => a.id === 'market' && a.opens === 'market'))
 })
@@ -31,10 +35,10 @@ test('vehicle stores need the matching license', () => {
   assert.equal(item(l, 'boats', 'kayak').reason, 'Requires a boating license.')
   assert.equal(item(l, 'aircraft', 'ultralight').reason, 'Requires a pilot license.')
   l.licenses.push('car', 'boat')
-  item(l, 'cars', 'hatchback').perform()
+  item(l, 'cars', 'hatchback', 5500).perform()
   item(l, 'boats', 'jetski').perform()
   assert.deepEqual(l.assets.map(a => a.kind), ['Car', 'Boat'])
-  assert.equal(l.assets[0].value, Math.round(5500 * 0.75), 'everyday purchases resell for less')
+  assert.equal(l.assets[0].value, Math.round(5500 * 0.92), 'a vehicle is worth less than was paid')
   assert.equal(item(l, 'aircraft', 'ultralight').reason, 'Requires a pilot license.')
 })
 
@@ -42,7 +46,8 @@ test('children shop with their own money; treats count three times a year, kept 
   const kid = lifeAt(7, 100)
   assert.equal(item(kid, 'mall', 'tshirt').reason, 'Opens to you at age 10.')
   const happy = kid.stats.happiness
-  for (let i = 0; i < 5; i++) findAction(kid, 'buy-candy-lollipop')!.perform()
+  const lollipop = stocked(kid, 'candy', 'lollipop')
+  for (let i = 0; i < 5; i++) findAction(kid, lollipop)!.perform()
   assert.equal(kid.money, 97)
   assert.ok(kid.stats.happiness > happy)
   for (let i = 0; i < 4; i++) item(kid, 'toys', 'teddy').perform()
@@ -51,10 +56,11 @@ test('children shop with their own money; treats count three times a year, kept 
 
 test('homes are bought with a mortgage, pets love supplies, and mystery boxes hold a collectible', () => {
   const l = lifeAt(30, 100_000)
-  item(l, 'realestate', 'house').perform()
+  item(l, 'realestate', 'house', 390_000).perform()
   assert.equal(l.money, 100_000 - 78_000)
-  assert.equal(l.debt, 390_000 - 78_000)
-  assert.equal(l.assets[0].value, 390_000)
+  assert.equal(l.assets[0].mortgage!.balance, 390_000 - 78_000)
+  assert.equal(l.debt, 0, 'the mortgage belongs to the home, not general debt')
+  assert.equal(l.assets[0].value, Math.round(390_000 * 0.92))
 
   assert.equal(item(l, 'pets', 'treats').reason, 'You need a pet first.')
   l.pets.push({id: 'p1', name: 'Biscuit', species: 'Dog', age: 2, bond: 50, alive: true})

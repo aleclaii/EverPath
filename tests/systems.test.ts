@@ -16,6 +16,7 @@ import {advance, businessProfit, careerYear} from '../src/sim/year.ts'
 import {statChange} from '../src/sim/effects.ts'
 import {energyMax} from '../src/sim/energy.ts'
 import {warmth} from '../src/sim/actions/relationships.ts'
+import {stocked} from './stockHelper.ts'
 
 function withRandom<T>(value: number, run: () => T): T {
   const real = Math.random
@@ -198,7 +199,7 @@ test('version 7 saves recover rivals and coworkers who covered from the journal'
     {id: 'c', age: 29, category: 'Career', title: 'A friend at work', text: `${friend.name} covered for you with your boss. You kept your job, for now.`},
   )
   const upgraded = migrate({version: 7, active: l.id, lives: [l], earned: ['birth']}) as {version: number; lives: Life[]}
-  assert.equal(upgraded.version, 12)
+  assert.equal(upgraded.version, 13)
   assert.ok(validSave(upgraded))
   const people = upgraded.lives[0].family
   assert.deepEqual(people.find(p => p.id === rival.id)!.memories, ['rival'])
@@ -206,21 +207,22 @@ test('version 7 saves recover rivals and coworkers who covered from the journal'
   const sibling = newcomer(l, 'Sibling', 30)
   sibling.memories = [7 as unknown as string]
   l.family.push(sibling)
-  assert.equal(validSave({version: 12, active: l.id, lives: [l], earned: ['birth']}), false)
+  assert.equal(validSave({version: 13, active: l.id, lives: [l], earned: ['birth']}), false)
 })
 
 test('buying and reselling cannot farm money or stats', () => {
   const l = worker('Business')
   Object.assign(l, {age: 30, money: 100_000})
   // Mystery boxes are worth a little less than they cost, and count three times a year.
-  const box = () => findAction(l, 'buy-pawn-mystery')!
+  const box = () => findAction(l, stocked(l, 'pawn', 'mystery'))!
   for (let i = 0; i < 3; i++) box().perform()
   assert.equal(box().remaining, 0)
   // A kept item's effects count once a year.
   const smarts = l.stats.smarts = 40
-  findAction(l, 'buy-books-encyclopedia')!.perform()
+  const encyclopedia = stocked(l, 'books', 'encyclopedia')
+  findAction(l, encyclopedia)!.perform()
   const once = l.stats.smarts
-  findAction(l, 'buy-books-encyclopedia')!.perform()
+  findAction(l, encyclopedia)!.perform()
   assert.equal(l.stats.smarts, once)
   assert.ok(once >= smarts)
 })

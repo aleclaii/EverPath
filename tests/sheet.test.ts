@@ -66,7 +66,7 @@ test('a version 11 person upgrades to a sheet', () => {
     lives: [{...l, job: {...createJob(jobTrack)}, family: [...named, student, retired, exploring, boss, colleague, dead]}],
   }
   const up = migrate(save) as {version: number; lives: Life[]}
-  assert.equal(up.version, 12)
+  assert.equal(up.version, 13)
   assert.ok(validSave(up))
   const family = up.lives[0].family
   const tracksOf = family.slice(0, 6).map(p => p.career?.track)
@@ -204,7 +204,7 @@ test('a retired parent becomes a person whose career is a real track', () => {
   const ancestor = heir.family.find(p => p.id === parent.id)!
   assert.equal(ancestor.career?.track, 'Nursing')
   assert.equal(ancestor.career?.level, 1)
-  const save = {version: 12, active: heir.id, lives: [heir], earned: []}
+  const save = {version: 13, active: heir.id, lives: [heir], earned: []}
   assert.ok(validSave(save))
   const {heir: unknown} = heirOf({}, p => { p.job = null; p.careers = ['Staff nurse', 'Wizard of Oz'] })
   assert.equal(unknown.family.find(p => p.id === parent.id)?.career ?? null, null)

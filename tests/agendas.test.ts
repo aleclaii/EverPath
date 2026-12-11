@@ -139,7 +139,7 @@ test('an upgraded save gives people from fourteen an agenda and younger ones int
   assert.equal(young.agenda, null)
   assert.ok(young.interests.length >= 1)
   assert.ok(adult.agenda && findAim(adult.agenda.aim))
-  assert.ok(validSave({version: 12, active: l.id, earned: ['birth'], lives: up.lives}))
+  assert.ok(validSave({version: 13, active: l.id, earned: ['birth'], lives: up.lives}))
 })
 
 test('no text puts a changing verb after {they}, and every motive fills for every gender', () => {

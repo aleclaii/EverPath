@@ -1,13 +1,12 @@
 import {stores, storeWords, streets, type HomeType, type Make, type Model} from '../data/stores.ts'
 import {namingOf, randomName} from './naming.ts'
+import {conditionFactor} from './ownership.ts'
 import {clamp, drawWeighted, pick, roll, uid} from './random.ts'
 import type {Life, Listing, Stock} from './types.ts'
 
 /** The calendar year the player is living in. */
 export const calendarYear = (l: Life) => l.birthYear + l.age
 
-/** A home's or vehicle's price is scaled by condition, from 55% when ruined to 100% when perfect. */
-const conditionScale = (condition: number) => 0.55 + 0.45 * condition / 100
 const round = (value: number, step: number) => Math.max(step, Math.round(value / step) * step)
 
 /** A local family name (or given name, where names have no family part) for store name patterns. */
@@ -41,7 +40,7 @@ export function homeListing(l: Life, type: HomeType, taken: Set<string>): Listin
   const age = roll(type.age[0], type.age[1])
   const condition = clamp(100 - roll(0, 45) - Math.min(30, age / 5))
   const base = type.price[0] + size * (type.price[1] - type.price[0])
-  const price = round(base * (1 - Math.min(0.25, age / 400)) * conditionScale(condition), 1000)
+  const price = round(base * (1 - Math.min(0.25, age / 400)) * conditionFactor(condition), 1000)
   const middle = (type.price[0] + type.price[1]) / 2
   return {
     id: uid(), item: type.id, name: type.name, emoji: type.emoji, kind: 'Home', price, condition,
@@ -55,7 +54,7 @@ export function vehicleListing(l: Life, make: Make, model: Model): Listing {
   const age = roll(0, 15)
   const condition = clamp(100 - age * 4 - roll(0, 20))
   const mileage = age === 0 ? roll(5, 60) : round(age * roll(6000, 14000), 100)
-  const price = round(model.price * Math.max(0.15, 0.85 ** age) * conditionScale(condition), 100)
+  const price = round(model.price * Math.max(0.15, 0.85 ** age) * conditionFactor(condition), 100)
   return {
     id: uid(), item: model.id, name: `${make.name} ${model.name}`, emoji: model.emoji, kind: make.kind, price, condition, upkeep: model.upkeep,
     vehicle: {make: make.name, model: model.name, year: calendarYear(l) - age, mileage},
@@ -79,5 +78,8 @@ export function drawMarket(l: Life) {
   }
   l.market = {city: l.city, age: l.age, stores: out}
 }
+
+/** The action id that buys a listing: everyday items by their item id (a store lists each once), homes and vehicles by listing. */
+export const buyId = (storeId: string, x: Listing) => `buy-${storeId}-${x.home || x.vehicle ? x.id : x.item}`
 
 export const stockOf = (l: Life, storeId: string): Stock | undefined => l.market?.stores[storeId]

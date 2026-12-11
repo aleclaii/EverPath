@@ -7,7 +7,8 @@ export const isAdult = (l: Life) => l.age >= 18
 export const isStudent = (l: Life) => !!l.enrolled || (l.age >= 5 && l.age < 18 && !l.dropped && !l.sentence)
 export const findTrack = (name: string) => tracks.find(t => t.name === name)!
 export const currentTrack = (l: Life) => (l.job ? findTrack(l.job.track) : undefined)
-export const hasHome = (l: Life) => l.assets.some(a => a.kind === 'Home')
+/** Whether the player lives in a home they own, in the city they live in. */
+export const hasHome = (l: Life) => l.assets.some(a => a.use === 'home' && (!a.city || a.city === l.city))
 
 /** 0 for no qualification, then 1, 2, 3 for each completed school stage. */
 export const degreeRank = (degree: string) => schools.findIndex(s => s.stage === degree) + 1
@@ -63,7 +64,7 @@ export function salary(l: Life) {
 }
 
 export const netWorth = (l: Life) =>
-  Math.round(l.money + l.retirement + l.assets.reduce((sum, a) => sum + a.value, 0) + (l.business?.capital || 0) - l.debt)
+  Math.round(l.money + l.retirement + l.assets.reduce((sum, a) => sum + a.value - (a.mortgage?.balance ?? 0), 0) + (l.business?.capital || 0) - l.debt)
 
 /** Format game dollars in the player's local currency. */
 export function formatMoney(l: Life, amount: number) {

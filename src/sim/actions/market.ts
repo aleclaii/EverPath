@@ -1,8 +1,10 @@
-import {findStore, investmentKinds, stores, type Store, type StoreItem} from '../../data/stores.ts'
+import {findStore, investmentKinds, storeItem, stores, type Store, type StoreItem} from '../../data/stores.ts'
+import {buyId, stockOf} from '../market.ts'
+import {livedIn, mortgageFor, wears} from '../ownership.ts'
 import {applyEffects, trainAll} from '../effects.ts'
 import {formatMoney, hasLicense} from '../queries.ts'
 import {chance, pick, roll, uid} from '../random.ts'
-import type {License, Life} from '../types.ts'
+import type {Holding, License, Life, Listing} from '../types.ts'
 import {bind, inGroup, unlimited, type Action, type ActionSource, type ActionSpec} from './action.ts'
 
 export const licenseNames: Record<License, string> = {car: 'driving', motorcycle: 'motorcycle', boat: 'boating', pilot: 'pilot'}
@@ -21,9 +23,13 @@ export const marketplaceActions: ActionSource = l => l.age < 3 ? [] : [inGroup('
   limit: unlimited, opens: 'market', run: () => '',
 })]
 
-function buy(l: Life, store: Store, item: StoreItem) {
+/** Everyday items: used up, or kept at 75% of the price (investments at full value). Their listing stays in the stock. */
+function buyItem(l: Life, item: StoreItem) {
   const keep = (name: string, value: number, kind = item.kind!) => {
-    l.assets.push({id: uid(), name, kind, value: investmentKinds.includes(kind) ? value : Math.round(value * 0.75), upkeep: item.upkeep ?? 0})
+    const h: Holding = {id: uid(), name, kind, value: investmentKinds.includes(kind) ? value : Math.round(value * 0.75), upkeep: item.upkeep ?? 0}
+    if (name === item.name) h.item = item.id
+    if (wears(h)) Object.assign(h, {condition: 100, bought: l.age, paid: item.price, country: l.country, city: l.city})
+    l.assets.push(h)
   }
   if (item.mystery) {
     // Worth a little less than the price on average, with the odd big find.
@@ -33,35 +39,72 @@ function buy(l: Life, store: Store, item: StoreItem) {
     applyEffects(l, {happiness: value > item.price ? 5 : -1})
     return `Inside the box: ${prize.toLowerCase()}, worth about ${formatMoney(l, value)}.`
   }
-  if (store.mortgage) l.debt += item.price - Math.round(item.price * 0.2)
   if (item.kind) keep(item.name, item.price)
-  // A kept item's effects count once a year, so buying and reselling it can't farm stats.
+  return enjoy(l, item, item.outcome ?? `You bought ${item.kind ? 'a ' : ''}${item.name.toLowerCase()}.`)
+}
+
+/** A kept item's effects count once a year, so buying and reselling it can't farm stats. */
+function enjoy(l: Life, item: StoreItem, text: string) {
   const key = 'enjoyed:' + item.id
   if (item.kind && l.thisYear.includes(key)) return `You bought another ${item.name.toLowerCase()}. ${item.kind === 'Home' ? 'It is an investment' : 'It adds to your collection'}, but the novelty has worn off for this year.`
   if (item.kind) l.thisYear.push(key)
   applyEffects(l, item.effects ?? {})
   trainAll(l, item.skills)
   if (item.petBond) for (const pet of l.pets) if (pet.alive) pet.bond = Math.min(100, pet.bond + item.petBond)
-  return item.outcome ?? `You bought ${item.kind ? 'a ' : ''}${item.name.toLowerCase()}${store.mortgage ? ' with a mortgage' : ''}.`
+  return text
 }
 
-/** A store's items as actions. */
+/** A home or vehicle: it becomes a holding with the listing's details, worth 92% of the price, and leaves the stock.
+ * A home is 20% down with its own mortgage, and is lived in unless the player already lives in one of theirs. */
+function buyListing(l: Life, store: Store, x: Listing) {
+  const stock = stockOf(l, store.id)
+  if (stock) stock.listings = stock.listings.filter(other => other.id !== x.id)
+  const h: Holding = {
+    id: uid(), name: x.name, kind: x.kind, value: Math.round(x.price * 0.92), upkeep: x.upkeep,
+    item: x.item, bought: l.age, paid: x.price, condition: x.condition ?? 100, country: l.country, city: l.city,
+  }
+  if (x.home) Object.assign(h, {home: {...x.home}, use: livedIn(l) ? 'empty' : 'home', mortgage: mortgageFor(x.price - Math.round(x.price * 0.2))})
+  if (x.vehicle) h.vehicle = {...x.vehicle}
+  l.assets.push(h)
+  const item = storeItem(store.id, x.item)
+  const text = x.home ? `You bought ${x.home.address}, a ${x.home.type.toLowerCase()}, with a mortgage.` : `You bought a ${x.vehicle!.year} ${x.name}.`
+  return item ? enjoy(l, item, text) : text
+}
+
+const homeLine = (x: Listing) => `${x.home!.beds ? `${x.home!.beds} bed` : 'Studio'} · ${x.home!.baths} bath · ${x.home!.sqft.toLocaleString('en-US')} sq ft · built ${x.home!.built}`
+
+/** What a store has in stock this year, as actions. */
 export function storeItems(l: Life, storeId: string): Action[] {
   const store = findStore(storeId)
-  if (!store) return []
+  const stock = stockOf(l, storeId)
+  if (!store || !stock) return []
   const locked = storeBlocker(l, store)
-  return (store.pool ?? []).map(item => bind(l, {
-    id: `buy-${store.id}-${item.id}`, name: item.name, icon: 'bag', emoji: item.emoji, group: store.name, category: 'Finances',
-    description: store.mortgage
-      ? `${formatMoney(l, item.price)} · ${formatMoney(l, item.price * 0.2)} down`
-      : `${formatMoney(l, item.price)}${item.upkeep ? ` · ${formatMoney(l, item.upkeep)} a year to keep` : ''}`,
-    cost: store.mortgage ? Math.round(item.price * 0.2) : item.price,
-    preview: item.effects,
-    // Kept items can be bought any number of times; mystery boxes and treats count three times a year.
-    limit: item.kind ? unlimited : undefined,
-    locked,
-    run: () => buy(l, store, item),
-  }))
+  return stock.listings.flatMap(x => {
+    const id = buyId(store.id, x)
+    if (x.home || x.vehicle) {
+      const down = x.home ? Math.round(x.price * 0.2) : x.price
+      return [bind(l, {
+        id, name: x.name, icon: 'bag', emoji: x.emoji, group: stock.name, category: 'Finances',
+        description: x.home
+          ? `${homeLine(x)} · ${formatMoney(l, x.price)} · ${formatMoney(l, down)} down`
+          : `${x.vehicle!.year} · ${x.vehicle!.mileage.toLocaleString('en-US')} mi · ${formatMoney(l, x.price)}`,
+        cost: down, preview: storeItem(store.id, x.item)?.effects, limit: unlimited, locked,
+        run: () => buyListing(l, store, x),
+      })]
+    }
+    const item = store.pool?.find(i => i.id === x.item)
+    if (!item) return []
+    return [bind(l, {
+      id, name: item.name, icon: 'bag', emoji: item.emoji, group: stock.name, category: 'Finances',
+      description: `${formatMoney(l, item.price)}${item.upkeep ? ` · ${formatMoney(l, item.upkeep)} a year to keep` : ''}`,
+      cost: item.price,
+      preview: item.effects,
+      // Kept items can be bought any number of times; mystery boxes and treats count three times a year.
+      limit: item.kind ? unlimited : undefined,
+      locked,
+      run: () => buyItem(l, item),
+    })]
+  })
 }
 
 export const allStoreItems = (l: Life) => stores.flatMap(s => storeItems(l, s.id))

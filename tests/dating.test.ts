@@ -117,7 +117,7 @@ test('a candidate survives a reload and clears at age-up', () => {
   const l = adult()
   perform(l, 'date')
   const candidate = l.candidate!
-  const save: Save = {version: 12, active: l.id, lives: [l], earned: ['birth']}
+  const save: Save = {version: 13, active: l.id, lives: [l], earned: ['birth']}
   const loaded = migrate(JSON.parse(JSON.stringify(save))) as Save
   assert.ok(validSave(loaded))
   assert.deepEqual(loaded.lives[0].candidate, candidate)
@@ -202,7 +202,7 @@ test('a stranger candidate without via still validates and answers as before', (
   const l = adult()
   perform(l, 'date')
   assert.equal(l.candidate!.via, undefined)
-  const save: Save = {version: 12, active: l.id, lives: [l], earned: ['birth']}
+  const save: Save = {version: 13, active: l.id, lives: [l], earned: ['birth']}
   assert.ok(validSave(JSON.parse(JSON.stringify(save))))
   const size = l.family.length
   acceptCandidate(l)
@@ -214,7 +214,7 @@ test('validation rejects an unknown via', () => {
   const l = adult()
   perform(l, 'date')
   const c = l.candidate!
-  const save = (via: unknown) => ({version: 12, active: l.id, lives: [{...l, candidate: {...c, via}}], earned: ['birth']}) as unknown
+  const save = (via: unknown) => ({version: 13, active: l.id, lives: [{...l, candidate: {...c, via}}], earned: ['birth']}) as unknown
   assert.ok(validSave(save('flirt')))
   assert.ok(validSave(save('seduce')))
   assert.equal(validSave(save('stalk')), false)
@@ -283,10 +283,10 @@ test('adopting needs the fee in the bank', () => {
 test('a waiting friend or adoption survives a save check', () => {
   const l = adult()
   perform(l, 'adopt')
-  assert.ok(validSave({version: 12, active: l.id, earned: [], lives: [l]} as unknown as Save))
+  assert.ok(validSave({version: 13, active: l.id, earned: [], lives: [l]} as unknown as Save))
   const f = adult()
   perform(f, 'meet')
-  assert.ok(validSave({version: 12, active: f.id, earned: [], lives: [f]} as unknown as Save))
+  assert.ok(validSave({version: 13, active: f.id, earned: [], lives: [f]} as unknown as Save))
 })
 
 const relationshipActionOf = (l: Life, id: string) => {

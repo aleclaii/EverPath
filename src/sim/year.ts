@@ -58,6 +58,15 @@ export function finances(l: Life) {
   costs += l.family.filter(p => p.role === 'Child' && p.alive && p.age < 18).length * 850
   const unemployed = !pay && !l.business && !l.retired && !l.enrolled && l.age >= 18 && !l.sentence
   if (unemployed) costs = Math.min(costs, 2000)
+  // Each home's mortgage is paid on top (being out of work doesn't shrink it): a fixed yearly payment, 4% interest on what is owed and the rest off the balance.
+  for (const a of l.assets) {
+    if (!a.mortgage) continue
+    const interest = Math.round(a.mortgage.balance * 0.04)
+    const paid = Math.min(a.mortgage.payment, a.mortgage.balance + interest)
+    a.mortgage.balance -= paid - interest
+    costs += paid
+    if (a.mortgage.balance <= 0) delete a.mortgage
+  }
 
   // Ten percent of what is left over goes toward debt.
   const repayment = Math.min(l.debt, Math.max(0, Math.round((l.money + income - costs) * 0.1)))
