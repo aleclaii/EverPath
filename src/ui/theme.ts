@@ -56,7 +56,8 @@ const labelEmoji: Record<string, string> = {
   Leisure: '🎲', Creative: '🎨', Wellbeing: '🧘', Learning: '📚', 'Meet people': '👋', 'Social life': '🎉', 'Growing up': '🌱',
   Community: '🤝', 'Home life': '🏠', Licenses: '🪪', Relocation: '✈️', Legal: '⚖️', 'Earn money': '💵',
   Banking: '🏦', Business: '🏢', Education: '🎓', Clubs: '🏅', 'Part-time work': '⏰', 'Part-time jobs': '⏰', 'Freelance gigs': '🧰', Work: '💼', Interactions: '💬', 'Their life': '📜', 'Their story': '📖', 'Their dream': '🌠', Conflict: '⚔️', 'Love life': '💕',
-  'Public life': '🎤', 'Your job': '🧑‍💼', 'Your holdings': '🗝️', Membership: '🎫', 'For sale': '🏷️', Countries: '🧳', Continents: '🗺️',
+  'Public life': '🎤', 'Your job': '🧑‍💼', 'Your holdings': '🗝️', 'Your assets': '🗝️', Items: '📦', Valuables: '💎', Properties: '🏡', Vehicles: '🚗', Upkeep: '🛠️', 'What to do': '🧰', 'An offer': '💰', Gone: '🍂',
+  Condition: '🩺', Address: '📍', Bedrooms: '🛏️', Bathrooms: '🛁', Size: '📐', Built: '🧱', Make: '🏷️', Year: '📅', Mileage: '🛣️', Mortgage: '🏦', Use: '🔑', Offer: '🤝', Value: '💲', Paid: '🧾', Price: '💵', 'Down payment': '💳', Where: '🗺️', Membership: '🎫', 'For sale': '🏷️', Countries: '🧳', Continents: '🗺️',
   // Bands and lists
   Family: '👪', Love: '💕', Friends: '🤝', 'In memory': '🕊️', 'Your workplace': '🏢', 'Find a job': '🔎', 'Class and clubs': '🏫',
   'Open to you': '🔓', 'Not yet': '🔒', 'At home': '🏡', 'Teachers and classmates': '🧑‍🏫', 'Boss and coworkers': '👥', Members: '🧑‍🤝‍🧑',

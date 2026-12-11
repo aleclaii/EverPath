@@ -182,6 +182,9 @@ export const allHoldingActions = (l: Life): Action[] => [
   ...(['Properties', 'Vehicles'] as const).flatMap(c => bulkUpkeep(l, c) ?? []),
 ]
 
+/** How many more times this year the player can ask buyers for an offer on a holding. */
+export const offersLeft = (l: Life, id: string) => Math.max(0, 3 - l.thisYear.filter(k => k === 'ask:' + id).length)
+
 /** A buyer's offer for a home or vehicle: 85–108% of its value, less the cost of any problem. Three asks a year. */
 export function askOffer(l: Life, id: string): number | null {
   const h = l.assets.find(a => a.id === id)
@@ -200,5 +203,7 @@ export function sellHolding(l: Life, id: string, price: number): string {
   if (price >= owed) transfer(l, price - owed, `Sale of ${place(h)}`)
   else l.debt += owed - price
   const rest = owed > price ? ` It didn't cover the mortgage, so ${formatMoney(l, owed - price)} was added to your debt.` : owed ? ` The mortgage was paid off from it.` : ''
-  return `You sold ${place(h)} for ${formatMoney(l, price)}.${rest}`
+  const text = `You sold ${place(h)} for ${formatMoney(l, price)}.${rest}`
+  log(l, 'Finances', 'A sale', text)
+  return text
 }

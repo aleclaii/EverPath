@@ -19,6 +19,8 @@ import {hiddenStats} from '../../sim/types.ts'
 import type {Action} from '../../sim/actions/index.ts'
 import {ActionList, Label, Meter, Metrics, NavSection, PageFrame, type NavItem} from '../components.tsx'
 import {PeopleList, PersonRow, PetRow} from '../people.tsx'
+import {AssetCategoryPage, HoldingPage} from '../assets.tsx'
+import {buyId, stockOf} from '../../sim/market.ts'
 import {bandOf, deathNotice, diedLabel, loveLine, relationshipBands, relationshipGroups, rolePlural} from '../relationships.ts'
 import {capitalize, personEmoji} from '../theme.ts'
 
@@ -33,6 +35,8 @@ export function SubPageView({page}: {page: SubPage}) {
     case 'market': return <MarketPage />
     case 'jobs': return <JobBoard />
     case 'store': return <StorePage storeId={page.storeId} />
+    case 'assets': return <AssetCategoryPage category={page.category} />
+    case 'holding': return <HoldingPage holdingId={page.holdingId} />
     case 'world': return <WorldPage />
     case 'continent': return <ContinentPage continent={page.continent} />
   }
@@ -245,7 +249,7 @@ function JobBoard() {
 /** Every store, open ones first; locked stores say what they need. */
 function MarketPage() {
   const {life: l} = useGame()
-  const items: NavItem[] = stores.map(s => ({emoji: s.emoji, title: s.name, detail: `${s.description} ${(s.pool ?? s.homes ?? s.makes ?? []).length} items.`, page: {kind: 'store', storeId: s.id}, locked: storeBlocker(l, s)}))
+  const items: NavItem[] = stores.map(s => ({emoji: s.emoji, title: stockOf(l, s.id)?.name ?? s.name, detail: `${s.name} · ${stockOf(l, s.id)?.listings.length ?? 0} for sale`, page: {kind: 'store', storeId: s.id}, locked: storeBlocker(l, s) ? `${s.name}. ${storeBlocker(l, s)}` : ''}))
   return (
     <PageFrame title="Marketplace">
       <Metrics items={[['Bank balance', formatMoney(l, l.money)], ['Stores open to you', items.filter(i => !i.locked).length + ' of ' + items.length]]} />
@@ -260,12 +264,18 @@ function StorePage({storeId}: {storeId: string}) {
   const store = findStore(storeId)
   if (!store) return <Gone title="Store" />
   const locked = storeBlocker(l, store)
+  const stock = stockOf(l, store.id)
+  // Homes and vehicles open their listing with every detail; everyday items open the plain action card.
+  const choose = (a: Action) => {
+    const x = stock?.listings.find(listing => buyId(store.id, listing) === a.id)
+    open(x && (x.home || x.vehicle) ? {kind: 'listing', storeId: store.id, listingId: x.id} : {kind: 'action', actionId: a.id})
+  }
   return (
-    <PageFrame title={`${store.emoji} ${store.name}`}>
-      <p className={locked ? 'notice' : 'profile-details'}>{locked || store.description} You have {formatMoney(l, l.money)}.</p>
+    <PageFrame title={`${store.emoji} ${stock?.name ?? store.name}`}>
+      <p className={locked ? 'notice' : 'profile-details'}>{locked || `${store.name}. ${store.description}`} You have {formatMoney(l, l.money)}. New stock arrives every year.</p>
       <section className="action-section">
         <h2><Label text="For sale" /></h2>
-        <ActionList items={storeItems(l, store.id)} choose={a => open({kind: 'action', actionId: a.id})} />
+        <ActionList items={storeItems(l, store.id)} choose={choose} />
       </section>
     </PageFrame>
   )

@@ -16,6 +16,7 @@ import {familyRoles, relationshipBands, relationshipGroups, type RelationshipBan
 import {ReportCard, schoolGroups, WeeklySchedule} from '../school.tsx'
 import {jobBoardItems, PromotionPanel, ProjectCard, teamItems} from '../work.tsx'
 import {AchievementsPage} from './AchievementsPage.tsx'
+import {YourAssets} from '../assets.tsx'
 
 /** A page that lists a section's actions under a section-specific summary. */
 export function SectionPage({page}: {page: Section}) {
@@ -157,6 +158,7 @@ function AssetsSummary() {
         </dl>
         {l.age < 18 && <p><span aria-hidden="true">🪙</span> Allowance arrives each year from age 6. Banking and investments open at 18.</p>}
       </div>
+      <YourAssets />
     </>
   )
 }

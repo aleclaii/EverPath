@@ -20,6 +20,7 @@
   color: #222f29;
   background: #f7f8f4;
   --green: #285740;
+  --blue: #17537a;
   --ink: #233329;
   --muted: #4a554d;
   --line: #d5dccf;
@@ -549,6 +550,29 @@ main {
   font-size: 13px;
   padding: 5px 12px;
   min-height: 32px;
+}
+
+.btn.blue-wide {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  background: var(--blue);
+  color: #fff;
+}
+
+.btn.blue-wide:hover {
+  background: #11425f;
+}
+
+.btn.blue-wide:disabled {
+  background: #c9d3da;
+  color: #3d4a52;
+}
+
+.bulk-upkeep {
+  display: grid;
+  gap: 6px;
+  padding: 12px 0 4px;
 }
 
 .btn.subtle,

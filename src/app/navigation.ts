@@ -1,6 +1,7 @@
 import type {ActionSection} from '../sim/actions/index.ts'
 import type {Bar} from '../sim/bars.ts'
 import type {Continent} from '../data/countries.ts'
+import type {AssetCategory} from '../sim/ownership.ts'
 import type {Life} from '../sim/types.ts'
 import type {Outcome} from '../ui/outcome.ts'
 
@@ -14,6 +15,8 @@ export type SubPage =
   | {kind: 'continent'; continent: Continent}
   | {kind: 'jobs'}
   | {kind: 'store'; storeId: string}
+  | {kind: 'assets'; category: AssetCategory}
+  | {kind: 'holding'; holdingId: string}
   | {kind: 'group'; group: string}
   | {kind: 'people'; title: string}
   | {kind: 'person'; personId: string}
@@ -27,7 +30,7 @@ export const pageKey = (p: Page) => typeof p === 'string' ? p : Object.values(p)
 
 /** The dock section a page belongs to. */
 export const sectionOf = (p: Page): Section =>
-  typeof p === 'string' ? p : p.kind === 'group' || p.kind === 'jobs' ? 'Career' : p.kind === 'market' || p.kind === 'store' ? 'Assets' : 'Relationships'
+  typeof p === 'string' ? p : p.kind === 'group' || p.kind === 'jobs' ? 'Career' : ['market', 'store', 'assets', 'holding'].includes(p.kind) ? 'Assets' : 'Relationships'
 
 export type Dialog =
   /** `before` is the life before aging up, so the result can show the whole year's changes. */
@@ -36,6 +39,10 @@ export type Dialog =
   | {kind: 'action'; actionId: string}
   | {kind: 'interaction'; personId: string; actionId: string}
   | {kind: 'gift'; personId: string}
+  /** A home or vehicle for sale, with its details and a Buy button. */
+  | {kind: 'listing'; storeId: string; listingId: string}
+  /** A buyer's offer for a home or vehicle the player owns. */
+  | {kind: 'offer'; holdingId: string; amount: number}
   /**
    * The person met on a date, a hookup or at a dance (Life.candidate), to say yes or no. `before` is the life
    * before the action and `from` the action's heading, for the result card.

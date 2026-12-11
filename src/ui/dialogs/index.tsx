@@ -9,6 +9,8 @@ import {NewLifeDialog} from './NewLifeDialog.tsx'
 import {ClubPickerDialog} from './ClubPickerDialog.tsx'
 import {EarnDialog} from './EarnDialog.tsx'
 import {GiftDialog} from './GiftDialog.tsx'
+import {ListingDialog} from './ListingDialog.tsx'
+import {OfferDialog} from './OfferDialog.tsx'
 import {ToneDialog} from './ToneDialog.tsx'
 import {FamilyTreeDialog} from './PeopleDialogs.tsx'
 import {SummaryDialog} from './SummaryDialog.tsx'
@@ -31,6 +33,8 @@ function render(d: Dialog) {
     case 'action': return <ActionDialog actionId={d.actionId} />
     case 'interaction': return <ActionDialog actionId={d.actionId} personId={d.personId} />
     case 'gift': return <GiftDialog personId={d.personId} />
+    case 'listing': return <ListingDialog storeId={d.storeId} listingId={d.listingId} />
+    case 'offer': return <OfferDialog holdingId={d.holdingId} amount={d.amount} />
     case 'candidate': return <CandidateDialog before={d.before} from={d.from} bars={d.bars} />
     case 'result': return <ResultCard outcome={d.outcome} toJournal={d.toJournal} />
   }
