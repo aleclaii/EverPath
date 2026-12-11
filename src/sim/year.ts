@@ -18,6 +18,7 @@ import {drawMoments, nextMoment} from './moments.ts'
 import {release, tensionYear} from './director.ts'
 import {worldCost, worldYear} from './world.ts'
 import {drawMarket} from './market.ts'
+import {ownershipYear, wears} from './ownership.ts'
 import {generateStory} from './generate.ts'
 import {economyYear, inDownturn, passOver, reviewYear} from './setbacks.ts'
 import {knobs} from './tone.ts'
@@ -84,6 +85,8 @@ export function finances(l: Life) {
 
   l.retirement = Math.round(l.retirement * 1.035)
   for (const a of l.assets) {
+    // Homes and vehicles are valued by condition in ownershipYear().
+    if (wears(a)) continue
     const rate = a.kind === 'Stocks' ? roll(84, 123) / 100 : appreciation[a.kind] ?? 1.012
     a.value = Math.max(5, Math.round(a.value * rate))
   }
@@ -275,6 +278,7 @@ export function advance(l: Life) {
   l.thisYear = []
   worldYear(l)
   finances(l)
+  ownershipYear(l)
   drawMarket(l)
   educationYear(l)
   schoolLifeYear(l)
