@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {findAction} from '../src/sim/actions/index.ts'
+import {available, findAction} from '../src/sim/actions/index.ts'
 import {createLife} from '../src/sim/life.ts'
 import {drawMarket, stockOf} from '../src/sim/market.ts'
 import {homeIssues} from '../src/data/issues.ts'
 import {appreciation} from '../src/data/stores.ts'
 import {countries} from '../src/data/countries.ts'
-import {categoryOf, conditionFactor, mortgageFor, ownershipYear} from '../src/sim/ownership.ts'
+import {askOffer, bulkUpkeep, categoryOf, conditionFactor, mortgageFor, ownershipYear, sellHolding, upkeepCost} from '../src/sim/ownership.ts'
 import {netWorth} from '../src/sim/queries.ts'
 import type {Holding, Life} from '../src/sim/types.ts'
 import {validSave} from '../src/sim/validation.ts'
@@ -194,4 +194,119 @@ test('everyday items keep today\'s yearly value change', () => {
   finances(l)
   assert.equal(l.assets[0].value, Math.round(100 * appreciation.Toy))
   assert.ok(l.assets[1].value >= 840 && l.assets[1].value <= 1230)
+})
+
+test('renovating and servicing raise condition once a year', () => {
+  const l = adult(1_000_000)
+  const year = l.birthYear + l.age
+  const h = home(l, 50, year)
+  const cost = upkeepCost(h)
+  assert.equal(cost, Math.round(h.value * 0.08))
+  const money = l.money
+  findAction(l, `renovate-${h.id}`)!.perform()
+  assert.equal(h.condition, 75)
+  assert.equal(l.money, money - cost)
+  assert.equal(findAction(l, `renovate-${h.id}`)!.reason, 'Done this year.')
+  assert.equal(l.money, money - cost, 'nothing more was charged')
+  const c = car(l, 50, 40_000)
+  const service = Math.max(150, Math.round(c.value * 0.04))
+  const before = l.money
+  findAction(l, `service-${c.id}`)!.perform()
+  assert.equal(c.condition, 70)
+  assert.equal(l.money, before - service)
+  const broken = home(l, 30, year, {issue: {text: 'The roof started leaking', cost: 4000}})
+  const cash = l.money
+  findAction(l, `fix-${broken.id}`)!.perform()
+  assert.equal(broken.issue, undefined)
+  assert.equal(l.money, cash - 4000)
+})
+
+test('moving in and renting out', () => {
+  const l = adult()
+  const year = l.birthYear + l.age
+  const first = home(l, 80, year, {use: 'home'})
+  const second = home(l, 80, year)
+  findAction(l, `movein-${second.id}`)!.perform()
+  assert.equal(second.use, 'home')
+  assert.equal(first.use, 'empty')
+  assert.equal(findAction(l, `rent-${second.id}`), undefined, 'you cannot rent out the home you live in')
+  findAction(l, `rent-${first.id}`)!.perform()
+  assert.equal(first.use, 'rented')
+  findAction(l, `unrent-${first.id}`)!.perform()
+  assert.equal(first.use, 'empty')
+  const away = home(l, 80, year, {city: 'Somewhere Else'})
+  assert.ok(findAction(l, `movein-${away.id}`)!.reason)
+})
+
+test('offers depend on value, issues and asks', () => {
+  const l = adult()
+  const year = l.birthYear + l.age
+  const h = home(l, 80, year)
+  const low = pinned(0, () => askOffer(l, h.id))!
+  const high = pinned(0.999, () => askOffer(l, h.id))!
+  assert.ok(low >= h.value * 0.85 - 100 && high <= h.value * 1.08 + 100, `${low}..${high}`)
+  pinned(0.5, () => askOffer(l, h.id))
+  assert.equal(askOffer(l, h.id), null, 'three asks a year')
+  const hurt = home(l, 80, year, {issue: {text: 'A crack opened in the foundation', cost: 15_000}})
+  const clean = home(l, 80, year)
+  assert.ok(pinned(0.5, () => askOffer(l, hurt.id))! < pinned(0.5, () => askOffer(l, clean.id))!)
+  // Buying and reselling straight away loses money.
+  const flipper = adult(1_000_000)
+  buy(flipper, 'realestate', 'house', 400_000).perform()
+  const bought = flipper.assets[0]
+  const best = Math.max(...[0.999, 0.999, 0.999].map(r => pinned(r, () => askOffer(flipper, bought.id))!))
+  assert.ok(best < 400_000)
+})
+
+test('selling for less than the mortgage puts the rest into debt', () => {
+  const l = adult(0)
+  const year = l.birthYear + l.age
+  const h = home(l, 80, year, {mortgage: {balance: 300_000, payment: 19_000}})
+  const worth = netWorth(l)
+  sellHolding(l, h.id, 250_000)
+  assert.equal(l.debt, 50_000)
+  assert.equal(l.money, 0)
+  assert.equal(l.assets.length, 0)
+  assert.equal(netWorth(l), worth - (h.value - 250_000))
+})
+
+test('moving abroad leaves homes behind and takes vehicles', () => {
+  const l = adult(1_000_000)
+  startJob(l, 'Business')
+  l.licenses.push('car')
+  buy(l, 'realestate', 'house', 400_000).perform()
+  buy(l, 'cars', 'hatchback', 6000).perform()
+  const [house, ride] = l.assets
+  const city = l.city
+  findAction(l, 'move-canada')!.perform()
+  assert.equal(house.use, 'empty')
+  assert.equal(house.city, city)
+  assert.equal(ride.city, l.city)
+  assert.equal(ride.country, 'Canada')
+  const balance = house.mortgage!.balance
+  finances(l)
+  assert.ok(house.mortgage!.balance < balance, 'the mortgage is still paid')
+})
+
+test('renovate all covers only what is left', () => {
+  const l = adult(10_000_000)
+  const year = l.birthYear + l.age
+  const homes = [home(l, 60, year), home(l, 50, year), home(l, 40, year)]
+  findAction(l, `renovate-${homes[0].id}`)!.perform()
+  const bulk = bulkUpkeep(l, 'Properties')!
+  assert.equal(bulk.cost, upkeepCost(homes[1]) + upkeepCost(homes[2]))
+  bulk.perform()
+  assert.equal(homes[1].condition, 75)
+  assert.equal(homes[2].condition, 65)
+  assert.equal(bulkUpkeep(l, 'Properties')!.reason, 'All done this year.')
+  const few = adult()
+  home(few, 60, year)
+  home(few, 60, year)
+  assert.equal(bulkUpkeep(few, 'Properties'), null)
+})
+
+test('sell rows are gone from the Assets section', () => {
+  const l = adult()
+  home(l, 80, l.birthYear + l.age)
+  assert.ok(!available(l, 'Assets').some(a => a.id.startsWith('sell-')))
 })

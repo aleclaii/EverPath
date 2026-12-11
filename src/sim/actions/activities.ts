@@ -7,6 +7,7 @@ import {chance, pick, roll} from '../random.ts'
 import {shiftGrades} from '../school.ts'
 import type {Life} from '../types.ts'
 import {drawMarket} from '../market.ts'
+import {categoryOf, wears} from '../ownership.ts'
 import {bind, inGroup, unlimited, type ActionSpec, type ActionSource} from './action.ts'
 
 /** Hobbies from data/activities.ts plus health, creative and public-life actions. */
@@ -109,6 +110,11 @@ export function moveChoices(l: Life, continent?: Continent) {
       run: () => {
         l.country = c.name
         l.city = pick(c.cities)
+        // Vehicles come along; homes stay where they are, and the one lived in stands empty.
+        for (const h of l.assets) {
+          if (h.use === 'home') h.use = 'empty'
+          if (h.vehicle || (wears(h) && categoryOf(h.kind) === 'Vehicles')) Object.assign(h, {city: l.city, country: l.country})
+        }
         drawMarket(l)
         return `You settled in ${l.city}, ${c.name}. Local wages, prices, and taxes now apply.`
       },

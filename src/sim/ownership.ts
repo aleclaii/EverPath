@@ -1,6 +1,7 @@
 import {countries} from '../data/countries.ts'
 import {homeIssues, vehicleIssues} from '../data/issues.ts'
 import {appreciation} from '../data/stores.ts'
+import {bind, unlimited, type Action, type ActionSpec} from './actions/action.ts'
 import {log, transfer} from './effects.ts'
 import {formatMoney} from './queries.ts'
 import {chance, clamp, pick, roll} from './random.ts'
@@ -71,4 +72,133 @@ export function ownershipYear(l: Life) {
       log(l, 'Finances', home ? 'Trouble at home' : 'Car trouble', `${issue.text} at ${place(h)}. Fixing it will cost ${formatMoney(l, h.issue.cost)}.`)
     }
   }
+}
+
+/** Renovating a home costs 8% of its value; servicing a vehicle 4% (at least 150). */
+export const upkeepCost = (h: Holding) => categoryOf(h.kind) === 'Properties' ? Math.round(h.value * 0.08) : Math.max(150, Math.round(h.value * 0.04))
+const upkeepGain = (h: Holding) => categoryOf(h.kind) === 'Properties' ? 25 : 20
+const keptKey = (h: Holding) => 'kept:' + h.id
+
+/** Raises a holding's condition (and its value with it). */
+function improve(h: Holding, by: number) {
+  const before = h.condition ?? 100
+  h.condition = clamp(before + by)
+  h.value = Math.max(5, Math.round(h.value / conditionFactor(before) * conditionFactor(h.condition)))
+}
+
+const ownership = (spec: Omit<ActionSpec, 'group' | 'category' | 'limit'>): ActionSpec => ({...spec, group: 'Upkeep', category: 'Finances', limit: unlimited})
+
+/** What can be done with one holding: fix it, renovate or service it (once a year), move in, rent it out or stop, and,
+ * for things that don't wear, sell it straight away. Homes and vehicles sell through offers instead (askOffer). */
+export function holdingActions(l: Life, h: Holding): Action[] {
+  const out: ActionSpec[] = []
+  const category = categoryOf(h.kind)
+  if (h.issue) {
+    const issue = h.issue
+    out.push(ownership({
+      id: `fix-${h.id}`, emoji: '🧰', name: 'Fix the problem', description: `${issue.text}. ${formatMoney(l, issue.cost)}.`, icon: 'coins', cost: issue.cost,
+      run: () => {
+        delete h.issue
+        return `You paid to fix ${place(h)}: ${issue.text.charAt(0).toLowerCase() + issue.text.slice(1)}. It's sorted.`
+      },
+    }))
+  }
+  if (wears(h)) {
+    const home = category === 'Properties'
+    out.push(ownership({
+      id: `${home ? 'renovate' : 'service'}-${h.id}`, emoji: home ? '🛠️' : '🔧', name: home ? 'Renovate' : 'Service',
+      description: `${formatMoney(l, upkeepCost(h))} · condition +${upkeepGain(h)}`, icon: 'coins', cost: upkeepCost(h),
+      locked: l.thisYear.includes(keptKey(h)) ? 'Done this year.' : '',
+      run: () => {
+        improve(h, upkeepGain(h))
+        l.thisYear.push(keptKey(h))
+        return home ? `You renovated ${place(h)}. It looks years younger.` : `Your ${h.name} came back from the shop running smoothly.`
+      },
+    }))
+  }
+  if (category === 'Properties') {
+    if (h.use !== 'home') out.push(ownership({
+      id: `movein-${h.id}`, emoji: '📦', name: 'Move in', description: 'Make this your home.', icon: 'home',
+      locked: h.city && h.city !== l.city ? `This home is in ${h.city}.` : '',
+      run: () => {
+        const old = livedIn(l)
+        if (old) old.use = 'empty'
+        h.use = 'home'
+        return `You moved into ${place(h)}.`
+      },
+    }))
+    if (h.use === 'empty') out.push(ownership({
+      id: `rent-${h.id}`, emoji: '🔑', name: 'Rent it out', description: 'Tenants pay about 5% of its value a year, before tax.', icon: 'coins',
+      run: () => {
+        h.use = 'rented'
+        return `You found tenants for ${place(h)}.`
+      },
+    }))
+    if (h.use === 'rented') out.push(ownership({
+      id: `unrent-${h.id}`, emoji: '🚪', name: 'Stop renting it out', description: 'The tenants move out at the end of their lease.', icon: 'home',
+      run: () => {
+        h.use = 'empty'
+        return `The tenants moved out of ${place(h)}.`
+      },
+    }))
+  }
+  if (!wears(h)) out.push(ownership({
+    id: `sell-${h.id}`, emoji: '💰', name: 'Sell', description: 'Market value ' + formatMoney(l, h.value), icon: 'coins',
+    run: () => {
+      transfer(l, h.value, 'Asset sale')
+      l.assets = l.assets.filter(other => other.id !== h.id)
+      return `You sold ${h.name} for ${formatMoney(l, h.value)}.`
+    },
+  }))
+  return out.map(spec => bind(l, spec))
+}
+
+/** "Renovate all" or "Service all": with three or more homes or vehicles, fixes and keeps up every one that isn't
+ * perfect or has a problem and hasn't been done this year, all at once. */
+export function bulkUpkeep(l: Life, category: 'Properties' | 'Vehicles'): Action | null {
+  const owned = l.assets.filter(h => wears(h) && categoryOf(h.kind) === category)
+  if (owned.length < 3) return null
+  const due = owned.filter(h => ((h.condition ?? 100) < 100 || h.issue) && !l.thisYear.includes(keptKey(h)))
+  const cost = due.reduce((sum, h) => sum + upkeepCost(h) + (h.issue?.cost ?? 0), 0)
+  const home = category === 'Properties'
+  return bind(l, ownership({
+    id: `keep-all-${category}`, emoji: home ? '🛠️' : '🔧', name: home ? 'Renovate all' : 'Service all',
+    description: due.length ? `${due.length} ${home ? 'homes' : 'vehicles'} · ${formatMoney(l, cost)}` : 'Everything is in shape.', icon: 'coins', cost,
+    locked: due.length ? '' : 'All done this year.',
+    run: () => {
+      for (const h of due) {
+        delete h.issue
+        improve(h, upkeepGain(h))
+        l.thisYear.push(keptKey(h))
+      }
+      return home ? `You had ${due.length} homes renovated in one go.` : `You had ${due.length} vehicles serviced in one go.`
+    },
+  }))
+}
+
+/** Every holding action and bulk action, so findAction can reach them. */
+export const allHoldingActions = (l: Life): Action[] => [
+  ...l.assets.flatMap(h => holdingActions(l, h)),
+  ...(['Properties', 'Vehicles'] as const).flatMap(c => bulkUpkeep(l, c) ?? []),
+]
+
+/** A buyer's offer for a home or vehicle: 85–108% of its value, less the cost of any problem. Three asks a year. */
+export function askOffer(l: Life, id: string): number | null {
+  const h = l.assets.find(a => a.id === id)
+  const key = 'ask:' + id
+  if (!h || l.thisYear.filter(k => k === key).length >= 3) return null
+  l.thisYear.push(key)
+  return Math.max(0, Math.round((h.value * (0.85 + Math.random() * 0.23) - (h.issue?.cost ?? 0)) / 100) * 100)
+}
+
+/** Sells a holding for `price`: the mortgage is repaid from it, and any shortfall becomes debt. */
+export function sellHolding(l: Life, id: string, price: number): string {
+  const h = l.assets.find(a => a.id === id)
+  if (!h) return ''
+  l.assets = l.assets.filter(a => a.id !== id)
+  const owed = h.mortgage?.balance ?? 0
+  if (price >= owed) transfer(l, price - owed, `Sale of ${place(h)}`)
+  else l.debt += owed - price
+  const rest = owed > price ? ` It didn't cover the mortgage, so ${formatMoney(l, owed - price)} was added to your debt.` : owed ? ` The mortgage was paid off from it.` : ''
+  return `You sold ${place(h)} for ${formatMoney(l, price)}.${rest}`
 }

@@ -1,7 +1,8 @@
 import type {Life} from '../types.ts'
 import {bind, type Action, type ActionSource} from './action.ts'
 import {leisureActions, lifestyleActions, moveChoices, relocationActions} from './activities.ts'
-import {bankingActions, businessActions, holdingActions} from './assets.ts'
+import {bankingActions, businessActions} from './assets.ts'
+import {allHoldingActions} from '../ownership.ts'
 import {careerActions} from './career.ts'
 import {allStoreItems, licenseActions, marketplaceActions, storeItems} from './market.ts'
 import {earnActions, gigChoices, partTimeChoices} from './money.ts'
@@ -25,7 +26,7 @@ const sources: Record<ActionSection, ActionSource[]> = {
   Activities: [hearingActions, milestoneActions, lifestyleActions, relationshipActions, socialActions, homeActions, licenseActions, petActions, offerActions, leisureActions, relocationActions],
   Career: [schoolActions, clubActions, earnActions, careerActions],
   Relationships: [],
-  Assets: [marketplaceActions, holdingActions, bankingActions, businessActions],
+  Assets: [marketplaceActions, bankingActions, businessActions],
 }
 
 export function available(l: Life, section: string): Action[] {
@@ -35,7 +36,7 @@ export function available(l: Life, section: string): Action[] {
 }
 
 export const findAction = (l: Life, id: string) =>
-  [...actionSections.flatMap(section => available(l, section)), ...clubChoices(l), ...partTimeChoices(l), ...gigChoices(l), ...moveChoices(l), ...(l.sentence ? [] : allStoreItems(l))].find(a => a.id === id)
+  [...actionSections.flatMap(section => available(l, section)), ...clubChoices(l), ...partTimeChoices(l), ...gigChoices(l), ...moveChoices(l), ...(l.sentence ? [] : [...allStoreItems(l), ...allHoldingActions(l)])].find(a => a.id === id)
 
 export function findInteraction(l: Life, personId: string, actionId: string) {
   const p = l.family.find(p => p.id === personId)

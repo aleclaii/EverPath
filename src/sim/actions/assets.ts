@@ -1,7 +1,5 @@
-import {stores} from '../../data/stores.ts'
 import {applyEffects, transfer} from '../effects.ts'
 import {formatMoney, isAdult} from '../queries.ts'
-import type {Holding} from '../types.ts'
 import {inGroup, unlimited, type ActionSource, type ActionSpec} from './action.ts'
 
 /** Money moves have no yearly limit; prices and credit limits keep them in check. */
@@ -60,19 +58,6 @@ export const bankingActions: ActionSource = l => {
   }))
   return out
 }
-
-/** A holding's emoji: the store item it was bought as, else one for its kind. */
-const holdingEmoji = (a: Holding) => stores.flatMap(s => s.pool ?? []).find(i => i.name === a.name)?.emoji ?? (a.kind === 'Home' ? '🏠' : a.kind === 'Car' ? '🚗' : '📦')
-
-/** Selling what the player owns. Buying happens in the marketplace (market.ts). */
-export const holdingActions: ActionSource = l => l.assets.map(a => unlimitedIn('Your holdings', 'Finances')({
-  id: 'sell-' + a.id, emoji: holdingEmoji(a), name: 'Sell ' + a.name, description: 'Market value ' + formatMoney(l, a.value), icon: 'coins',
-  run: () => {
-    transfer(l, a.value, 'Asset sale')
-    l.assets = l.assets.filter(h => h.id !== a.id)
-    return `You sold ${a.name} for ${formatMoney(l, a.value)}.`
-  },
-}))
 
 const priceTiers = ['', 'budget', 'standard', 'premium']
 
