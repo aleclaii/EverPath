@@ -177,7 +177,19 @@ export interface Job {
   /** Projects finished as of the last yearly review. */
   reviewed: number
 }
-export interface Holding {id: string; name: string; kind: string; value: number; upkeep: number}
+export interface HomeDetails {address: string; type: string; beds: number; baths: number; sqft: number; built: number}
+export interface VehicleDetails {make: string; model: string; year: number; mileage: number}
+/** One thing for sale in a store's stock. `item` is the pool item, home type or model id. */
+export interface Listing {id: string; item: string; name: string; emoji: string; kind: string; price: number; upkeep: number; condition?: number; home?: HomeDetails; vehicle?: VehicleDetails}
+export interface Stock {name: string; listings: Listing[]}
+/** Every store's stock, drawn at age-up, on a move abroad and in the save upgrade. */
+export interface Market {city: string; age: number; stores: Record<string, Stock>}
+/** Something the player owns. Homes and vehicles carry their details, a condition and where they are. */
+export interface Holding {
+  id: string; name: string; kind: string; value: number; upkeep: number
+  item?: string; bought?: number; paid?: number; condition?: number; home?: HomeDetails; vehicle?: VehicleDetails
+  country?: string; city?: string; mortgage?: {balance: number; payment: number}; use?: 'home' | 'rented' | 'empty'; issue?: {text: string; cost: number}
+}
 export interface Business {name: string; staff: number; price: number; capital: number}
 export interface LedgerEntry {age: number; label: string; amount: number}
 
@@ -209,6 +221,7 @@ export interface Life {
   lastIncome: number
   lastExpense: number
   assets: Holding[]
+  market: Market
   business: Business | null
   ledger: LedgerEntry[]
 
@@ -314,4 +327,4 @@ export interface WorldEvent {
   ends: number
 }
 
-export interface Save {version: 12; active: string; lives: Life[]; earned: string[]}
+export interface Save {version: 13; active: string; lives: Life[]; earned: string[]}

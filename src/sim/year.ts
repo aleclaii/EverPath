@@ -17,6 +17,7 @@ import {selectStory} from './stories.ts'
 import {drawMoments, nextMoment} from './moments.ts'
 import {release, tensionYear} from './director.ts'
 import {worldCost, worldYear} from './world.ts'
+import {drawMarket} from './market.ts'
 import {generateStory} from './generate.ts'
 import {economyYear, inDownturn, passOver, reviewYear} from './setbacks.ts'
 import {knobs} from './tone.ts'
@@ -265,6 +266,7 @@ export function advance(l: Life) {
   l.thisYear = []
   worldYear(l)
   finances(l)
+  drawMarket(l)
   educationYear(l)
   schoolLifeYear(l)
   economyYear(l)

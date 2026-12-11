@@ -1,4 +1,7 @@
 import {countries} from '../data/countries.ts'
+import {stores, streets} from '../data/stores.ts'
+import {calendarYear, drawMarket} from './market.ts'
+import {pick, roll} from './random.ts'
 import {fieldPools, projectKits} from '../data/workProjects.ts'
 import {parentTracksFor, startAgenda} from './agenda.ts'
 import {parentRoles} from './people.ts'
@@ -101,6 +104,12 @@ const steps: Record<number, (save: Fields) => Fields> = {
     ...save,
     version: 12,
     ...upgradedLives(save),
+  }),
+  // Version 13 gave every store a stock of listings, and homes and vehicles their details, a condition and a place.
+  12: save => ({
+    ...save,
+    version: 13,
+    lives: Array.isArray(save.lives) ? save.lives.map(upgradeLifeToV13) : save.lives,
   }),
   // Version 4 replaced the driving license flag with a list of licenses (car, motorcycle, boat, pilot).
   3: save => ({
@@ -288,4 +297,49 @@ export function migrate(value: unknown): unknown {
   let save = value
   while (isObject(save) && typeof save.version === 'number' && steps[save.version]) save = steps[save.version](save)
   return save
+}
+
+/** Version 12 holdings were a name, a value and an upkeep. Match each to its store item by name; give homes an address and
+ * condition 70 (the first one lived in) and vehicles a make, year and condition 60. Unmatched names keep their kind. Then draw the stock. */
+export function upgradeLifeToV13(value: unknown) {
+  if (!isObject(value) || !Array.isArray(value.assets)) return value
+  const life = {...value, assets: value.assets.map(a => isObject(a) ? {...a} : a)} as unknown as Life
+  try {
+    const year = calendarYear(life)
+    const taken = new Set<string>()
+    let livedIn = false
+    for (const a of life.assets) {
+      if (!isObject(a) || typeof a.name !== 'string') continue
+      for (const s of stores) {
+        const item = s.pool?.find(i => i.name === a.name)
+        if (item) { a.item = item.id; break }
+        const home = s.homes?.find(h => h.name === a.name)
+        if (home) {
+          let address = ''
+          while (!address || taken.has(address)) address = `${roll(1, 999)} ${pick(streets)}`
+          taken.add(address)
+          Object.assign(a, {
+            item: home.id, condition: 70, use: livedIn ? 'empty' : 'home', country: life.country, city: life.city, paid: a.value,
+            home: {address, type: home.name, beds: roll(home.beds[0], home.beds[1]), baths: roll(home.baths[0], home.baths[1]), sqft: Math.round(roll(home.sqft[0], home.sqft[1]) / 10) * 10, built: year - roll(home.age[0], home.age[1])},
+          })
+          livedIn = true
+          break
+        }
+        const make = s.makes?.find(m => m.models.some(x => x.was === a.name || `${m.name} ${x.name}` === a.name))
+        if (make) {
+          const model = make.models.find(x => x.was === a.name || `${make.name} ${x.name}` === a.name)!
+          const age = roll(1, 8)
+          Object.assign(a, {
+            item: model.id, condition: 60, country: life.country, city: life.city, paid: a.value,
+            vehicle: {make: make.name, model: model.name, year: year - age, mileage: age * roll(6000, 14000)},
+          })
+          break
+        }
+      }
+    }
+    drawMarket(life)
+  } catch {
+    // Validation will reject the life if it is too damaged to upgrade.
+  }
+  return life
 }

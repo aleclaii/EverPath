@@ -35,7 +35,19 @@ const isPerson = (p: unknown) => isObject(p) && fields(p, ['id', 'name', 'role',
   && arrayOf(p.timeline, isTimelineEntry) && (p.agenda === null || isAgenda(p.agenda)) && arrayOf(p.interests, isAimId)
   && (p.memories === undefined || arrayOf(p.memories, isString)) && (p.died === undefined || isNumber(p.died))
   && (p.naming === undefined || isNaming(p.naming)) && (p.familyName === undefined || isString(p.familyName))
+const optional = (check: (v: unknown) => boolean) => (v: unknown) => v === undefined || check(v)
+const isHomeDetails = (h: unknown) => isObject(h) && fields(h, ['address', 'type'], isString) && fields(h, ['beds', 'baths', 'sqft', 'built'], isNumber)
+const isVehicleDetails = (v: unknown) => isObject(v) && fields(v, ['make', 'model'], isString) && fields(v, ['year', 'mileage'], isNumber)
 const isHolding = (a: unknown) => isObject(a) && fields(a, ['id', 'kind', 'name'], isString) && fields(a, ['value', 'upkeep'], isNumber)
+  && fields(a, ['item', 'country', 'city'], optional(isString)) && fields(a, ['bought', 'paid', 'condition'], optional(isNumber))
+  && optional(isHomeDetails)(a.home) && optional(isVehicleDetails)(a.vehicle)
+  && optional(m => isObject(m) && fields(m, ['balance', 'payment'], isNumber))(a.mortgage)
+  && optional(u => u === 'home' || u === 'rented' || u === 'empty')(a.use)
+  && optional(i => isObject(i) && isString(i.text) && isNumber(i.cost))(a.issue)
+const isListing = (x: unknown) => isObject(x) && fields(x, ['id', 'item', 'name', 'emoji', 'kind'], isString) && fields(x, ['price', 'upkeep'], isNumber)
+  && optional(isNumber)(x.condition) && optional(isHomeDetails)(x.home) && optional(isVehicleDetails)(x.vehicle)
+const isMarket = (m: unknown) => isObject(m) && isString(m.city) && isNumber(m.age)
+  && isObject(m.stores) && Object.values(m.stores).every(s => isObject(s) && isString(s.name) && arrayOf(s.listings, isListing))
 const isLedgerEntry = (e: unknown) => isObject(e) && fields(e, ['age', 'amount'], isNumber) && isString(e.label)
 const isObjective = (o: unknown) => isObject(o) && ['team', 'solo', 'early', 'boss', 'stat', 'skill'].includes(o.kind as string) && isString(o.text)
   && fields(o, ['count', 'min', 'max'], v => v === undefined || isNumber(v))
@@ -73,7 +85,7 @@ function isLife(v: unknown): v is Life {
     && (v.business === null || isBusiness(v.business))
     && arrayOf(v.entries, isEntry)
     && arrayOf(v.family, isPerson)
-    && arrayOf(v.assets, isHolding)
+    && arrayOf(v.assets, isHolding) && isMarket(v.market)
     && arrayOf(v.licenses, isString)
     && arrayOf(v.ledger, isLedgerEntry)
     && (tones as readonly unknown[]).includes(v.tone) && isNumber(v.tension)
@@ -87,7 +99,7 @@ function isLife(v: unknown): v is Life {
 
 /** Check data loaded from storage before it replaces the game state. */
 export function validSave(value: unknown): value is Save {
-  if (!isObject(value) || value.version !== 12 || !arrayOf(value.earned, isString)) return false
+  if (!isObject(value) || value.version !== 13 || !arrayOf(value.earned, isString)) return false
   const lives = value.lives
   if (!Array.isArray(lives) || !lives.length || !lives.every(isLife)) return false
   const ids = lives.map(l => l.id)

@@ -36,3 +36,21 @@ export function sample<T>(items: readonly T[], count: number, random = Math.rand
   }
   return pool.slice(0, count)
 }
+
+/** `count` items picked in proportion to their `weight` (default 1); with `distinct`, each at most once (so no more than the pool holds). */
+export function drawWeighted<T extends {weight?: number}>(pool: readonly T[], count: number, distinct: boolean, random = Math.random): T[] {
+  const left = [...pool]
+  const out: T[] = []
+  while (out.length < count && left.length) {
+    const total = left.reduce((sum, i) => sum + Math.max(0, i.weight ?? 1), 0)
+    let at = random() * total
+    let index = left.length - 1
+    for (let i = 0; i < left.length; i++) {
+      at -= Math.max(0, left[i].weight ?? 1)
+      if (at < 0) { index = i; break }
+    }
+    out.push(left[index])
+    if (distinct) left.splice(index, 1)
+  }
+  return out
+}

@@ -16,6 +16,7 @@ import {chance, clamp, pick, roll, uid} from './random.ts'
 import {joinClub} from './school.ts'
 import {addTimeline, ancestorOf} from './sheet.ts'
 import {keepBossAhead, newProject, startJob} from './work.ts'
+import {drawMarket} from './market.ts'
 import type {Life, Person, Role, Save} from './types.ts'
 
 const startingMoney: Record<string, number> = {Modest: 20, Comfortable: 75, Affluent: 250}
@@ -65,7 +66,7 @@ export function createLife(
       discipline: roll(35, 75), karma: roll(40, 85), stress: roll(1, 12),
     },
     money: startingMoney[wealth], debt: 0, retirement: 0, pension: 0, lastIncome: 0, lastExpense: 0,
-    assets: [], business: null, ledger: [],
+    assets: [], market: {city, age: 0, stores: {}}, business: null, ledger: [],
     family,
     job: null, careers: [], retired: false,
     degree: '', major: '', enrolled: '', yearsLeft: 0, grade: 60, scholarship: false, dropped: false,
@@ -78,6 +79,7 @@ export function createLife(
   }
   log(l, 'Milestone', 'A new beginning', `You were born in ${city}. ${mother.name} and ${father.name} welcomed you into the world.`)
   settleHousehold(l)
+  drawMarket(l)
   return l
 }
 
@@ -111,7 +113,7 @@ export function starter(): Save {
     l.age = age
     log(l, category, title, text)
   }
-  return {version: 12, active: l.id, lives: [l], earned: ['birth']}
+  return {version: 13, active: l.id, lives: [l], earned: ['birth']}
 }
 
 /** How each relative's role changes when the story passes to one of the player's children. */

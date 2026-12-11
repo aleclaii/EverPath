@@ -6,6 +6,7 @@ import {formatMoney, isAdult} from '../queries.ts'
 import {chance, pick, roll} from '../random.ts'
 import {shiftGrades} from '../school.ts'
 import type {Life} from '../types.ts'
+import {drawMarket} from '../market.ts'
 import {bind, inGroup, unlimited, type ActionSpec, type ActionSource} from './action.ts'
 
 /** Hobbies from data/activities.ts plus health, creative and public-life actions. */
@@ -108,6 +109,7 @@ export function moveChoices(l: Life, continent?: Continent) {
       run: () => {
         l.country = c.name
         l.city = pick(c.cities)
+        drawMarket(l)
         return `You settled in ${l.city}, ${c.name}. Local wages, prices, and taxes now apply.`
       },
     })))
