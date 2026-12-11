@@ -286,13 +286,14 @@ test('spend energy as an adult', async ({page}) => {
   await button('Continue', dialog).click()
   await expect(page.getByRole('img', {name: '14 of 15 energy left this year'})).toBeVisible()
 
-  // Meeting people lives on Relationships. A date shows the person's sheet before you say yes.
-  await button('Relationships').click()
+  // Meeting people lives in Activities. A date shows the person's sheet before you say yes.
+  await button('Activities').click()
   await expect(page.getByRole('heading', {name: 'Meet people', exact: true})).toBeVisible()
   await button(/^Go on a date/).click()
   await button('Go on a date', dialog).click()
   await expect(dialog.getByRole('meter')).toHaveCount(4)
   await expect(dialog.getByRole('meter', {name: 'Looks'})).toBeVisible()
+  await expect(dialog.locator('dt', {hasText: 'Gender'})).toBeVisible()
   await expect(button('Pass', dialog)).toBeVisible()
   const date = (await dialog.locator('.candidate-name').textContent())!
   // The date waits for an answer across a reload.
@@ -304,27 +305,55 @@ test('spend energy as an adult', async ({page}) => {
   await button('Continue', dialog).click()
   // The Love band lists them, and their page says who they're dating: you.
   await button('Relationships').click()
+  await expect(page.getByRole('heading', {name: 'Meet people', exact: true})).toHaveCount(0)
+  const people = await page.locator('.metrics').first().textContent()
   await button(/^Partner/).click()
   await page.locator('.person-row', {hasText: date}).click()
   await expect(page.locator('.system-title h1')).toHaveText(date)
   await expect(page.locator('.profile-details', {hasText: 'Dating you'})).toBeVisible()
-  await button('Back').click()
-  await button('Back').click()
 
-  // A hookup shows only their name and looks; closing the popup says no and leaves no one behind.
-  const people = await page.locator('.metrics').first().textContent()
+  // A hookup shows their gender, age and looks, and warns about the partner at home; closing the popup says no and leaves no one behind.
+  await button('Activities').click()
   await button(/^Find a hookup/).click()
   await button('Find a hookup', dialog).click()
   await expect(dialog.getByRole('meter')).toHaveCount(1)
   await expect(dialog.getByRole('meter', {name: 'Looks'})).toBeVisible()
+  await expect(dialog.locator('dt', {hasText: 'Gender'})).toBeVisible()
+  await expect(dialog.locator('dt', {hasText: 'Age'})).toBeVisible()
+  await expect(dialog.getByText('would be an affair')).toBeVisible()
   await expect(button('Go for it', dialog)).toBeVisible()
   await expect(button('Not tonight', dialog)).toBeVisible()
   await button('Close dialog', dialog).click()
   await expect(page.locator('dialog.event-card')).toContainText('went home alone')
   await expect(dialog.getByLabel('What changed')).toContainText('Energy')
   await button('Continue', dialog).click()
-  await button('Back').click()
-  await expect(page.locator('.metrics').first()).toHaveText(people!)
+
+  // A new friend is shown first too.
+  await button('Activities').click()
+  await button(/^Meet a new friend/).click()
+  await button('Meet a new friend', dialog).click()
+  await expect(dialog.getByRole('meter')).toHaveCount(4)
+  await button('Not for me', dialog).click()
+  await expect(page.locator('dialog.event-card')).toContainText('separate ways')
+  await button('Continue', dialog).click()
+
+  // Adoption lists children; opening one shows their sheet, and you can go back or adopt them.
+  await button('Activities').click()
+  await button(/^Adopt a child/).click()
+  await button('Adopt a child', dialog).click()
+  await expect(dialog.locator('.person-row')).toHaveCount(5)
+  const child = (await dialog.locator('.person-row b').first().textContent())!
+  await dialog.locator('.person-row').first().click()
+  await expect(dialog.locator('.candidate-name')).toHaveText(child)
+  await expect(dialog.getByRole('meter')).toHaveCount(4)
+  await button('Back to the list', dialog).click()
+  await expect(dialog.locator('.person-row')).toHaveCount(5)
+  await dialog.locator('.person-row').first().click()
+  await button(/^Adopt /, dialog).click()
+  await expect(page.locator('dialog.event-card')).toContainText(child)
+  await button('Continue', dialog).click()
+  await button('Relationships').click()
+  await expect(page.locator('.metrics').first()).not.toHaveText(people!)
   expect(errors).toEqual([])
 })
 

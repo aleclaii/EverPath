@@ -51,7 +51,8 @@ const isPet = (p: unknown) => isObject(p) && fields(p, ['id', 'name', 'species']
 const isWorldEvent = (e: unknown) => isObject(e) && isString(e.id) && isString(e.kind) && arrayOf(e.countries, isString)
   && (e.region === undefined || isNaming(e.region)) && fields(e, ['started', 'ends'], isNumber)
 const isMoment = (m: unknown) => isObject(m) && fields(m, ['story', 'person'], isString)
-const isCandidate = (c: unknown) => isObject(c) && ['date', 'hookup'].includes(c.kind as string) && isPerson(c.person) && (c.via === undefined || c.via === 'flirt' || c.via === 'seduce')
+const isCandidate = (c: unknown) => isObject(c) && ['date', 'hookup', 'friend', 'adopt'].includes(c.kind as string) && isPerson(c.person)
+  && (c.via === undefined || c.via === 'flirt' || c.via === 'seduce') && (c.others === undefined || (Array.isArray(c.others) && c.others.every(isPerson)))
 const isStory = (s: unknown) => isObject(s) && isString(s.id) && isString(s.title) && Array.isArray(s.choices) && s.choices.length > 0
 const recordOf = (v: unknown, check: (value: unknown) => boolean) => isObject(v) && Object.values(v).every(check)
 

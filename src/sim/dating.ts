@@ -1,7 +1,7 @@
 // Dates and hookups. The player meets someone and sees them first (a date shows their sheet, a
 // hookup only their looks), then says yes or no. Until then they wait in `Life.candidate`, outside
 // `family`: only a date the player says yes to joins their life. Age-up clears an unanswered one.
-import {applyEffects, log} from './effects.ts'
+import {applyEffects, log, transfer} from './effects.ts'
 import {intimacy} from './intimacy.ts'
 import {newcomer, partnerOf} from './people.ts'
 import {remember} from './cast.ts'
@@ -30,6 +30,27 @@ export function meetCandidate(l: Life, kind: Candidate['kind']): Person {
   return p
 }
 
+/** What adopting a child costs, paid only when the player chooses one. */
+export const adoptionFee = 1200
+
+/** A stranger close to the player's age who might become a friend. They wait in `l.candidate` until the player answers. */
+export function meetFriend(l: Life): Person {
+  const p = newcomer(l, 'Friend', Math.max(3, l.age + roll(-2, 2)))
+  l.candidate = {kind: 'friend', person: p}
+  return p
+}
+
+/** Five children, from babies to ten-year-olds, waiting for a family. The player may choose one. */
+export function offerAdoption(l: Life): Person[] {
+  const children: Person[] = []
+  for (let i = 0; i < 5; i++) {
+    children.push(newcomer(l, 'Child', roll(0, 10), children.map(c => c.name)))
+  }
+  const [first, ...others] = children
+  l.candidate = {kind: 'adopt', person: first, others}
+  return children
+}
+
 /**
  * An affair: a thrill now (a hookup passes 0, since the night already lifted the mood), and an even
  * chance that the partner finds out. True when they do.
@@ -54,10 +75,23 @@ export function startDating(l: Life, p: Person): void {
  * Yes to the waiting candidate. A date becomes the player's partner. A hookup is a night scored on two bars (see
  * intimacy.ts), and leaves no one behind; with a partner at home it is an affair instead.
  */
-export function acceptCandidate(l: Life): string {
+export function acceptCandidate(l: Life, choice?: string): string {
   const c = l.candidate
   if (!c) return ''
   l.candidate = null
+  if (c.kind === 'friend') {
+    c.person.bond = l.trait === c.person.trait ? 75 : 55
+    l.family.push(c.person)
+    return tellAnswer(l, 'A new friend', `You and ${c.person.name} hit it off and became friends.`)
+  }
+  if (c.kind === 'adopt') {
+    const child = [c.person, ...(c.others ?? [])].find(p => p.id === choice)
+    if (!child) return tellAnswer(l, 'Not this year', 'You decided not to adopt this year.')
+    transfer(l, -adoptionFee, 'Adoption')
+    child.bond = 70
+    l.family.push(child)
+    return tellAnswer(l, 'Adopted', `You welcomed ${child.name} into your family.`)
+  }
   const known = knownNow(l, c)
   if (c.via && !known) return goneBy(l, c)
   const p = known ?? c.person
@@ -87,6 +121,8 @@ export function passCandidate(l: Life): string {
   if (c.via && !known) return goneBy(l, c)
   // Turning down a seduction stings a little.
   if (known && c.via === 'seduce') known.bond = clamp(known.bond - 3)
+  if (c.kind === 'friend') return tellAnswer(l, 'Separate ways', `You and ${p.name} chatted for a while, then went your separate ways.`)
+  if (c.kind === 'adopt') return tellAnswer(l, 'Not this year', 'You met the children, and decided not to adopt this year.')
   return c.kind === 'date'
     ? tellAnswer(l, 'No second date', `You and ${p.name} decided not to see each other again.`)
     : tellAnswer(l, 'Not tonight', `You said goodnight to ${p.name} and went home alone.`)

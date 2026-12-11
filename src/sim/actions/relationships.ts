@@ -1,8 +1,7 @@
-import {meetCandidate} from '../dating.ts'
+import {adoptionFee, meetCandidate, meetFriend, offerAdoption} from '../dating.ts'
 import {catalogActions} from '../interact.ts'
-import {asParent, kin, partnerOf, newcomer} from '../people.ts'
-import {isAdult} from '../queries.ts'
-import {roll} from '../random.ts'
+import {partnerOf} from '../people.ts'
+import {formatMoney, isAdult} from '../queries.ts'
 import type {Life, Person} from '../types.ts'
 import {inGroup, type Action, type ActionSource, type ActionSpec} from './action.ts'
 
@@ -13,29 +12,22 @@ export const relationshipActions: ActionSource = l => {
   const partner = partnerOf(l)
   if (l.age >= 3) out.push(meetPeople({
     id: 'meet', emoji: '👋', name: 'Meet a new friend', description: 'Get to know someone nearby.', icon: 'people',
-    run: () => {
-      const friend = newcomer(l, 'Friend', Math.max(3, l.age + roll(-2, 2)))
-      friend.bond = l.trait === friend.trait ? 75 : 55
-      l.family.push(friend)
-      return `You met ${friend.name} and started a friendship.`
-    },
+    run: () => `You got talking with ${meetFriend(l).name}.`,
   }))
-  // A date or a hookup shows the person first (sim/dating.ts); the player answers in a popup.
+  // Everyone the player meets here is shown first (sim/dating.ts); the player answers in a popup.
   if (l.age >= 16 && !partner) out.push(meetPeople({
     id: 'date', emoji: '🌹', name: 'Go on a date', description: 'Meet someone and see how you get along.', icon: 'heart',
     run: () => `You went on a date with ${meetCandidate(l, 'date').name}.`,
   }))
   if (isAdult(l)) out.push(meetPeople({
-    id: 'hookup', emoji: '🔥', name: 'Find a hookup', description: 'A night with someone new. All you’ll know is their looks.', icon: 'heart',
+    id: 'hookup', emoji: '🔥', name: 'Find a hookup', description: 'A night with someone new. You’ll see their age and looks, nothing more.', icon: 'heart',
     run: () => `${meetCandidate(l, 'hookup').name} caught your eye on a night out.`,
   }))
   if (isAdult(l)) out.push(meetPeople({
-    id: 'adopt', emoji: '👶', name: 'Adopt a child', description: 'Welcome a child into your family.', icon: 'sprout', cost: 1200, limit: 1,
-    run: () => {
-      const child = kin(l, 'Child', roll(0, 4), [asParent(l)])
-      l.family.push(child)
-      return `You welcomed ${child.name} into your family.`
-    },
+    id: 'adopt', emoji: '👶', name: 'Adopt a child', icon: 'sprout', limit: 1,
+    description: `Meet children waiting for a family. Adopting one costs ${formatMoney(l, adoptionFee)}.`,
+    locked: l.money < adoptionFee ? `You need ${formatMoney(l, adoptionFee)} to adopt.` : undefined,
+    run: () => `You met ${offerAdoption(l).length} children waiting for a family.`,
   }))
   return out
 }

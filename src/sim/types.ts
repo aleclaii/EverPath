@@ -293,7 +293,11 @@ export interface Life {
 export interface Moment {story: string; person: string}
 
 /** `via` is set only for someone the player already knows: `person` is then a copy, and the real one is in `family` by id. */
-export interface Candidate {kind: 'date' | 'hookup'; person: Person; via?: 'flirt' | 'seduce'}
+/**
+ * Someone the player sees before saying yes: a date, a hookup, a new friend, or children waiting to be
+ * adopted (`person` and `others`, one of whom the player may choose). `via` marks an offer from someone known.
+ */
+export interface Candidate {kind: 'date' | 'hookup' | 'friend' | 'adopt'; person: Person; via?: 'flirt' | 'seduce'; others?: Person[]}
 
 export type License = 'car' | 'motorcycle' | 'boat' | 'pilot'
 

@@ -1,4 +1,4 @@
-import {useState, type ReactNode} from 'react'
+import {useState} from 'react'
 import {useGame} from '../../app/GameContext.tsx'
 import type {Section} from '../../app/navigation.ts'
 import {available} from '../../sim/actions/index.ts'
@@ -47,8 +47,8 @@ function ActionsPage({section}: {section: Section}) {
         <ActionList items={actions.filter(a => a.group === group).sort((a, b) => Number(!!a.reason) - Number(!!b.reason))} choose={choose} />
       </section>
     ))
-  // Relationships puts the ways of meeting people above the people themselves.
-  if (section === 'Relationships') return <RelationshipsSummary meet={actionGroups} />
+  // Relationships lists people; meeting new people is in Activities.
+  if (section === 'Relationships') return <RelationshipsSummary />
   return (
     <>
       {section === 'Career' && <CareerSummary />}
@@ -75,8 +75,8 @@ function ActionsPage({section}: {section: Section}) {
   )
 }
 
-/** Ways to meet people (`meet`), then people grouped behind buttons, in bands: family (with pets), love, friends, work, and those who have died. */
-function RelationshipsSummary({meet}: {meet: ReactNode}) {
+/** People grouped behind buttons, in bands: family (with pets), love, friends, work, and those who have died. */
+function RelationshipsSummary() {
   const {life: l, open} = useGame()
   const living = l.family.filter(p => p.alive)
   const pets = l.pets.filter(p => p.alive)
@@ -96,7 +96,6 @@ function RelationshipsSummary({meet}: {meet: ReactNode}) {
         ['Pets', pets.length],
         ['Generation', l.generation],
       ]} />
-      {meet}
       <div className="section-heading">
         <h2><Label emoji="💞" text={`${givenOf(l)}’s relationships`} /></h2>
         <button className="text-link" onClick={() => open({kind: 'tree'})}><span aria-hidden="true">🌳</span> Family tree</button>

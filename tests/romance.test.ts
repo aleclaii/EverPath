@@ -309,3 +309,14 @@ test('flirting badly with a coworker can bring a complaint', () => {
   assert.equal(l.job!.points, 4)
   assert.match(text, /complain/i)
 })
+
+test('coworkers and bosses are open to romance, even well apart in age', () => {
+  for (const [role, age, theirAge] of [['Colleague', 30, 22], ['Boss', 30, 48], ['Boss', 22, 42], ['Friend', 25, 45]] as [Role, number, number][]) {
+    const {l, p} = setup(age, theirAge, role)
+    p.groups = role === 'Friend' ? [] : ['work']
+    assert.deepEqual(offeredIds(l, p), ['flirt', 'seduce'], `${role} ${theirAge} for ${age}`)
+  }
+  // A gap past 25 years stays off, and so does anyone across the age line.
+  const far = setup(25, 51, 'Boss')
+  assert.deepEqual(offeredIds(far.l, far.p), [])
+})

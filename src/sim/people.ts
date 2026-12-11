@@ -41,7 +41,7 @@ export function person(role: Role, age: number, naming: string, opts: {parents?:
 export const takenNames = (l: Life) => [l.name, ...l.family.map(p => p.name)]
 
 /** Someone new in the player's life, named where they live now (sometimes from elsewhere), never sharing a full name with anyone they know. */
-export const newcomer = (l: Life, role: Role, age: number) => person(role, age, pickNaming(l), {taken: takenNames(l)})
+export const newcomer = (l: Life, role: Role, age: number, alsoTaken: string[] = []) => person(role, age, pickNaming(l), {taken: [...takenNames(l), ...alsoTaken]})
 
 /** A blood relative of the player born later (a sibling, a child), named by the player's birth region. */
 export const kin = (l: Life, role: Role, age: number, parents: Parent[]) => person(role, age, l.naming, {parents, taken: takenNames(l), parentTracks: parentTracksOf(l, parents)})

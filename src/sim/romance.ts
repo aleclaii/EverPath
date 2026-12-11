@@ -1,7 +1,6 @@
 // Who the player may flirt with or seduce, and the offer that follows when it goes well. Romance is
 // never offered across the age line, within the family, with a school teacher or with the player's
 // own partner (who gets the Love life set).
-import {candidateAges} from './dating.ts'
 import {partnerRoles} from './people.ts'
 import type {Candidate, Life, Person, Role} from './types.ts'
 
@@ -10,6 +9,9 @@ export const familyRoles: Role[] = [
   'Stepsibling', 'Stepparent', 'Niece or nephew', 'Child', 'Grandchild',
 ]
 
+/** The widest age gap for romance between two adults who know each other. */
+const knownGap = 25
+
 /** Whether flirting or seducing this person is ever on the table. */
 export function romanceOk(l: Life, p: Person): boolean {
   if (!p.alive || !p.contact) return false
@@ -17,10 +19,9 @@ export function romanceOk(l: Life, p: Person): boolean {
   // Only a university professor of the player's current class, never a school teacher: leaving school
   // (at 18, on graduating or dropping out) takes the class away, so a teacher still in it is a professor.
   if (p.role === 'Teacher' && !(l.age >= 18 && !!l.enrolled && !!p.groups?.includes('class'))) return false
-  if (l.age >= 18 && p.age >= 18) {
-    const [youngest, oldest] = candidateAges(l.age)
-    return p.age >= youngest && p.age <= oldest
-  }
+  // Two adults who already know each other, a boss or a coworker included, within 25 years of age.
+  // (Strangers met on a date stay within five years: see candidateAges in dating.ts.)
+  if (l.age >= 18 && p.age >= 18) return Math.abs(l.age - p.age) <= knownGap
   return l.age >= 13 && l.age <= 17 && p.age >= 13 && p.age <= 17 && Math.abs(l.age - p.age) <= 2
 }
 

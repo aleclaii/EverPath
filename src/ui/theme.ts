@@ -64,7 +64,7 @@ const labelEmoji: Record<string, string> = {
   Promotion: '📈', 'Annual finances': '📊', 'Your week': '🗓️', 'Report card': '📝', Skills: '🛠️', Firsts: '⭐',
   'Career history': '💼', 'Continue this family': '🌳', 'Milestones across your lives': '🏅',
   // Metric labels
-  'Free time': '⏳', 'Energy left': '⚡', 'Current health': '🩺', Personality: '🎭', Generation: '🌳', Average: '📝',
+  'Free time': '⏳', 'Energy left': '⚡', 'Current health': '🩺', Personality: '🎭', Gender: '🚻', Age: '🎂', Generation: '🌳', Average: '📝',
   Popularity: '🌟', Occupation: '💼', Employer: '🏢', Salary: '💵', 'Academic performance': '📚', 'Bank balance': '🏦',
   'Net worth': '💎', 'Outstanding debt': '💳', Unlocked: '🏆', 'This life': '🌱', 'Lives lived': '🔁', Classmates: '🧒',
   Teacher: '🧑‍🏫', Boss: '👔', Team: '👥', Finished: '✅', Fame: '🌟', Time: '⏰', Joined: '📅', Role: '🎖️',

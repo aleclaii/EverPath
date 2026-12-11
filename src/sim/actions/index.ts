@@ -19,12 +19,12 @@ export type ActionSection = (typeof actionSections)[number]
 /**
  * Where each section's actions come from, in display order. Groups appear in the order
  * their first action does. To add actions, write an ActionSource and list it here.
- * Relationships lists the ways of meeting people above the people themselves.
+ * Relationships shows people rather than actions; meeting people lives in Activities.
  */
 const sources: Record<ActionSection, ActionSource[]> = {
-  Activities: [hearingActions, milestoneActions, lifestyleActions, socialActions, homeActions, licenseActions, petActions, offerActions, leisureActions, relocationActions],
+  Activities: [hearingActions, milestoneActions, lifestyleActions, relationshipActions, socialActions, homeActions, licenseActions, petActions, offerActions, leisureActions, relocationActions],
   Career: [schoolActions, clubActions, earnActions, careerActions],
-  Relationships: [relationshipActions],
+  Relationships: [],
   Assets: [marketplaceActions, holdingActions, bankingActions, businessActions],
 }
 

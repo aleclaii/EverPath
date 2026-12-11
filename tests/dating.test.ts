@@ -28,11 +28,11 @@ function adult(age = 30) {
   return l
 }
 
-const relationshipAction = (l: Life, id: string) => available(l, 'Relationships').find(a => a.id === id)
+const relationshipAction = (l: Life, id: string) => available(l, 'Activities').find(a => a.id === id)
 
 function perform(l: Life, id: string) {
   const action = relationshipAction(l, id)
-  assert.ok(action, `${id} is on Relationships`)
+  assert.ok(action, `${id} is in Activities`)
   return action.perform()
 }
 
@@ -138,25 +138,25 @@ test('a candidate survives a reload and clears at age-up', () => {
   assert.equal(upgraded.lives[0].candidate, null)
 })
 
-test('meeting people lives on Relationships', () => {
+test('meeting people lives in Activities', () => {
   const l = adult()
   const ids = (section: string) => available(l, section).map(a => a.id)
-  for (const id of ['meet', 'date', 'hookup', 'adopt']) assert.ok(ids('Relationships').includes(id), `${id} is on Relationships`)
-  for (const id of ['meet', 'date', 'hookup', 'adopt', 'baby']) assert.ok(!ids('Activities').includes(id), `${id} is not in Activities`)
-  assert.ok(available(l, 'Relationships').filter(a => ['meet', 'date', 'hookup'].includes(a.id)).every(a => a.group === 'Meet people'))
+  for (const id of ['meet', 'date', 'hookup', 'adopt']) assert.ok(ids('Activities').includes(id), `${id} is in Activities`)
+  for (const id of ['meet', 'date', 'hookup', 'adopt', 'baby']) assert.ok(!ids('Relationships').includes(id), `${id} is not on Relationships`)
+  assert.ok(available(l, 'Activities').filter(a => ['meet', 'date', 'hookup', 'adopt'].includes(a.id)).every(a => a.group === 'Meet people'))
 
   // Dates from 16 while single; hookups from 18, single or not.
   l.age = 17
-  assert.ok(ids('Relationships').includes('date'))
-  assert.ok(!ids('Relationships').includes('hookup'))
+  assert.ok(ids('Activities').includes('date'))
+  assert.ok(!ids('Activities').includes('hookup'))
   l.age = 15
-  assert.ok(!ids('Relationships').includes('date'))
+  assert.ok(!ids('Activities').includes('date'))
   l.age = 30
   l.family.push(newcomer(l, 'Partner', 30))
-  assert.ok(!ids('Relationships').includes('date'))
-  assert.ok(ids('Relationships').includes('hookup'))
+  assert.ok(!ids('Activities').includes('date'))
+  assert.ok(ids('Activities').includes('hookup'))
   // Starting a family is a conversation on the partner's page, not a section action.
-  assert.ok(!ids('Relationships').includes('baby'))
+  assert.ok(!ids('Activities').includes('baby'))
   assert.ok(interactions(l, l.family.at(-1)!).some(a => a.id === 'baby'))
 })
 
@@ -219,3 +219,78 @@ test('validation rejects an unknown via', () => {
   assert.ok(validSave(save('seduce')))
   assert.equal(validSave(save('stalk')), false)
 })
+
+test('meeting a new friend shows them first', () => {
+  const l = adult()
+  const people = l.family.length
+  perform(l, 'meet')
+  assert.equal(l.candidate?.kind, 'friend')
+  assert.equal(l.family.length, people)
+  const friend = l.candidate!.person
+  assert.ok(friend.occupation)
+  assert.ok(friend.gender)
+  // No: they go their own way.
+  assert.match(passCandidate(l), new RegExp(friend.name))
+  assert.equal(l.family.length, people)
+  // Yes: they join as a friend.
+  perform(l, 'meet')
+  const next = l.candidate!.person
+  assert.match(acceptCandidate(l), new RegExp(next.name))
+  const added = l.family.find(p => p.id === next.id)
+  assert.equal(added?.role, 'Friend')
+  assert.ok(added!.bond >= 55)
+})
+
+test('adoption shows a few children to choose from, and charges only when one is adopted', () => {
+  const l = adult()
+  const people = l.family.length
+  perform(l, 'adopt')
+  assert.equal(l.candidate?.kind, 'adopt')
+  assert.equal(l.money, 5000)
+  const children = [l.candidate!.person, ...(l.candidate!.others ?? [])]
+  assert.equal(children.length, 5)
+  assert.equal(new Set(children.map(c => c.id)).size, 5)
+  for (const c of children) {
+    assert.equal(c.role, 'Child')
+    assert.ok(c.age >= 0 && c.age <= 10, `age ${c.age}`)
+    assert.ok(c.gender)
+  }
+  // Passing leaves no one behind and costs nothing.
+  passCandidate(l)
+  assert.equal(l.family.length, people)
+  assert.equal(l.money, 5000)
+  // Choosing one adopts that child and no other.
+  l.thisYear = []
+  const fresh = adult()
+  relationshipActionOf(fresh, 'adopt').perform()
+  const pool = [fresh.candidate!.person, ...fresh.candidate!.others!]
+  const chosen = pool[3]
+  const before = fresh.family.length
+  assert.match(acceptCandidate(fresh, chosen.id), new RegExp(chosen.name))
+  assert.equal(fresh.family.length, before + 1)
+  assert.equal(fresh.family.at(-1)!.id, chosen.id)
+  assert.equal(fresh.money, 5000 - 1200)
+  assert.equal(fresh.candidate, null)
+})
+
+test('adopting needs the fee in the bank', () => {
+  const l = adult()
+  l.money = 500
+  const action = relationshipAction(l, 'adopt')!
+  assert.ok(action.reason, 'locked without the fee')
+})
+
+test('a waiting friend or adoption survives a save check', () => {
+  const l = adult()
+  perform(l, 'adopt')
+  assert.ok(validSave({version: 12, active: l.id, earned: [], lives: [l]} as unknown as Save))
+  const f = adult()
+  perform(f, 'meet')
+  assert.ok(validSave({version: 12, active: f.id, earned: [], lives: [f]} as unknown as Save))
+})
+
+const relationshipActionOf = (l: Life, id: string) => {
+  const action = relationshipAction(l, id)
+  assert.ok(action, id)
+  return action
+}
