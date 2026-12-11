@@ -50,7 +50,7 @@ export function storeItems(l: Life, storeId: string): Action[] {
   const store = findStore(storeId)
   if (!store) return []
   const locked = storeBlocker(l, store)
-  return store.items.map(item => bind(l, {
+  return (store.pool ?? []).map(item => bind(l, {
     id: `buy-${store.id}-${item.id}`, name: item.name, icon: 'bag', emoji: item.emoji, group: store.name, category: 'Finances',
     description: store.mortgage
       ? `${formatMoney(l, item.price)} · ${formatMoney(l, item.price * 0.2)} down`

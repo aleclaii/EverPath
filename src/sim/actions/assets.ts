@@ -62,7 +62,7 @@ export const bankingActions: ActionSource = l => {
 }
 
 /** A holding's emoji: the store item it was bought as, else one for its kind. */
-const holdingEmoji = (a: Holding) => stores.flatMap(s => s.items).find(i => i.name === a.name)?.emoji ?? (a.kind === 'Home' ? '🏠' : a.kind === 'Car' ? '🚗' : '📦')
+const holdingEmoji = (a: Holding) => stores.flatMap(s => s.pool ?? []).find(i => i.name === a.name)?.emoji ?? (a.kind === 'Home' ? '🏠' : a.kind === 'Car' ? '🚗' : '📦')
 
 /** Selling what the player owns. Buying happens in the marketplace (market.ts). */
 export const holdingActions: ActionSource = l => l.assets.map(a => unlimitedIn('Your holdings', 'Finances')({

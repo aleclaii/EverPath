@@ -245,7 +245,7 @@ function JobBoard() {
 /** Every store, open ones first; locked stores say what they need. */
 function MarketPage() {
   const {life: l} = useGame()
-  const items: NavItem[] = stores.map(s => ({emoji: s.emoji, title: s.name, detail: `${s.description} ${s.items.length} items.`, page: {kind: 'store', storeId: s.id}, locked: storeBlocker(l, s)}))
+  const items: NavItem[] = stores.map(s => ({emoji: s.emoji, title: s.name, detail: `${s.description} ${(s.pool ?? s.homes ?? s.makes ?? []).length} items.`, page: {kind: 'store', storeId: s.id}, locked: storeBlocker(l, s)}))
   return (
     <PageFrame title="Marketplace">
       <Metrics items={[['Bank balance', formatMoney(l, l.money)], ['Stores open to you', items.filter(i => !i.locked).length + ' of ' + items.length]]} />
