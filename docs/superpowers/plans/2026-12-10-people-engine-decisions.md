@@ -1,0 +1,116 @@
+# People engine: decisions and deferred minors
+
+Collected from the build ledger when the branch finished (2026-12-10).
+
+## Rulings
+
+- Task 4: Ruling: the reviewer suggested dropping the unused "Their dream" labelEmoji — kept, because Task 6's interaction group 'Their dream' uses it and the plan placed it in Task 4 — cost if wrong: one dead map entry until Task 6.
+- Task 7: Ruling: a player under 14 is capped at school-yard damage (40) against any target, adults included — the approved rules cover only child-vs-child, and the owner's aim is "realistic without being too bleak" — cost if wrong: young players can't hurt adults much; easy to lift.
+- Task 8: Ruling: the owner's "0.75 times a year" is the realised rate a player sees — draws retry over every fitting moment story, cast types widened and broad close-person moments added, with a whole-life test band of 0.6–0.9 for ages 18–64 — the owner gave the number as what should happen to the player, not a draw mean — cost if wrong: moments come about three times more often than the old mechanism; easy to tune down via the tone knob.
+- Task 8: Ruling: re-graded "a 12-year-old can pay $1,000 for the band (people_sibling_wedding minAge 12)" from Minor to Important — money goes negative for a child — fix: minAge 16 and check every new costly story — cost if wrong: none.
+- Task 9: Ruling: the candidate popup also shows their wealth word as a "Means" line (and occupation) for a date — the owner asked to see "their occupation property etc if applicable" — cost if wrong: one extra line on the popup.
+- Task 9: Ruling: a hookup with a partner uses the affair action's odds verbatim (relationships.ts:189-195: happiness +8, karma −4; 50% it comes out: partner bond −35, karma −4, stress +8) in place of the brief's plain happiness +6 / stress −4 for that case — "using the existing affair odds" — cost if wrong: hookups while partnered sting a bit more.
+- Task 8: Ruling: re-graded the re-review's role-fit wording minors (people_quiz_me casting elders, people_reference casting own child/parent, people_paint_job/people_night_out casting 90-year-olds) to Important — the broad types now supply most moments, so the odd text would be frequent — cost if wrong: one more short fix round.
+- Task 9: Ruling: saves already at v12 without `candidate`/`moments` need no upgrade path — v12 exists only on this unmerged branch, so no player has such a save — cost if wrong: a dev save made mid-branch won't load.
+- Task 9: Ruling: fix the Task 4 PersonPage partner lookup now (love.partner holds a name, compared to ids) — show the stored name, "you" for the player, link when in family — no one's page ever showed a partner — cost if wrong: none.
+- Task 9: Ruling: "Go to the school dance" sets a date candidate (same popup) instead of adding a partner — the owner said you "shouldn't just magically get a date" — cost if wrong: one more popup for teens.
+- Task 9: Ruling: a candidate for a player under 18 is exactly the player's age (re-graded from Minor) — an age-up could otherwise leave an adult dating a minor — cost if wrong: fewer teen candidates.
+- Task 10: Ruling: the violence guard means no achievement becomes newly unlocked by a fight or a death; stages that count living people may drop, but earned achievements are permanent — the intent is that violence is never rewarded — cost if wrong: none.
+- Task 10: Ruling: heirs inheriting people achievements (continueLife carries confirmed/memories, so confidant etc. unlock for the heir) is routed to Task 11, which owns continuing as a child — clear the previous player's relationship marks or skip inherited people there — cost if wrong: the heir's scorecard lists deeds that weren't theirs.
+- Task 11: Ruling: continueLife strips the previous player's relationship marks from carried-over people — confirmed/known clues and memories helped, hindered, betrayed, matched, fought, owes:*, clued, boosted, sabotaged, tuition:*, askedToMove (keep madeIt, a fact about them) — so the heir's people achievements count only their own deeds (Task 10 review's minor 1) — cost if wrong: the heir re-discovers family dreams and inherited debts to the parent lapse.
+- Task 11: Ruling: re-graded the unclamped heir level / unknown track (undefined title, findKit crash) to Important — cost if wrong: none.
+- Task 11: Ruling: a child who was dating keeps their partner as 'Partner' (set up like acceptCandidate) — continuity for the heir — cost if wrong: an heir starts with a partner they might not want; they can split.
+- Final: Ruling: contextual interactions stay hidden when they don't apply (comfort only when someone is down, dream help only where it fits) rather than greyed with a reason — they are situational, not locked progression, and greyed rows would bury the live ones on long person pages; README's "greyed out" sentence is corrected instead — cost if wrong: the owner wants them listed with reasons, a small UI change.
+- Final: Ruling: moment rate judged as what the player actually sees (~0.67/yr across all ages, adult ~0.72) — matches the owner's 0.75 in practice; children see fewer because fewer stories fit them — cost if wrong: retune the retry pool.
+- Final: Ruling: non-family deaths below bond 60 stay out of the journal — the plan specifies it to keep the journal readable — cost if wrong: add a line per death.
+- Final: Ruling: "Your bond is now X%" stays in interaction texts — existing journal pattern; the interactions project replaces it with a bond chip — cost if wrong: none lasting.
+- Final: Ruling: bosses aged 70–71 for a year, a dead/retired boss leaving no boss, and "Owner" past the top rank stand — pre-existing hireBoss/checkDeadline/boss conventions, not this branch — cost if wrong: a separate small work fix.
+- Final: Ruling: siblings' and friends' children stay names only — spec non-goal — cost if wrong: a later feature.
+- Final: Ruling: a partner's abroad aim stops at stage 1 and becomes pressure — spec says so — cost if wrong: none.
+- Final: Ruling: under-14 players' capped damage and hookups using the affair odds stand — earlier rulings (Task 7, Task 9) — cost if wrong: retune numbers.
+- Final: Ruling: "dramatic" moments releasing director tension stands — the spec is silent and the effect is tiny — cost if wrong: exclude moments from tension.
+- Final: Ruling: a former partner left in the work group stays frozen — rare edge — cost if wrong: one more workYear guard.
+- Final: Ruling: grammar for non-binary NPCs isn't fixed — NPCs are only created Female or Male, so it's unreachable — cost if wrong: if non-binary NPCs are added, pronoun agreement needs a pass.
+- Final: Ruling: the 41 people_ stories' choice balance isn't re-audited — tests/choices.test.ts enforces it — cost if wrong: none beyond that test's reach.
+
+## Deferred minors
+
+- Task 1: minor (deferred): migrate.ts — an adult with an unrecognised occupation keeps status 'working' with no career (should be 'looking').
+- Task 1: minor (deferred): validation.ts — agenda checked only with isObject, career.level not range-checked (tighten in Task 2).
+- Task 1: minor (deferred): year.ts — at 18 a person becomes 'looking' with no path to work yet (Task 3 owns the yearly step).
+- Task 1: minor (deferred): occupationOf returns 'Owner' for an unknown track instead of 'Looking for work' (unreachable: validation rejects unknown tracks).
+- Task 2: minor (deferred): aims staged by agenda.progress (byProgress set, find-love, champion-child for non-parents, scholar) sit at stage 0 until Task 3 moves progress — carry to Task 3.
+- Task 2: minor (deferred): no test enforces that life aims' steer.tracks resolve to real tracks (they do today).
+- Task 2: minor (deferred): kin weighting test threshold is weak (~4 hits vs baseline ~3).
+- Task 2: minor (deferred): parentTracksFor uses only the player's job for a Child (ignores the partner's trade); siblings get no parent tracks in the migration.
+- Task 2: minor (deferred): the {they} verb guard misses a capitalised {They} or contractions like {they}'re (none used today).
+- Task 3: minor (deferred): News.emoji unused by reportNews (💍/👶/🌟 never shown).
+- Task 3: minor (deferred): partner abroad cap reads the merged steer (second wish) instead of aim.steer.abroad.
+- Task 3: minor (deferred): "Owner" can appear on any track at the top (a General or head of state can become Owner; Salon owner → Owner reads as a step down).
+- Task 3: minor (deferred): the player's own parents can move away while the player is a child living with them.
+- Task 3: minor (deferred): early-retirement can retire the class Teacher.
+- Task 3: minor (deferred): redraw text "a career in paramedic" / "park ranger" — add to the dreams map in careers.ts.
+- Task 3: minor (deferred): an inheritance can be logged for a death that was dropped by the news cap (4+ deaths a year).
+- Task 3: minor (deferred): no test runs a close-family death (Remembering, inheritance order, release) or grandchild news through the new path.
+- Task 3: minor (deferred): DRY — a third/fourth role list (closeRoles, bloodRoles, bloodRelatives, closeFamily); trackByName duplicates findTrack; grandchild still made with person() not kin().
+- Task 3: minor (deferred): three aims special-cased by id in sim code (own-business, live-abroad, early-retirement); a steer flag would keep it in data.
+- Task 3: minor (deferred): peopleYear.ts is 572 lines (largest in src/sim).
+- Task 3: minor (deferred): a coworker who "left to try a different line of work" and stays a Friend keeps the same job until holdJob switches them.
+- Task 3: minor (deferred): people whose partner is in the family (stepparent and parent, grandparents after an heir) never divorce, only widow.
+- Task 3: minor (deferred): widowed parents and stepparents never date again.
+- Task 4: minor (deferred): the three hidden-stat words on a person's page are unlabelled ("Steady · Kind · Steady"); discipline and stress share the word "Steady".
+- Task 4: minor (deferred): agendaLine(p) computed twice in PersonPage; Happiness meter uses tone="bond".
+- Task 4: minor (deferred): the milestone marker on the timeline is weak (same --edge colour as other borders).
+- Task 4: minor (deferred): the browser test's word regex covers discipline only; no test for a dead person, a confirmed agenda line or a milestone row.
+- Task 5: minor (deferred): the silent job clue can be the third clue, so confirmAgenda writes a journal entry (rare).
+- Task 5: minor (deferred): favor's "job lead" gives only +3 happiness; a failed favor still gets the default +2 happiness.
+- Task 5: minor (deferred): invite has a hard-coded cost of 40 regardless of currency or wealth.
+- Task 5: minor (deferred): no test for a loan to someone who dies or cuts contact, or for the owed() guard against a second loan.
+- Task 5: minor (deferred): the no-relatives test has no positive control in the same test (the existing romance test covers the branch).
+- Task 6: minor (deferred): drive-scaled promotion lift (0.4 + drive/100) lowers promotion odds for people with no agenda to 0.9×; consider centring on 50.
+- Task 6: minor (deferred): giveCareer grants the track's degree for free, so introduce-boss and hire bypass tuition and silently end a student's studies.
+- Task 6: minor (deferred): madeIt/news fire for anyone at stage 3 with helped even if they reached it years ago.
+- Task 6: minor (deferred): tuition paid is lost if the person self-enrolls or loses contact before next year.
+- Task 6: minor (deferred): people.ts ~370 lines; dreamInteractions ~160 lines in one closure; matchmake duplicates introduce's romance code.
+- Task 6: minor (deferred): dream help (cheer, sabotage…) still offered after the person reached stage 3.
+- Task 7: minor (deferred): the detention line ("A teacher heard about it") is used for any fight under 14, including at home.
+- Task 7: minor (deferred): the "Remembering " journal title is now a literal in four places (fights.ts, year.ts, ui/relationships.ts, migrate.ts); a shared memorialTitle(p) would be safer.
+- Task 7: minor (deferred): statHelp.health not updated though the damage roll now reads health; karma edge 45 hard-coded in fights.ts.
+- Task 7: minor (deferred): takeDamage() could also be cleared before update() in ActionDialog to rule out stale damage from future callers.
+- Task 7: minor (deferred): the defences list (names, emoji, costs) lives in src/sim/charges.ts; it's content for src/data/charges.ts.
+- Task 7: minor (deferred): a teen released at 18+ never gets the high-school graduation (no retroactive graduation, by guidance).
+- Task 7: minor (deferred): school hours vanish from "Your week" and school panels during a sentence (intended, untested in UI).
+- Task 8: minor (deferred): clue choices (people_dreamer_doubts, people_honest_opinion) promise an answer but give no clue to someone whose dream is already confirmed.
+- Task 8: minor (deferred): people_coworker_mistake says "sent the wrong figures to a client" for every career (kitchens, schools, Underworld).
+- Task 8: minor (deferred): moments ignore the director and tone mood weighting (only s.weight); Quiet halving is plan-mandated.
+- Task 8: minor (deferred): the 10-year repeat rule works by regex on journal titles and doesn't bind the yearly pick.
+- Task 8: minor (deferred): the second story can be about the same person as a queued moment in the same year.
+- Task 8: minor (deferred): isSecondStory also returns true for a moment following a second story (misleading name).
+- Task 8: minor (deferred): stalledDreamer detects a missed deadline by the ⌛ emoji in the timeline.
+- Task 8: minor (deferred): moments.ts and stories.ts import each other.
+- Task 8: minor (deferred): the dock says "Decide" when only queued moments remain; if all are stale, pressing it ages up.
+- Task 8: minor (deferred): people_worried_about_you has only 2 choices.
+- Task 8: minor (deferred): activeAdult reaches 70, so a 61–70-year-old repainting a whole place in a weekend is a mild stretch; ride, house-sitting and pottery for the oldest closeAdult people likewise.
+- Task 9: minor (deferred): a candidate closed by another tab's save change (useSave close()) has no surface until reload or age-up, and can sit alongside a pending moment.
+- Task 9: minor (deferred): CandidateDialog repeats the action names and emoji from relationships.ts.
+- Task 9: minor (deferred): the four-Meter block is copied from PersonPage; a shared PersonStats component would keep them in step.
+- Task 9: minor (deferred): the single-hookup test asserts happiness +6 but not stress −4.
+- Task 9: minor (deferred): acceptCandidate/passCandidate return '' with no candidate (empty result card on a race).
+- Task 9: minor (deferred): a dance candidate's result card heading ("Go to the school dance") lives only in dialog state; after a reload it falls back to "Go on a date".
+- Task 9: minor (deferred): loveLine links to the first family member with the partner's name; two people sharing a name could link to the wrong one.
+- Task 10: minor (deferred): a damaged v11 goal id (unknown id) upgrades into orphan goal-<id>-n achievements; guard with findGoal.
+- Task 10: minor (deferred): matchmaker has no negative test (matched people married to others); no proud-guest test; no mind-reader-counts-dead test.
+- Task 10: minor (deferred): README lines 70-71 and CLAUDE.md:35 still describe the player's life goal and src/sim/goals.ts (Task 12 docs).
+- Task 10: minor (deferred): dream description "any of the life achievements" is vague; madeItWithHelp typed as Life['family'][number] instead of Person.
+- Task 11: minor (deferred): carryOver's known() matches the spouse by name against any role, so an unrelated same-name person would suppress the spouse.
+- Task 11: minor (deferred): tests/sheet.test.ts:306 checks entries.slice(-2) though entries are newest first.
+- Task 11: minor (deferred): the rank title 'Sergeant' appears in two tracks; lastCareer takes the first, so an ancestor's display career may name the wrong track.
+- Task 12: minor (deferred): Play doesn't mention that players under 14 deal only school-yard damage.
+- Final: minor (deferred): "to prove their parents wrong" has no proudOf, so it doesn't bristle at a parent's advice as the spec's example says (the "make them proud" motive does).
+- Final: minor (deferred): Gossip always lowers the gossiped-about person's bond; the spec says only if word gets back.
+- Final: minor (deferred): Only relatives and partners cool after hearing of a fight; the spec includes friends.
+- Final: minor (deferred): Introduce never gives a job lead, which the spec mentions.
+- Final: minor (deferred): the unfilled-slot sweep never reaches interestLine (agenda always set), so finding 10's fix has no real test.
+- Final: minor (deferred): "Give them a job" is offered to people employed elsewhere and resets them to level 0 on the shop track (pre-existing).
+- Final: minor (deferred): hiredByYou is permanent, so someone let go can't be hired again.
+- Final: minor (deferred): the ancestor's timeline shows only the first job and promotions, with an estimated first-job age.
