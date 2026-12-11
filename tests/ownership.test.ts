@@ -357,3 +357,13 @@ test('moving back to a country where you own a home brings you back to its city'
   assert.equal(l.city, house.city)
   assert.equal(findAction(l, `movein-${house.id}`)!.reason, '')
 })
+
+test('renovating or servicing something in perfect condition is greyed out', () => {
+  const l = adult()
+  const h = home(l, 50, l.birthYear + l.age)
+  h.condition = 100
+  delete h.issue
+  assert.equal(holdingActions(l, h).find(a => a.id === `renovate-${h.id}`)!.reason, 'Already in perfect condition.')
+  h.condition = 99
+  assert.equal(holdingActions(l, h).find(a => a.id === `renovate-${h.id}`)!.reason, '')
+})

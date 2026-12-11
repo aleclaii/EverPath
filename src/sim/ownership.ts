@@ -118,7 +118,7 @@ export function holdingActions(l: Life, h: Holding): Action[] {
     out.push(ownership(l, {
       id: `${home ? 'renovate' : 'service'}-${h.id}`, emoji: home ? '🛠️' : '🔧', name: home ? 'Renovate' : 'Service',
       description: `${formatMoney(l, upkeepCost(h))} · condition +${upkeepGain(h)}`, icon: 'coins', cost: upkeepCost(h),
-      locked: l.thisYear.includes(keptKey(h)) ? 'Done this year.' : '',
+      locked: l.thisYear.includes(keptKey(h)) ? 'Done this year.' : (h.condition ?? 100) >= 100 ? 'Already in perfect condition.' : '',
       run: () => {
         improve(h, upkeepGain(h))
         l.thisYear.push(keptKey(h))
